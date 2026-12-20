@@ -2161,7 +2161,8 @@
   function getLocation() {
     if (!('geolocation' in navigator)) return;
     navigator.geolocation.getCurrentPosition(pos => {
-      realHere = { lat: Math.round(pos.coords.latitude * 10) / 10, lon: Math.round(pos.coords.longitude * 10) / 10 };
+      // 位置は1度（約100km）にぼかしてから使う。相手に届くのも、このぼかした位置だけ
+      realHere = { lat: Math.round(pos.coords.latitude), lon: Math.round(pos.coords.longitude) };
       if (joined) channel.track(presencePayload());
     }, err => {
       if (err.code === 1) note('roomNote', '位置情報が許可されていません。設定アプリの位置情報サービスと、Safariの「ぁあ」→「Webサイトの設定」→「位置情報」を確認してください（⚙ のテスト用の場所でも試せます）');
