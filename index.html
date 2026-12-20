@@ -425,6 +425,11 @@
   body[data-scene="travel"] #hugBtn { display: none; }
   body[data-scene="travel"] #findUi { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 150px); }
   #partnerLight.gold #pl-core { background: radial-gradient(circle, #fffaf0 0%, #ffd27a 35%, rgba(255,190,90,0) 70%); }
+  /* 見つめ合い続けている間、あたたかい色の輪が満ちていく */
+  #partnerLight.hugring #progress circle { stroke: rgba(255,180,160,.95); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(255,170,150,.8)); }
+  #partnerLight.hugready #progress { animation: hugReady 1.3s ease-in-out infinite; }
+  @keyframes hugReady { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+  #hugBtn { display: none !important; }   /* ハグはボタンではなく、見つめ合い続けることで */
   #partnerLight.gold #progress circle { stroke: rgba(255,230,170,.95); }
   #antipodeGlow { position: fixed; left: 0; right: 0; bottom: 0; height: 55vh; z-index: 2; pointer-events: none; opacity: 0;
     background: radial-gradient(ellipse at 50% 100%, rgba(255,215,140,.85) 0%, rgba(255,190,90,.35) 35%, rgba(0,0,0,0) 70%); transition: opacity .2s; }
@@ -767,6 +772,8 @@
   const STALE_MS = 4000;     // 相手から届かなくなったら「向いていない」とみなす時間
   const WANT_MS = 6000;      // ハグボタンを押してから相手を待つ時間
   const HUG_MS = 3600;       // ハグの演出の長さ
+  const HUG_HOLD_MS = 3000;  // ピコンのあと、この時間見つめ合い続けたらハグ
+  let hugHoldSince = null, hugArmed = true;
   const PANO_W = 2160;       // 360度の景色の横幅（この幅で1周）
   const PANO_LEFT_DEG = 84;  // 景色の左端が向いている方角（家と木が、ちょうど南＝背中側に来るように）
   const MAX_STARS = 24;      // 窓に出す星の数の上限
@@ -1197,7 +1204,21 @@
     }
     connected = fired;
     pl.classList.toggle('connected', connected);
-    const prog = !fired && mutualSince !== null ? Math.min(1, (now - mutualSince) / HOLD_MS) : 0;
+    // ピコンのあと、そのまま見つめ合い続けたらハグ（ボタンはいらない。そらせば止まる）
+    // 二人とも、それぞれ3秒見つめ合い続けて「ハグしたい」になったときだけ、ハグになる
+    if (!connected) hugArmed = true;   // 一度目をそらしたら、また次のハグができる
+    let hugProg = 0;
+    if (connected && hugArmed && meFacing && partnerFacing && now >= hugUntil) {
+      if (hugHoldSince === null) hugHoldSince = now;
+      hugProg = Math.min(1, (now - hugHoldSince) / HUG_HOLD_MS);
+      if (hugProg >= 1 && !myWant) { myWant = true; wantUntil = now + WANT_MS; sendPose(); }
+    } else {
+      hugHoldSince = null;
+      if (!(meFacing && partnerFacing)) myWant = false;   // そらしたら、ハグしたい気持ちも取り消す
+    }
+    const prog = !fired && mutualSince !== null ? Math.min(1, (now - mutualSince) / HOLD_MS) : hugProg;
+    pl.classList.toggle('hugring', hugProg > 0);
+    pl.classList.toggle('hugready', hugProg >= 1);   // 自分は満ちた：相手を待っている
     $('progress').style.opacity = prog > 0 ? 1 : 0;
     progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
 
@@ -1255,7 +1276,7 @@
   function playHug(tellPartner) {
     const now = performance.now();
     if (now < hugUntil || scene !== 'find') return;
-    hugUntil = now + HUG_MS; myWant = false;
+    hugUntil = now + HUG_MS; myWant = false; hugArmed = false; hugHoldSince = null;
     addStat('hug');
     if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myId } });
     showHug(partner && partner.animal, 'find');
