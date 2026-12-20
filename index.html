@@ -84,6 +84,8 @@
     background: linear-gradient(to left, rgba(255,230,180,.9), rgba(255,230,180,0)); transform: rotate(var(--tail, 30deg)); }
 
   /* ===== 相手の方角を探す ===== */
+  body[data-scene="outside"] #hugBtn { display: none; }
+  #outsideNote { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 96px); }
   /* 360度の景色：向いている方角に合わせて、横に回る */
   #pano { position: absolute; left: 0; right: 0; background-image: url(pano.webp); background-repeat: repeat-x; image-rendering: pixelated; }
   #partnerLight { position: fixed; z-index: 3; width: 60px; height: 60px; margin: -30px 0 0 -30px; pointer-events: none; display: flex; align-items: center; justify-content: center; }
@@ -178,17 +180,9 @@
   <div class="note" id="roomNote"></div>
 </section>
 
-<!-- ===== ドアの外（相手を待つ） ===== -->
-<section id="scene-outside" class="scene" data-anchor="0">
-  <div class="stage">
-    <img class="bg" src="outside.gif" alt=""><canvas class="bg" data-gif="outside" width="540" height="960"></canvas>
-    <div id="outsideDoor" class="spot door" style="left:17.6%; top:66.7%; width:10.2%; height:12.5%;"></div>
-    <div class="spot" style="left:41%; top:83%;"><div class="me-chara" id="outsideMe"></div></div>
-  </div>
-  <button class="icon corner tl" id="outsideBack" title="部屋に戻る">⌂</button>
-  <button class="icon corner tr hidden" id="inviteOpen" title="招待URL">✉</button>
-  <div class="note" id="outsideNote"></div>
-</section>
+<!-- ===== ドアの外（360度の丘）：相手を待つ／相手の方角を探す ===== -->
+<button class="icon corner tr hidden" id="inviteOpen" title="招待URL">✉</button>
+<div class="note" id="outsideNote"></div>
 
 <!-- ===== 相手の方角を探す ===== -->
 <section id="scene-find" class="scene" data-anchor="0.5">
@@ -398,8 +392,12 @@
   // ===== 場面の切り替え =====
   function go(name) {
     scene = name;
-    if (gifs[name]) { gifs[name].i = 0; drawGifFrame(gifs[name]); }
-    document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === 'scene-' + name));
+    document.body.dataset.scene = name;
+    const view = name === 'outside' ? 'find' : name;   // 外で待つときも、相手を探すときも、同じ360度の丘
+    if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
+    document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === 'scene-' + view));
+    if (name !== 'outside') $('inviteOpen').classList.add('hidden');
+    if (name !== 'outside') note('outsideNote', '');
     $('partnerLight').classList.toggle('hidden', name !== 'find');
     if (name !== 'find') $('partnerLight').classList.remove('leaving');
     setWorldState();
@@ -513,7 +511,7 @@
   const pl = $('partnerLight'), plCore = $('pl-core'), progressArc = $('progress').querySelector('circle');
   function tick() {
     const now = performance.now();
-    if (scene === 'find') turnPano();
+    if (scene === 'find' || scene === 'outside') turnPano();
     if (scene !== 'find' || leaving) return;
     const mine = me();
     const p = partner && partner.lat != null ? partner : null;
@@ -757,8 +755,15 @@
     closeInvite(true);
     note('outsideNote', '');
     const st = $('shootingStar');
-    const fromX = innerWidth * 0.95, fromY = innerHeight * 0.08;
-    const toX = innerWidth * 0.62, toY = innerHeight * 0.55;
+    // 相手のいる方角の空に、流れ星が落ちてくる
+    const pm = panoMetrics(), mine = me();
+    let toX = innerWidth / 2;
+    if (partner && partner.lat != null && mine && heading !== null) {
+      const diff = ((bearing(mine, partner) - heading + 540) % 360) - 180;
+      toX = Math.max(40, Math.min(innerWidth - 40, innerWidth / 2 + diff / 360 * pm.w));
+    }
+    const toY = pm.top + pm.h * 0.57;
+    const fromX = toX + (toX < innerWidth / 2 ? 140 : -140), fromY = Math.max(20, toY - 420);
     st.style.setProperty('--tail', (Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI) + 'deg');
     st.animate([
       { left: fromX + 'px', top: fromY + 'px', opacity: 0 },
@@ -803,7 +808,6 @@
     myVoice();
   }
   $('roomMe').parentElement.addEventListener('click', () => tapChara($('roomMe')));
-  $('outsideMe').parentElement.addEventListener('click', () => tapChara($('outsideMe')));
 
   function goOutside() {
     if (compassDenied) {
@@ -817,8 +821,6 @@
     else if (!channel) note('outsideNote', '知らない人との出会いは、ステップ7で作ります。今は ✉ から招待してね');
   }
   $('roomDoor').addEventListener('click', goOutside);
-  $('outsideDoor').addEventListener('click', backToRoom);
-  $('outsideBack').addEventListener('click', backToRoom);
   $('findBack').addEventListener('click', backToRoom);
 
   function note(id, text) { $(id).textContent = text; }
