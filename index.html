@@ -84,6 +84,8 @@
     background: linear-gradient(to left, rgba(255,230,180,.9), rgba(255,230,180,0)); transform: rotate(var(--tail, 30deg)); }
 
   /* ===== 相手の方角を探す ===== */
+  /* 360度の景色：向いている方角に合わせて、横に回る */
+  #pano { position: absolute; left: 0; right: 0; background-image: url(pano.webp); background-repeat: repeat-x; image-rendering: pixelated; }
   #partnerLight { position: fixed; z-index: 3; width: 60px; height: 60px; margin: -30px 0 0 -30px; pointer-events: none; display: flex; align-items: center; justify-content: center; }
   #pl-core { width: 60px; height: 60px; border-radius: 50%;
     background: radial-gradient(circle, #f4f7ff 0%, #a9c1f2 35%, rgba(169,193,242,0) 70%);
@@ -190,7 +192,8 @@
 
 <!-- ===== 相手の方角を探す ===== -->
 <section id="scene-find" class="scene" data-anchor="0.5">
-  <div class="stage"><img class="bg" src="find.gif" alt=""><canvas class="bg" data-gif="find" width="540" height="960"></canvas></div>
+  <div class="stage"></div>
+  <div id="pano"></div>
   <button class="icon corner tl" id="findBack" title="部屋に戻る">⌂</button>
   <div id="findUi">
     <div id="simBox" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:4px">
@@ -270,7 +273,8 @@
   const STALE_MS = 4000;     // 相手から届かなくなったら「向いていない」とみなす時間
   const WANT_MS = 6000;      // ハグボタンを押してから相手を待つ時間
   const HUG_MS = 3600;       // ハグの演出の長さ
-  const VIEW_DEG = 60;       // 画面の端から端で見える方角の幅の半分（相手の光の左右の動き）
+  const PANO_W = 2160;       // 360度の景色の横幅（この幅で1周）
+  const PANO_LEFT_DEG = 84;  // 景色の左端が向いている方角（家と木が、ちょうど南＝背中側に来るように）
   const MAX_STARS = 24;      // 窓に出す星の数の上限
 
   const PLACE_NAMES = { here: '現在地', tokyo: '東京', buenosaires: 'ブエノスアイレス', paris: 'パリ', london: 'ロンドン' };
@@ -339,6 +343,23 @@
     });
   }
   addEventListener('resize', layout); layout();
+  // 360度の景色を、背景の絵と同じ大きさ・高さにそろえる
+  function panoMetrics() {
+    const s = Math.max(innerWidth / IMG_W, innerHeight / IMG_H);
+    return { w: PANO_W * s, h: IMG_H * s, top: (innerHeight - IMG_H * s) / 2 };
+  }
+  function layoutPano() {
+    const m = panoMetrics(), el = $('pano');
+    el.style.top = m.top + 'px'; el.style.height = m.h + 'px';
+    el.style.backgroundSize = `${m.w}px ${m.h}px`;
+  }
+  addEventListener('resize', layoutPano); layoutPano();
+  // 向いている方角に合わせて景色を回す
+  function turnPano() {
+    if (heading === null) return;
+    const m = panoMetrics();
+    $('pano').style.backgroundPositionX = (innerWidth / 2 - (heading - PANO_LEFT_DEG) / 360 * m.w).toFixed(1) + 'px';
+  }
   // ===== 背景のGIFを、コードで1コマずつ動かす =====
   // （スマホのブラウザによってはGIFが止まって見えることがあるので、自分でコマを切り替える）
   const gifs = {};
@@ -492,6 +513,7 @@
   const pl = $('partnerLight'), plCore = $('pl-core'), progressArc = $('progress').querySelector('circle');
   function tick() {
     const now = performance.now();
+    if (scene === 'find') turnPano();
     if (scene !== 'find' || leaving) return;
     const mine = me();
     const p = partner && partner.lat != null ? partner : null;
@@ -518,9 +540,10 @@
     if (ad <= RANGE) meFacing = true; else if (ad > RANGE_OUT) meFacing = false;
 
     // 相手の光を、地平線の上の「相手のいる方向」に置く
-    const r = stageRect('find');
-    const x = innerWidth / 2 + Math.max(-1.15, Math.min(1.15, diff / VIEW_DEG)) * innerWidth / 2;
-    const y = r.top + r.height * 0.57;
+    // 相手の光は、景色の中の「相手のいる方角」に置く（画面の外なら、端でうっすら知らせる）
+    const pm = panoMetrics();
+    const x = Math.max(-20, Math.min(innerWidth + 20, innerWidth / 2 + diff / 360 * pm.w));
+    const y = pm.top + pm.h * 0.57;
     pl.style.left = x + 'px'; pl.style.top = y + 'px';
     const k = Math.max(0, 1 - ad / 90);
     pl.style.opacity = (0.25 + 0.75 * k).toFixed(3);
