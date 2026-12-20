@@ -41,6 +41,30 @@
   #scene-start { background: radial-gradient(ellipse at 50% 120%, #1d2a52 0%, #0f1630 55%, #090d1f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
   #scene-start h1 { font-size: 30px; letter-spacing: .25em; font-weight: 600; }
 
+  /* ===== 動物（animals.webp：5匹 × 正面・左向き・右向き・後ろ） ===== */
+  .chara { --s: .5; --c: 0; --r: 0;
+    width: calc(126px * var(--s)); height: calc(157px * var(--s));
+    background: url(animals.webp) no-repeat; image-rendering: pixelated;
+    background-size: calc(504px * var(--s)) calc(785px * var(--s));
+    background-position: calc(-126px * var(--s) * var(--c)) calc(-157px * var(--s) * var(--r)); }
+  .roomSpot { position: absolute; transition-property: left, top; transition-timing-function: linear; cursor: pointer; }
+  .roomSpot .chara { --s: calc(var(--stage, 1) * .6); margin: calc(-157px * var(--s)) 0 0 calc(-63px * var(--s)); transform-origin: 50% 100%;
+    animation: idle 2.6s ease-in-out infinite; }
+  .roomSpot.walking .chara { animation: walk .36s ease-in-out infinite alternate; }
+  @keyframes walk { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-5%) rotate(2deg); } }
+  .roomSpot .chara.chirp { animation: chirp .5s ease-out; }
+  .shadow { position: absolute; left: 50%; top: 0; width: calc(70px * var(--stage, 1)); height: calc(12px * var(--stage, 1)); margin: calc(-6px * var(--stage, 1)) 0 0 calc(-35px * var(--stage, 1));
+    border-radius: 50%; background: rgba(0,0,0,.3); }
+
+  /* 動物をえらぶ */
+  #scene-select { background: radial-gradient(ellipse at 50% 120%, #1d2a52 0%, #0f1630 55%, #090d1f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; }
+  #animalGrid { display: grid; grid-template-columns: repeat(3, 96px); gap: 14px; justify-content: center; }
+  #animalGrid button { width: 96px; height: 112px; padding: 0; border-radius: 18px; background: rgba(243,230,207,.06); border: 1px solid rgba(243,230,207,.15); box-shadow: none;
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+  #animalGrid button.on { background: rgba(242,183,101,.22); border-color: #f2b765; }
+  #animalGrid .chara { --s: .6; }
+  #animalGrid button:active .chara, #animalGrid button.on .chara { animation: chirp .5s ease-out; }
+
   /* 自分（仮：あとで動物に置き換える） */
   .me-chara { width: 34px; height: 34px; margin: -34px 0 0 -17px; border-radius: 50%;
     background: radial-gradient(circle at 40% 40%, #fff6df 0%, #f2b765 55%, rgba(242,183,101,0) 72%);
@@ -146,9 +170,7 @@
   #sim { width: 70vw; max-width: 300px; }
 
   /* ===== ハグ（仮：あとで動物に置き換える） ===== */
-  .hugOrb { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; opacity: 0; }
-  .hugOrb.me  { background: radial-gradient(circle at 40% 40%, #fff6df 0%, #f2b765 55%, rgba(242,183,101,0) 72%); }
-  .hugOrb.you { background: radial-gradient(circle at 60% 40%, #f4f7ff 0%, #a9c1f2 55%, rgba(169,193,242,0) 72%); }
+  .hugOrb { position: absolute; --s: calc(var(--stage, 1) * .85); margin: calc(-157px * var(--s)) 0 0 calc(-63px * var(--s)); opacity: 0; transform-origin: 50% 100%; }
   #scene-hug.play .hugOrb.me  { animation: hugL 3.4s ease-in-out forwards; }
   #scene-hug.play .hugOrb.you { animation: hugR 3.4s ease-in-out forwards; }
   @keyframes hugL { 0% { transform: translateX(-160px); opacity: 0; } 22% { transform: translateX(-34px); opacity: 1; } 32% { transform: translateX(-26px) scale(1.14,.86); } 40% { transform: translateX(-30px) scale(1); } 55% { transform: translateX(-30px) rotate(-6deg); } 70% { transform: translateX(-30px) rotate(6deg); } 82% { transform: translateX(-30px); opacity: 1; } 100% { transform: translateX(-160px); opacity: 0; } }
@@ -207,15 +229,29 @@
   <p class="sub" id="startNote"></p>
 </section>
 
+<!-- ===== 動物をえらぶ ===== -->
+<section id="scene-select" class="scene">
+  <p class="sub" style="font-size:15px; opacity:.9">いっしょに過ごす動物をえらんでね</p>
+  <div id="animalGrid">
+    <button data-a="tanuki"><div class="chara" style="--r:0"></div></button>
+    <button data-a="bird"><div class="chara" style="--r:1"></div></button>
+    <button data-a="hamster"><div class="chara" style="--r:2"></div></button>
+    <button data-a="squirrel"><div class="chara" style="--r:3"></div></button>
+    <button data-a="rabbit"><div class="chara" style="--r:4"></div></button>
+  </div>
+  <button id="selectDone" disabled style="opacity:.4">これにする</button>
+</section>
+
 <!-- ===== 自分の部屋 ===== -->
 <section id="scene-room" class="scene" data-anchor="1">
   <div class="stage">
     <img class="bg" src="room.gif" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
     <div id="roomDoor" class="spot door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="lockMark">🔒</span></div>
-    <div class="spot" style="left:50%; top:80%;"><div class="me-chara" id="roomMe"></div></div>
+    <div class="roomSpot" id="roomSpot" style="left:50%; top:84%;"><div class="shadow"></div><div class="chara" id="roomMe"></div></div>
   </div>
   <button class="icon corner tr" id="inviteBtn" title="招待">✉</button>
+  <button class="icon" id="animalBtn" title="動物をえらぶ" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <div id="counter" class="corner tl" title="今日のきろく">
     <div><span class="ci">✦</span><b id="cFaced">0</b><span class="cl">人と向き合えた</span></div>
     <div><span class="ci">↻</span><b id="cTimes">0</b><span class="cl">回向き合えた</span></div>
@@ -253,7 +289,7 @@
 <section id="scene-hug" class="scene" data-anchor="0.5">
   <div class="stage">
     <img class="bg" src="hug.gif" alt=""><canvas class="bg" data-gif="hug" width="540" height="960"></canvas>
-    <div class="spot" style="left:50%; top:79%;"><div class="hugOrb me"></div><div class="hugOrb you"></div></div>
+    <div class="spot" style="left:50%; top:84%;"><div class="hugOrb chara me" id="hugMe"></div><div class="hugOrb chara you" id="hugYou"></div></div>
   </div>
 </section>
 
@@ -376,6 +412,16 @@
 
   // 一人ひとりの声の高さ（ドレミソラから、端末ごとに自動で決まる）
   const VOICES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  // 動物（えらんだものを、このスマホに覚えておく）
+  const ANIMALS = ['tanuki', 'bird', 'hamster', 'squirrel', 'rabbit'];
+  const DIRS = { front: 0, left: 1, right: 2, back: 3 };
+  let myAnimal = null;
+  try { myAnimal = localStorage.getItem('antipode-animal'); } catch (_) {}
+  if (!ANIMALS.includes(myAnimal)) myAnimal = null;
+  function setSprite(el, animal, dir) {
+    el.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(animal)));
+    el.style.setProperty('--c', DIRS[dir] || 0);
+  }
   const MY_PITCH = VOICES[[...myId].reduce((a, c) => a + c.charCodeAt(0), 0) % VOICES.length];
 
   // ===== 地球の上での方角と距離 =====
@@ -397,6 +443,7 @@
     const vw = innerWidth, vh = innerHeight;
     const s = Math.max(vw / IMG_W, vh / IMG_H);
     const w = IMG_W * s, h = IMG_H * s;
+    document.documentElement.style.setProperty('--stage', s.toFixed(4));
     document.querySelectorAll('.scene[data-anchor]').forEach(sc => {
       const a = Number(sc.dataset.anchor);
       const st = sc.querySelector('.stage');
@@ -471,7 +518,7 @@
     if (name !== 'find') $('partnerLight').classList.remove('leaving');
     setWorldState();
     renderRoom();
-    if (name === 'room') renderCounter(false);
+    if (name === 'room') { renderCounter(false); setSprite($('roomMe'), myAnimal, 'front'); wander(); }
   }
 
   // ===== 音 =====
@@ -672,6 +719,8 @@
     addStat('hug');
     if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myId } });
     const sc = $('scene-hug');
+    setSprite($('hugMe'), myAnimal, 'right');                                   // 自分は左から右向きで
+    setSprite($('hugYou'), (partner && partner.animal) || 'hamster', 'left');   // 相手は右から左向きで
     sc.classList.remove('play'); void sc.offsetWidth;
     go('hug'); sc.classList.add('play');
     hugSound();
@@ -814,20 +863,28 @@
   let world = null, worldJoined = false, worldState = null, knownStars = new Set(), firstStars = true;
   function joinWorld() {
     world = sb.channel('world', { config: { presence: { key: myId } } });
-    world.on('presence', { event: 'sync' }, renderRoom);
+    world.on('presence', { event: 'sync' }, () => { renderRoom(); scheduleMatch(); });
     world.subscribe(async st => { if (st === 'SUBSCRIBED') { worldJoined = true; worldState = null; setWorldState(); } });
   }
+  // waiting：知らない人と会うために外で待っている（マッチングの対象）
+  // inviting：招待した相手を待っている（マッチングの対象外）
+  // matched / facing：誰かと会っている
   function currentWorldState() {
-    if (scene === 'outside') return 'waiting';
-    if (scene === 'find' || scene === 'hug') return connected || scene === 'hug' ? 'facing' : 'waiting';
+    if (scene === 'outside') return (isHost || invitedRoom) ? 'inviting' : channel ? 'matched' : 'waiting';
+    if (scene === 'find' || scene === 'hug') return connected || scene === 'hug' ? 'facing' : 'matched';
     return 'room';
   }
+  let myStateAt = Date.now();
   function setWorldState() {
     if (!worldJoined) return;
     const st = currentWorldState();
     if (st === worldState) return;
-    worldState = st;
-    world.track({ state: st, at: Date.now() });
+    worldState = st; myStateAt = Date.now();
+    world.track({ state: st, at: myStateAt });
+  }
+  function worldPeople() {
+    if (!world) return [];
+    return Object.entries(world.presenceState()).map(([key, arr]) => ({ id: key, ...arr[arr.length - 1] }));
   }
 
   // 部屋の窓：外で待っている人は明るい星、向き合っている二人は並んだ暗い星
@@ -835,11 +892,9 @@
   function renderRoom() {
     if (!world) return;
     const sky = $('windowSky');
-    const people = Object.entries(world.presenceState())
-      .map(([key, arr]) => ({ id: key, ...arr[arr.length - 1] }))
-      .filter(x => x.id !== myId);
+    const people = worldPeople().filter(x => x.id !== myId);
     const waiting = people.filter(x => x.state === 'waiting').slice(0, MAX_STARS);
-    const facing = people.filter(x => x.state === 'facing').sort((a, b) => a.id < b.id ? -1 : 1).slice(0, MAX_STARS);
+    const facing = people.filter(x => x.state === 'facing' || x.state === 'matched').sort((a, b) => a.id < b.id ? -1 : 1).slice(0, MAX_STARS);
     const html = [];
     const seen = new Set();
     let born = false;
@@ -886,14 +941,14 @@
         id: other.id,
         lat: prev && prev.lat != null ? prev.lat : other.lat,
         lon: prev && prev.lon != null ? prev.lon : other.lon,
-        place: prev ? prev.place : null, country: prev ? prev.country : null, facing: prev ? prev.facing : false,
+        place: prev ? prev.place : null, country: prev ? prev.country : null, animal: prev ? prev.animal : null, facing: prev ? prev.facing : false,
         want: prev ? prev.want : false, seen: prev ? prev.seen : Date.now(),
       };
       if (!prev && scene === 'outside') partnerFound();
     });
     channel.on('broadcast', { event: 'pose' }, ({ payload }) => {
       if (!partner || payload.id !== partner.id) return;
-      partner.facing = !!payload.facing; partner.want = !!payload.want; partner.place = payload.place; partner.country = payload.country || partner.country;
+      partner.facing = !!payload.facing; partner.want = !!payload.want; partner.place = payload.place; partner.country = payload.country || partner.country; partner.animal = payload.animal || partner.animal;
       if (payload.lat != null) { partner.lat = payload.lat; partner.lon = payload.lon; }
       partner.seen = Date.now();
     });
@@ -920,8 +975,34 @@
     if (!joined || full || !channel) return;
     const m = me();
     channel.send({ type: 'broadcast', event: 'pose', payload: {
-      id: myId, facing: meFacing, want: myWant, place: placeKey, country: myCountry(), lat: m ? m.lat : null, lon: m ? m.lon : null,
+      id: myId, facing: meFacing, want: myWant, place: placeKey, country: myCountry(), animal: myAnimal, lat: m ? m.lat : null, lon: m ? m.lon : null,
     } });
+  }
+
+  // ===== 知らない人と出会う（ステップ7） =====
+  // 外で待っている人を、待ち始めた順に並べて、1番と2番、3番と4番…をペアにする。
+  // 全員が同じ並びを見ているので、話し合わなくても同じ組み合わせになる。
+  let matchTimer = null, matchGiveUp = null;
+  function scheduleMatch() {
+    clearTimeout(matchTimer);
+    matchTimer = setTimeout(tryMatch, 1200);   // 人の出入りが落ち着くのを少し待つ
+  }
+  function tryMatch() {
+    if (scene !== 'outside' || isHost || invitedRoom || channel || worldState !== 'waiting') return;
+    const people = worldPeople().filter(x => x.state === 'waiting');
+    if (!people.some(x => x.id === myId)) people.push({ id: myId, state: 'waiting', at: myStateAt });
+    people.sort((a, b) => (a.at - b.at) || (a.id < b.id ? -1 : 1));
+    const i = people.findIndex(x => x.id === myId);
+    const other = people[i % 2 === 0 ? i + 1 : i - 1];
+    if (!other) return;   // まだ相手がいない
+    const roomName = 'm-' + [myId, other.id].sort().join('-') + '-' + Math.min(myStateAt, Number(other.at) || myStateAt);
+    joinRoom(roomName);
+    setWorldState();
+    // 相手が来なかったら（行き違いなど）、あきらめてまた待つ
+    clearTimeout(matchGiveUp);
+    matchGiveUp = setTimeout(() => {
+      if (scene === 'outside' && channel && !partner) { leaveRoom(false); setWorldState(); scheduleMatch(); }
+    }, 8000);
   }
 
   // 相手が見つかった：流れ星が流れてきて、方角を探す画面へ
@@ -979,9 +1060,58 @@
   // ===== 自分の部屋 =====
   function tapChara(el) {
     el.classList.remove('chirp'); void el.offsetWidth; el.classList.add('chirp');
+    setTimeout(() => el.classList.remove('chirp'), 520);
     myVoice();
   }
-  $('roomMe').parentElement.addEventListener('click', () => tapChara($('roomMe')));
+  $('roomSpot').addEventListener('click', () => tapChara($('roomMe')));
+
+  // ===== 部屋の中を、のんびり歩き回る =====
+  let wanderTimer = null;
+  function wander() {
+    clearTimeout(wanderTimer);
+    if (scene !== 'room') return;
+    const spot = $('roomSpot'), me = $('roomMe');
+    const x = parseFloat(spot.style.left), y = parseFloat(spot.style.top);
+    const r = Math.random();
+    if (r < 0.45) {
+      // 歩く（床の上のどこかへ）
+      const nx = 22 + Math.random() * 56, ny = 80 + Math.random() * 10;
+      const dist = Math.hypot(nx - x, (ny - y) * 1.8), dur = Math.max(1.2, dist / 7);
+      setSprite(me, myAnimal, nx < x ? 'left' : 'right');
+      spot.classList.add('walking');
+      spot.style.transitionDuration = dur + 's';
+      spot.style.left = nx + '%'; spot.style.top = ny + '%';
+      wanderTimer = setTimeout(() => { spot.classList.remove('walking'); setSprite(me, myAnimal, 'front'); wanderTimer = setTimeout(wander, 1500 + Math.random() * 2500); }, dur * 1000);
+    } else if (r < 0.62) {
+      // 窓の外を見る（後ろ向き）
+      setSprite(me, myAnimal, 'back');
+      wanderTimer = setTimeout(() => { setSprite(me, myAnimal, 'front'); wander(); }, 2500 + Math.random() * 2500);
+    } else {
+      // ぼんやり（正面）
+      setSprite(me, myAnimal, 'front');
+      wanderTimer = setTimeout(wander, 2000 + Math.random() * 3000);
+    }
+  }
+
+  // ===== 動物をえらぶ =====
+  let picked = myAnimal;
+  document.querySelectorAll('#animalGrid button').forEach(b => {
+    b.classList.toggle('on', b.dataset.a === picked);
+    b.addEventListener('click', () => {
+      picked = b.dataset.a;
+      document.querySelectorAll('#animalGrid button').forEach(x => x.classList.toggle('on', x === b));
+      $('selectDone').disabled = false; $('selectDone').style.opacity = 1;
+      myVoice();
+    });
+  });
+  $('selectDone').addEventListener('click', () => {
+    if (!picked) return;
+    myAnimal = picked;
+    try { localStorage.setItem('antipode-animal', myAnimal); } catch (_) {}
+    setSprite($('roomMe'), myAnimal, 'front');
+    go('room');
+  });
+  $('animalBtn').addEventListener('click', () => go('select'));
 
   function goOutside() {
     if (compassDenied) {
@@ -992,7 +1122,7 @@
     note('roomNote', '');
     go('outside');
     if (invitedRoom) { joinRoom(invitedRoom); note('outsideNote', ''); }
-    else if (!channel) note('outsideNote', '知らない人との出会いは、ステップ7で作ります。今は ✉ から招待してね');
+    else { note('outsideNote', ''); scheduleMatch(); }
   }
   $('roomDoor').addEventListener('click', goOutside);
   $('findBack').addEventListener('click', backToRoom);
@@ -1068,7 +1198,7 @@
     loadGifs();
     $('testToggle').classList.remove('hidden');
     if (invitedRoom) $('roomDoor').classList.add('letter');
-    go('room');
+    go(myAnimal ? 'room' : 'select');
 
     // コンパスがない（パソコンなど）ときは、方角を探す画面でスライダーを使えるようにする
     setTimeout(() => {
