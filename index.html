@@ -310,8 +310,12 @@
   #acctWords.masked span { color: transparent; text-shadow: 0 0 8px rgba(255,241,214,.8); }
   .tiny { font-size: 11px; padding: 4px 12px; }
   .aWarn { font-size: 12px; line-height: 1.6; background: rgba(242,183,101,.12); border: 1px solid rgba(242,183,101,.35); border-radius: 10px; padding: 8px; }
-  #pwForm { display: flex; flex-direction: column; }
-  #pwForm input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  #pwForm { display: flex; flex-direction: column; gap: 6px; }
+  #pwForm input { font: inherit; font-size: 13px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(243,230,207,.15); background: rgba(0,0,0,.25); color: #f3e6cf; text-align: center; }
+  #pwHelp { text-align: left; font-size: 12px; line-height: 1.7; }
+  #pwHelp summary { cursor: pointer; opacity: .8; text-align: center; }
+  #pwHelp ol { margin: 8px 0 4px 1.2em; padding: 0; }
+  #pwHelp .mono { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; -webkit-user-select: all; user-select: all; }
   #pwSink { display: none; }
   #acctQrImg { background: #fff; border-radius: 10px; padding: 10px; width: 220px; margin: 0 auto; }
   #acctQrImg img, #acctQrImg svg { display: block; width: 100%; height: auto; }
@@ -525,12 +529,21 @@
         <button class="quiet" id="acctCopy">コピー</button>
         <button class="quiet" id="acctQrBtn">QRコード</button>
       </div>
-      <form id="pwForm" autocomplete="on" action="about:blank" method="post" target="pwSink">
-        <input type="text" name="username" id="pwUser" autocomplete="username" readonly>
-        <input type="password" name="password" id="pwPass" autocomplete="new-password" readonly>
-        <button type="submit" id="pwSave">🔐 パスワードとして保存</button>
-      </form>
+      <div id="pwWrap"></div>
       <iframe name="pwSink" id="pwSink" title="" tabindex="-1" aria-hidden="true"></iframe>
+      <details id="pwHelp" class="hidden">
+        <summary>保存の確認が出ないとき（iPhone）</summary>
+        <ol>
+          <li>上の「コピー」を押す</li>
+          <li>iPhoneの<b>「パスワード」アプリ</b>を開く（iOS 17以前は 設定 →「パスワード」）</li>
+          <li>「＋」を押して、こう入れる<br>
+            ・Webサイト：<span class="mono" id="pwHelpSite"></span><br>
+            ・ユーザ名：<span class="mono" id="pwHelpId"></span><br>
+            ・パスワード：あいことば（6つのことば）</li>
+          <li>「保存」を押す</li>
+        </ol>
+        <p class="sub">次からは、ほかの端末でログインするときに自動で入力されます。</p>
+      </details>
       <div id="acctQr" class="hidden">
         <div id="acctQrImg"></div>
         <p class="sub">新しい端末のカメラで読みとると、このアカウントに入れます。<br>人に見せないでね。</p>
@@ -2315,12 +2328,14 @@
     $('recWhere').textContent = acctReady ? `記録はユーザーID ${c ? c.userId : ''} に保存されています` : '記録はこのスマホの中にだけ残ります';
     if (!acctReady || !c) return;
     $('acctId').textContent = c.userId;
-    $('pwUser').value = c.userId; $('pwPass').value = c.pass || '';
+    buildPwForm(c);
+    $('pwHelpSite').textContent = location.host; $('pwHelpId').textContent = c.userId;
+    $('pwHelp').classList.toggle('hidden', !(IS_IOS && c.pass));
     const w = $('acctWords');
     if (c.pass) w.innerHTML = c.pass.split('・').map(x => `<span>${x}</span>`).join('');
     else w.innerHTML = '<span style="color:#f3e6cf;text-shadow:none">この端末では表示できません</span>';
     $('acctReveal').classList.toggle('hidden', !c.pass);
-    $('acctCopy').disabled = $('acctQrBtn').disabled = $('pwSave').disabled = !c.pass;
+    $('acctCopy').disabled = $('acctQrBtn').disabled = !c.pass;
   }
   function openAcct(welcome) {
     renderAcct();
@@ -2344,17 +2359,30 @@
     catch (_) { toast('コピーできませんでした。スクショで残してね'); }
   });
   // パスワード管理（iPhoneの「パスワード」やGoogleパスワードマネージャー）に保存してもらう
-  $('pwForm').addEventListener('submit', async e => {
-    const c = loadCred(); if (!c || !c.pass) { e.preventDefault(); return; }
-    if (window.PasswordCredential && navigator.credentials) {
-      e.preventDefault();
-      try { await navigator.credentials.store(new PasswordCredential({ id: c.userId, password: c.pass, name: 'Antipode' })); toast('保存の確認が出たら「保存」を押してね'); return; }
-      catch (_) {}
-      $('pwForm').submit();
-    } else {
-      toast('保存の確認が出たら「保存」を押してね', 3500);   // Safari：送信のあと、保存するか聞いてくる
-    }
-  });
+  const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function buildPwForm(c) {
+    // Safariは「見えている入力欄を送って、そのフォームが消えた」ときに、保存するか聞いてくる。なので毎回作り直す
+    $('pwWrap').innerHTML = c.pass ? `<form id="pwForm" autocomplete="on" action="about:blank" method="post" target="pwSink">
+        <input type="text" name="username" id="pwUser" autocomplete="username" aria-label="ユーザーID">
+        <input type="password" name="password" id="pwPass" autocomplete="new-password" aria-label="あいことば">
+        <button type="submit" id="pwSave">🔐 パスワードとして保存</button></form>` : '';
+    if (!c.pass) return;
+    $('pwUser').value = c.userId; $('pwPass').value = c.pass;
+    $('pwForm').addEventListener('submit', async e => {
+      if (window.PasswordCredential && navigator.credentials) {   // Android（Chrome）など
+        e.preventDefault();
+        try { await navigator.credentials.store(new PasswordCredential({ id: c.userId, password: c.pass, name: 'Antipode' })); toast('保存の確認が出たら「保存」を押してね'); return; }
+        catch (_) {}
+      }
+      // Safari：送ったあとフォームを消すと、保存するか聞いてくる
+      setTimeout(() => {
+        $('pwWrap').innerHTML = '';
+        toast('保存の確認が出たら「保存」を押してね。出ないときは下の手順で', 4000);
+        if (IS_IOS) $('pwHelp').open = true;
+        setTimeout(() => buildPwForm(loadCred() || c), 1500);
+      }, 300);
+    });
+  }
   // QRコード（ライブラリは使うときだけ読み込む）
   let qrLib = null;
   function loadQrLib() {
