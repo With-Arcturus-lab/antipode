@@ -142,6 +142,10 @@
   /* 画面の上に浮かぶボタン */
   .corner { position: fixed; z-index: 5; }
   .tl { top: max(16px, env(safe-area-inset-top)); left: 16px; }
+  .tl2 { top: calc(max(16px, env(safe-area-inset-top)) + 58px); left: 16px; }
+  #bgmBtn.off { opacity: .45; }
+  #bgmBtn.off::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: #f3e6cf; transform: rotate(-35deg); border-radius: 2px; }
+  body[data-hall="family"] #bgmBtn { display: none; }
   .tr { top: max(16px, env(safe-area-inset-top)); right: 16px; }
   .note { position: fixed; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); text-align: center; z-index: 4; padding: 0 20px; pointer-events: none;
     font-size: 13px; opacity: .85; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
@@ -429,6 +433,8 @@
   #nickAskInput, #acctNick { font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(243,230,207,.25); background: rgba(0,0,0,.25); color: #f3e6cf; text-align: center; width: 100%; }
   .nickRow { display: flex; gap: 6px; align-items: center; width: 100%; }
   .nickRow input { flex: 1; min-width: 0; }
+  .credit { font-size: 10px; line-height: 1.6; opacity: .55; text-align: center; margin-top: 4px; }
+  .credit a { color: inherit; }
   .nickNote { font-size: 11px; line-height: 1.5; opacity: .8; text-align: center; }
 
   /* ===== はじめて開いた端末 ===== */
@@ -632,6 +638,7 @@
     <div id="coffeeFloor"></div>
   </div>
   <button class="icon corner tl" id="coffeeBack" title="部屋に戻る">⌂</button>
+  <button class="icon corner tl2" id="bgmBtn" title="音楽">🎵</button>
   <div id="coffeeChip" class="corner tr"><span id="coffeeHallIcon">🐾</span><b id="coffeeCount">1</b><span id="coffeeTimeBox">☕ <b id="coffeeTime">0:00</b></span></div>
   <div class="note" id="coffeeNote"></div>
   <div id="modeBar"></div>
@@ -723,6 +730,7 @@
     </details>
     <button class="quiet" id="acctClose">閉じる</button>
     <button class="quiet" id="storyAgain">📖 はじまりの絵本をもう一度見る</button>
+    <p class="credit">談話室の音楽：「あたたかな灯火の傍で」蒲鉾さちこ（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
     <details id="acctDanger">
       <summary>アカウントを消したいとき</summary>
       <p class="sub">ユーザーIDと記録を、すべて消します。元には戻せません。</p>
@@ -1163,6 +1171,7 @@
 
   // ===== 場面の切り替え =====
   function go(name) {
+    if (name !== 'coffee' && typeof bgmStop === 'function') bgmStop();
     scene = name;
     document.body.dataset.scene = name;
     const view = (name === 'outside' || name === 'travel') ? 'find' : name;   // 外で待つ・相手を探す・世界を向く、は同じ360度の丘
@@ -1187,6 +1196,53 @@
   function unlockAudio() { const b = audio.createBuffer(1, 1, 22050), src = audio.createBufferSource(); src.buffer = b; src.connect(audio.destination); src.start(0); }
   ['touchend', 'click'].forEach(ev => document.addEventListener(ev, wakeAudio, { passive: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
+
+  // ===== 談話室のBGM =====
+  // 曲：「あたたかな灯火の傍で」蒲鉾さちこ（OpenTracks）。小さめの音で、ループ
+  // 音源は取り出しにくいように、変換した形（lounge.bin）で置いて、ここで元に戻して使う
+  const BGM_VOL = 0.16;
+  let bgmEl = null, bgmGain = null, bgmLoading = null, bgmWant = false;
+  let bgmOn = (() => { try { return localStorage.getItem('antipode-bgm') !== 'off'; } catch (_) { return true; } })();
+  function bgmLoad() {
+    if (bgmLoading) return bgmLoading;
+    bgmLoading = fetch('lounge.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(buf => {
+      const d = new Uint8Array(buf), key = new TextEncoder().encode('antipode-lounge-');
+      for (let i = 0; i < d.length; i++) d[i] ^= key[i % key.length] ^ ((i * 7) & 0xFF);
+      const el = new Audio(URL.createObjectURL(new Blob([d], { type: 'audio/mpeg' })));
+      el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
+      // iPhoneは音量をプログラムで変えられないので、Web Audioを通して小さくする
+      const src = audio.createMediaElementSource(el);
+      bgmGain = audio.createGain(); bgmGain.gain.value = 0;
+      src.connect(bgmGain).connect(audio.destination);
+      bgmEl = el;
+    }).catch(() => { bgmLoading = null; });
+    return bgmLoading;
+  }
+  function bgmFade(to, sec) {
+    if (!bgmGain) return;
+    const g = bgmGain.gain, t = audio.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec);
+  }
+  async function bgmStart() {
+    bgmWant = true;
+    if (!bgmOn || !audio || hall === 'family') return;
+    wakeAudio();
+    await bgmLoad();
+    if (!bgmEl || !bgmWant || scene !== 'coffee' || document.hidden) return;
+    try { await bgmEl.play(); } catch (_) { return; }
+    bgmFade(BGM_VOL, 2.5);   // ふわっと入る
+  }
+  function bgmStop() {
+    bgmWant = false;
+    if (!bgmEl || bgmEl.paused) return;
+    bgmFade(0, 0.8);
+    setTimeout(() => { if (!bgmWant && bgmEl) bgmEl.pause(); }, 850);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!bgmEl) return;
+    if (document.hidden) bgmEl.pause();
+    else if (bgmWant && bgmOn && scene === 'coffee') bgmStart();
+  });
   function tone(freqs, gap, peak, len) {
     if (!audio) return; wakeAudio();
     const now = audio.currentTime;
@@ -2256,12 +2312,21 @@
     if (scene === 'coffee' && hall !== 'family') { const a = actors.get(myId); if (a) setActorName(a, myNick); coffeeTrack(); }
     const inp = $('acctNick'); if (inp && document.activeElement !== inp) inp.value = myNick;
   }
+  $('bgmBtn').addEventListener('click', () => {
+    bgmOn = !bgmOn;
+    try { localStorage.setItem('antipode-bgm', bgmOn ? 'on' : 'off'); } catch (_) {}
+    $('bgmBtn').classList.toggle('off', !bgmOn);
+    if (bgmOn) bgmStart(); else { bgmStop(); bgmWant = false; }
+    toast(bgmOn ? '音楽：「あたたかな灯火の傍で」蒲鉾さちこ（OpenTracks）' : '音楽を止めました');
+  });
   function coffeeTrack() { if (coffeeCh && coffeeCh.joined) coffeeCh.track(coffeePayload()).catch(() => {}); }
 
   function enterCoffee(kind, room) {
     hall = kind === 'family' ? 'family' : 'coffee'; famRoom = room || null;
     document.body.dataset.hall = hall;
     $('coffeeHallIcon').textContent = hall === 'family' ? '🏡' : '🐾';
+    $('bgmBtn').classList.toggle('off', !bgmOn);
+    if (hall === 'coffee') setTimeout(bgmStart, 0); else bgmStop();
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
     makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
