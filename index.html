@@ -41,20 +41,31 @@
   #scene-start { background: radial-gradient(ellipse at 50% 120%, #1d2a52 0%, #0f1630 55%, #090d1f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
   #scene-start h1 { font-size: 30px; letter-spacing: .25em; font-weight: 600; }
 
-  /* ===== 動物（animals.webp：5匹 × 正面・左向き・右向き・後ろ） ===== */
-  .chara { --s: .5; --c: 0; --r: 0;
-    width: calc(126px * var(--s)); height: calc(157px * var(--s));
+  /* ===== 動物 =====
+     animals.webp：5匹 × 正面・左向き・右向き・後ろ
+     moves.webp  ：5匹 × 歩き・眠り・表情・ぼんやり・まばたき（どちらも1行に1匹） */
+  .chara { --s: .5; --c: 0; --r: 0; --cw: 126px; --ch: 157px; --sw: 504px; --sh: 785px;
+    width: calc(var(--cw) * var(--s)); height: calc(var(--ch) * var(--s));
     background: url(animals.webp) no-repeat; image-rendering: pixelated;
-    background-size: calc(504px * var(--s)) calc(785px * var(--s));
-    background-position: calc(-126px * var(--s) * var(--c)) calc(-157px * var(--s) * var(--r)); }
+    background-size: calc(var(--sw) * var(--s)) calc(var(--sh) * var(--s));
+    background-position: calc(var(--cw) * -1 * var(--s) * var(--c)) calc(var(--ch) * -1 * var(--s) * var(--r)); }
   .roomSpot { position: absolute; transition-property: left, top; transition-timing-function: linear; cursor: pointer; }
-  .roomSpot .chara { --s: calc(var(--stage, 1) * .6); margin: calc(-157px * var(--s)) 0 0 calc(-63px * var(--s)); transform-origin: 50% 100%;
+  .roomSpot .flip { position: absolute; left: 0; top: 0; }
+  .roomSpot .flip.left { transform: scaleX(-1); }
+  .roomSpot .chara { --s: calc(var(--stage, 1) * .6); margin: calc(var(--ch) * -1 * var(--s)) 0 0 calc(var(--cw) * -.5 * var(--s)); transform-origin: 50% 100%;
     animation: idle 2.6s ease-in-out infinite; }
-  .roomSpot.walking .chara { animation: walk .36s ease-in-out infinite alternate; }
-  @keyframes walk { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-5%) rotate(2deg); } }
+  .roomSpot.walking .chara, .roomSpot.still .chara { animation: none; }
   .roomSpot .chara.chirp { animation: chirp .5s ease-out; }
-  .shadow { position: absolute; left: 50%; top: 0; width: calc(70px * var(--stage, 1)); height: calc(12px * var(--stage, 1)); margin: calc(-6px * var(--stage, 1)) 0 0 calc(-35px * var(--stage, 1));
+  .shadow { position: absolute; left: 0; top: 0; width: calc(70px * var(--stage, 1)); height: calc(12px * var(--stage, 1)); margin: calc(-6px * var(--stage, 1)) 0 0 calc(-35px * var(--stage, 1));
     border-radius: 50%; background: rgba(0,0,0,.3); }
+  /* 眠っているときの z */
+  .zzz { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  .zzz.on { opacity: 1; }
+  .zzz span { position: absolute; left: calc(20px * var(--stage, 1)); top: calc(-90px * var(--stage, 1)); font-size: calc(18px * var(--stage, 1)); color: #f3e6cf; font-weight: 600; opacity: 0; }
+  .zzz.on span { animation: zfloat 3s ease-in-out infinite; }
+  .zzz.on span:nth-child(2) { animation-delay: 1s; }
+  .zzz.on span:nth-child(3) { animation-delay: 2s; }
+  @keyframes zfloat { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 30% { opacity: .9; } 100% { transform: translate(calc(26px * var(--stage, 1)), calc(-46px * var(--stage, 1))) scale(1.1); opacity: 0; } }
 
   /* 動物をえらぶ */
   #scene-select { background: radial-gradient(ellipse at 50% 120%, #1d2a52 0%, #0f1630 55%, #090d1f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; }
@@ -243,10 +254,10 @@
   <p class="sub" style="font-size:15px; opacity:.9">いっしょに過ごす動物をえらんでね</p>
   <div id="animalGrid">
     <button data-a="tanuki"><div class="chara" style="--r:0"></div></button>
-    <button data-a="bird"><div class="chara" style="--r:1"></div></button>
-    <button data-a="hamster"><div class="chara" style="--r:2"></div></button>
-    <button data-a="squirrel"><div class="chara" style="--r:3"></div></button>
-    <button data-a="rabbit"><div class="chara" style="--r:4"></div></button>
+    <button data-a="shimaenaga"><div class="chara" style="--r:1"></div></button>
+    <button data-a="momonga"><div class="chara" style="--r:2"></div></button>
+    <button data-a="yamane"><div class="chara" style="--r:3"></div></button>
+    <button data-a="usagi"><div class="chara" style="--r:4"></div></button>
   </div>
   <button id="selectDone" disabled style="opacity:.4">これにする</button>
 </section>
@@ -257,7 +268,11 @@
     <img class="bg" src="room.gif" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
     <div id="roomDoor" class="spot door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="lockMark">🔒</span></div>
-    <div class="roomSpot" id="roomSpot" style="left:50%; top:84%;"><div class="shadow"></div><div class="chara" id="roomMe"></div></div>
+    <div class="roomSpot" id="roomSpot" style="left:50%; top:84%;">
+      <div class="shadow"></div>
+      <div class="flip" id="roomFlip"><div class="chara" id="roomMe"></div></div>
+      <div class="zzz" id="zzz"><span>z</span><span>z</span><span>Z</span></div>
+    </div>
   </div>
   <button class="icon corner tr" id="inviteBtn" title="招待">✉</button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
@@ -435,15 +450,36 @@
   // 一人ひとりの声の高さ（ドレミソラから、端末ごとに自動で決まる）
   const VOICES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
   // 動物（えらんだものを、このスマホに覚えておく）
-  const ANIMALS = ['tanuki', 'bird', 'hamster', 'squirrel', 'rabbit'];
+  // 日本にだけいる5匹：ホンドタヌキ、シマエナガ、ニホンモモンガ、ヤマネ、ニホンノウサギ
+  const ANIMALS = ['tanuki', 'shimaenaga', 'momonga', 'yamane', 'usagi'];
+  const OLD_NAMES = { bird: 'shimaenaga', hamster: 'momonga', squirrel: 'yamane', rabbit: 'usagi' };
   const DIRS = { front: 0, left: 1, right: 2, back: 3 };
   let myAnimal = null;
-  try { myAnimal = localStorage.getItem('antipode-animal'); } catch (_) {}
+  try {
+    myAnimal = localStorage.getItem('antipode-animal');
+    if (OLD_NAMES[myAnimal]) { myAnimal = OLD_NAMES[myAnimal]; localStorage.setItem('antipode-animal', myAnimal); }   // 前の版の呼び名から引っ越し
+  } catch (_) {}
   if (!ANIMALS.includes(myAnimal)) myAnimal = null;
-  function setSprite(el, animal, dir) {
+  const SHEETS = {
+    base: { url: 'animals.webp', cw: 126, ch: 157, sw: 504, sh: 785 },
+    mv:   { url: 'moves.webp',   cw: 134, ch: 160, sw: 2546, sh: 800 },
+  };
+  // moves.webp の列：歩き0-3、眠り4-7、うれしい8、手をふる9、しょんぼり10、むっ11、ぼんやり12-15、まばたき16-18
+  const MV = { walk: [0, 1, 2, 3], sleep: [4, 5, 6, 7], happy: 8, wave: 9, sad: 10, pout: 11, idle: [12, 13, 14, 15], blink: [16, 17, 18] };
+  // ぼんやりしているときの動き（耳がぴくっ、ときどき、ゆっくりまばたき）
+  const IDLE_LOOP = [12, 12, 13, 12, 12, 12, 14, 12, 16, 17, 18, 17, 16, 12, 12, 15];
+  function frame(el, animal, sheet, col) {
+    const S = SHEETS[sheet];
+    if (el.dataset.sheet !== sheet) {
+      el.dataset.sheet = sheet;
+      el.style.backgroundImage = `url(${S.url})`;
+      el.style.setProperty('--cw', S.cw + 'px'); el.style.setProperty('--ch', S.ch + 'px');
+      el.style.setProperty('--sw', S.sw + 'px'); el.style.setProperty('--sh', S.sh + 'px');
+    }
     el.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(animal)));
-    el.style.setProperty('--c', DIRS[dir] || 0);
+    el.style.setProperty('--c', col);
   }
+  function setSprite(el, animal, dir) { frame(el, animal, 'base', DIRS[dir] || 0); }
   const MY_PITCH = VOICES[[...myId].reduce((a, c) => a + c.charCodeAt(0), 0) % VOICES.length];
 
   // ===== 地球の上での方角と距離 =====
@@ -540,7 +576,10 @@
     if (name !== 'find') $('partnerLight').classList.remove('leaving');
     setWorldState();
     renderRoom();
-    if (name === 'room') { renderCounter(false); setSprite($('roomMe'), myAnimal, 'front'); wander(); }
+    if (name === 'room') {
+      renderCounter(false); lastTouch = Date.now(); $('zzz').classList.remove('on');
+      if (sadOnReturn) { sadOnReturn = false; showFace(MV.sad, 3000); } else { idleFront(); wander(); }
+    }
   }
 
   // ===== 音 =====
@@ -748,7 +787,7 @@
     // 自分は左から、相手は右から（相手の絵は左右反転）
     const hm = $('hugMe'), hy = $('hugYou');
     hm.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(myAnimal)));
-    hy.style.setProperty('--r', Math.max(0, ANIMALS.indexOf((partner && partner.animal) || 'hamster')));
+    hy.style.setProperty('--r', Math.max(0, ANIMALS.indexOf((partner && partner.animal) || 'momonga')));
     // コマ送り：近づく → 手を伸ばす → ぎゅっ（目を^^に）とふわっを交互 → 手を伸ばしたまま離れる
     const t0 = performance.now();
     clearInterval(hugFrameTimer);
@@ -1072,9 +1111,11 @@
   }
 
   // 相手がいなくなった：相手の光が空に昇って消え、自分も部屋に戻る
+  let sadOnReturn = false;
   function partnerLeft() {
     if (leaving) return;
     leaving = true;
+    sadOnReturn = true;   // 部屋に戻ったら、少しだけしょんぼり
     leaveRoom(false);
     if (scene === 'find' || scene === 'hug') {
       if (scene === 'hug') go('find');
@@ -1104,35 +1145,110 @@
     setTimeout(() => el.classList.remove('chirp'), 520);
     myVoice();
   }
-  $('roomSpot').addEventListener('click', () => tapChara($('roomMe')));
-
-  // ===== 部屋の中を、のんびり歩き回る =====
-  let wanderTimer = null;
+  // ===== 部屋の中で過ごす（歩く・ぼんやり・窓を見る・眠る・鳴く） =====
+  const SLEEP_AFTER = 25000;   // さわらずにこの時間たつと、眠くなる
+  let wanderTimer = null, frameTimer = null, roomMode = 'idle', lastTouch = Date.now();
+  const roomEls = () => ({ spot: $('roomSpot'), flip: $('roomFlip'), me: $('roomMe'), zzz: $('zzz') });
+  function stopFrames() { clearInterval(frameTimer); frameTimer = null; }
+  function playFrames(cols, ms, loop, done) {
+    stopFrames();
+    let i = 0; const { me } = roomEls();
+    frame(me, myAnimal, 'mv', cols[0]);
+    frameTimer = setInterval(() => {
+      i++;
+      if (i >= cols.length) { if (!loop) { stopFrames(); if (done) done(); return; } i = 0; }
+      frame(me, myAnimal, 'mv', cols[i]);
+    }, ms);
+  }
+  function standStill() {   // 歩いている途中なら、その場で止まる
+    const { spot } = roomEls(), st = spot.parentElement.getBoundingClientRect(), r = spot.getBoundingClientRect();
+    spot.style.transitionDuration = '0s';
+    spot.style.left = ((r.left - st.left) / st.width * 100) + '%';
+    spot.style.top = ((r.top - st.top) / st.height * 100) + '%';
+    spot.classList.remove('walking');
+  }
+  function idleFront() {
+    const { spot, flip } = roomEls();
+    roomMode = 'idle';
+    spot.classList.remove('walking', 'still'); flip.classList.remove('left');
+    playFrames(IDLE_LOOP, 300, true);
+  }
+  // ひとつの表情を、しばらく見せる
+  function showFace(col, ms, then) {
+    const { spot, flip, me } = roomEls();
+    clearTimeout(wanderTimer); stopFrames();
+    roomMode = 'face'; flip.classList.remove('left'); spot.classList.add('still');
+    frame(me, myAnimal, 'mv', col);
+    wanderTimer = setTimeout(() => { spot.classList.remove('still'); idleFront(); if (then) then(); else wanderTimer = setTimeout(wander, 1200); }, ms);
+  }
   function wander() {
     clearTimeout(wanderTimer);
-    if (scene !== 'room') return;
-    const spot = $('roomSpot'), me = $('roomMe');
+    if (scene !== 'room' || ['sleeping', 'falling', 'singing', 'face'].includes(roomMode)) return;
+    if (Date.now() - lastTouch > SLEEP_AFTER) { fallAsleep(); return; }
+    const { spot, flip, me } = roomEls();
     const x = parseFloat(spot.style.left), y = parseFloat(spot.style.top);
     const r = Math.random();
     if (r < 0.45) {
-      // 歩く（床の上のどこかへ）
+      // 歩く：とことこ4コマ。左へ行くときは絵を反転
       const nx = 22 + Math.random() * 56, ny = 80 + Math.random() * 10;
       const dist = Math.hypot(nx - x, (ny - y) * 1.8), dur = Math.max(1.2, dist / 7);
-      setSprite(me, myAnimal, nx < x ? 'left' : 'right');
+      roomMode = 'walk';
+      flip.classList.toggle('left', nx < x);
       spot.classList.add('walking');
+      playFrames(MV.walk, 150, true);
       spot.style.transitionDuration = dur + 's';
       spot.style.left = nx + '%'; spot.style.top = ny + '%';
-      wanderTimer = setTimeout(() => { spot.classList.remove('walking'); setSprite(me, myAnimal, 'front'); wanderTimer = setTimeout(wander, 1500 + Math.random() * 2500); }, dur * 1000);
+      wanderTimer = setTimeout(() => { idleFront(); wanderTimer = setTimeout(wander, 1500 + Math.random() * 2500); }, dur * 1000);
     } else if (r < 0.62) {
-      // 窓の外を見る（後ろ向き）
-      setSprite(me, myAnimal, 'back');
-      wanderTimer = setTimeout(() => { setSprite(me, myAnimal, 'front'); wander(); }, 2500 + Math.random() * 2500);
+      roomMode = 'back'; stopFrames(); flip.classList.remove('left');
+      setSprite(me, myAnimal, 'back');   // 窓の外を見る
+      wanderTimer = setTimeout(() => { idleFront(); wander(); }, 2500 + Math.random() * 2500);
     } else {
-      // ぼんやり（正面）
-      setSprite(me, myAnimal, 'front');
+      idleFront();                        // ぼんやり
       wanderTimer = setTimeout(wander, 2000 + Math.random() * 3000);
     }
   }
+  function fallAsleep() {
+    const { spot, flip, zzz } = roomEls();
+    clearTimeout(wanderTimer);
+    roomMode = 'falling'; flip.classList.remove('left'); spot.classList.add('still');
+    const seq = [MV.blink[1], MV.blink[2], MV.sleep[2], MV.sleep[3]]; let i = 0;
+    playFrames([seq[0]], 1000, false);
+    const step = () => {   // うとうと…と、ゆっくり眠りに落ちる
+      i++;
+      if (i < seq.length) { frame(roomEls().me, myAnimal, 'mv', seq[i]); wanderTimer = setTimeout(step, 700 + i * 200); }
+      else { roomMode = 'sleeping'; zzz.classList.add('on'); }
+    };
+    wanderTimer = setTimeout(step, 700);
+  }
+  function wakeThenSing() {
+    const { zzz } = roomEls();
+    clearTimeout(wanderTimer); zzz.classList.remove('on');
+    roomMode = 'singing';
+    playFrames([MV.sleep[2], MV.blink[2], MV.blink[1], MV.idle[0]], 140, false, sing);
+  }
+  function sing() {
+    const { spot, me } = roomEls();
+    clearTimeout(wanderTimer);
+    if (roomMode === 'walk') standStill();
+    roomMode = 'singing'; spot.classList.add('still');
+    myVoice();
+    me.classList.remove('chirp'); void me.offsetWidth; me.classList.add('chirp');
+    // 手をふって → うれしい顔（^ ^）→ もう一度ふって → うれしい顔
+    stopFrames();
+    frame(me, myAnimal, 'mv', MV.wave);
+    setTimeout(() => frame(me, myAnimal, 'mv', MV.happy), 300);
+    setTimeout(() => frame(me, myAnimal, 'mv', MV.wave), 650);
+    setTimeout(() => frame(me, myAnimal, 'mv', MV.happy), 950);
+    setTimeout(() => { me.classList.remove('chirp'); spot.classList.remove('still'); idleFront(); wanderTimer = setTimeout(wander, 1500); }, 1500);
+  }
+  $('roomSpot').addEventListener('click', () => {
+    lastTouch = Date.now();
+    if (roomMode === 'sleeping' || roomMode === 'falling') wakeThenSing();
+    else if (roomMode !== 'singing') sing();
+  });
+  // 部屋のどこかをさわったら、眠るまでの時間をリセット
+  $('scene-room').addEventListener('pointerdown', () => { lastTouch = Date.now(); });
 
   // ===== 動物をえらぶ =====
   let picked = myAnimal;
@@ -1157,6 +1273,7 @@
   function goOutside() {
     if (compassDenied) {
       const d = $('roomDoor'); d.classList.remove('locked'); void d.offsetWidth; d.classList.add('locked');
+      showFace(MV.pout, 1500);   // むっ
       note('roomNote', 'コンパスを使えるようにすると、外に出られます');
       return;
     }
