@@ -253,7 +253,7 @@
 
   .tot .wide { grid-column: span 2; }
 
-  /* ===== コーヒールーム ===== */
+  /* ===== 談話室 ===== */
   #coffeeFloor { position: absolute; inset: 0; }
   .cActor { position: absolute; transition-property: left, top; transition-timing-function: linear; transition-duration: 0s; }
   .cActor .flip { position: absolute; left: 0; top: 0; }
@@ -563,7 +563,7 @@
     <img class="bg" src="room.gif" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
     <div id="globe" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below">世界を向く</span></div>
-    <div id="roomMug" class="spot tap" data-hint="coffee" title="コーヒールーム" style="left:49%; top:56.5%; width:7.5%; height:4.6%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign">コーヒールーム</span></div>
+    <div id="roomMug" class="spot tap" data-hint="coffee" title="談話室" style="left:49%; top:56.5%; width:7.5%; height:4.6%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign">談話室</span></div>
     <div id="roomDoor" class="spot door tap" data-hint="door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="lockMark">🔒</span><span class="sign main toLeft">ドアの外で
 だれかと向き合える</span></div>
     <div class="roomSpot" id="roomSpot" data-hint="me" style="left:50%; top:84%;">
@@ -612,7 +612,7 @@
   <div id="pl-core"></div>
 </div>
 
-<!-- ===== コーヒールーム：みんなで、話さずに、それぞれ過ごす ===== -->
+<!-- ===== 談話室：みんなで、話さずに、それぞれ過ごす ===== -->
 <section id="scene-coffee" class="scene" data-anchor="0.5">
   <div class="stage">
     <img class="bg" src="coffee.gif" alt=""><canvas class="bg" data-gif="coffee" width="540" height="960"></canvas>
@@ -812,7 +812,7 @@
       <div><span class="ci">↻</span><b id="totTimes">0</b><small>回向き合えた</small></div>
       <div><span class="ci">♡</span><b id="totHugged">0</b><small>人とハグできた</small></div>
       <div><span class="ci">◍</span><b id="totCountries">0</b><small>か国とつながった</small></div>
-      <div class="wide"><span class="ci">☕</span><b id="totCoffee">0分</b><small>コーヒールームで過ごした</small><div class="pie" id="totPie"></div></div>
+      <div class="wide"><span class="ci">☕</span><b id="totCoffee">0分</b><small>談話室で過ごした</small><div class="pie" id="totPie"></div></div>
     </div>
     <div class="calHead"><button class="quiet" id="calPrev">‹</button><span id="calTitle"></span><button class="quiet" id="calNext">›</button></div>
     <div class="calWeek"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
@@ -995,7 +995,7 @@
   const SHEETS = {
     base: { url: 'animals.webp', cw: 126, ch: 157, sw: 504, sh: 785 },
     mv:   { url: 'moves.webp',   cw: 134, ch: 160, sw: 2546, sh: 800 },
-    cm:   { url: 'coffee_moves.webp', cw: 134, ch: 160, sw: 2680, sh: 800 },   // コーヒールームでの過ごし方
+    cm:   { url: 'coffee_moves.webp', cw: 134, ch: 160, sw: 2680, sh: 800 },   // 談話室での過ごし方
     rm:   { url: 'room_moves.webp', cw: 160, ch: 160, sw: 7680, sh: 800 },     // 自分の部屋での過ごし方（12種類×4コマ）
   };
   // moves.webp の列：歩き0-3、眠り4-7、うれしい8、手をふる9、しょんぼり10、むっ11、ぼんやり12-15、まばたき16-18
@@ -1537,7 +1537,7 @@
   }
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const todayKey = () => dayKey(new Date());
-  const emptyDay = () => ({ faced: [], times: 0, hugged: [], countries: [], coffee: 0 });   // coffee：コーヒールームにいた時間（ミリ秒）
+  const emptyDay = () => ({ faced: [], times: 0, hugged: [], countries: [], coffee: 0 });   // coffee：談話室にいた時間（ミリ秒）
   // 日ごとの記録を、このスマホの中に残す
   function loadHistory() {
     let h = null;
@@ -1620,7 +1620,7 @@
     for (let d = 1; d <= days; d++) {
       const k = dayKey(new Date(y, m, d)), rec = h[k], n = rec ? rec.faced.length : 0;
       let lv = n === 0 ? 0 : n === 1 ? 1 : n <= 4 ? 2 : 3;   // 向き合えた人数で、星の明るさが変わる
-      if (lv === 0 && rec && rec.coffee >= 60000) lv = 1;      // コーヒールームにいた日も、小さく灯る
+      if (lv === 0 && rec && rec.coffee >= 60000) lv = 1;      // 談話室にいた日も、小さく灯る
       cells.push(`<button class="cal-day${k === todayKey() ? ' today' : ''}${k === selected ? ' sel' : ''}" data-k="${k}"><span>${d}</span><i class="lv${lv}"></i></button>`);
     }
     $('calGrid').innerHTML = cells.join('');
@@ -1999,7 +1999,7 @@
     go('room');
   }
 
-  // ===== コーヒールームでの過ごし方（モード） =====
+  // ===== 談話室での過ごし方（モード） =====
   // 色は、部屋の明かりになじむ、くすんだやわらかい6色（となり合う色は明るさも変えて見分けやすく）
   const MODES = [
     { k: 'work',  i: '✏️', n: '作業',   c: '#6d8fbf' },
@@ -2034,12 +2034,12 @@
     el.innerHTML = `<svg viewBox="0 0 84 84" role="img" aria-label="過ごし方の内訳">${paths}</svg><ul>${legend}</ul>`;
   }
 
-  // ===== コーヒールーム =====
+  // ===== 談話室 =====
   // みんなの動物が、それぞれ歩いたり、ぼんやりしたり。話さない。タップすると鳴く。ハグはなし
   const COFFEE_MAX = 8;          // 1つの部屋に入れる人数。あふれたら次の部屋へ
   const FLOOR = { x0: 22, x1: 84, y0: 67, y1: 90 };   // 歩ける床の範囲（％）
   let coffeeCh = null, coffeeNo = 1, coffeeSince = 0, coffeeLast = 0, coffeeEnter = 0, coffeeWalk = null, lastCoffeeChirp = 0;
-  let hall = 'coffee', famRoom = null;   // hall：いま入っている部屋（coffee：コーヒールーム／family：家族の部屋）
+  let hall = 'coffee', famRoom = null;   // hall：いま入っている部屋（coffee：談話室／family：家族の部屋）
   const actors = new Map();      // id → 動物
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -2224,7 +2224,7 @@
     coffeeCh = ch; ch.joined = false; ch.checked = false;
     ch.on('presence', { event: 'sync' }, () => {
       if (coffeeCh !== ch) return;
-      if (newerTwin(ch.presenceState(), coffeeSince)) { leaveCoffee(); go('room'); toast(hall === 'family' ? 'ほかの端末で家族の部屋に入ったので、こちらは部屋に戻りました' : 'ほかの端末でコーヒールームに入ったので、こちらは部屋に戻りました', 3500); return; }
+      if (newerTwin(ch.presenceState(), coffeeSince)) { leaveCoffee(); go('room'); toast(hall === 'family' ? 'ほかの端末で家族の部屋に入ったので、こちらは部屋に戻りました' : 'ほかの端末で談話室に入ったので、こちらは部屋に戻りました', 3500); return; }
       const people = Object.entries(ch.presenceState()).map(([id, arr]) => ({ id, ...arr[arr.length - 1] }));
       // 満員なら、となりの部屋へ（先に来た人から順に、8人まで）
       if (hall === 'coffee' && !ch.checked && people.some(p => p.id === myId)) {
@@ -2884,7 +2884,7 @@
         x.coffee = Object.values(x.coffeeModes).reduce((a, b) => a + Number(b), 0);
       });
       m.data.forEach(r => { const x = day(r.day); x.faced.push(r.other_id); if (r.hugged) x.hugged.push(r.other_id); });
-      // まだ送っていないコーヒールームの時間も、表示には足しておく
+      // まだ送っていない談話室の時間も、表示には足しておく
       const t = day(todayKey());
       Object.entries(pendingCoffee).forEach(([k, v]) => { t.coffeeModes[k] = (Number(t.coffeeModes[k]) || 0) + v; t.coffee += v; });
       const stamps = {};
