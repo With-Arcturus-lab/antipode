@@ -38,8 +38,24 @@
   .spot { position: absolute; }   /* 絵の中の位置（％） */
 
   /* はじめる画面 */
-  #scene-start { background: radial-gradient(ellipse at 50% 120%, #1d2a52 0%, #0f1630 55%, #090d1f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
-  #scene-start h1 { font-size: 30px; letter-spacing: .25em; font-weight: 600; }
+  /* はじめの画面：夜の丘で、動物たちがギュっ（絵は動物が真ん中に来るように切りとる） */
+  #scene-start { background: #0f2347 url(title_bg.webp) 60% 72% / cover no-repeat; image-rendering: pixelated;
+    display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+    padding: max(11vh, calc(env(safe-area-inset-top) + 40px)) 24px max(7vh, calc(env(safe-area-inset-bottom) + 24px)); }
+  #scene-start::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(8,16,38,.55) 0%, rgba(8,16,38,0) 38%, rgba(8,16,38,0) 75%, rgba(8,16,38,.45) 100%); }
+  #scene-start > * { position: relative; }
+  #scene-start h1 { font-family: Georgia, 'Times New Roman', 'Hiragino Mincho ProN', serif; font-size: clamp(40px, 12vw, 64px); font-weight: 700;
+    letter-spacing: .03em; color: #f6e7c8; text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 18px rgba(255,220,160,.25); }
+  #startSub { font-size: 15px; letter-spacing: .12em; color: #f3e6cf; opacity: 1; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  #startBtn { margin-top: auto; min-width: 150px; }
+  #startNote { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  /* 縦長の画面（スマホ）：絵を下にしいて、上は星空をのばした縦長の版を使う */
+  @media (max-aspect-ratio: 1/1) {
+    #scene-start { background-image: url(title_bg_tall.webp); background-position: 50% 100%; padding-top: max(14vh, calc(env(safe-area-inset-top) + 48px)); }
+    #scene-start::before { background: linear-gradient(to bottom, rgba(8,16,38,.35) 0%, rgba(8,16,38,0) 30%); }
+    #startBtn { margin-bottom: 30vh; }
+  }
 
   /* ===== 動物 =====
      animals.webp：5匹 × 正面・左向き・右向き・後ろ
@@ -380,8 +396,8 @@
 <!-- ===== はじめる ===== -->
 <section id="scene-start" class="scene active">
   <h1>Antipode</h1>
-  <p class="sub" id="startSub">地球のどこかにいる誰かと、向き合う</p>
-  <button id="startBtn">はじめる</button>
+  <p class="sub" id="startSub">世界の端っこで、誰かとギュっ</p>
+  <button id="startBtn">おかえり</button>
   <p class="sub" id="startNote"></p>
 </section>
 
