@@ -2440,7 +2440,7 @@
     clearTimeout(wanderTimer);
     if (roomMode === 'walk') standStill();
     roomMode = 'singing'; spot.classList.add('still');
-    animalVoice(myAnimal);
+    // 自分の部屋では鳴かない（手をふるだけ）。鳴き声は、だれかに届けるときのもの
     me.classList.remove('chirp'); void me.offsetWidth; me.classList.add('chirp');
     // 手をふって → うれしい顔（^ ^）→ もう一度ふって → うれしい顔
     stopFrames();
