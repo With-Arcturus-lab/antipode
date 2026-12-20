@@ -163,6 +163,33 @@
   #inviteUrl { font-size: 12px; opacity: .75; word-break: break-all; -webkit-user-select: text; user-select: text; background: rgba(0,0,0,.25); padding: 10px 12px; border-radius: 10px; width: 100%; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 
+  /* ===== 記録のカレンダー ===== */
+  #recordModal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(5,8,20,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  #recordModal .sheet { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 16px 16px; border-radius: 20px; text-align: center;
+    background: #1d140c; border: 1px solid rgba(255,220,160,.18); box-shadow: 0 10px 40px rgba(0,0,0,.5); max-height: 92vh; overflow-y: auto; }
+  .tot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .tot div { background: rgba(255,220,160,.07); border-radius: 10px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tot .ci { color: #f2b765; font-size: 12px; }
+  .tot b { font-size: 20px; color: #fff1d6; font-variant-numeric: tabular-nums; }
+  .tot small { font-size: 10px; opacity: .7; }
+  .calHead { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 14px; font-weight: 600; }
+  .calHead button { width: 34px; height: 34px; padding: 0; }
+  .calWeek, #calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; }
+  .calWeek span { font-size: 10px; opacity: .6; }
+  .cal-day { position: relative; height: 40px; padding: 2px 0 0; border-radius: 8px; background: rgba(255,255,255,.03); box-shadow: none; color: #f3e6cf;
+    font-size: 11px; font-weight: 400; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1px solid transparent; }
+  .cal-day.today { border-color: rgba(242,183,101,.6); }
+  .cal-day.sel { background: rgba(242,183,101,.18); }
+  .cal-day i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+  .cal-day i.lv1 { background: #f4dca8; opacity: .45; }
+  .cal-day i.lv2 { background: #fbe7bd; box-shadow: 0 0 6px 2px rgba(255,220,150,.6); }
+  .cal-day i.lv3 { background: #fff6df; box-shadow: 0 0 10px 4px rgba(255,225,160,.9); width: 10px; height: 10px; }
+  #dayBox { width: 100%; background: rgba(255,220,160,.07); border-radius: 10px; padding: 8px; }
+  #dayTitle { font-size: 12px; opacity: .8; margin-bottom: 4px; }
+  .dayNums { display: flex; justify-content: space-around; font-size: 12px; }
+  .dayNums b { color: #fff1d6; font-size: 15px; }
+
   /* ===== テスト用パネル ===== */
   #testToggle { position: fixed; z-index: 15; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 36px; height: 36px; line-height: 36px; font-size: 16px; }
   #testPanel { position: fixed; z-index: 15; left: 12px; right: 12px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 46px); padding: 12px; border-radius: 14px;
@@ -244,6 +271,30 @@
     </div>
     <p class="sub">送ったら、ドアの外で相手を待ちます</p>
     <button class="quiet" id="closeInvite">閉じる</button>
+  </div>
+</div>
+
+<!-- 記録のカレンダー -->
+<div id="recordModal" class="hidden">
+  <div class="sheet rec">
+    <p class="sheetTitle">これまでの記録</p>
+    <div class="tot">
+      <div><span class="ci">✦</span><b id="totFaced">0</b><small>人と向き合えた</small></div>
+      <div><span class="ci">↻</span><b id="totTimes">0</b><small>回向き合えた</small></div>
+      <div><span class="ci">♡</span><b id="totHugged">0</b><small>人とハグできた</small></div>
+      <div><span class="ci">◍</span><b id="totCountries">0</b><small>か国とつながった</small></div>
+    </div>
+    <div class="calHead"><button class="quiet" id="calPrev">‹</button><span id="calTitle"></span><button class="quiet" id="calNext">›</button></div>
+    <div class="calWeek"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+    <div id="calGrid"></div>
+    <div id="dayBox">
+      <p id="dayTitle"></p>
+      <div class="dayNums">
+        <span>✦ <b id="dayFaced">0</b>人</span><span>↻ <b id="dayTimes">0</b>回</span><span>♡ <b id="dayHugged">0</b>人</span><span>◍ <b id="dayCountries">0</b>か国</span>
+      </div>
+    </div>
+    <p class="sub" style="font-size:11px">記録はこのスマホの中にだけ残ります</p>
+    <button class="quiet" id="closeRecord">閉じる</button>
   </div>
 </div>
 
@@ -662,14 +713,32 @@
     if (placeKey !== 'here') return PLACE_COUNTRY[placeKey];
     try { return TZ_COUNTRY[Intl.DateTimeFormat().resolvedOptions().timeZone] || null; } catch (_) { return null; }
   }
-  const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-  function loadStats() {
-    let st = null;
-    try { st = JSON.parse(localStorage.getItem('antipode-stats')); } catch (_) {}
-    if (!st || st.date !== todayKey()) st = { date: todayKey(), faced: [], times: 0, hugged: [], countries: [] };  // 日付が変わったらリセット
-    return st;
+  const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const todayKey = () => dayKey(new Date());
+  const emptyDay = () => ({ faced: [], times: 0, hugged: [], countries: [] });
+  // 日ごとの記録を、このスマホの中に残す
+  function loadHistory() {
+    let h = null;
+    try { h = JSON.parse(localStorage.getItem('antipode-history')); } catch (_) {}
+    h = h || {};
+    // 前の版（今日の分だけ）の記録があれば、引っ越しておく
+    try {
+      const old = JSON.parse(localStorage.getItem('antipode-stats'));
+      if (old && old.date) {
+        const [y, m, d] = old.date.split('-').map(Number);
+        const k = dayKey(new Date(y, m - 1, d));
+        if (!h[k]) h[k] = { faced: old.faced || [], times: old.times || 0, hugged: old.hugged || [], countries: old.countries || [] };
+        localStorage.removeItem('antipode-stats');
+        localStorage.setItem('antipode-history', JSON.stringify(h));
+      }
+    } catch (_) {}
+    return h;
   }
-  function saveStats(st) { try { localStorage.setItem('antipode-stats', JSON.stringify(st)); } catch (_) {} }
+  function loadStats() { return loadHistory()[todayKey()] || emptyDay(); }
+  function saveStats(st) {
+    const h = loadHistory(); h[todayKey()] = st;
+    try { localStorage.setItem('antipode-history', JSON.stringify(h)); } catch (_) {}
+  }
   function addStat(kind) {
     if (!partner) return;
     const st = loadStats();
@@ -694,7 +763,48 @@
     }
     shown = v;
   }
-  $('counter').addEventListener('click', () => $('counter').classList.toggle('open'));
+  $('counter').addEventListener('click', openRecord);
+
+  // ===== 記録のカレンダー =====
+  let calMonth = new Date(); calMonth.setDate(1);
+  function openRecord() {
+    calMonth = new Date(); calMonth.setDate(1);
+    renderRecord(todayKey());
+    $('recordModal').classList.remove('hidden');
+  }
+  function renderRecord(selected) {
+    const h = loadHistory();
+    // これまでの合計
+    const allFaced = new Set(), allHugged = new Set(), allCountries = new Set(); let allTimes = 0;
+    Object.values(h).forEach(d => { d.faced.forEach(x => allFaced.add(x)); d.hugged.forEach(x => allHugged.add(x)); d.countries.forEach(x => allCountries.add(x)); allTimes += d.times; });
+    $('totFaced').textContent = allFaced.size; $('totTimes').textContent = allTimes;
+    $('totHugged').textContent = allHugged.size; $('totCountries').textContent = allCountries.size;
+    // 1か月のマス目
+    const y = calMonth.getFullYear(), m = calMonth.getMonth();
+    $('calTitle').textContent = `${y}年 ${m + 1}月`;
+    const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < first; i++) cells.push('<div></div>');
+    for (let d = 1; d <= days; d++) {
+      const k = dayKey(new Date(y, m, d)), rec = h[k], n = rec ? rec.faced.length : 0;
+      const lv = n === 0 ? 0 : n === 1 ? 1 : n <= 4 ? 2 : 3;   // 向き合えた人数で、星の明るさが変わる
+      cells.push(`<button class="cal-day${k === todayKey() ? ' today' : ''}${k === selected ? ' sel' : ''}" data-k="${k}"><span>${d}</span><i class="lv${lv}"></i></button>`);
+    }
+    $('calGrid').innerHTML = cells.join('');
+    $('calGrid').querySelectorAll('.cal-day').forEach(b => b.addEventListener('click', () => renderRecord(b.dataset.k)));
+    // 選んだ日の記録
+    $('dayBox').classList.toggle('hidden', !selected);
+    if (!selected) return;
+    const rec = h[selected] || emptyDay();
+    const [sy, sm, sd] = selected.split('-').map(Number);
+    $('dayTitle').textContent = `${sm}月${sd}日`;
+    $('dayFaced').textContent = rec.faced.length; $('dayTimes').textContent = rec.times;
+    $('dayHugged').textContent = rec.hugged.length; $('dayCountries').textContent = rec.countries.length;
+  }
+  $('calPrev').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); renderRecord(''); });
+  $('calNext').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); renderRecord(''); });
+  $('closeRecord').addEventListener('click', () => $('recordModal').classList.add('hidden'));
+  $('recordModal').addEventListener('click', e => { if (e.target.id === 'recordModal') $('recordModal').classList.add('hidden'); });
   renderCounter(false);
 
   // ===== Supabase =====
