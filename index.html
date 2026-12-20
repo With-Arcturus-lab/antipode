@@ -1626,12 +1626,21 @@
 
   // --- 二人だけの部屋 ---
   let roomSince = 0;
-  function presencePayload() { const m = me(); return { lat: m ? m.lat : null, lon: m ? m.lon : null, at: Date.now(), dev: deviceId, since: roomSince }; }
+  // 相手に届ける位置：自分で招待した相手・招待してくれた相手には約1km、ランダムで会う知らない人には約10km
+  let roomFine = false;
+  function sharedLoc() {
+    const m = me();
+    if (!m) return { lat: null, lon: null };
+    const f = roomFine ? 100 : 10;
+    return { lat: Math.round(m.lat * f) / f, lon: Math.round(m.lon * f) / f };
+  }
+  function presencePayload() { const l = sharedLoc(); return { lat: l.lat, lon: l.lon, at: Date.now(), dev: deviceId, since: roomSince }; }
   // 同じユーザーIDで、あとから別の端末が入ってきたら、こっちは身を引く
   function newerTwin(state, since) {
     return (state[myId] || []).some(m => m.dev && m.dev !== deviceId && (m.since || 0) > since);
   }
-  function joinRoom(id) {
+  function joinRoom(id, fine) {
+    roomFine = !!fine;
     if (channel) return;
     roomId = id; full = false; partner = null; joined = false; roomSince = Date.now();
     channel = sb.channel('room:' + id, { config: { presence: { key: myId }, broadcast: { self: false } } });
@@ -1689,9 +1698,9 @@
   setInterval(sendPose, SEND_MS);
   function sendPose() {
     if (!joined || full || !channel) return;
-    const m = me();
+    const l = sharedLoc();
     channel.send({ type: 'broadcast', event: 'pose', payload: {
-      id: myId, facing: meFacing, want: myWant, place: placeKey, country: myCountry(), animal: myAnimal, lat: m ? m.lat : null, lon: m ? m.lon : null,
+      id: myId, facing: meFacing, want: myWant, place: placeKey, country: myCountry(), animal: myAnimal, lat: l.lat, lon: l.lon,
     } });
   }
 
@@ -1712,7 +1721,7 @@
     const other = people[i % 2 === 0 ? i + 1 : i - 1];
     if (!other) return;   // まだ相手がいない
     const roomName = 'm-' + [myId, other.id].sort().join('-') + '-' + Math.min(myStateAt, Number(other.at) || myStateAt);
-    joinRoom(roomName);
+    joinRoom(roomName, false);   // ランダムで会う相手
     setWorldState();
     // 相手が来なかったら（行き違いなど）、あきらめてまた待つ
     clearTimeout(matchGiveUp);
@@ -2425,7 +2434,7 @@
     }
     note('roomNote', '');
     go('outside');
-    if (invitedRoom) { joinRoom(invitedRoom); note('outsideNote', ''); }
+    if (invitedRoom) { joinRoom(invitedRoom, true); note('outsideNote', ''); }   // 招待してくれた相手
     else { note('outsideNote', ''); scheduleMatch(); }
   }
   $('roomDoor').addEventListener('click', async () => { if (!compassAsked) await askCompass(); goOutside(); });
@@ -2471,7 +2480,7 @@
     openInvite();
     go('outside');
     note('outsideNote', '');
-    joinRoom(id);
+    joinRoom(id, true);   // 自分で招待した相手
   });
   function openInvite() { $('copyBtn').textContent = 'コピー'; $('inviteModal').classList.remove('hidden'); $('inviteOpen').classList.add('hidden'); }
   function closeInvite(silent) {
@@ -2509,8 +2518,8 @@
   function getLocation() {
     if (!('geolocation' in navigator)) return;
     navigator.geolocation.getCurrentPosition(pos => {
-      // 位置は1度（約100km）にぼかしてから使う。相手に届くのも、このぼかした位置だけ
-      realHere = { lat: Math.round(pos.coords.latitude), lon: Math.round(pos.coords.longitude) };
+      // 位置は、受けとった時点で0.01度（約1km）にぼかす。これより細かい位置は、どこにも持たない
+      realHere = { lat: Math.round(pos.coords.latitude * 100) / 100, lon: Math.round(pos.coords.longitude * 100) / 100 };
       if (joined) channel.track(presencePayload());
     }, err => {
       if (err.code === 1) note('roomNote', '位置情報が許可されていません。設定アプリの位置情報サービスと、Safariの「ぁあ」→「Webサイトの設定」→「位置情報」を確認してください（⚙ のテスト用の場所でも試せます）');
