@@ -229,10 +229,33 @@
   .dayNums { display: flex; justify-content: space-around; font-size: 12px; }
   .dayNums b { color: #fff1d6; font-size: 15px; }
 
+  /* ===== 押せる場所の目印 ===== */
+  .tap { cursor: pointer; }
+  .tap::before { content: ''; position: absolute; inset: -6%; border-radius: 10px; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(255,231,176,.28), rgba(255,231,176,0) 70%);
+    box-shadow: 0 0 0 2px rgba(255,231,176,.75), 0 0 18px 4px rgba(255,210,122,.55); }
+  /* 浮かぶ矢印（はじめのうち） */
+  .hint { position: absolute; left: 50%; bottom: 100%; width: 26px; margin: 0 0 2px -13px;
+    pointer-events: none; animation: bob 1.1s steps(2, jump-none) infinite; filter: drop-shadow(0 0 4px rgba(255,210,122,.8)); transition: opacity .5s; }
+  .hint svg { display: block; width: 100%; height: auto; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .meHint { left: 0; bottom: auto; top: calc(157px * -.42 * var(--stage, 1) - 30px); }
+  .roomSpot.sleeping .meHint, .roomSpot.walking .meHint { opacity: .55; }
+  /* 慣れたら：小さなきらめきだけ */
+  .twinkle { position: absolute; right: 2%; top: -2%; font-size: 13px; color: #ffe7b0; text-shadow: 0 0 6px #ffd27a; pointer-events: none; opacity: 0; }
+  .seen .hint { opacity: 0; animation: none; }
+  .seen .twinkle { animation: gtw 3.6s ease-in-out infinite; }
+  .door .twinkle { top: 8%; right: 10%; }
+  @keyframes gtw { 0%,100% { opacity: 0; transform: scale(.6); } 50% { opacity: .9; transform: scale(1.1); } }
+  /* 何もないところを触ると、押せる場所がふわっと光る */
+  .reveal .tap::before { animation: reveal 1.4s ease-out; }
+  .reveal .roomSpot .chara { animation: revealChara 1.4s ease-out; }
+  @keyframes reveal { 0% { opacity: 0; } 20% { opacity: 1; } 55% { opacity: .9; } 100% { opacity: 0; } }
+  @keyframes revealChara { 0%,100% { filter: none; } 20%,55% { filter: drop-shadow(0 0 2px #fff3d6) drop-shadow(0 0 8px rgba(255,210,122,.9)); } }
+  @media (prefers-reduced-motion: reduce) { .hint, .seen .twinkle { animation: none; } }
+
   /* ===== 世界を向く ===== */
   #globe { cursor: pointer; }
-  .globeTwinkle { position: absolute; right: 4%; top: 0; font-size: calc(14px * var(--stage, 1)); color: #ffe7b0; text-shadow: 0 0 6px #ffd27a; animation: gtw 2.8s ease-in-out infinite; pointer-events: none; }
-  @keyframes gtw { 0%,100% { opacity: .15; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
   #travelModal, #stampModal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   .tsheet { width: 100%; max-width: 380px; max-height: 90vh; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 20px 14px 14px; border-radius: 20px;
@@ -304,10 +327,11 @@
   <div class="stage">
     <img class="bg" src="room.gif" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
-    <div id="globe" class="spot" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="globeTwinkle">✦</span></div>
-    <div id="roomDoor" class="spot door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="lockMark">🔒</span></div>
-    <div class="roomSpot" id="roomSpot" style="left:50%; top:84%;">
+    <div id="globe" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span></div>
+    <div id="roomDoor" class="spot door tap" data-hint="door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="lockMark">🔒</span></div>
+    <div class="roomSpot" id="roomSpot" data-hint="me" style="left:50%; top:84%;">
       <div class="shadow"></div>
+      <span class="hint meHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>
       <div class="flip" id="roomFlip"><div class="chara" id="roomMe"></div></div>
       <div class="zzz" id="zzz"><span>z</span><span>z</span><span>Z</span></div>
     </div>
@@ -1510,6 +1534,27 @@
     else { note('outsideNote', ''); scheduleMatch(); }
   }
   $('roomDoor').addEventListener('click', goOutside);
+
+  // ===== 押せる場所の目印 =====
+  // はじめは矢印、一度押したら小さなきらめきだけにする
+  function loadSeen() { try { return JSON.parse(localStorage.getItem('antipode-seen')) || {}; } catch (_) { return {}; } }
+  function applySeen() { const seen = loadSeen(); document.querySelectorAll('[data-hint]').forEach(el => el.classList.toggle('seen', !!seen[el.dataset.hint])); }
+  document.querySelectorAll('[data-hint]').forEach(el => el.addEventListener('click', () => {
+    const seen = loadSeen();
+    if (seen[el.dataset.hint]) return;
+    seen[el.dataset.hint] = 1;
+    try { localStorage.setItem('antipode-seen', JSON.stringify(seen)); } catch (_) {}
+    applySeen();
+  }));
+  applySeen();
+  // 押せないところを触ったら、押せる場所を光らせて教える
+  let revealTimer = null;
+  $('scene-room').addEventListener('click', e => {
+    if (e.target.closest('[data-hint], button, #counter, .modal, .sheet')) return;
+    const st = $('scene-room').querySelector('.stage');
+    st.classList.remove('reveal'); void st.offsetWidth; st.classList.add('reveal');
+    clearTimeout(revealTimer); revealTimer = setTimeout(() => st.classList.remove('reveal'), 1500);
+  });
   $('findBack').addEventListener('click', backToRoom);
 
   function note(id, text) { $(id).textContent = text; }
