@@ -2455,14 +2455,47 @@
     frame(me, myAnimal, 'mv', col);
     wanderTimer = setTimeout(() => { spot.classList.remove('still'); idleFront(); if (then) then(); else wanderTimer = setTimeout(wander, 1200); }, ms);
   }
+  // 家具の上の場所（％）。寝るのはベッド、本を読むのはひじかけ椅子、らくがきは机の椅子
+  const SEATS = {
+    bed:   [31, 66.5],   // ベッドの上（ねむる）
+    edge:  [41, 67.5],   // ベッドのはし（ウクレレ・クッション）
+    chair: [21.5, 78],   // ひじかけ椅子（読書・お茶）
+    desk:  [66, 66.5],   // 机の椅子（らくがき）
+  };
+  // 座ってする動き：どこで、どの絵で
+  const SEATED = {
+    read:    { seat: 'armchair', sheet: 'cm', cols: () => CM.read.loop.map(c => CM.read.base + c), ms: CM.read.ms },
+    tea:     { seat: 'armchair', sheet: 'cm', cols: () => CM.break.loop.map(c => CM.break.base + c), ms: CM.break.ms },
+    doodle:  { seat: 'desk',  sheet: 'rm', cols: () => rmCols('doodle'), ms: RM.doodle.ms },
+    guitar:  { seat: 'edge',  sheet: 'rm', cols: () => rmCols('guitar'), ms: RM.guitar.ms },
+    cushion: { seat: 'edge',  sheet: 'rm', cols: () => rmCols('cushion'), ms: RM.cushion.ms },
+  };
+  let perch = null;   // いま家具の上にいるか
+  // そこまで歩いていって、着いたら then
+  function walkTo(nx, ny, then) {
+    const { spot, flip } = roomEls();
+    const x = parseFloat(spot.style.left), y = parseFloat(spot.style.top);
+    const dist = Math.hypot(nx - x, (ny - y) * 1.8);
+    if (dist < 0.5) { then(); return; }
+    const dur = Math.max(1.0, dist / 7);
+    roomMode = 'walk';
+    flip.classList.toggle('left', nx < x);
+    spot.classList.remove('still'); spot.classList.add('walking');
+    playFrames(MV.walk, 150, true);
+    spot.style.transitionDuration = dur + 's';
+    spot.style.left = nx + '%'; spot.style.top = ny + '%';
+    wanderTimer = setTimeout(() => { spot.classList.remove('walking'); flip.classList.remove('left'); then(); }, dur * 1000);
+  }
   function wander() {
     clearTimeout(wanderTimer);
     if (scene !== 'room' || ['sleeping', 'falling', 'singing', 'face'].includes(roomMode)) return;
     if (Date.now() - lastTouch > SLEEP_AFTER) { fallAsleep(); return; }
     const { spot, flip, me } = roomEls();
     const x = parseFloat(spot.style.left), y = parseFloat(spot.style.top);
-    const r = Math.random();
+    let r = Math.random();
+    if (perch && r >= 0.45 && r < 0.56) r = 0;   // 家具の上からは、窓を見に行く前に、まずおりる
     if (r < 0.45) {
+      perch = null;
       // 歩く：とことこ4コマ。左へ行くときは絵を反転
       const nx = 22 + Math.random() * 56, ny = 80 + Math.random() * 10;
       const dist = Math.hypot(nx - x, (ny - y) * 1.8), dur = Math.max(1.2, dist / 7);
@@ -2481,11 +2514,26 @@
       wanderTimer = setTimeout(() => { idleFront(); wander(); }, 3500 + Math.random() * 3000);
     } else if (r < 0.86) {
       // ひとりの時間：のびー・おやつ・ころころ・ウクレレ・顔を洗う・らくがき・ダンス・クッション
-      const can = ROOM_ACTIONS.filter(n => rmCols(n));
+      const can = ROOM_ACTIONS.concat(['read', 'tea']).filter(n => SEATED[n] ? SEATED[n].cols() : rmCols(n));
       const name = can[Math.floor(Math.random() * can.length)];
-      roomMode = 'action'; flip.classList.remove('left'); spot.classList.add('still');
-      playFrames(rmCols(name), RM[name].ms, true, null, 'rm');
-      wanderTimer = setTimeout(() => { spot.classList.remove('still'); idleFront(); wanderTimer = setTimeout(wander, 1500 + Math.random() * 2000); }, 3500 + Math.random() * 3000);
+      const doIt = () => {
+        roomMode = 'action'; flip.classList.remove('left'); spot.classList.add('still');
+        if (SEATED[name]) playFrames(SEATED[name].cols(), SEATED[name].ms, true, null, SEATED[name].sheet);
+        else playFrames(rmCols(name), RM[name].ms, true, null, 'rm');
+        wanderTimer = setTimeout(() => { spot.classList.remove('still'); idleFront(); wanderTimer = setTimeout(wander, 1500 + Math.random() * 2000); },
+          (SEATED[name] ? 6000 : 3500) + Math.random() * 3000);
+      };
+      if (SEATED[name]) {
+        // 座ってする動きは、家具まで歩いていってから
+        // ひじかけ椅子は、スマホの縦画面だと画面の外。そのときはベッドの上で
+        let seat = SEATED[name].seat;
+        if (seat === 'armchair') seat = document.body.classList.contains('wide') ? 'chair' : 'bed';
+        if (perch === seat) doIt();
+        else { const [sx, sy] = SEATS[seat]; walkTo(sx, sy, () => { perch = seat; doIt(); }); }
+      } else if (perch) {
+        // 家具の上では、床でする動きはしない。床へおりてから
+        perch = null; walkTo(22 + Math.random() * 56, 80 + Math.random() * 10, doIt);
+      } else doIt();
     } else {
       idleFront();                        // ぼんやり
       wanderTimer = setTimeout(wander, 2000 + Math.random() * 3000);
@@ -2494,7 +2542,9 @@
   function fallAsleep() {
     const { spot, flip, zzz } = roomEls();
     clearTimeout(wanderTimer);
-    if (roomMode === 'walk') standStill();   // 歩いている途中なら、まずその場で止まる（眠ったまま動かない）
+    if (roomMode === 'walk') standStill();   // 歩いている途中なら、まずその場で止まる
+    // ベッドまで歩いていって、そこで眠る（眠ったあとは、その場から動かない）
+    if (perch !== 'bed') { roomMode = 'falling'; walkTo(SEATS.bed[0], SEATS.bed[1], () => { perch = 'bed'; fallAsleep(); }); roomMode = 'falling'; return; }
     roomMode = 'falling'; flip.classList.remove('left'); spot.classList.add('still');
     // うとうと → とろける → その場で寝返り
     const sleep = () => { roomMode = 'sleeping'; zzz.classList.add('on'); playFrames(rmCols('sleeproll'), RM.sleeproll.ms, true, null, 'rm'); };
@@ -2505,13 +2555,14 @@
   function wakeThenSing() {
     const { zzz } = roomEls();
     clearTimeout(wanderTimer); zzz.classList.remove('on');
+    if (roomEls().spot.classList.contains('walking')) { standStill(); sing(); return; }   // ベッドへ向かう途中なら、そこで止まって
     roomMode = 'singing';
     playFrames(rmCols('melt').slice().reverse(), 150, false, sing, 'rm');   // とろけた体を起こして
   }
   function sing() {
     const { spot, me } = roomEls();
     clearTimeout(wanderTimer);
-    if (roomMode === 'walk') standStill();
+    if (spot.classList.contains('walking')) standStill();
     roomMode = 'singing'; spot.classList.add('still');
     // 自分の部屋では鳴かない（手をふるだけ）。鳴き声は、だれかに届けるときのもの
     me.classList.remove('chirp'); void me.offsetWidth; me.classList.add('chirp');
