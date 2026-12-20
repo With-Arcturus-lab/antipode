@@ -421,6 +421,15 @@
   body:has(#simBox:not(.hidden)) #guide { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 96px); }
   #guide { text-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.7); }
 
+  /* ===== ニックネーム ===== */
+  #nickAsk { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
+    background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  #nickAsk .asheet { gap: 10px; }
+  #nickAskInput, #acctNick { font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(243,230,207,.25); background: rgba(0,0,0,.25); color: #f3e6cf; text-align: center; width: 100%; }
+  .nickRow { display: flex; gap: 6px; align-items: center; width: 100%; }
+  .nickRow input { flex: 1; min-width: 0; }
+  .nickNote { font-size: 11px; line-height: 1.5; opacity: .8; text-align: center; }
+
   /* ===== はじめて開いた端末 ===== */
   #firstAsk, #firstLink { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
@@ -662,6 +671,11 @@
     <p class="sub" id="acctLead"></p>
     <div id="acctBody">
       <div class="aBox">
+        <small>ニックネーム</small>
+        <div class="nickRow"><input type="text" id="acctNick" maxlength="10" placeholder="まだありません" autocomplete="off"><button class="quiet tiny" id="acctNickSave">保存</button></div>
+        <p class="nickNote">⚠ 本名や、本名が分かる名前は使わないでね。談話室で、ほかの人にも見えます。</p>
+      </div>
+      <div class="aBox">
         <small>ユーザーID</small>
         <b id="acctId">----</b>
       </div>
@@ -755,6 +769,19 @@
     <p class="sub">呼び名は、この部屋の人にだけ見えます。</p>
     <p class="aErr" id="famJoinErr" aria-live="polite"></p>
     <div class="row"><button id="famJoinGo">入る</button><button class="quiet" id="famJoinNo">やめる</button></div>
+  </div>
+</div>
+
+<!-- ニックネームをつける（まだない人に、1回だけ） -->
+<div id="nickAsk" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">ニックネームをつけよう</p>
+    <p class="sub">あなたのアカウントを見分けるための名前です。<br>談話室で、ほかの人にも見えます。10文字まで。</p>
+    <p class="aWarn">⚠ 本名や、本名が分かる名前（名字・学校・会社など）は使わないでね。</p>
+    <input type="text" id="nickAskInput" maxlength="10" placeholder="例：ねこ好き、ぽんた" autocomplete="off">
+    <p class="sub" id="nickAskErr"></p>
+    <button id="nickAskGo">これにする</button>
+    <button class="quiet" id="nickAskLater">あとで（🔑 からつけられます）</button>
   </div>
 </div>
 
@@ -2013,6 +2040,13 @@
     { k: 'read',  i: '📖', n: '読書',   c: '#d28fa6' },
   ];
   const modeOf = k => MODES.find(m => m.k === k) || MODES[1];
+  // ニックネーム（表示名）：談話室で、ほかの人にも見える
+  let myNick = (() => { try { return localStorage.getItem('antipode-nick') || ''; } catch (_) { return ''; } })();
+  function keepNick(n) {
+    myNick = (n || '').slice(0, 10);
+    try { if (myNick) localStorage.setItem('antipode-nick', myNick); else localStorage.removeItem('antipode-nick'); } catch (_) {}
+    if (typeof refreshMyNick === 'function') refreshMyNick();
+  }
   let myMode = (() => { try { return localStorage.getItem('antipode-mode') || 'work'; } catch (_) { return 'work'; } })();
   const fmtMin = ms => { const m = Math.floor(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}時間${m % 60}分` : `${m}分`; };
   // 過ごし方の内訳を、ドーナツ型の円グラフで
@@ -2054,6 +2088,7 @@
     if (mine) setTimeout(() => el.querySelector('.youHint') && el.querySelector('.youHint').classList.add('off'), 5000);
     $('coffeeFloor').appendChild(el);
     if (nick) el.querySelector('.cName').textContent = nick;   // 呼び名は文字として入れる（HTMLとして読まない）
+    el.dataset.nick = nick || '';
     const a = { id, animal, x, y, el, flip: el.querySelector('.flip'), ch: el.querySelector('.chara'), ft: null, wt: null, mine, mode: mode || 'break', walking: false, nick };
     placeActor(a, x, y, 0);
     setActorMode(a, a.mode, false);
@@ -2202,8 +2237,23 @@
   function coffeePayload() {
     const a = actors.get(myId);
     const p = { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId };
-    if (hall === 'family') p.nick = famMyNick();
+    const n = hall === 'family' ? famMyNick() : myNick;
+    if (n) p.nick = n;
     return p;
+  }
+  // 名札を付けかえる（文字として入れる）
+  function setActorName(a, n) {
+    if ((a.el.dataset.nick || '') === (n || '')) return;
+    a.el.dataset.nick = n || ''; a.nick = n || null;
+    let tag = a.el.querySelector('.cName');
+    if (!n) { if (tag) tag.remove(); return; }
+    if (!tag) { tag = document.createElement('span'); tag.className = 'cName'; a.el.appendChild(tag); }
+    tag.textContent = n;
+  }
+  // 自分のニックネームが変わったら：談話室の自分の名札と、みんなへのお知らせ
+  function refreshMyNick() {
+    if (scene === 'coffee' && hall !== 'family') { const a = actors.get(myId); if (a) setActorName(a, myNick); coffeeTrack(); }
+    const inp = $('acctNick'); if (inp && document.activeElement !== inp) inp.value = myNick;
   }
   function coffeeTrack() { if (coffeeCh && coffeeCh.joined) coffeeCh.track(coffeePayload()).catch(() => {}); }
 
@@ -2213,7 +2263,7 @@
     $('coffeeHallIcon').textContent = hall === 'family' ? '🏡' : '🐾';
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
-    makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, hall === 'family' ? famMyNick() : null);
+    makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
     renderModeBar();
     note('coffeeNote', '');
     go('coffee');
@@ -2244,8 +2294,9 @@
         if (p.id === myId || p.x == null) return;
         here.add(p.id);
         const a = actors.get(p.id);
-        if (!a) fresh.push(makeActor(p.id, p.animal, p.x, p.y, false, p.mode, hall === 'family' ? (p.nick || famNickOf(p.id)) : null));
+        if (!a) fresh.push(makeActor(p.id, p.animal, p.x, p.y, false, p.mode, (hall === 'family' ? (p.nick || famNickOf(p.id)) : (typeof p.nick === 'string' ? p.nick.slice(0, 10) : '')) || null));
         else {
+          if (hall !== 'family') setActorName(a, typeof p.nick === 'string' ? p.nick.slice(0, 10) : '');   // ニックネームを変えたら、すぐ反映
           if (p.mode && p.mode !== a.mode) setActorMode(a, p.mode, true);
           if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) moveTo(a, p.x, p.y);
         }
@@ -2340,7 +2391,7 @@
   async function famLoad() { famRooms = await rpc('my_families'); return famRooms; }
   async function openFam() {
     if (!acctReady) { toast('家族の部屋は、サーバーにつながっているときだけ使えます'); return; }
-    $('famNewErr').textContent = ''; $('famNewNick').value = '';
+    $('famNewErr').textContent = ''; $('famNewNick').value = myNick;
     famOpenCard = null; famOpenWhat = null;
     $('famModal').classList.remove('hidden');
     $('famList').innerHTML = '<p class="sub">…</p>';
@@ -2440,7 +2491,7 @@
       $('famJoinNames').innerHTML = p.names.map(n => `<span>${esc(n)}</span>`).join('');
       $('famJoinErr').textContent = p.count >= 6 ? 'この部屋は6人で満員です' : '';
       $('famJoinGo').disabled = p.count >= 6;
-      $('famJoinNick').value = '';
+      $('famJoinNick').value = myNick;
       $('famJoin').classList.remove('hidden');
     } catch (_) { setTimeout(famAskJoin, 3000); }
   }
@@ -2933,7 +2984,7 @@
 
   // 記録・アカウントの手がかりを、この端末から消す（動物やモードの好みは残す）
   function clearLocalAccount() {
-    ['antipode-account', 'antipode-history', 'antipode-stamps', 'antipode-imported', 'antipode-secret-shown', 'antipode-id', 'antipode-stats']
+    ['antipode-account', 'antipode-history', 'antipode-stamps', 'antipode-imported', 'antipode-secret-shown', 'antipode-id', 'antipode-stats', 'antipode-nick', 'antipode-nick-asked']
       .forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
   }
   async function initAccount(retried) {
@@ -2977,6 +3028,7 @@
         localStorage.setItem('antipode-imported', info.user_id);
       }
       if (myAnimal) { if (info.animal !== myAnimal) remote('set_animal', { a: myAnimal }); } else adoptAnimal(info.animal);
+      keepNick(info.nickname || '');
       useAccountId(info.user_id);
       flushQueue();
       await pullRecords();
@@ -3005,6 +3057,7 @@
     const c = loadCred();
     $('acctBody').classList.toggle('hidden', !acctReady);
     $('acctOffline').classList.toggle('hidden', acctReady);
+    if (document.activeElement !== $('acctNick')) $('acctNick').value = myNick;
     $('acctLinkBox').classList.toggle('hidden', !acctReady);
     $('recWhere').textContent = acctReady ? `記録はユーザーID ${c ? c.userId : ''} に保存されています` : '記録はこのスマホの中にだけ残ります';
     if (!acctReady || !c) return;
@@ -3021,7 +3074,7 @@
   function openAcct(welcome) {
     renderAcct();
     $('acctTitle').textContent = welcome ? 'あなたのアカウントができました' : 'アカウント';
-    $('acctLead').textContent = welcome ? '名前もメールも使いません。このユーザーIDとあいことばが、あなたの記録の鍵です。' : '';
+    $('acctLead').textContent = welcome ? '本名もメールも使いません。このユーザーIDとあいことばが、あなたの記録の鍵です。' : '';
     $('acctWords').classList.toggle('masked', !welcome);
     $('acctReveal').textContent = welcome ? 'かくす' : '見る';
     $('acctQr').classList.add('hidden');
@@ -3131,6 +3184,7 @@
       try { localStorage.setItem('antipode-imported', r.user_id); localStorage.setItem('antipode-secret-shown', '1'); localStorage.setItem('antipode-first-done', '1'); } catch (_) {}
       clearTimeout(welcomeTimer);
       adoptAnimal(r.animal);
+      keepNick(r.nickname || '');
       if (scene === 'select' && myAnimal) { setSprite($('roomMe'), myAnimal, 'front'); go('room'); }   // 新しい端末：アカウントの動物で、そのまま部屋へ
       useAccountId(r.user_id);
       await pullRecords();
@@ -3265,6 +3319,38 @@
   }
   $('storyNext').addEventListener('click', () => { if (storyPage < STORY.length - 1) showStoryPage(storyPage + 1); else closeStory(); });
   $('storySkip').addEventListener('click', closeStory);
+  // ----- ニックネーム -----
+  async function saveNick(v) {
+    v = (v || '').replace(/\s+/g, ' ').trim().slice(0, 10);
+    if (!acctReady) return 'いまはサーバーにつながっていません';
+    try { keepNick(await rpc('set_nickname', { n: v }) || ''); return ''; }
+    catch (_) { return '保存できませんでした。電波を確認してね'; }
+  }
+  $('acctNickSave').addEventListener('click', async () => {
+    const err = await saveNick($('acctNick').value);
+    toast(err || (myNick ? `ニックネームを「${myNick}」にしました` : 'ニックネームを消しました'));
+    $('acctNick').value = myNick;
+  });
+  $('acctNick').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('acctNickSave').click(); } });
+  // まだニックネームがない人に、部屋で1回だけ聞く（ほかの案内が全部終わってから）
+  setInterval(() => {
+    if (myNick || !acctReady || scene !== 'room' || localStorage.getItem('antipode-nick-asked')) return;
+    if (!localStorage.getItem('antipode-secret-shown')) return;   // 「アカウントができました」が先
+    if (document.querySelector('#acctModal:not(.hidden), #famJoin:not(.hidden), #famModal:not(.hidden), #story:not(.hidden), #firstAsk:not(.hidden), #firstLink:not(.hidden), #linkAsk:not(.hidden), #inviteModal:not(.hidden), #recModal:not(.hidden)')) return;
+    try { localStorage.setItem('antipode-nick-asked', '1'); } catch (_) {}
+    $('nickAskInput').value = ''; $('nickAskErr').textContent = '';
+    $('nickAsk').classList.remove('hidden');
+  }, 1500);
+  $('nickAskGo').addEventListener('click', async () => {
+    const v = $('nickAskInput').value.trim();
+    if (!v) { $('nickAskErr').textContent = 'ニックネームを入れてね'; return; }
+    $('nickAskErr').textContent = '…';
+    const err = await saveNick(v);
+    $('nickAskErr').textContent = err;
+    if (!err) { $('nickAsk').classList.add('hidden'); toast(`よろしくね、${myNick}`); }
+  });
+  $('nickAskInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('nickAskGo').click(); } });
+  $('nickAskLater').addEventListener('click', () => $('nickAsk').classList.add('hidden'));
   $('storyAgain').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); openStory(); });
   $('firstOld').addEventListener('click', () => {
     $('firstAsk').classList.add('hidden');

@@ -18,6 +18,11 @@ create table if not exists public.accounts (
   locked_until  timestamptz,
   created_at    timestamptz not null default now()
 );
+-- ニックネーム（表示名）。本人が決める。10文字まで。なくてもよい
+alter table public.accounts add column if not exists nickname text;
+do $$ begin
+  alter table public.accounts add constraint accounts_nickname_len check (nickname is null or char_length(nickname) between 1 and 10);
+exception when duplicate_object then null; end $$;
 
 -- 端末（匿名ログインの1台）と、ユーザーIDの結びつき。1つのユーザーIDに何台でもつながる
 create table if not exists public.devices (
@@ -110,7 +115,7 @@ begin
   else
     update public.devices set last_seen = now() where auth_uid = auth.uid();
   end if;
-  return json_build_object('user_id', acc.user_id, 'animal', acc.animal, 'has_secret', acc.secret_hash is not null, 'created', made);
+  return json_build_object('user_id', acc.user_id, 'animal', acc.animal, 'nickname', acc.nickname, 'has_secret', acc.secret_hash is not null, 'created', made);
 end $$;
 
 -- あいことばを決める（まだ無いときだけ）。保存するのはハッシュだけ
@@ -176,7 +181,7 @@ begin
   elsif old is null then
     insert into public.devices (auth_uid, account_id) values (auth.uid(), target.id);
   end if;
-  return json_build_object('ok', true, 'user_id', target.user_id, 'animal', target.animal);
+  return json_build_object('ok', true, 'user_id', target.user_id, 'animal', target.animal, 'nickname', target.nickname);
 end $$;
 
 -- 向き合えた（同じ相手は、その日1行。回数は毎回ふえる）
@@ -404,3 +409,19 @@ revoke all on function public.family_code(), public.create_family(text), public.
   public.my_families(), public.set_family_nick(uuid, text), public.reset_family_code(uuid), public.leave_family(uuid) from public, anon;
 grant execute on function public.create_family(text), public.peek_family(text), public.join_family(text, text),
   public.my_families(), public.set_family_nick(uuid, text), public.reset_family_code(uuid), public.leave_family(uuid) to authenticated;
+
+-- =====================================================================
+-- ニックネーム（表示名）：本人だけが決めて、変えられる
+-- 談話室で、ほかの人にも見える。本名は使わないよう、アプリで案内する
+-- =====================================================================
+create or replace function public.set_nickname(n text) returns text
+language plpgsql security definer set search_path = public as $$
+declare v text := public.clean_nick(n);
+begin
+  if public.my_account() is null then raise exception 'no account'; end if;
+  if v = '' then v := null; end if;   -- 空にしたら、ニックネームなし
+  update public.accounts set nickname = v where id = public.my_account();
+  return v;
+end $$;
+revoke all on function public.set_nickname(text) from public, anon;
+grant execute on function public.set_nickname(text) to authenticated;
