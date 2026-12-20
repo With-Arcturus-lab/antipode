@@ -61,7 +61,21 @@
   #info { font-size: 12px; opacity: .55; min-height: 1.5em; font-variant-numeric: tabular-nums; }
 
   #invite { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  #inviteUrl { font-size: 11px; opacity: .7; word-break: break-all; max-width: 320px; -webkit-user-select: text; user-select: text; }
+  #inviteOpen { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; }
+  #inviteModal {
+    position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: rgba(5,8,20,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    animation: fadeIn .25s ease;
+  }
+  #inviteModal .sheet {
+    width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 16px;
+    padding: 28px 20px 20px; border-radius: 20px; text-align: center;
+    background: #1a2347; border: 1px solid rgba(243,230,207,.12); box-shadow: 0 10px 40px rgba(0,0,0,.4);
+  }
+  .sheetTitle { font-size: 15px; font-weight: 600; }
+  #inviteUrl { font-size: 12px; opacity: .75; word-break: break-all; -webkit-user-select: text; user-select: text;
+    background: rgba(0,0,0,.25); padding: 10px 12px; border-radius: 10px; width: 100%; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 
   #testBox { position: fixed; bottom: 16px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; opacity: .8; padding: 0 12px; }
@@ -83,14 +97,8 @@
 <section id="main" class="screen hidden">
   <div id="invite">
     <button id="makeInvite">招待URLを作る</button>
-    <div id="inviteShare" class="hidden">
-      <p id="inviteUrl"></p>
-      <div class="row" style="margin-top:8px">
-        <button class="quiet" id="shareBtn">送る</button>
-        <button class="quiet" id="copyBtn">コピー</button>
-      </div>
-    </div>
   </div>
+  <button class="quiet hidden" id="inviteOpen">✉ 招待URL</button>
 
   <div id="glowWrap">
     <div id="halo"></div>
@@ -113,6 +121,19 @@
     </div>
   </div>
 </section>
+
+<!-- 招待URLのポップアップ -->
+<div id="inviteModal" class="hidden">
+  <div class="sheet">
+    <p class="sheetTitle">この URL を相手に送ってね</p>
+    <p id="inviteUrl"></p>
+    <div class="row">
+      <button id="shareBtn">送る</button>
+      <button class="quiet" id="copyBtn">コピー</button>
+    </div>
+    <button class="quiet" id="closeInvite">閉じる</button>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -318,6 +339,7 @@
         seen: prev && prev.id === other.id ? prev.seen : Date.now(),
       };
       statusEl.textContent = '相手とつながりました。相手の方角を探してみよう';
+      if (!$('inviteModal').classList.contains('hidden')) closeInvite(); // 相手が来たらポップアップを閉じる
     });
 
     channel.on('broadcast', { event: 'pose' }, ({ payload }) => {
@@ -356,11 +378,23 @@
     const id = randomId(12);
     history.replaceState(null, '', inviteUrl(id));
     $('makeInvite').classList.add('hidden');
-    $('inviteShare').classList.remove('hidden');
     $('inviteUrl').textContent = inviteUrl(id);
     if (!navigator.share) $('shareBtn').classList.add('hidden');
+    openInvite();
     joinRoom(id);
   });
+  function openInvite() {
+    $('copyBtn').textContent = 'コピー';
+    $('inviteOpen').classList.add('hidden');
+    $('inviteModal').classList.remove('hidden');
+  }
+  function closeInvite() {
+    $('inviteModal').classList.add('hidden');
+    $('inviteOpen').classList.remove('hidden');
+  }
+  $('closeInvite').addEventListener('click', closeInvite);
+  $('inviteOpen').addEventListener('click', openInvite);
+  $('inviteModal').addEventListener('click', e => { if (e.target.id === 'inviteModal') closeInvite(); });
   $('shareBtn').addEventListener('click', async () => {
     try { await navigator.share({ url: inviteUrl(roomId) }); } catch (_) {}
   });
