@@ -78,6 +78,8 @@
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 
+  #simBox { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 80%; max-width: 320px; }
+  #sim { width: 100%; }
   #testBox { position: fixed; bottom: 16px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; opacity: .8; padding: 0 12px; }
 </style>
 </head>
@@ -109,6 +111,11 @@
   <div id="info"></div>
   <p class="sub" id="geo"></p>
   <button class="quiet hidden" id="geoRetry">位置情報をもう一度試す</button>
+
+  <div id="simBox" class="hidden">
+    <span class="sub">コンパスがないので、スライダーで向きを動かせます</span>
+    <input id="sim" type="range" min="0" max="359" value="0">
+  </div>
 
   <div id="testBox">
     <span>テスト用：自分がいることにする場所</span>
@@ -467,7 +474,15 @@
       joinRoom(invitedRoom);
     }
 
-    setTimeout(() => { if (!gotEvent) $('geo').textContent = 'このデバイスではコンパスが見つかりませんでした。スマホで開いてください'; }, 2500);
+    // コンパスがない（パソコンなど）ときは、スライダーで向きを試せるようにする
+    setTimeout(() => {
+      if (gotEvent) return;
+      $('simBox').classList.remove('hidden');
+      const sim = $('sim');
+      const setSim = () => { heading = Number(sim.value); };
+      sim.addEventListener('input', setSim);
+      setSim();
+    }, 2500);
   });
 
   if (!window.isSecureContext) {
