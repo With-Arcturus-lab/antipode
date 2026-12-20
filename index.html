@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0f1630">
-<title>Antipode - ステップ2</title>
+<title>Antipode - ステップ3</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -19,17 +19,19 @@
   #stars { position: fixed; inset: 0; pointer-events: none; }
   .star { position: absolute; width: 2px; height: 2px; background: #f3e6cf; opacity: .5; }
 
-  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
   .hidden { display: none !important; }
 
   h1 { font-size: 28px; letter-spacing: .2em; font-weight: 600; }
-  .sub { font-size: 14px; opacity: .7; line-height: 1.8; }
+  .sub { font-size: 13px; opacity: .7; line-height: 1.8; max-width: 330px; }
   button {
     font: inherit; color: #1b1408; background: #f2b765; border: none; border-radius: 999px;
     padding: 14px 36px; font-size: 17px; font-weight: 600; cursor: pointer;
     box-shadow: 0 0 24px rgba(242,183,101,.45);
   }
   button:active { transform: scale(.97); }
+  button.quiet { padding: 8px 16px; font-size: 13px; background: rgba(243,230,207,.12); color: #f3e6cf; box-shadow: none; }
+  button.quiet.on { background: #f2b765; color: #1b1408; }
 
   /* 光 */
   #glowWrap { position: relative; width: 260px; height: 260px; display: flex; align-items: center; justify-content: center; }
@@ -37,28 +39,32 @@
     width: 60px; height: 60px; border-radius: 50%;
     background: radial-gradient(circle, #fff6df 0%, #f2b765 35%, rgba(242,183,101,0) 70%);
     transition: transform .15s linear, opacity .15s linear;
+    opacity: .15;
   }
+  /* 相手がこっちを向いているときの、ほのかな光 */
+  #halo {
+    position: absolute; width: 230px; height: 230px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(190,210,255,0) 45%, rgba(190,210,255,.28) 62%, rgba(190,210,255,0) 72%);
+    opacity: 0; transition: opacity .6s ease;
+  }
+  #halo.on { opacity: 1; animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform: scale(.96); } 50% { transform: scale(1.04); } }
   #flash {
     position: fixed; inset: 0; pointer-events: none; opacity: 0;
     background: radial-gradient(circle at 50% 45%, rgba(255,240,210,.9) 0%, rgba(242,183,101,.35) 35%, rgba(0,0,0,0) 70%);
   }
   #flash.on { animation: flash 1.6s ease-out; }
   @keyframes flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+  #needle { position: absolute; width: 2px; height: 120px; top: 10px; left: 50%; transform-origin: 50% 120px; background: linear-gradient(to top, rgba(243,230,207,0), rgba(243,230,207,.35)); opacity: 0; }
 
-  /* 向きのヒント（ステップ1の確認用） */
-  #needle { position: absolute; width: 2px; height: 120px; top: 10px; left: 50%; transform-origin: 50% 120px; background: linear-gradient(to top, rgba(243,230,207,0), rgba(243,230,207,.35)); }
+  #status { font-size: 15px; min-height: 1.6em; }
+  #info { font-size: 12px; opacity: .55; min-height: 1.5em; font-variant-numeric: tabular-nums; }
 
-  #targetRow { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  #targetRow button { padding: 8px 16px; font-size: 14px; background: rgba(243,230,207,.12); color: #f3e6cf; box-shadow: none; }
-  #targetRow button.on { background: #f2b765; color: #1b1408; }
-  #targetRow button:disabled { opacity: .35; }
+  #invite { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #inviteUrl { font-size: 11px; opacity: .7; word-break: break-all; max-width: 320px; -webkit-user-select: text; user-select: text; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 
-  #geo { max-width: 320px; font-size: 13px; }
-  #geoRetry { padding: 8px 20px; font-size: 14px; }
-  #info { font-size: 13px; opacity: .6; min-height: 1.5em; font-variant-numeric: tabular-nums; }
-
-  #sim { width: 80%; max-width: 320px; }
-  #simBox { display: flex; flex-direction: column; gap: 6px; font-size: 12px; opacity: .8; }
+  #testBox { position: fixed; bottom: 16px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; opacity: .8; padding: 0 12px; }
 </style>
 </head>
 <body>
@@ -68,46 +74,68 @@
 <!-- はじめる画面 -->
 <section id="start" class="screen">
   <h1>Antipode</h1>
-  <p class="sub">ステップ2：世界の都市を向いてみよう<br>位置情報とコンパスを使います</p>
+  <p class="sub" id="startSub">ステップ3：2台のスマホで向き合ってみよう<br>位置情報とコンパスを使います</p>
   <button id="startBtn">はじめる</button>
   <p class="sub" id="startNote"></p>
 </section>
 
-<!-- コンパス画面 -->
+<!-- メイン画面 -->
 <section id="main" class="screen hidden">
-  <div id="targetRow">
-    <button data-key="north" class="on">北</button>
-    <button data-key="buenosaires">ブエノスアイレス</button>
-    <button data-key="paris">パリ</button>
-    <button data-key="london">ロンドン</button>
+  <div id="invite">
+    <button id="makeInvite">招待URLを作る</button>
+    <div id="inviteShare" class="hidden">
+      <p id="inviteUrl"></p>
+      <div class="row" style="margin-top:8px">
+        <button class="quiet" id="shareBtn">送る</button>
+        <button class="quiet" id="copyBtn">コピー</button>
+      </div>
+    </div>
   </div>
+
   <div id="glowWrap">
+    <div id="halo"></div>
     <div id="needle"></div>
     <div id="glow"></div>
   </div>
-  <div id="info">コンパスを待っています…</div>
-  <div id="geo" class="sub"></div>
-  <button id="geoRetry" class="hidden">位置情報をもう一度試す</button>
-  <div id="simBox" class="hidden">
-    <span>このデバイスにはコンパスがないので、スライダーで向きを試せます</span>
-    <input id="sim" type="range" min="0" max="359" value="180">
+  <div id="status"></div>
+  <div id="info"></div>
+  <p class="sub" id="geo"></p>
+  <button class="quiet hidden" id="geoRetry">位置情報をもう一度試す</button>
+
+  <div id="testBox">
+    <span>テスト用：自分がいることにする場所</span>
+    <div class="row" id="placeRow">
+      <button class="quiet on" data-place="here">現在地</button>
+      <button class="quiet" data-place="tokyo">東京</button>
+      <button class="quiet" data-place="buenosaires">ブエノスアイレス</button>
+      <button class="quiet" data-place="paris">パリ</button>
+      <button class="quiet" data-place="london">ロンドン</button>
+    </div>
   </div>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
-  // ===== 設定（試作で調整する値） =====
-  const RANGE = 20;        // 向いているとみなす幅（±度）
-  const RANGE_OUT = 25;    // 外れたとみなす幅（ちらつき防止）
-  const HOLD_MS = 1000;    // この時間向き続けたらピコン
-  const SMOOTH = 0.2;      // 方角のなめらかさ（小さいほどなめらか）
-  const DECLINATION = -8;  // 磁北と真北のずれ（日本付近は西に約7〜9度）。コンパスは磁北を指すので補正する
+  // ===== Supabase（公開してよい鍵だけを書く。secret の鍵は絶対に書かない） =====
+  const SUPABASE_URL = 'https://lpnbepjviuozdfauwlnf.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_vI0LgVZecpZsVFCrvCLvcA_Yb0nzwxK';
 
-  // 目標の都市（緯度・経度）
-  const CITIES = {
-    buenosaires: { lat: -34.6037, lon: -58.3816 },
-    paris:       { lat: 48.8566,  lon: 2.3522 },
-    london:      { lat: 51.5074,  lon: -0.1278 },
+  // ===== 設定（試作で調整する値） =====
+  const RANGE = 20;          // 向いているとみなす幅（±度）
+  const RANGE_OUT = 25;      // 外れたとみなす幅（ちらつき防止）
+  const HOLD_MS = 1000;      // 二人がこの時間向き合い続けたらピコン
+  const SMOOTH = 0.2;        // 方角のなめらかさ
+  const DECLINATION = -8;    // 磁北と真北のずれ（日本付近）
+  const SEND_MS = 250;       // 自分の向きを相手に送る間隔
+  const STALE_MS = 4000;     // 相手から届かなくなったら「向いていない」とみなす時間
+
+  // テスト用の場所
+  const PLACES = {
+    tokyo:       { lat: 35.7,  lon: 139.8 },
+    buenosaires: { lat: -34.6, lon: -58.4 },
+    paris:       { lat: 48.9,  lon: 2.4 },
+    london:      { lat: 51.5,  lon: -0.1 },
   };
 
   // ===== 背景の星 =====
@@ -122,38 +150,30 @@
   }
 
   const $ = id => document.getElementById(id);
-  const glow = $('glow'), needle = $('needle'), info = $('info'), flash = $('flash');
+  const glow = $('glow'), halo = $('halo'), needle = $('needle'), flash = $('flash');
+  const statusEl = $('status'), info = $('info');
 
-  let target = 0;          // 目標の方角（度）
-  let targetKey = 'north';
-  let here = null;         // 自分の位置（都市くらいの粗さに丸める）
-  let distanceKm = null;
-  let heading = null;      // なめらかにした今の方角
-  let sx = 0, sy = 0;      // なめらか用（円の平均）
-  let inRangeSince = null, fired = false;
-  let gotEvent = false;
+  // ===== 状態 =====
+  const myId = randomId(10);
+  const joinedAt = Date.now();
+  let realHere = null;               // 本当の現在地（10kmくらいに丸める）
+  let placeKey = 'here';
+  let heading = null, sx = 0, sy = 0, gotEvent = false;
+  let meFacing = false;              // 自分が相手の方角を向いているか
+  let partner = null;                // { id, lat, lon, facing, seen }
+  let mutualSince = null, fired = false;
+  let channel = null, roomId = null, joined = false, full = false;
   let audio = null;
 
-  // ===== 音：ドレミソラから鳴らすピコン =====
-  function chime() {
-    if (!audio) return;
-    const now = audio.currentTime;
-    [659.25, 880].forEach((f, i) => { // ミ → ラ（ドレミソラの5音から）
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.type = 'sine';
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, now + i * 0.12);
-      g.gain.exponentialRampToValueAtTime(0.3, now + i * 0.12 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 1.2);
-      o.connect(g).connect(audio.destination);
-      o.start(now + i * 0.12);
-      o.stop(now + i * 0.12 + 1.3);
-    });
+  function randomId(n) {
+    const a = new Uint8Array(n); crypto.getRandomValues(a);
+    return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
   }
+  const me = () => placeKey === 'here' ? realHere : PLACES[placeKey];
 
   // ===== 地球の上での方角と距離 =====
   const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-  function bearing(a, b) { // a から b への最初の方角（真北から時計回り）
+  function bearing(a, b) {
     const p1 = rad(a.lat), p2 = rad(b.lat), dl = rad(b.lon - a.lon);
     const y = Math.sin(dl) * Math.cos(p2);
     const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
@@ -164,115 +184,233 @@
     const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
     return 2 * 6371 * Math.asin(Math.sqrt(h));
   }
-  function setTarget() {
-    if (targetKey === 'north' || !here) { target = 0; distanceKm = null; }
-    else {
-      const c = CITIES[targetKey];
-      target = bearing(here, c);
-      distanceKm = distance(here, c);
-    }
-    inRangeSince = null; fired = false;
-    if (heading !== null) render();
+
+  // ===== 音 =====
+  function chime() {
+    if (!audio) return;
+    const now = audio.currentTime;
+    [659.25, 880].forEach((f, i) => { // ミ → ラ
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, now + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(0.3, now + i * 0.12 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 1.2);
+      o.connect(g).connect(audio.destination);
+      o.start(now + i * 0.12); o.stop(now + i * 0.12 + 1.3);
+    });
   }
 
-  // ===== 方角の受け取り =====
+  // ===== コンパス =====
   function screenAngle() {
     if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
     return typeof window.orientation === 'number' ? window.orientation : 0;
   }
-
   function onOrient(e) {
     let h = null;
-    if (typeof e.webkitCompassHeading === 'number') {
-      h = e.webkitCompassHeading;                 // iPhone
-    } else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) {
-      h = (360 - e.alpha) % 360;                  // Android
-    }
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+    else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) h = (360 - e.alpha) % 360;
     if (h == null) return;
     gotEvent = true;
-    update((h + screenAngle() + DECLINATION + 720) % 360);
-  }
-
-  function update(raw) {
-    const r = raw * Math.PI / 180;
+    const raw = (h + screenAngle() + DECLINATION + 720) % 360;
+    const r = rad(raw);
     if (heading === null) { sx = Math.cos(r); sy = Math.sin(r); }
     else { sx += (Math.cos(r) - sx) * SMOOTH; sy += (Math.sin(r) - sy) * SMOOTH; }
-    heading = (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360;
-    render();
+    heading = (deg(Math.atan2(sy, sx)) + 360) % 360;
   }
 
-  // ===== 見た目の更新 =====
-  function render() {
-    const diff = ((target - heading + 540) % 360) - 180; // -180〜180
-    const ad = Math.abs(diff);
-    const k = Math.max(0, 1 - ad / 120);                 // 近いほど1
-    const scale = 1 + k * k * 3.2;
-    glow.style.transform = `scale(${scale.toFixed(3)})`;
-    glow.style.opacity = (0.25 + k * 0.75).toFixed(3);
-    needle.style.transform = `translateX(-50%) rotate(${diff.toFixed(1)}deg)`;
-    const dist = distanceKm ? ` ／ 約${Math.round(distanceKm).toLocaleString()}km先` : '';
-    info.textContent = `ずれ ${Math.round(ad)}°${dist}`;
-
+  // ===== 見た目と判定（いつも回しておく） =====
+  function tick() {
     const now = performance.now();
-    if (ad <= RANGE) {
-      if (inRangeSince === null) inRangeSince = now;
-      if (!fired && now - inRangeSince >= HOLD_MS) fire();
-    } else if (ad > RANGE_OUT) {
-      inRangeSince = null;
-      fired = false;
+    const mine = me();
+    const p = partner && partner.lat != null ? partner : null;
+    const partnerFresh = p && (Date.now() - p.seen < STALE_MS);
+
+    if (!p || !mine || heading === null) {
+      meFacing = false;
+      glow.style.transform = 'scale(1)'; glow.style.opacity = '.15';
+      needle.style.opacity = 0;
+      halo.classList.remove('on');
+      mutualSince = null; fired = false;
+      info.textContent = '';
+      return;
+    }
+
+    const dist = distance(mine, p);
+    if (dist < 1) {
+      meFacing = false;
+      info.textContent = '相手と同じ場所にいるので方角が決まりません。下のテスト用の場所を変えてください';
+      glow.style.opacity = '.15'; needle.style.opacity = 0; halo.classList.remove('on');
+      return;
+    }
+
+    const target = bearing(mine, p);
+    const diff = ((target - heading + 540) % 360) - 180;
+    const ad = Math.abs(diff);
+    if (ad <= RANGE) meFacing = true; else if (ad > RANGE_OUT) meFacing = false;
+
+    const k = Math.max(0, 1 - ad / 120);
+    glow.style.transform = `scale(${(1 + k * k * 3.2).toFixed(3)})`;
+    glow.style.opacity = (0.25 + k * 0.75).toFixed(3);
+    needle.style.opacity = 1;
+    needle.style.transform = `translateX(-50%) rotate(${diff.toFixed(1)}deg)`;
+
+    const partnerFacing = partnerFresh && p.facing;
+    halo.classList.toggle('on', partnerFacing && !meFacing);
+
+    info.textContent = `ずれ ${Math.round(ad)}° ／ 相手は約${Math.round(dist).toLocaleString()}km先`;
+
+    if (meFacing && partnerFacing) {
+      if (mutualSince === null) mutualSince = now;
+      if (!fired && now - mutualSince >= HOLD_MS) fire();
+    } else {
+      mutualSince = null;
+      if (!meFacing || !partnerFacing) fired = false;
     }
   }
+  setInterval(tick, 50);
 
   function fire() {
     fired = true;
+    halo.classList.remove('on');
     flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
     chime();
-    if (navigator.vibrate) navigator.vibrate([80, 60, 160]); // Androidのみ（iPhoneは非対応）
+    if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
   }
 
-  // ===== 目標の方角を選ぶ =====
-  document.querySelectorAll('#targetRow button').forEach(b => {
+  // ===== Supabase：二人だけの部屋 =====
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  function presencePayload() {
+    const m = me();
+    return { lat: m ? m.lat : null, lon: m ? m.lon : null, at: joinedAt };
+  }
+
+  function joinRoom(id) {
+    roomId = id;
+    channel = sb.channel('room:' + id, {
+      config: { presence: { key: myId }, broadcast: { self: false } },
+    });
+
+    channel.on('presence', { event: 'sync' }, () => {
+      const state = channel.presenceState();
+      const people = Object.entries(state)
+        .map(([key, arr]) => ({ id: key, ...arr[0] }))
+        .sort((a, b) => a.at - b.at);
+      // 3人目以降は入れない
+      const myIndex = people.findIndex(x => x.id === myId);
+      if (myIndex >= 2) {
+        full = true;
+        statusEl.textContent = 'この部屋はもう二人がつながっています';
+        channel.unsubscribe();
+        return;
+      }
+      const other = people.slice(0, 2).find(x => x.id !== myId);
+      if (!other) {
+        if (partner) statusEl.textContent = '相手がいなくなりました。待っています…';
+        else statusEl.textContent = '相手を待っています…';
+        partner = null;
+        return;
+      }
+      const prev = partner;
+      partner = {
+        id: other.id, lat: other.lat, lon: other.lon,
+        facing: prev && prev.id === other.id ? prev.facing : false,
+        seen: prev && prev.id === other.id ? prev.seen : Date.now(),
+      };
+      statusEl.textContent = '相手とつながりました。相手の方角を探してみよう';
+    });
+
+    channel.on('broadcast', { event: 'pose' }, ({ payload }) => {
+      if (!partner || payload.id !== partner.id) return;
+      partner.facing = !!payload.facing;
+      partner.seen = Date.now();
+    });
+
+    channel.subscribe(async status => {
+      if (status === 'SUBSCRIBED') {
+        joined = true;
+        await channel.track(presencePayload());
+        if (!partner) statusEl.textContent = '相手を待っています…';
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        statusEl.textContent = 'つながりませんでした。電波を確認して、ページを開き直してください';
+      }
+    });
+  }
+
+  // 自分の向きを、相手に送り続ける
+  setInterval(() => {
+    if (!joined || full || !channel) return;
+    channel.send({ type: 'broadcast', event: 'pose', payload: { id: myId, facing: meFacing } });
+  }, SEND_MS);
+
+  function retrack() { if (joined && !full) channel.track(presencePayload()); }
+
+  // ===== 招待URL =====
+  function inviteUrl(id) {
+    const u = new URL(location.href);
+    u.search = ''; u.hash = '';
+    u.searchParams.set('room', id);
+    return u.toString();
+  }
+  $('makeInvite').addEventListener('click', () => {
+    const id = randomId(12);
+    history.replaceState(null, '', inviteUrl(id));
+    $('makeInvite').classList.add('hidden');
+    $('inviteShare').classList.remove('hidden');
+    $('inviteUrl').textContent = inviteUrl(id);
+    if (!navigator.share) $('shareBtn').classList.add('hidden');
+    joinRoom(id);
+  });
+  $('shareBtn').addEventListener('click', async () => {
+    try { await navigator.share({ url: inviteUrl(roomId) }); } catch (_) {}
+  });
+  $('copyBtn').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(inviteUrl(roomId)); $('copyBtn').textContent = 'コピーしました'; }
+    catch (_) { $('copyBtn').textContent = 'コピーできませんでした'; }
+  });
+
+  // ===== テスト用の場所 =====
+  document.querySelectorAll('#placeRow button').forEach(b => {
     b.addEventListener('click', () => {
-      document.querySelectorAll('#targetRow button').forEach(x => x.classList.remove('on'));
+      document.querySelectorAll('#placeRow button').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
-      targetKey = b.dataset.key;
-      setTarget();
+      placeKey = b.dataset.place;
+      mutualSince = null; fired = false;
+      retrack();
     });
   });
 
-  // ===== 位置情報（都市くらいの粗さに丸めて使う） =====
+  // ===== 位置情報 =====
   function getLocation() {
-    const cityBtns = document.querySelectorAll('#targetRow button:not([data-key="north"])');
     const geo = $('geo'), retry = $('geoRetry');
-    cityBtns.forEach(b => b.disabled = true);
     retry.classList.add('hidden');
-    if (!('geolocation' in navigator)) { geo.textContent = 'このブラウザは位置情報に対応していないので、北だけ試せます'; return; }
-    geo.textContent = '位置を確認しています…（都市のボタンは、位置が分かると押せるようになります）';
+    if (!('geolocation' in navigator)) { geo.textContent = 'このブラウザは位置情報に対応していません。テスト用の場所を選んでください'; return; }
+    geo.textContent = '位置を確認しています…';
     navigator.geolocation.getCurrentPosition(pos => {
-      here = {
+      realHere = {
         lat: Math.round(pos.coords.latitude * 10) / 10,
         lon: Math.round(pos.coords.longitude * 10) / 10,
       };
-      cityBtns.forEach(b => b.disabled = false);
       geo.textContent = '';
-      setTarget();
+      retrack();
     }, err => {
-      if (err.code === 1) {
-        geo.textContent = '位置情報が許可されていません。iPhoneは「設定 → プライバシーとセキュリティ → 位置情報サービス」をオンにし、その中の「Safariのウェブサイト」を「使用中のみ」にしてから、もう一度試してください。';
-      } else {
-        geo.textContent = '位置が取れませんでした（電波や屋内のせいかもしれません）。少し待ってから、もう一度試してください。';
-      }
+      geo.textContent = err.code === 1
+        ? '位置情報が許可されていません。設定アプリの位置情報サービスと、Safariの「ぁあ」→「Webサイトの設定」→「位置情報」を確認してください。テスト用の場所を選べば、そのまま試せます'
+        : '位置が取れませんでした。もう一度試すか、テスト用の場所を選んでください';
       retry.classList.remove('hidden');
     }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
   }
   $('geoRetry').addEventListener('click', getLocation);
 
   // ===== はじめる =====
+  const params = new URLSearchParams(location.search);
+  const invitedRoom = params.get('room');
+  if (invitedRoom) $('startSub').innerHTML = '招待が届いています<br>「はじめる」を押すと、相手の方角を探せます';
+
   $('startBtn').addEventListener('click', async () => {
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
-    getLocation(); // タップの直後に位置情報を聞く（iPhoneで確実に確認が出るように）
+    getLocation();
 
-    // iPhoneは許可をもらう必要がある
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       try {
         const res = await DeviceOrientationEvent.requestPermission();
@@ -285,26 +423,17 @@
         return;
       }
     }
-
-    if ('ondeviceorientationabsolute' in window) {
-      window.addEventListener('deviceorientationabsolute', onOrient);
-    } else {
-      window.addEventListener('deviceorientation', onOrient);
-    }
+    window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
 
     $('start').classList.add('hidden');
     $('main').classList.remove('hidden');
 
-    // 2秒たってもコンパスが来なければ、スライダーで試せるようにする
-    setTimeout(() => {
-      if (!gotEvent) {
-        info.textContent = 'コンパスが見つかりませんでした';
-        $('simBox').classList.remove('hidden');
-        const sim = $('sim');
-        sim.addEventListener('input', () => update(Number(sim.value)));
-        update(Number(sim.value));
-      }
-    }, 2000);
+    if (invitedRoom) {
+      $('invite').classList.add('hidden');
+      joinRoom(invitedRoom);
+    }
+
+    setTimeout(() => { if (!gotEvent) $('geo').textContent = 'このデバイスではコンパスが見つかりませんでした。スマホで開いてください'; }, 2500);
   });
 
   if (!window.isSecureContext) {
