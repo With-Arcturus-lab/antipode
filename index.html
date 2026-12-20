@@ -717,52 +717,95 @@
     return reverb;
   }
 
-  // 自分の鳴き声：細く、息まじりで、すっと消えていく儚い声（ミの音）
-  // freq：声の高さ　vol：大きさ（0〜1）　pan：聞こえる向き（-1 左 〜 1 右）
-  function myVoice(freq = MY_PITCH, vol = 1, pan = 0) {
+  // ===== 動物ごとの鳴き声 =====
+  // どの声も ド・レ・ミ・ソ・ラ の音だけを使う（2人の声が重なってもきれいに響く）
+  const N = { C4: 261.63, E4: 329.63, G4: 392.0, A4: 440.0, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0,
+              C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760.0 };
+
+  // ひと粒の音：f0 から f1 へすべりながら、ふわっと出て消える
+  function blip(ac, out, t, o) {
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(o.f0, t);
+    osc.frequency.exponentialRampToValueAtTime(o.f1 || o.f0, t + (o.glide || 0.05));
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur);
+    if (o.vib) {
+      const v = ac.createOscillator(), va = ac.createGain();
+      v.frequency.value = o.vib[0]; va.gain.setValueAtTime(0, t); va.gain.linearRampToValueAtTime(o.vib[1], t + o.dur * 0.6);
+      v.connect(va).connect(osc.frequency); v.start(t); v.stop(t + o.dur + 0.1);
+    }
+    const a = o.attack || 0.012;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(o.peak, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+    osc.connect(g).connect(out);
+    osc.start(t); osc.stop(t + o.dur + 0.05);
+  }
+  // 空気の音（鼻を鳴らす・羽ばたく、など）
+  function puff(ac, out, t, freq, q, peak, dur) {
+    const n = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = n; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(bp).connect(g).connect(out); s.start(t);
+  }
+
+  const ANIMAL_VOICE = {
+    // ホンドタヌキ：おなかの太鼓みたいな、まるい「ポン、ポコッ」
+    tanuki(ac, out, t) {
+      [[0, N.G4, 0.38, 0.5], [0.26, N.E4, 0.26, 0.42], [0.42, N.G4, 0.3, 0.55]].forEach(([dt, f, pk, dur]) => {
+        blip(ac, out, t + dt, { f0: f * 1.6, f1: f, glide: 0.035, dur, peak: pk, attack: 0.006 });
+        blip(ac, out, t + dt, { type: 'triangle', f0: f * 2 * 1.4, f1: f * 2, glide: 0.03, dur: dur * 0.4, peak: pk * 0.12, attack: 0.004 });
+      });
+    },
+    // シマエナガ：小さな体で、細かく転がる「チュリリリ、チー」
+    shimaenaga(ac, out, t) {
+      for (let i = 0; i < 6; i++) {
+        const f = i % 2 ? N.G6 : N.A6;
+        blip(ac, out, t + i * 0.055, { f0: f * 0.88, f1: f, glide: 0.025, dur: 0.07, peak: 0.13, attack: 0.004 });
+      }
+      blip(ac, out, t + 0.42, { f0: N.E6, f1: N.G6, f2: N.G6 * 0.97, glide: 0.06, dur: 0.38, peak: 0.12, attack: 0.01, vib: [11, 18] });
+    },
+    // ニホンモモンガ：ちいさく上がる「キュッ、キュッ」
+    momonga(ac, out, t) {
+      [[0, N.E5, N.A5], [0.2, N.G5, N.C6]].forEach(([dt, a, b]) => {
+        blip(ac, out, t + dt, { f0: a, f1: b, f2: b * 0.9, glide: 0.07, dur: 0.16, peak: 0.2, attack: 0.008 });
+        blip(ac, out, t + dt, { f0: a * 2, f1: b * 2, glide: 0.07, dur: 0.1, peak: 0.03, attack: 0.008 });
+      });
+    },
+    // ヤマネ：ねむたそうな、ほそい「ピィ〜…」
+    yamane(ac, out, t) {
+      blip(ac, out, t, { f0: N.D6, f1: N.E6, f2: N.C6, glide: 0.12, dur: 0.95, peak: 0.12, attack: 0.08, vib: [5, 14] });
+      blip(ac, out, t + 0.72, { f0: N.A5, f1: N.A5, f2: N.G5, glide: 0.05, dur: 0.55, peak: 0.05, attack: 0.05 });
+      puff(ac, out, t + 0.05, 5000, 1.2, 0.025, 0.6);
+    },
+    // ニホンノウサギ：はずむように上がっていく「ぷっぷっぷぅ♪」
+    usagi(ac, out, t) {
+      [[0, N.E5, 0.09, 0.2], [0.13, N.G5, 0.09, 0.2], [0.26, N.A5, 0.34, 0.22]].forEach(([dt, f, dur, pk], i) => {
+        blip(ac, out, t + dt, { f0: f * 0.8, f1: f, f2: i === 2 ? f * 1.06 : f, glide: 0.04, dur, peak: pk, attack: 0.01, vib: i === 2 ? [9, 10] : null });
+        blip(ac, out, t + dt, { type: 'triangle', f0: f * 2 * 0.8, f1: f * 2, glide: 0.04, dur: dur * 0.6, peak: pk * 0.08, attack: 0.01 });
+        puff(ac, out, t + dt, 2200, 2, 0.035, 0.04);
+      });
+    },
+  };
+  // 声ごとの大きさをそろえる
+  const VOICE_GAIN = { tanuki: 0.8, shimaenaga: 1.6, momonga: 1.15, yamane: 1.9, usagi: 1.2 };
+
+  // 動物の声を鳴らす　vol：大きさ（0〜1）　pan：聞こえる向き（-1 左 〜 1 右）
+  function animalVoice(kind, vol = 1, pan = 0) {
     if (!audio) return; wakeAudio();
-    const t = audio.currentTime, END = 3.2;
-    const out = audio.createGain();               // 声そのものは小さめに
-    out.gain.setValueAtTime(0.0001, t);
-    out.gain.exponentialRampToValueAtTime(Math.max(0.001, 0.16 * vol), t + 0.22);   // ゆっくり、そっと立ち上がる
-    out.gain.exponentialRampToValueAtTime(Math.max(0.0005, 0.07 * vol), t + 0.9);
-    out.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
-    const lp = audio.createBiquadFilter();        // 角を取って、空気っぽく
-    lp.type = 'lowpass'; lp.Q.value = 1.5;
-    lp.frequency.setValueAtTime(1800, t);
-    lp.frequency.exponentialRampToValueAtTime(1200, t + 2.4);
+    if (!ANIMAL_VOICE[kind]) kind = 'tanuki';
+    const t = audio.currentTime + 0.02;
+    const out = audio.createGain(); out.gain.value = VOICE_GAIN[kind] * vol;
+    const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000; lp.Q.value = 0.7;
     out.connect(lp);
     let dry = lp;
     if (audio.createStereoPanner) { const p = audio.createStereoPanner(); p.pan.value = pan; lp.connect(p); dry = p; }
     dry.connect(audio.destination);
-    const send = audio.createGain(); send.gain.value = 1.6;   // 響きを多めにして、余韻を長く
+    const send = audio.createGain(); send.gain.value = 0.9;   // 今までと同じ「部屋の響き」をかける
     dry.connect(send).connect(getReverb());
-
-    // 音の芯：細いサイン波。少し下からふわっと上がり、最後はほんの少し下がりながら消える
-    const vib = audio.createOscillator(), vibAmt = audio.createGain();
-    vib.frequency.value = 4.5; vibAmt.gain.setValueAtTime(0, t); vibAmt.gain.linearRampToValueAtTime(3, t + 0.8);
-    vib.connect(vibAmt);
-    [[1, 1], [2, 0.12], [3, 0.04]].forEach(([mul, g]) => {
-      const o = audio.createOscillator(), og = audio.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(freq * mul * 0.96, t);
-      o.frequency.exponentialRampToValueAtTime(freq * mul, t + 0.3);
-      o.frequency.exponentialRampToValueAtTime(freq * mul * 0.985, t + 2.6);
-      vibAmt.connect(o.frequency);
-      og.gain.value = g;
-      o.connect(og).connect(out);
-      o.start(t); o.stop(t + END);
-    });
-    vib.start(t); vib.stop(t + END);
-
-    // 息の音：高めの、かすれた空気の音を長めに
-    const n = audio.createBuffer(1, audio.sampleRate * 1.2, audio.sampleRate), nd = n.getChannelData(0);
-    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-    const ns = audio.createBufferSource(), bp = audio.createBiquadFilter(), ng = audio.createGain();
-    ns.buffer = n; bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.7;
-    ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(Math.max(0.001, 0.06 * vol), t + 0.12); ng.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-    ns.connect(bp).connect(ng).connect(lp);
-    ns.start(t);
+    ANIMAL_VOICE[kind](audio, out, t);
   }
 
   // ===== コンパス =====
@@ -937,11 +980,11 @@
     const g = document.createElement('div'); g.className = 'tapGlow';
     g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
     document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
-    myVoice();
-    if (joined && channel) channel.send({ type: 'broadcast', event: 'chirp', payload: { id: myId, pitch: MY_PITCH } });
+    animalVoice(myAnimal);
+    if (joined && channel) channel.send({ type: 'broadcast', event: 'chirp', payload: { id: myId, pitch: MY_PITCH, animal: myAnimal } });
   });
   // 相手の鳴き声：向き合うほどはっきり、相手のいる方向から聞こえる
-  function hearPartner(pitch) {
+  function hearPartner(animal) {
     let vol = 0.35, pan = 0;
     const mine = me();
     if (partner && partner.lat != null && mine && heading !== null) {
@@ -949,7 +992,7 @@
       vol = 0.2 + 0.8 * Math.max(0, 1 - Math.abs(diff) / 120);
       pan = Math.max(-1, Math.min(1, diff / 90));
     }
-    myVoice(pitch || 659.25, vol, pan);
+    animalVoice(animal || (partner && partner.animal), vol, pan);
     pl.classList.remove('chirp'); void pl.offsetWidth; pl.classList.add('chirp');
   }
 
@@ -1285,7 +1328,7 @@
     });
     channel.on('broadcast', { event: 'hug' }, ({ payload }) => { if (partner && payload.id === partner.id) playHug(false); });
     channel.on('broadcast', { event: 'chirp' }, ({ payload }) => {
-      if (partner && payload.id === partner.id && (scene === 'find' || scene === 'hug')) hearPartner(payload.pitch);
+      if (partner && payload.id === partner.id && (scene === 'find' || scene === 'hug')) hearPartner(payload.animal);
     });
     channel.on('broadcast', { event: 'bye' }, ({ payload }) => { if (partner && payload.id === partner.id) partnerLeft(); });
 
@@ -1394,7 +1437,7 @@
   function tapChara(el) {
     el.classList.remove('chirp'); void el.offsetWidth; el.classList.add('chirp');
     setTimeout(() => el.classList.remove('chirp'), 520);
-    myVoice();
+    animalVoice(myAnimal);
   }
   // ===== 部屋の中で過ごす（歩く・ぼんやり・窓を見る・眠る・鳴く） =====
   const SLEEP_AFTER = 25000;   // さわらずにこの時間たつと、眠くなる
@@ -1483,7 +1526,7 @@
     clearTimeout(wanderTimer);
     if (roomMode === 'walk') standStill();
     roomMode = 'singing'; spot.classList.add('still');
-    myVoice();
+    animalVoice(myAnimal);
     me.classList.remove('chirp'); void me.offsetWidth; me.classList.add('chirp');
     // 手をふって → うれしい顔（^ ^）→ もう一度ふって → うれしい顔
     stopFrames();
@@ -1509,7 +1552,7 @@
       picked = b.dataset.a;
       document.querySelectorAll('#animalGrid button').forEach(x => x.classList.toggle('on', x === b));
       $('selectDone').disabled = false; $('selectDone').style.opacity = 1;
-      myVoice();
+      animalVoice(picked);
     });
   });
   $('selectDone').addEventListener('click', () => {
