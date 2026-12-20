@@ -338,6 +338,86 @@
   .delList { text-align: left; font-size: 13px; line-height: 1.7; margin: 0 0 0 1.2em; padding: 0; }
   button.danger { background: #c9604a; color: #fff6ea; box-shadow: 0 4px 14px rgba(201,96,74,.35); }
 
+  /* ===== はじまりの絵本（はじめての人に、このアプリの世界を3枚で） ===== */
+  #story { position: fixed; inset: 0; z-index: 27; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px;
+    background: radial-gradient(ellipse at 50% 32%, #1f2c5c 0%, #0f1630 55%, #070b1a 100%); overflow: hidden; }
+  #story .stars { position: absolute; inset: 0; pointer-events: none; opacity: .75; animation: sTw 3.5s ease-in-out infinite alternate;
+    background-image: radial-gradient(1.6px 1.6px at 12% 14%, #fff8e6 50%, transparent 52%), radial-gradient(1.2px 1.2px at 80% 10%, #fff8e6 50%, transparent 52%),
+      radial-gradient(1.4px 1.4px at 66% 24%, #ffe7b0 50%, transparent 52%), radial-gradient(1.2px 1.2px at 24% 32%, #fff8e6 50%, transparent 52%),
+      radial-gradient(1.6px 1.6px at 90% 38%, #fff8e6 50%, transparent 52%), radial-gradient(1.2px 1.2px at 6% 52%, #ffe7b0 50%, transparent 52%),
+      radial-gradient(1.4px 1.4px at 44% 8%, #fff8e6 50%, transparent 52%), radial-gradient(1.2px 1.2px at 94% 70%, #fff8e6 50%, transparent 52%),
+      radial-gradient(1.2px 1.2px at 8% 84%, #fff8e6 50%, transparent 52%), radial-gradient(1.4px 1.4px at 58% 90%, #ffe7b0 50%, transparent 52%); }
+  @keyframes sTw { from { opacity: .45; } to { opacity: .9; } }
+  #storySkip { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; }
+  .storyArt { position: relative; width: 260px; height: 240px; }
+  .storyArt > div { position: absolute; inset: 0; opacity: 0; transition: opacity .7s; }
+  .storyArt > div.on { opacity: 1; }
+  .storyArt .chara { position: absolute; }
+  #storyText { position: relative; min-height: 5.4em; text-align: center; font-size: 16px; line-height: 1.8; letter-spacing: .04em; white-space: pre-line;
+    text-shadow: 0 1px 8px rgba(0,0,0,.6); transition: opacity .35s; }
+  #storyText.fade { opacity: 0; }
+  .storyDots { position: relative; display: flex; gap: 8px; }
+  .storyDots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(243,230,207,.25); transition: background .3s; }
+  .storyDots i.on { background: #f2b765; }
+  #storyNext { position: relative; min-width: 180px; }
+  /* 1枚め：小さな地球の、上と下（ちょうど反対側）に、ひとりずつ */
+  .planet { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 34% 28%, #86b6ea 0%, #4776bd 45%, #22407e 100%); box-shadow: 0 0 46px rgba(134,182,234,.35); }
+  .planet::before { content: ''; position: absolute; inset: 0; width: 280px; animation: spin 16s linear infinite;
+    background: radial-gradient(ellipse 30px 22px at 30px 40px, #6aa46b 60%, transparent 62%), radial-gradient(ellipse 22px 34px at 96px 92px, #6aa46b 60%, transparent 62%),
+      radial-gradient(ellipse 16px 12px at 70px 120px, #6aa46b 60%, transparent 62%), radial-gradient(ellipse 30px 22px at 170px 40px, #6aa46b 60%, transparent 62%),
+      radial-gradient(ellipse 22px 34px at 236px 92px, #6aa46b 60%, transparent 62%), radial-gradient(ellipse 16px 12px at 210px 120px, #6aa46b 60%, transparent 62%); }
+  .planet::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 70% 75%, transparent 40%, rgba(5,10,30,.55) 100%); }
+  @keyframes spin { to { transform: translateX(-140px); } }
+  .sp1 .top { --s: .4; left: 50%; top: 50%; margin: calc(-70px - 157px * .4 + 6px) 0 0 calc(-126px * .2); }
+  .sp1 .bot { --s: .4; --r: 4; left: 50%; top: 50%; margin: calc(70px - 6px) 0 0 calc(-126px * .2); transform: rotate(180deg); opacity: .8; }
+  /* 2枚め：丘の上で、遠くの光を見つける */
+  .sp2 .sky2 { position: absolute; inset: 0 0 60px; border-radius: 16px; }
+  .sp2 { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+  .sp2 .hill { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; background: linear-gradient(#26402d, #14251a); border-radius: 50% 50% 0 0 / 34px 34px 0 0; }
+  .sp2 .far { position: absolute; left: 0; right: 0; bottom: 80px; height: 26px; background: #1a2c3a; border-radius: 60% 40% 0 0 / 22px 14px 0 0; opacity: .8; }
+  .sp2 .glow { position: absolute; left: 70%; top: 96px; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #fff4da;
+    box-shadow: 0 0 16px 6px #ffd98a, 0 0 46px 18px rgba(255,200,110,.45); animation: gPulse 2.2s ease-in-out infinite; }
+  .sp2 .glow i { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(255,225,160,.7); animation: gRing 2.2s ease-out infinite; }
+  .sp2 .glow i + i { animation-delay: 1.1s; }
+  @keyframes gPulse { 50% { transform: scale(1.25); } }
+  @keyframes gRing { from { transform: scale(1); opacity: .9; } to { transform: scale(4); opacity: 0; } }
+  .sp2 .back { --s: .55; --c: 3; left: 50%; bottom: 14px; margin-left: calc(-126px * .275); }
+  .sp2 .ray { position: absolute; left: 50%; bottom: 84px; width: 72px; height: 2px; transform-origin: 0 50%; transform: rotate(-21deg);
+    background: linear-gradient(90deg, rgba(255,231,176,0), rgba(255,231,176,.55)); animation: gPulse 2.2s ease-in-out infinite; }
+  /* 3枚め：ギュっ */
+  .sp3 .hugSprite { position: absolute; --s: .78; top: 50px; }
+  .sp3 .h1 { left: 50%; margin-left: calc(-127px * .78 + 22px); --c: 2; }
+  .sp3 .h2 { left: 50%; margin-left: -22px; --c: 2; transform: scaleX(-1); }
+  .sp3 .heart { position: absolute; left: 50%; top: 28px; margin-left: -10px; font-size: 22px; color: #ffb3c1; text-shadow: 0 0 10px rgba(255,150,170,.8); animation: hUp 2.4s ease-out infinite; }
+  .sp3 .heart + .heart { margin-left: 18px; font-size: 15px; animation-delay: 1.2s; }
+  @keyframes hUp { from { transform: translateY(14px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .planet::before, .sp2 .glow, .sp2 .glow i, .sp3 .heart, #story .stars { animation: none; } }
+
+  /* ===== 部屋の中の、小さな木の札（はじめのうちだけ。一度さわったら消える） ===== */
+  .sign { position: absolute; left: 50%; bottom: calc(100% + 26px); transform: translateX(-50%); z-index: 2; pointer-events: none;
+    padding: 4px 8px 5px; border-radius: 5px; white-space: pre; text-align: center; font-size: 11px; line-height: 1.45; font-weight: 700; letter-spacing: .03em;
+    color: #ffefc8; background: #6b4526; border: 2px solid #3a2a1c; box-shadow: inset 0 1px 0 rgba(255,220,160,.35), 0 3px 8px rgba(0,0,0,.45);
+    animation: signIn .6s ease-out both; }
+  .sign.below { bottom: auto; top: calc(100% + 6px); }
+  .sign.toLeft { left: auto; right: 4px; transform: none; }
+  .sign.main { font-size: 12px; background: #7d5128; }
+  .seen > .sign, .seen .sign { display: none; }
+  .roomSpot .sign { bottom: auto; top: calc(157px * -.42 * var(--stage, 1) - 58px); }
+  .roomSpot.walking .sign, .roomSpot.sleeping .sign { opacity: .55; }
+  @keyframes signIn { from { opacity: 0; } to { opacity: 1; } }
+  .icon[data-cap]:not(.seen)::after { content: attr(data-cap); position: absolute; white-space: nowrap; font-size: 10px; line-height: 1; font-weight: 700;
+    color: #ffefc8; background: rgba(15,22,48,.82); border: 1px solid rgba(243,230,207,.25); padding: 4px 6px; border-radius: 6px; pointer-events: none; }
+  .corner.icon[data-cap]:not(.seen)::after { right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+  #animalBtn[data-cap]:not(.seen)::after { left: 0; bottom: calc(100% + 6px); }
+  #acctBtn[data-cap]:not(.seen)::after { right: 0; bottom: calc(100% + 6px); }
+
+  /* 外での、いまやること（はじめてハグできるまで） */
+  #guide { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 40px); font-size: 14px; line-height: 1.7; opacity: .95; white-space: pre-line; transition: opacity .3s; }
+  #guide:empty { opacity: 0; }
+  body:has(#simBox:not(.hidden)) #guide { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 96px); }
+  #guide { text-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.7); }
+
   /* ===== はじめて開いた端末 ===== */
   #firstAsk, #firstLink { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
@@ -482,20 +562,22 @@
   <div class="stage">
     <img class="bg" src="room.gif" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
-    <div id="globe" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span></div>
-    <div id="roomMug" class="spot tap" data-hint="coffee" title="コーヒールーム" style="left:49%; top:56.5%; width:7.5%; height:4.6%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span></div>
-    <div id="roomDoor" class="spot door tap" data-hint="door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="lockMark">🔒</span></div>
+    <div id="globe" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below">世界を向く</span></div>
+    <div id="roomMug" class="spot tap" data-hint="coffee" title="コーヒールーム" style="left:49%; top:56.5%; width:7.5%; height:4.6%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign">コーヒールーム</span></div>
+    <div id="roomDoor" class="spot door tap" data-hint="door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="lockMark">🔒</span><span class="sign main toLeft">ドアの外で
+だれかと向き合える</span></div>
     <div class="roomSpot" id="roomSpot" data-hint="me" style="left:50%; top:84%;">
       <div class="shadow"></div>
       <span class="hint meHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>
+      <span class="sign">さわってみて</span>
       <div class="flip" id="roomFlip"><div class="chara" id="roomMe"></div></div>
       <div class="zzz" id="zzz"><span>z</span><span>z</span><span>Z</span></div>
     </div>
   </div>
-  <button class="icon corner tr" id="inviteBtn" title="招待">✉</button>
-  <button class="icon corner tr2" id="famBtn" title="家族の部屋">🏡</button>
-  <button class="icon" id="animalBtn" title="動物をえらぶ" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
-  <button class="icon" id="acctBtn" title="アカウント" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));">🔑</button>
+  <button class="icon corner tr" id="inviteBtn" title="招待" data-hint="invite" data-cap="決まった人を招待">✉</button>
+  <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋">🏡</button>
+  <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
+  <button class="icon" id="acctBtn" title="アカウント" data-hint="acct" data-cap="アカウント" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));">🔑</button>
   <div id="counter" class="corner tl" title="今日のきろく">
     <div><span class="ci">✦</span><b id="cFaced">0</b><span class="cl">人と向き合えた</span></div>
     <div><span class="ci">↻</span><b id="cTimes">0</b><span class="cl">回向き合えた</span></div>
@@ -508,6 +590,7 @@
 <!-- ===== ドアの外（360度の丘）：相手を待つ／相手の方角を探す ===== -->
 <button class="icon corner tr hidden" id="inviteOpen" title="招待URL">✉</button>
 <div class="note" id="outsideNote"></div>
+<div class="note" id="guide"></div>
 
 <!-- ===== 相手の方角を探す ===== -->
 <section id="scene-find" class="scene" data-anchor="0.5">
@@ -621,6 +704,7 @@
       </form>
     </details>
     <button class="quiet" id="acctClose">閉じる</button>
+    <button class="quiet" id="storyAgain">📖 はじまりの絵本をもう一度見る</button>
     <details id="acctDanger">
       <summary>アカウントを消したいとき</summary>
       <p class="sub">ユーザーIDと記録を、すべて消します。元には戻せません。</p>
@@ -669,6 +753,20 @@
     <p class="aErr" id="famJoinErr" aria-live="polite"></p>
     <div class="row"><button id="famJoinGo">入る</button><button class="quiet" id="famJoinNo">やめる</button></div>
   </div>
+</div>
+
+<!-- はじまりの絵本 -->
+<div id="story" class="hidden" role="dialog" aria-label="はじまりの絵本">
+  <div class="stars"></div>
+  <button class="quiet" id="storySkip">とばす</button>
+  <div class="storyArt">
+    <div class="sp1"><div class="planet"></div><div class="chara top"></div><div class="chara bot"></div></div>
+    <div class="sp2"><div class="far"></div><div class="glow"><i></i><i></i></div><div class="hill"></div><div class="ray"></div><div class="chara back"></div></div>
+    <div class="sp3"><div class="hugSprite h1"></div><div class="hugSprite h2"></div><span class="heart">♡</span><span class="heart">♡</span></div>
+  </div>
+  <p id="storyText"></p>
+  <div class="storyDots"><i></i><i></i><i></i></div>
+  <button id="storyNext">つぎへ</button>
 </div>
 
 <!-- はじめて開いた端末：はじめてか、ほかの端末で使っていたかを聞く -->
@@ -1241,6 +1339,7 @@
       meFacing = false; fired = false; mutualSince = null; connected = false;
       pl.style.opacity = 0; updateHug(now, false);
       info.textContent = !mine ? '自分の位置がまだ分かりません' : heading === null ? 'コンパスを待っています…' : '';
+      setGuide(guided() ? '' : !p ? '相手を待っています…' : !mine ? '自分の位置を調べています…' : 'コンパスを待っています…\nスマホの画面を上にして持ってね');
       return;
     }
     const dist = distance(mine, p);
@@ -1252,6 +1351,7 @@
     if (target === null) {   // 近くの相手のコンパスを待っている
       meFacing = false; connected = false; pl.style.opacity = 0; updateHug(now, false);
       info.textContent = '相手のコンパスを待っています…';
+      setGuide(guided() ? '' : '相手のコンパスを待っています…');
       return;
     }
     const diff = ((target - heading + 540) % 360) - 180;  // ＋なら相手は右、−なら左
@@ -1296,6 +1396,15 @@
       if (!(meFacing && partnerFacing)) myWant = false;   // そらしたら、ハグしたい気持ちも取り消す
     }
     const prog = !fired && mutualSince !== null ? Math.min(1, (now - mutualSince) / HOLD_MS) : hugProg;
+    if (guided()) setGuide('');
+    else {
+      const side = diff > 0 ? '光は右のほう。\n体ごと、ゆっくり右へ回ってみて →' : '← 光は左のほう。\n体ごと、ゆっくり左へ回ってみて';
+      setGuide(hugProg >= 1 ? '相手も見つめてくれるのを、待っています'
+        : hugProg > 0 ? 'そのまま、見つめ合っていて…'
+        : connected ? 'つながった！\nそのまま見つめ合うと、ギュっ'
+        : meFacing ? (partnerFacing ? 'そのまま…' : 'あなたは向けています。\n相手がこちらを向くのを、待とう')
+        : (partnerFacing ? '相手は、あなたの方を向いています！\n' : '') + (ad > 45 ? side : '光が正面に来るように、もう少し…'));
+    }
     pl.classList.toggle('hugring', hugProg > 0);
     pl.classList.toggle('hugready', hugProg >= 1);   // 自分は満ちた：相手を待っている
     $('progress').style.opacity = prog > 0 ? 1 : 0;
@@ -1356,6 +1465,8 @@
     const now = performance.now();
     if (now < hugUntil || scene !== 'find') return;
     hugUntil = now + HUG_MS; myWant = false; hugArmed = false; hugHoldSince = null;
+    try { localStorage.setItem('antipode-guided', '1'); } catch (_) {}   // 一度ハグできたら、外での一言はもう出さない
+    setGuide('');
     addStat('hug');
     if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myId } });
     showHug(partner && partner.animal, 'find');
@@ -2650,6 +2761,16 @@
   $('findBack').addEventListener('click', backToRoom);
 
   function note(id, text) { $(id).textContent = text; }
+  // ----- 外での、いまやることの一言（はじめてハグできるまで） -----
+  const guided = () => { try { return !!localStorage.getItem('antipode-guided'); } catch (_) { return true; } };
+  function setGuide(t) { const g = $('guide'); if (g.textContent !== t) g.textContent = t; }
+  setInterval(() => {
+    if (scene !== 'outside') { if (scene !== 'find') setGuide(''); return; }
+    if (partner) setGuide('見つかった！');
+    else if (invitedRoom) setGuide('招待してくれた人を、待っています…\nその人が外に出てくると、光が灯ります');
+    else if (isHost) setGuide('招待した人が来るのを、待っています…\n✉ から、招待URLをもう一度送れます');
+    else setGuide('いま外にいる、地球のどこかの誰かを探しています…\n見つかったら、その人のいる方角に光が灯ります');
+  }, 500);
 
   // ===== 招待URL =====
   let inviteMadeAt = 0;
@@ -2854,7 +2975,7 @@
   function showWelcome() {
     if (localStorage.getItem('antipode-secret-shown')) return;   // ほかのアカウントに入ったときは出さない
     if (firstOpen() || !$('famJoin').classList.contains('hidden')) { welcomeTimer = setTimeout(showWelcome, 1500); return; }   // ほかの確認が出ているあいだは待つ
-    if (scene === 'start' || scene === 'select') { welcomeTimer = setTimeout(showWelcome, 1500); return; }
+    if (scene === 'start' || scene === 'select' || (typeof storyOpen === 'function' && storyOpen())) { welcomeTimer = setTimeout(showWelcome, 1500); return; }
     openAcct(true);
     try { localStorage.setItem('antipode-secret-shown', '1'); } catch (_) {}
   }
@@ -3084,7 +3205,47 @@
   // ----- はじめて？／つづきから -----
   const firstOpen = () => !$('firstAsk').classList.contains('hidden') || !$('firstLink').classList.contains('hidden');
   function firstDone() { try { localStorage.setItem('antipode-first-done', '1'); } catch (_) {} }
-  $('firstNew').addEventListener('click', () => { firstDone(); $('firstAsk').classList.add('hidden'); });   // 動物をえらぶ → アカウントができました
+  $('firstNew').addEventListener('click', () => { firstDone(); $('firstAsk').classList.add('hidden'); openStory(); });   // 絵本 → 動物をえらぶ → アカウントができました
+
+  // ----- はじまりの絵本：このアプリの世界を、3枚で -----
+  const STORY = [
+    '地球の、ちょうど反対側にも\n今日をすごしている誰かがいる。',
+    'スマホを、その人のいる方へ向けると\n遠くに、ぽっと光が見える。\nことばは、いらない。',
+    'おたがいが向き合えたら、ピコン。\nそのまま見つめ合えば、ギュっ。',
+  ];
+  let storyPage = 0;
+  const storyOpen = () => !$('story').classList.contains('hidden');
+  function showStoryPage(i) {
+    storyPage = i;
+    const arts = $('story').querySelectorAll('.storyArt > div');
+    arts.forEach((a, k) => a.classList.toggle('on', k === i));
+    $('story').querySelectorAll('.storyDots i').forEach((d, k) => d.classList.toggle('on', k === i));
+    const t = $('storyText');
+    t.classList.add('fade');
+    setTimeout(() => { t.textContent = STORY[i]; t.classList.remove('fade'); }, i === 0 ? 0 : 300);
+    $('storyNext').textContent = i === STORY.length - 1 ? 'はじめる' : 'つぎへ';
+    if (i === 2) tone([784, 1047], 0.09, 0.05, 0.25);   // ピコン
+  }
+  function openStory() {
+    // 絵の動物：自分の動物（まだなら、たぬき）と、反対側にはちがう動物
+    const mine = Math.max(0, ANIMALS.indexOf(myAnimal));
+    const other = (mine + 2) % ANIMALS.length;
+    const st = $('story');
+    st.querySelector('.sp1 .top').style.setProperty('--r', mine);
+    st.querySelector('.sp1 .bot').style.setProperty('--r', other);
+    st.querySelector('.sp2 .back').style.setProperty('--r', mine);
+    st.querySelector('.sp3 .h1').style.setProperty('--r', mine);
+    st.querySelector('.sp3 .h2').style.setProperty('--r', other);
+    st.classList.remove('hidden');
+    showStoryPage(0);
+  }
+  function closeStory() {
+    $('story').classList.add('hidden');
+    try { localStorage.setItem('antipode-story', '1'); } catch (_) {}
+  }
+  $('storyNext').addEventListener('click', () => { if (storyPage < STORY.length - 1) showStoryPage(storyPage + 1); else closeStory(); });
+  $('storySkip').addEventListener('click', closeStory);
+  $('storyAgain').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); openStory(); });
   $('firstOld').addEventListener('click', () => {
     $('firstAsk').classList.add('hidden');
     $('firstErr').textContent = acctReady ? '' : 'いまはサーバーにつながっていません。電波を確認してね';
