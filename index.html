@@ -351,6 +351,12 @@
   .famNew { gap: 8px; }
   .famNew input { width: 100%; }
   .famLeave { background: none; box-shadow: none; color: #e89a86; font-size: 12px; font-weight: 400; text-decoration: underline; align-self: center; }
+  /* 家族の部屋では、ほかの子をタップしやすいように、見えない大きめの当たり判定をつける */
+  .cHit { display: none; position: absolute; left: -52px; width: 104px; top: calc(157px * -.5 * var(--stage, 1) - 24px); height: calc(157px * .5 * var(--stage, 1) + 44px); border-radius: 40%; }
+  body[data-hall="family"] .cActor:not(.mine) .cHit { display: block; cursor: pointer; }
+  .famDirect { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; line-height: 1.5; background: rgba(242,183,101,.1); border-radius: 10px; padding: 8px 10px; }
+  .famDirect input { width: 20px; height: 20px; accent-color: #f2b765; }
+  .famDirect small { flex-basis: 100%; opacity: .7; font-size: 11px; }
   .cName { position: absolute; left: 0; top: 4px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
     font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(20,12,6,.55); color: #fff1d6; }
   .cActor.mine .cName { background: rgba(242,183,101,.4); }
@@ -1490,8 +1496,9 @@
   $('stampModal').addEventListener('click', e => { if (e.target.id === 'stampModal') $('stampModal').classList.add('hidden'); });
 
   // 丘に出て、その場所を向く
-  function startTravel(place) {
+  async function startTravel(place) {
     $('travelModal').classList.add('hidden');
+    if (!compassAsked) await askCompass();
     if (compassDenied) { goOutside(); return; }
     const mine = me();
     if (!mine) { toast('位置情報がわからないので、方角が計算できません。位置情報の設定を確認してね'); return; }
@@ -1808,7 +1815,7 @@
     const el = document.createElement('div');
     el.className = 'cActor enter' + (mine ? ' mine' : '');
     el.dataset.id = id;
-    el.innerHTML = '<div class="shadow"></div><div class="flip"><div class="chara"></div></div><span class="cMode"></span>' + (nick ? '<span class="cName"></span>' : '') + (mine ? '<span class="hint meHint youHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>' : '');
+    el.innerHTML = '<span class="cHit"></span><div class="shadow"></div><div class="flip"><div class="chara"></div></div><span class="cMode"></span>' + (nick ? '<span class="cName"></span>' : '') + (mine ? '<span class="hint meHint youHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>' : '');
     if (mine) setTimeout(() => el.querySelector('.youHint') && el.querySelector('.youHint').classList.add('off'), 5000);
     $('coffeeFloor').appendChild(el);
     if (nick) el.querySelector('.cName').textContent = nick;   // 呼び名は文字として入れる（HTMLとして読まない）
@@ -2149,8 +2156,15 @@
       box.innerHTML = `<p>この部屋での、あなたの呼び名</p>
         <input type="text" maxlength="10" data-a="nick">
         <div class="famBtns"><button class="quiet" data-a="save">呼び名を変える</button></div>
+        <label class="famDirect"><input type="checkbox" data-a="direct"> この端末では、ひらいたらこの部屋に直行する<small>「おかえり」を押さずに、すぐこの部屋に入ります。操作が少なくてすむ人の端末に</small></label>
         <button class="famLeave" data-a="leave">この部屋から抜ける</button>`;
       box.querySelector('[data-a=nick]').value = me.nickname;
+      const dc = box.querySelector('[data-a=direct]');
+      dc.checked = localStorage.getItem('antipode-direct-family') === r.id;
+      dc.onchange = () => {
+        try { dc.checked ? localStorage.setItem('antipode-direct-family', r.id) : localStorage.removeItem('antipode-direct-family'); } catch (_) {}
+        toast(dc.checked ? 'この端末は、ひらいたらこの部屋に直行します' : '直行をやめました', 3000);
+      };
       box.querySelector('[data-a=save]').onclick = async () => {
         const v = box.querySelector('[data-a=nick]').value.trim();
         if (!v) { toast('呼び名を入れてね'); return; }
@@ -2158,7 +2172,8 @@
       };
       box.querySelector('[data-a=leave]').onclick = async () => {
         if (!confirm('この家族の部屋から抜けますか？')) return;
-        try { await rpc('leave_family', { room: r.id }); famOpenCard = null; await famLoad(); renderFam(); toast('部屋から抜けました'); } catch (_) { toast('抜けられませんでした'); }
+        try { await rpc('leave_family', { room: r.id });
+          if (localStorage.getItem('antipode-direct-family') === r.id) localStorage.removeItem('antipode-direct-family'); famOpenCard = null; await famLoad(); renderFam(); toast('部屋から抜けました'); } catch (_) { toast('抜けられませんでした'); }
       };
     }
   }
@@ -2405,7 +2420,7 @@
     if (invitedRoom) { joinRoom(invitedRoom); note('outsideNote', ''); }
     else { note('outsideNote', ''); scheduleMatch(); }
   }
-  $('roomDoor').addEventListener('click', goOutside);
+  $('roomDoor').addEventListener('click', async () => { if (!compassAsked) await askCompass(); goOutside(); });
 
   // ===== 押せる場所の目印 =====
   // はじめは矢印、一度押したら小さなきらめきだけにする
@@ -2438,7 +2453,8 @@
     u.searchParams.set('room', id); u.searchParams.set('t', Math.floor(inviteMadeAt / 1000).toString(36));
     return u.toString();
   }
-  $('inviteBtn').addEventListener('click', () => {
+  $('inviteBtn').addEventListener('click', async () => {
+    if (!compassAsked) await askCompass();
     if (compassDenied) { goOutside(); return; }
     const id = randomId(12);
     isHost = true; inviteMadeAt = Date.now();
@@ -2819,8 +2835,11 @@
     $('startSub').innerHTML = 'この招待は期限が切れています<br><small>招待は24時間だけ使えます。もう一度送ってもらってね</small>';
     history.replaceState(null, '', location.pathname);   // 期限切れのURLは、アドレスバーから消す
   }
-  $('startBtn').addEventListener('click', async () => {
-    try { audio = new (window.AudioContext || window.webkitAudioContext)(); unlockAudio(); } catch (_) {}
+  // コンパスと位置情報：画面にふれたときにしか許可を聞けないので、必要になったときに聞く
+  let compassAsked = false;
+  async function askCompass() {
+    if (compassAsked) return;
+    compassAsked = true;
     getLocation();
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       let denied;
@@ -2831,14 +2850,6 @@
     }
     if (!compassDenied) window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
     if (compassDenied) note('roomNote', 'コンパスが許可されていないので、部屋の中だけで過ごせます。設定アプリ → Safari →「モーションと画面の向きへのアクセス」をオンにすると外に出られます');
-
-    await Promise.race([accountP, new Promise(r => setTimeout(r, 4000))]);   // ユーザーIDが決まってから、みんなの前に出る
-    joinWorld();
-    loadGifs();
-    if (TEST_MODE) $('testToggle').classList.remove('hidden');
-    if (invitedRoom) $('roomDoor').classList.add('letter');
-    go(myAnimal ? 'room' : 'select');
-
     // コンパスがない（パソコンなど）ときは、方角を探す画面でスライダーを使えるようにする
     setTimeout(() => {
       if (gotEvent || compassDenied) return;
@@ -2847,7 +2858,42 @@
       const setSim = () => { heading = Number(sim.value); };
       sim.addEventListener('input', setSim); setSim();
     }, 2500);
+  }
+  function afterStart() {
+    joinWorld();
+    loadGifs();
+    if (TEST_MODE) $('testToggle').classList.remove('hidden');
+    if (invitedRoom) $('roomDoor').classList.add('letter');
+  }
+  $('startBtn').addEventListener('click', async () => {
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); unlockAudio(); } catch (_) {}
+    const ask = askCompass();
+    await ask;
+    await Promise.race([accountP, new Promise(r => setTimeout(r, 4000))]);   // ユーザーIDが決まってから、みんなの前に出る
+    afterStart();
+    go(myAnimal ? 'room' : 'select');
   });
+
+  // ===== 家族の部屋に直行する端末（お父さんの端末など） =====
+  // 「おかえり」も押さずに、ひらいたらもう家族の部屋にいる。音は、どこかに最初にふれたときから鳴る
+  (async () => {
+    const roomId = localStorage.getItem('antipode-direct-family');
+    if (!roomId || !myAnimal || invitedRoom || pendingFamily || pendingLink) return;
+    $('startBtn').disabled = true; $('startSub').textContent = '家族の部屋をひらいています…';
+    await Promise.race([accountP, new Promise(r => setTimeout(r, 6000))]);
+    let room = null;
+    if (acctReady) { try { room = (await famLoad()).find(r => r.id === roomId); } catch (_) {} }
+    $('startBtn').disabled = false; $('startSub').textContent = '世界の端っこで、誰かとギュっ';
+    if (!room) {
+      if (acctReady) { localStorage.removeItem('antipode-direct-family'); }   // もう入っていない部屋なら、直行をやめる
+      return;                                                               // つながらないときは、いつもの最初の画面
+    }
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+    const unlock = () => { try { unlockAudio(); wakeAudio(); } catch (_) {} document.removeEventListener('pointerdown', unlock, true); };
+    document.addEventListener('pointerdown', unlock, true);
+    afterStart();
+    enterCoffee('family', room);
+  })();
 
   if (!window.isSecureContext) $('startNote').textContent = '※ コンパスはHTTPS（鍵マークのURL）でしか使えません。GitHub Pagesで公開してから試してください。';
 })();
