@@ -183,7 +183,14 @@
   const statusEl = $('status'), info = $('info');
 
   // ===== 状態 =====
-  const myId = randomId(10);
+  // 端末ごとに同じIDを使う（開き直しても「別の人」として数えられないように）
+  const myId = (() => {
+    try {
+      let id = localStorage.getItem('antipode-id');
+      if (!id) { id = randomId(10); localStorage.setItem('antipode-id', id); }
+      return id;
+    } catch (_) { return randomId(10); }
+  })();
   const joinedAt = Date.now();
   let realHere = null;               // 本当の現在地（10kmくらいに丸める）
   let placeKey = 'here';
@@ -215,8 +222,22 @@
   }
 
   // ===== 音 =====
+  // 音の準備：iPhoneは別のアプリに切り替えると音が止まるので、画面に触れるたびに起こし直す
+  function wakeAudio() {
+    if (!audio) return;
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  }
+  function unlockAudio() {
+    // 無音を一瞬鳴らして、音を出せる状態にしておく
+    const b = audio.createBuffer(1, 1, 22050), src = audio.createBufferSource();
+    src.buffer = b; src.connect(audio.destination); src.start(0);
+  }
+  ['touchend', 'click'].forEach(ev => document.addEventListener(ev, wakeAudio, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
+
   function chime() {
     if (!audio) return;
+    wakeAudio();
     const now = audio.currentTime;
     [659.25, 880].forEach((f, i) => { // ミ → ラ
       const o = audio.createOscillator(), g = audio.createGain();
@@ -329,7 +350,8 @@
       const myIndex = people.findIndex(x => x.id === myId);
       if (myIndex >= 2) {
         full = true;
-        statusEl.textContent = 'この部屋はもう二人がつながっています';
+        partner = null;
+        statusEl.textContent = 'この部屋はもう二人がつながっています。ほかのタブやアプリで同じURLを開いていたら閉じて、1分ほど待ってから開き直してください';
         channel.unsubscribe();
         return;
       }
@@ -459,7 +481,7 @@
   if (invitedRoom) $('startSub').innerHTML = '招待が届いています<br>「はじめる」を押すと、相手の方角を探せます';
 
   $('startBtn').addEventListener('click', async () => {
-    try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); unlockAudio(); } catch (_) {}
     getLocation();
 
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
