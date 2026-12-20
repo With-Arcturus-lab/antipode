@@ -243,6 +243,13 @@
   .cActor.mine .shadow { background: radial-gradient(ellipse, rgba(255,226,160,.55), rgba(255,200,120,.15) 70%); box-shadow: 0 0 10px 2px rgba(255,210,130,.35); }
   .youHint { top: calc(157px * -.36 * var(--stage, 1) - 30px); }
   .youHint.off { opacity: 0; }
+  .cActor.onSofa .chara { --s: calc(var(--stage, 1) * .42); }
+  .cActor.onSofa .shadow { opacity: 0; }
+  .cActor.onSofa .cMode { top: calc(157px * -.36 * var(--stage, 1) - 26px); }
+  .cActor.hopping .flip { animation: hop .6s ease-in-out; }
+  @keyframes hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(calc(-34px * var(--stage, 1))); } }
+  .cActor.hopping .flip.left { animation: hopL .6s ease-in-out; }
+  @keyframes hopL { 0%,100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(calc(-34px * var(--stage, 1))); } }
   .cActor.enter { animation: cEnter .8s ease-out; }
   .cActor.gone { opacity: 0; transition: opacity .8s; }
   @keyframes cEnter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
@@ -1581,7 +1588,36 @@
     a.el.style.transitionDuration = dur + 's';
     a.el.style.left = x + '%'; a.el.style.top = y + '%';
     a.el.style.zIndex = Math.round(Math.max(a.y, y) * 10);   // 手前にいる子ほど前に
+    if (!dur) a.el.classList.toggle('onSofa', onSofaY(y));
     a.x = x; a.y = y;
+  }
+  // ソファ：うたたねのときに座る。テーブルの右からぴょんと飛び乗る
+  const SOFA_Y = 51.5, SOFA_STEP = { x: 68, y: 64 };
+  const onSofaY = y => y < 60;
+  const sofaSeat = () => Math.random() < 0.75 ? [rand(27, 44), SOFA_Y] : [rand(59, 62), SOFA_Y];   // 花びんの前はさける
+  function actorHop(a, nx, ny) {
+    clearTimeout(a.wt);
+    a.walking = true;
+    a.flip.classList.toggle('left', nx < a.x);
+    clearInterval(a.ft); frame(a.ch, a.animal, 'mv', MV.happy);
+    if (!onSofaY(ny)) a.el.classList.remove('onSofa');
+    a.el.classList.remove('hopping'); void a.el.offsetWidth; a.el.classList.add('hopping');
+    placeActor(a, nx, ny, 0.6);
+    a.wt = setTimeout(() => { a.el.classList.remove('hopping'); a.el.classList.toggle('onSofa', onSofaY(ny)); actorRest(a); }, 600);
+    return 0.6;
+  }
+  // 床とソファのあいだは、テーブルの横を通ってぴょん
+  function moveTo(a, nx, ny) {
+    if (onSofaY(a.y) === onSofaY(ny)) return actorWalk(a, nx, ny);
+    if (onSofaY(ny)) {
+      const d = actorWalk(a, SOFA_STEP.x, SOFA_STEP.y);
+      clearTimeout(a.wt); a.wt = setTimeout(() => actorHop(a, nx, ny), d * 1000);
+      return d + 0.6;
+    }
+    actorHop(a, SOFA_STEP.x, SOFA_STEP.y);
+    const hopEnd = a.wt;   // 飛びおりる動きは最後まで見せてから、歩きだす
+    setTimeout(() => { if (a.wt === hopEnd) actorWalk(a, nx, ny); }, 650);
+    return 0.65 + Math.max(1.2, Math.hypot(nx - SOFA_STEP.x, (ny - SOFA_STEP.y) * 1.8) / 7);
   }
   function actorFrames(a, cols, ms, loop, done) {
     clearInterval(a.ft);
@@ -1651,9 +1687,10 @@
       case 'meal':  if (!near(36, 62, 66, 71)) go = [rand(38, 60), rand(67, 70)]; break;     // テーブルのそば
       case 'read':  if (!near(22, 32, 68, 78)) go = [rand(23, 30), rand(70, 76)]; break;     // ひじかけ椅子のそば
       case 'gaze':  if (a.y > 70) go = [Math.min(FLOOR.x1, Math.max(FLOOR.x0, a.x)), rand(67, 69)]; break;   // 窓の近くへ
-      case 'nap':   break;                                                                    // その場で眠る
+      case 'nap':   if (!onSofaY(a.y)) go = sofaSeat(); break;                                // ソファでうたたね
     }
-    if (go) { wait += actorWalk(a, go[0], go[1]) * 1000; coffeeTrack(); }
+    if (a.mode !== 'nap' && onSofaY(a.y)) go = [rand(FLOOR.x0 + 30, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)];   // 起きたらソファからおりる
+    if (go) { wait += moveTo(a, go[0], go[1]) * 1000; coffeeTrack(); }
     coffeeWalk = setTimeout(myCoffeeLife, wait);
   }
   function coffeePayload() { const a = actors.get(myId); return { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode }; }
@@ -1694,7 +1731,7 @@
         if (!a) makeActor(p.id, p.animal, p.x, p.y, false, p.mode);
         else {
           if (p.mode && p.mode !== a.mode) setActorMode(a, p.mode, true);
-          if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) actorWalk(a, p.x, p.y);
+          if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) moveTo(a, p.x, p.y);
         }
       });
       actors.forEach((_, id) => { if (!here.has(id)) removeActor(id); });
