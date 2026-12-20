@@ -216,6 +216,9 @@
   #testToggle { position: fixed; z-index: 15; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 36px; height: 36px; line-height: 36px; font-size: 16px; }
   #testPanel { position: fixed; z-index: 15; left: 12px; right: 12px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 46px); padding: 12px; border-radius: 14px;
     background: rgba(10,14,32,.92); font-size: 11px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+  #toast { position: fixed; z-index: 16; left: 50%; top: calc(max(16px, env(safe-area-inset-top)) + 60px); transform: translateX(-50%); max-width: 86vw;
+    padding: 10px 16px; border-radius: 12px; background: rgba(10,14,32,.88); font-size: 13px; text-align: center; animation: toastIn .3s ease; }
+  @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
   #info { opacity: .7; font-variant-numeric: tabular-nums; min-height: 1.4em; }
 </style>
 </head>
@@ -334,9 +337,12 @@
   </div>
 </div>
 
+<div id="toast" class="hidden"></div>
+
 <!-- テスト用パネル -->
 <button class="icon hidden" id="testToggle">⚙</button>
 <div id="testPanel" class="hidden">
+  <button class="quiet" id="testClose" style="position:absolute; top:6px; right:6px; width:30px; height:30px; padding:0;">✕</button>
   <span>テスト用：自分がいることにする場所（2台のうち1台だけ変える）</span>
   <div class="row" id="placeRow">
     <button class="quiet on" data-place="here">現在地</button>
@@ -405,8 +411,15 @@
   let channel = null, roomId = null, joined = false, full = false, isHost = false;
   let audio = null;
   let leaving = false;
+  let samePlaceWarned = false;
   const params = new URLSearchParams(location.search);
   let invitedRoom = params.get('room');
+  // テスト用の道具（⚙）は、URLに ?test をつけて開いたときだけ出す（?test=0 で消す）
+  let TEST_MODE = false;
+  try {
+    if (params.has('test')) localStorage.setItem('antipode-test', params.get('test') === '0' ? '0' : '1');
+    TEST_MODE = localStorage.getItem('antipode-test') === '1';
+  } catch (_) { TEST_MODE = params.has('test') && params.get('test') !== '0'; }
 
   const me = () => placeKey === 'here' ? realHere : PLACES[placeKey];
 
@@ -645,7 +658,10 @@
     if (dist < 1) {
       meFacing = false; connected = false; pl.style.opacity = 0; updateHug(now, false);
       info.textContent = `相手と同じ場所にいるので方角が決まりません（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
-      $('testPanel').classList.remove('hidden');
+      if (!samePlaceWarned) {
+        samePlaceWarned = true;
+        toast(TEST_MODE ? '相手と同じ場所にいるので、方角が決まりません。⚙ で、どちらか1台の場所を変えてね' : '相手がとても近くにいるので、方角が決まりません', 5000);
+      }
       return;
     }
 
@@ -944,6 +960,7 @@
         place: prev ? prev.place : null, country: prev ? prev.country : null, animal: prev ? prev.animal : null, facing: prev ? prev.facing : false,
         want: prev ? prev.want : false, seen: prev ? prev.seen : Date.now(),
       };
+      if (!prev) samePlaceWarned = false;
       if (!prev && scene === 'outside') partnerFound();
     });
     channel.on('broadcast', { event: 'pose' }, ({ payload }) => {
@@ -1159,6 +1176,12 @@
 
   // ===== テスト用パネル =====
   $('testToggle').addEventListener('click', () => $('testPanel').classList.toggle('hidden'));
+  $('testClose').addEventListener('click', () => $('testPanel').classList.add('hidden'));
+  let toastTimer = null;
+  function toast(text, ms = 3500) {
+    const t = $('toast'); t.textContent = text; t.classList.remove('hidden');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), ms);
+  }
   document.querySelectorAll('#placeRow button').forEach(b => {
     b.addEventListener('click', () => {
       document.querySelectorAll('#placeRow button').forEach(x => x.classList.remove('on'));
@@ -1196,7 +1219,7 @@
 
     joinWorld();
     loadGifs();
-    $('testToggle').classList.remove('hidden');
+    if (TEST_MODE) $('testToggle').classList.remove('hidden');
     if (invitedRoom) $('roomDoor').classList.add('letter');
     go(myAnimal ? 'room' : 'select');
 
