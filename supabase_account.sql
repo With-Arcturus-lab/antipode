@@ -167,6 +167,9 @@ begin
     insert into public.stamps (account_id, place_id, first_day)
       select target.id, place_id, first_day from public.stamps where account_id = old
     on conflict (account_id, place_id) do update set first_day = least(stamps.first_day, excluded.first_day);
+    insert into public.family_members (room_id, account_id, nickname, joined_at)
+      select room_id, target.id, nickname, joined_at from public.family_members where account_id = old
+    on conflict (room_id, account_id) do nothing;
     update public.devices set account_id = target.id, last_seen = now() where auth_uid = auth.uid();
     -- ほかに端末がつながっていない古いアカウントは消す
     delete from public.accounts a where a.id = old and not exists (select 1 from public.devices d where d.account_id = old);
@@ -257,7 +260,8 @@ declare acc uuid := public.my_account(); uids uuid[];
 begin
   if acc is null then return false; end if;
   select array_agg(auth_uid) into uids from public.devices where account_id = acc;
-  delete from public.accounts where id = acc;      -- 端末のつながり・記録・会った人・スタンプも、いっしょに消える
+  delete from public.accounts where id = acc;      -- 端末のつながり・記録・会った人・スタンプ・家族の部屋のメンバーも、いっしょに消える
+  delete from public.family_rooms r where not exists (select 1 from public.family_members m where m.room_id = r.id);   -- だれもいなくなった家族の部屋
   begin
     delete from auth.users where id = any(uids);   -- 匿名ログインそのものも消す（個人情報は入っていない）
   exception when others then null;                 -- 消せない設定のときも、記録は上で消えている
@@ -273,3 +277,130 @@ grant execute on function public.my_account(), public.ensure_account(), public.s
   public.link_device(text, text), public.add_face(date, text, text), public.add_hug(date, text),
   public.add_coffee(date, text, int), public.add_stamp(text, date), public.import_local(jsonb, jsonb), public.delete_my_account() to authenticated;
 grant select on public.day_records, public.meetings, public.stamps to authenticated;
+
+-- =====================================================================
+-- 家族の部屋：決まった人とだけ会える部屋（6人まで）
+-- 呼び名は本人が決めて、同じ部屋の人にだけ見える。位置は保存しない
+-- =====================================================================
+create table if not exists public.family_rooms (
+  id           uuid primary key default gen_random_uuid(),
+  invite_code  text not null unique,
+  created_at   timestamptz not null default now()
+);
+create table if not exists public.family_members (
+  room_id     uuid not null references public.family_rooms(id) on delete cascade,
+  account_id  uuid not null references public.accounts(id) on delete cascade,
+  nickname    text not null check (char_length(nickname) between 1 and 10),
+  joined_at   timestamptz not null default now(),
+  primary key (room_id, account_id)
+);
+alter table public.family_rooms   enable row level security;
+alter table public.family_members enable row level security;
+revoke all on public.family_rooms, public.family_members from anon, authenticated;
+
+-- 招待コード（まぎらわしい文字を使わない16文字）
+create or replace function public.family_code() returns text
+language plpgsql volatile set search_path = public, extensions as $$
+declare abc text := '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; c text := '';
+begin
+  for i in 1..16 loop c := c || substr(abc, 1 + (get_byte(gen_random_bytes(1), 0) % length(abc)), 1); end loop;
+  return c;
+end $$;
+
+create or replace function public.clean_nick(n text) returns text
+language sql immutable as $$ select left(btrim(regexp_replace(coalesce(n, ''), '\s+', ' ', 'g')), 10) $$;
+
+-- 家族の部屋をつくる（1人5部屋まで）
+create or replace function public.create_family(nick text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare acc uuid := public.my_account(); r public.family_rooms; n text := public.clean_nick(nick);
+begin
+  if acc is null then raise exception 'no account'; end if;
+  if n = '' then return json_build_object('ok', false, 'reason', 'nick'); end if;
+  if (select count(*) from public.family_members where account_id = acc) >= 5 then return json_build_object('ok', false, 'reason', 'too_many'); end if;
+  loop
+    begin insert into public.family_rooms (invite_code) values (public.family_code()) returning * into r; exit;
+    exception when unique_violation then null; end;
+  end loop;
+  insert into public.family_members (room_id, account_id, nickname) values (r.id, acc, n);
+  return json_build_object('ok', true, 'id', r.id, 'code', r.invite_code);
+end $$;
+
+-- 招待コードで、どんな部屋かをのぞく（入る前の確認用）
+create or replace function public.peek_family(code text) returns json
+language plpgsql security definer set search_path = public as $$
+declare r public.family_rooms; acc uuid := public.my_account();
+begin
+  select * into r from public.family_rooms where invite_code = upper(btrim(code));
+  if not found then return json_build_object('ok', false, 'reason', 'invalid'); end if;
+  return json_build_object('ok', true,
+    'count', (select count(*) from public.family_members where room_id = r.id),
+    'names', (select coalesce(json_agg(nickname order by joined_at), '[]') from public.family_members where room_id = r.id),
+    'member', exists (select 1 from public.family_members where room_id = r.id and account_id = acc));
+end $$;
+
+-- 招待コードで入る（6人まで）
+create or replace function public.join_family(code text, nick text) returns json
+language plpgsql security definer set search_path = public as $$
+declare acc uuid := public.my_account(); r public.family_rooms; n text := public.clean_nick(nick);
+begin
+  if acc is null then raise exception 'no account'; end if;
+  if n = '' then return json_build_object('ok', false, 'reason', 'nick'); end if;
+  select * into r from public.family_rooms where invite_code = upper(btrim(code)) for update;
+  if not found then return json_build_object('ok', false, 'reason', 'invalid'); end if;
+  if exists (select 1 from public.family_members where room_id = r.id and account_id = acc) then
+    return json_build_object('ok', true, 'id', r.id, 'already', true);
+  end if;
+  if (select count(*) from public.family_members where room_id = r.id) >= 6 then return json_build_object('ok', false, 'reason', 'full'); end if;
+  if (select count(*) from public.family_members where account_id = acc) >= 5 then return json_build_object('ok', false, 'reason', 'too_many'); end if;
+  insert into public.family_members (room_id, account_id, nickname) values (r.id, acc, n);
+  return json_build_object('ok', true, 'id', r.id);
+end $$;
+
+-- 自分が入っている家族の部屋と、そのメンバー
+create or replace function public.my_families() returns json
+language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(json_build_object(
+    'id', r.id, 'code', r.invite_code,
+    'members', (select json_agg(json_build_object('user_id', a.user_id, 'nickname', m2.nickname, 'animal', a.animal, 'me', a.id = public.my_account()) order by m2.joined_at)
+                from public.family_members m2 join public.accounts a on a.id = m2.account_id where m2.room_id = r.id)
+  ) order by m.joined_at), '[]')
+  from public.family_members m join public.family_rooms r on r.id = m.room_id
+  where m.account_id = public.my_account()
+$$;
+
+create or replace function public.set_family_nick(room uuid, nick text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare n text := public.clean_nick(nick);
+begin
+  if n = '' then return false; end if;
+  update public.family_members set nickname = n where room_id = room and account_id = public.my_account();
+  return found;
+end $$;
+
+-- 招待URLを作り直す（古いURLは使えなくなる）。メンバーならだれでもできる
+create or replace function public.reset_family_code(room uuid) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare c text;
+begin
+  if not exists (select 1 from public.family_members where room_id = room and account_id = public.my_account()) then return null; end if;
+  loop
+    begin update public.family_rooms set invite_code = public.family_code() where id = room returning invite_code into c; exit;
+    exception when unique_violation then null; end;
+  end loop;
+  return c;
+end $$;
+
+-- 部屋から抜ける。だれもいなくなった部屋は消す
+create or replace function public.leave_family(room uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.family_members where room_id = room and account_id = public.my_account();
+  delete from public.family_rooms r where r.id = room and not exists (select 1 from public.family_members m where m.room_id = room);
+  return true;
+end $$;
+
+revoke all on function public.family_code(), public.create_family(text), public.peek_family(text), public.join_family(text, text),
+  public.my_families(), public.set_family_nick(uuid, text), public.reset_family_code(uuid), public.leave_family(uuid) from public, anon;
+grant execute on function public.create_family(text), public.peek_family(text), public.join_family(text, text),
+  public.my_families(), public.set_family_nick(uuid, text), public.reset_family_code(uuid), public.leave_family(uuid) to authenticated;

@@ -332,6 +332,33 @@
   .delList { text-align: left; font-size: 13px; line-height: 1.7; margin: 0 0 0 1.2em; padding: 0; }
   button.danger { background: #c9604a; color: #fff6ea; box-shadow: 0 4px 14px rgba(201,96,74,.35); }
 
+  /* ===== 家族の部屋 ===== */
+  .tr2 { top: calc(max(16px, env(safe-area-inset-top)) + 56px); right: 16px; }
+  #famModal, #famJoin { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 14px;
+    background: rgba(5,8,20,.65); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  #famList { display: flex; flex-direction: column; gap: 10px; }
+  .famCard { background: rgba(255,220,160,.07); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .famNames { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+  .famNames span { font-size: 13px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.07); color: #fff1d6; }
+  .famNames span.me { background: rgba(242,183,101,.22); }
+  .famBtns { display: flex; gap: 6px; justify-content: center; }
+  .famBtns button { font-size: 13px; padding: 8px 14px; }
+  .famMore { display: flex; flex-direction: column; gap: 8px; font-size: 12px; text-align: left; }
+  .famMore .url { word-break: break-all; -webkit-user-select: all; user-select: all; background: rgba(0,0,0,.25); padding: 8px 10px; border-radius: 10px; opacity: .85; }
+  .famMore .qr { background: #fff; border-radius: 10px; padding: 8px; width: 180px; margin: 0 auto; }
+  .famMore .qr svg { display: block; width: 100%; height: auto; }
+  .famMore input, .famNew input, #famJoinNick { font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(243,230,207,.2); background: rgba(0,0,0,.25); color: #f3e6cf; }
+  .famNew { gap: 8px; }
+  .famNew input { width: 100%; }
+  .famLeave { background: none; box-shadow: none; color: #e89a86; font-size: 12px; font-weight: 400; text-decoration: underline; align-self: center; }
+  .cName { position: absolute; left: 0; top: 4px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+    font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(20,12,6,.55); color: #fff1d6; }
+  .cActor.mine .cName { background: rgba(242,183,101,.4); }
+  .cHeart { position: absolute; left: 0; top: calc(157px * -.42 * var(--stage, 1) - 62px); transform: translateX(-50%); font-size: 20px; pointer-events: none;
+    animation: heartPulse 1s ease-in-out infinite; text-shadow: 0 0 8px rgba(255,150,150,.8); }
+  @keyframes heartPulse { 0%,100% { transform: translateX(-50%) scale(.85); } 50% { transform: translateX(-50%) scale(1.15); } }
+  body[data-hall="family"] #coffeeTimeBox { display: none; }
+
   /* ===== 押せる場所の目印 ===== */
   .tap { cursor: pointer; }
   .tap::before { content: ''; position: absolute; inset: -6%; border-radius: 10px; pointer-events: none; opacity: 0;
@@ -441,6 +468,7 @@
     </div>
   </div>
   <button class="icon corner tr" id="inviteBtn" title="招待">✉</button>
+  <button class="icon corner tr2" id="famBtn" title="家族の部屋">🏡</button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <button class="icon" id="acctBtn" title="アカウント" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));">🔑</button>
   <div id="counter" class="corner tl" title="今日のきろく">
@@ -483,7 +511,7 @@
     <div id="coffeeFloor"></div>
   </div>
   <button class="icon corner tl" id="coffeeBack" title="部屋に戻る">⌂</button>
-  <div id="coffeeChip" class="corner tr"><span>🐾 <b id="coffeeCount">1</b></span><span>☕ <b id="coffeeTime">0:00</b></span></div>
+  <div id="coffeeChip" class="corner tr"><span id="coffeeHallIcon">🐾</span><b id="coffeeCount">1</b><span id="coffeeTimeBox">☕ <b id="coffeeTime">0:00</b></span></div>
   <div class="note" id="coffeeNote"></div>
   <div id="modeBar"></div>
 </section>
@@ -587,6 +615,34 @@
     </ul>
     <p class="aErr" id="delErr" aria-live="polite"></p>
     <div class="row"><button class="danger" id="delGo">消す</button><button class="quiet" id="delNo">やめる</button></div>
+  </div>
+</div>
+
+<!-- 家族の部屋の一覧 -->
+<div id="famModal" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">家族の部屋</p>
+    <p class="sub">決まった人とだけ会える部屋です。6人まで入れます。<br>今ひらいている人だけが、部屋にいます。</p>
+    <div id="famList"></div>
+    <div class="aBox famNew">
+      <small>新しく部屋をつくる</small>
+      <input type="text" id="famNewNick" maxlength="10" placeholder="この部屋でのあなたの呼び名（例：お父さん）">
+      <p class="aErr" id="famNewErr" aria-live="polite"></p>
+      <button id="famCreate">つくる</button>
+    </div>
+    <button class="quiet" id="famClose">閉じる</button>
+  </div>
+</div>
+
+<!-- 家族の部屋にさそわれたとき -->
+<div id="famJoin" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">家族の部屋にさそわれています</p>
+    <div class="aBox"><small>この部屋にいる人</small><div id="famJoinNames" class="famNames"></div></div>
+    <input type="text" id="famJoinNick" maxlength="10" placeholder="この部屋でのあなたの呼び名（例：はな）">
+    <p class="sub">呼び名は、この部屋の人にだけ見えます。</p>
+    <p class="aErr" id="famJoinErr" aria-live="polite"></p>
+    <div class="row"><button id="famJoinGo">入る</button><button class="quiet" id="famJoinNo">やめる</button></div>
   </div>
 </div>
 
@@ -1188,11 +1244,15 @@
     hugUntil = now + HUG_MS; myWant = false;
     addStat('hug');
     if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myId } });
+    showHug(partner && partner.animal, 'find');
+  }
+  // ハグの場面を見せる（back：終わったら戻る場面）
+  function showHug(otherAnimal, back) {
     const sc = $('scene-hug');
     // 自分は左から、相手は右から（相手の絵は左右反転）
     const hm = $('hugMe'), hy = $('hugYou');
     hm.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(myAnimal)));
-    hy.style.setProperty('--r', Math.max(0, ANIMALS.indexOf((partner && partner.animal) || 'momonga')));
+    hy.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(otherAnimal || 'momonga')));
     // コマ送り：近づく → 手を伸ばす → ぎゅっ（目を^^に）とふわっを交互 → 手を伸ばしたまま離れる
     const t0 = performance.now();
     clearInterval(hugFrameTimer);
@@ -1209,7 +1269,10 @@
     go('hug'); sc.classList.add('play');
     hugSound();
     if (navigator.vibrate) navigator.vibrate([240, 120, 600]);
-    setTimeout(() => { sc.classList.remove('play'); if (scene === 'hug') go('find'); }, HUG_MS);
+    setTimeout(() => {
+      sc.classList.remove('play');
+      if (scene === 'hug') { go(back); if (back === 'coffee') { clearTimeout(coffeeWalk); coffeeWalk = setTimeout(myCoffeeLife, 1500); } }
+    }, HUG_MS);
   }
 
   // ===== 鳴き声を届ける（方角を探す画面をタップ） =====
@@ -1272,8 +1335,9 @@
     const h = loadHistory(); h[todayKey()] = st;
     try { localStorage.setItem('antipode-history', JSON.stringify(h)); } catch (_) {}
   }
-  function addStat(kind) {
-    if (!partner) return;
+  function addStat(kind, who = partner) {
+    if (!who) return;
+    const partner = who;
     const st = loadStats();
     if (kind === 'face') {
       st.times++;
@@ -1499,7 +1563,7 @@
   // inviting：招待した相手を待っている（マッチングの対象外）
   // matched / facing：誰かと会っている
   function currentWorldState() {
-    if (scene === 'coffee') return 'coffee';
+    if (scene === 'coffee') return hall === 'family' ? 'family' : 'coffee';
     if (scene === 'outside') return (isHost || invitedRoom) ? 'inviting' : channel ? 'matched' : 'waiting';
     if (scene === 'find' || scene === 'hug') return connected || scene === 'hug' ? 'facing' : 'matched';
     return 'room';
@@ -1736,16 +1800,19 @@
   const COFFEE_MAX = 8;          // 1つの部屋に入れる人数。あふれたら次の部屋へ
   const FLOOR = { x0: 22, x1: 84, y0: 67, y1: 90 };   // 歩ける床の範囲（％）
   let coffeeCh = null, coffeeNo = 1, coffeeSince = 0, coffeeLast = 0, coffeeEnter = 0, coffeeWalk = null, lastCoffeeChirp = 0;
+  let hall = 'coffee', famRoom = null;   // hall：いま入っている部屋（coffee：コーヒールーム／family：家族の部屋）
   const actors = new Map();      // id → 動物
   const rand = (a, b) => a + Math.random() * (b - a);
 
-  function makeActor(id, animal, x, y, mine, mode) {
+  function makeActor(id, animal, x, y, mine, mode, nick) {
     const el = document.createElement('div');
     el.className = 'cActor enter' + (mine ? ' mine' : '');
-    el.innerHTML = '<div class="shadow"></div><div class="flip"><div class="chara"></div></div><span class="cMode"></span>' + (mine ? '<span class="hint meHint youHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>' : '');
+    el.dataset.id = id;
+    el.innerHTML = '<div class="shadow"></div><div class="flip"><div class="chara"></div></div><span class="cMode"></span>' + (nick ? '<span class="cName"></span>' : '') + (mine ? '<span class="hint meHint youHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>' : '');
     if (mine) setTimeout(() => el.querySelector('.youHint') && el.querySelector('.youHint').classList.add('off'), 5000);
     $('coffeeFloor').appendChild(el);
-    const a = { id, animal, x, y, el, flip: el.querySelector('.flip'), ch: el.querySelector('.chara'), ft: null, wt: null, mine, mode: mode || 'break', walking: false };
+    if (nick) el.querySelector('.cName').textContent = nick;   // 呼び名は文字として入れる（HTMLとして読まない）
+    const a = { id, animal, x, y, el, flip: el.querySelector('.flip'), ch: el.querySelector('.chara'), ft: null, wt: null, mine, mode: mode || 'break', walking: false, nick };
     placeActor(a, x, y, 0);
     setActorMode(a, a.mode, false);
     actors.set(id, a);
@@ -1890,13 +1957,21 @@
     if (go) { wait += moveTo(a, go[0], go[1]) * 1000; coffeeTrack(); }
     coffeeWalk = setTimeout(myCoffeeLife, wait);
   }
-  function coffeePayload() { const a = actors.get(myId); return { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId }; }
+  function coffeePayload() {
+    const a = actors.get(myId);
+    const p = { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId };
+    if (hall === 'family') p.nick = famMyNick();
+    return p;
+  }
   function coffeeTrack() { if (coffeeCh && coffeeCh.joined) coffeeCh.track(coffeePayload()).catch(() => {}); }
 
-  function enterCoffee() {
+  function enterCoffee(kind, room) {
+    hall = kind === 'family' ? 'family' : 'coffee'; famRoom = room || null;
+    document.body.dataset.hall = hall;
+    $('coffeeHallIcon').textContent = hall === 'family' ? '🏡' : '🐾';
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
-    makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode);
+    makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, hall === 'family' ? famMyNick() : null);
     renderModeBar();
     note('coffeeNote', '');
     go('coffee');
@@ -1905,14 +1980,15 @@
     coffeeWalk = setTimeout(myCoffeeLife, 2500);
   }
   function joinCoffee() {
-    const ch = sb.channel('coffee:' + coffeeNo, { config: { presence: { key: myId }, broadcast: { self: false } } });
+    const name = hall === 'family' ? 'family:' + famRoom.id : 'coffee:' + coffeeNo;
+    const ch = sb.channel(name, { config: { presence: { key: myId }, broadcast: { self: false } } });
     coffeeCh = ch; ch.joined = false; ch.checked = false;
     ch.on('presence', { event: 'sync' }, () => {
       if (coffeeCh !== ch) return;
-      if (newerTwin(ch.presenceState(), coffeeSince)) { leaveCoffee(); go('room'); toast('ほかの端末でコーヒールームに入ったので、こちらは部屋に戻りました', 3500); return; }
+      if (newerTwin(ch.presenceState(), coffeeSince)) { leaveCoffee(); go('room'); toast(hall === 'family' ? 'ほかの端末で家族の部屋に入ったので、こちらは部屋に戻りました' : 'ほかの端末でコーヒールームに入ったので、こちらは部屋に戻りました', 3500); return; }
       const people = Object.entries(ch.presenceState()).map(([id, arr]) => ({ id, ...arr[arr.length - 1] }));
       // 満員なら、となりの部屋へ（先に来た人から順に、8人まで）
-      if (!ch.checked && people.some(p => p.id === myId)) {
+      if (hall === 'coffee' && !ch.checked && people.some(p => p.id === myId)) {
         ch.checked = true;
         const order = people.slice().sort((p, q) => (p.since - q.since) || (p.id < q.id ? -1 : 1));
         if (order.findIndex(p => p.id === myId) >= COFFEE_MAX && coffeeNo < 30) {
@@ -1926,7 +2002,7 @@
         if (p.id === myId || p.x == null) return;
         here.add(p.id);
         const a = actors.get(p.id);
-        if (!a) fresh.push(makeActor(p.id, p.animal, p.x, p.y, false, p.mode));
+        if (!a) fresh.push(makeActor(p.id, p.animal, p.x, p.y, false, p.mode, hall === 'family' ? (p.nick || famNickOf(p.id)) : null));
         else {
           if (p.mode && p.mode !== a.mode) setActorMode(a, p.mode, true);
           if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) moveTo(a, p.x, p.y);
@@ -1941,6 +2017,8 @@
       }
     });
     ch.on('broadcast', { event: 'chirp' }, ({ payload }) => { const a = actors.get(payload.id); if (a && scene === 'coffee') actorChirp(a); });
+    ch.on('broadcast', { event: 'hugask' }, ({ payload }) => famGotAsk(payload));
+    ch.on('broadcast', { event: 'hughug' }, ({ payload }) => famGotHug(payload));
     ch.subscribe(async st => {
       if (coffeeCh !== ch) return;
       if (st === 'SUBSCRIBED') { ch.joined = true; await ch.track(coffeePayload()); }
@@ -1949,13 +2027,14 @@
   }
   function leaveCoffee() {
     tickCoffee(); flushCoffee();
+    if (typeof famReset === 'function') famReset();
     clearTimeout(coffeeWalk);
     if (coffeeCh) { const ch = coffeeCh; coffeeCh = null; try { ch.untrack(); } catch (_) {} sb.removeChannel(ch); }
     actors.forEach((_, id) => removeActor(id));
   }
   // いた時間を、今日の記録に足していく（画面を閉じていた時間は数えない）
   function tickCoffee() {
-    if (scene !== 'coffee' || document.hidden || !coffeeLast) return;
+    if (scene !== 'coffee' || hall !== 'coffee' || document.hidden || !coffeeLast) return;
     const now = Date.now(), st = loadStats();
     const add = Math.min(now - coffeeLast, 60000);
     st.coffee = (st.coffee || 0) + add;
@@ -1986,10 +2065,16 @@
     clearTimeout(coffeeWalk); coffeeWalk = setTimeout(myCoffeeLife, 600);
   }
 
-  $('roomMug').addEventListener('click', () => { lastTouch = Date.now(); enterCoffee(); });
+  $('roomMug').addEventListener('click', () => { lastTouch = Date.now(); enterCoffee('coffee'); });
   $('coffeeBack').addEventListener('click', () => { leaveCoffee(); go('room'); });
+  // 部屋の外では、ハグのお願いは消しておく
+  function famReset() { famAskTo = null; famAsked.clear(); }
   $('scene-coffee').addEventListener('click', e => {
     if (e.target.closest('button, #coffeeChip, #modeBar')) return;
+    if (hall === 'family') {
+      const hit = e.target.closest('.cActor');
+      if (hit && hit.dataset.id !== myId && actors.has(hit.dataset.id)) { famTapOther(actors.get(hit.dataset.id)); return; }
+    }
     const now = Date.now();
     if (now - lastCoffeeChirp < 600) return;
     lastCoffeeChirp = now;
@@ -2002,6 +2087,179 @@
     // 鳴いたあとは、少しその場にいてから、また歩きだす
     clearTimeout(coffeeWalk); coffeeWalk = setTimeout(myCoffeeLife, 3000);
   });
+
+  // ===== 家族の部屋 =====
+  // 決まった人とだけ会える部屋。招待URLは期限なし（作り直すと古いURLは使えなくなる）
+  let famRooms = [], famOpenCard = null, famOpenWhat = null;
+  const famMyNick = () => { const m = famRoom && famRoom.members.find(x => x.me); return m ? m.nickname : ''; };
+  const famNickOf = id => { const m = famRoom && famRoom.members.find(x => x.user_id === id); return m ? m.nickname : ''; };
+  const famUrl = code => location.origin + location.pathname + '?family=' + code;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function famLoad() { famRooms = await rpc('my_families'); return famRooms; }
+  async function openFam() {
+    if (!acctReady) { toast('家族の部屋は、サーバーにつながっているときだけ使えます'); return; }
+    $('famNewErr').textContent = ''; $('famNewNick').value = '';
+    famOpenCard = null; famOpenWhat = null;
+    $('famModal').classList.remove('hidden');
+    $('famList').innerHTML = '<p class="sub">…</p>';
+    try { await famLoad(); renderFam(); } catch (_) { $('famList').innerHTML = '<p class="aErr">読みこめませんでした。電波を確認してね</p>'; }
+  }
+  function renderFam() {
+    $('famList').innerHTML = famRooms.length ? '' : '<p class="sub">まだ家族の部屋はありません</p>';
+    famRooms.forEach(r => {
+      const card = document.createElement('div'); card.className = 'famCard';
+      const names = r.members.map(m => `<span class="${m.me ? 'me' : ''}">${esc(m.nickname)}${m.me ? '（わたし）' : ''}</span>`).join('');
+      card.innerHTML = `<div class="famNames">${names}</div>
+        <div class="famBtns"><button data-a="enter">入る</button><button class="quiet" data-a="invite">招待</button><button class="quiet" data-a="set">⚙</button></div>
+        <div class="famMore hidden"></div>`;
+      card.querySelector('[data-a=enter]').onclick = () => { $('famModal').classList.add('hidden'); enterCoffee('family', r); };
+      card.querySelector('[data-a=invite]').onclick = () => famToggle(card, r, 'invite');
+      card.querySelector('[data-a=set]').onclick = () => famToggle(card, r, 'set');
+      $('famList').appendChild(card);
+      if (famOpenCard === r.id) famToggle(card, r, famOpenWhat, true);
+    });
+  }
+  function famToggle(card, r, what, keep) {
+    const box = card.querySelector('.famMore');
+    if (!keep && famOpenCard === r.id && famOpenWhat === what) { box.classList.add('hidden'); famOpenCard = null; return; }
+    famOpenCard = r.id; famOpenWhat = what;
+    box.classList.remove('hidden');
+    const me = r.members.find(m => m.me) || { nickname: '' };
+    if (what === 'invite') {
+      const url = famUrl(r.code);
+      box.innerHTML = `<p>このURLを送ると、この部屋に入れます（期限なし・6人まで）。家族にだけ送ってね。</p>
+        <div class="url"></div>
+        <div class="famBtns"><button class="quiet" data-a="copy">コピー</button>${navigator.share ? '<button class="quiet" data-a="share">送る</button>' : ''}<button class="quiet" data-a="qr">QRコード</button></div>
+        <div class="qr hidden"></div>
+        <button class="famLeave" data-a="reset">招待URLを作り直す（古いURLは使えなくなります）</button>`;
+      box.querySelector('.url').textContent = url;
+      box.querySelector('[data-a=copy]').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('コピーしました'); } catch (_) { toast('コピーできませんでした'); } };
+      const sh = box.querySelector('[data-a=share]'); if (sh) sh.onclick = async () => { try { await navigator.share({ url }); } catch (_) {} };
+      box.querySelector('[data-a=qr]').onclick = async () => {
+        const q = box.querySelector('.qr');
+        if (!q.classList.contains('hidden')) { q.classList.add('hidden'); return; }
+        try { const qrcode = await loadQrLib(); const g = qrcode(0, 'M'); g.addData(url); g.make(); q.innerHTML = g.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); q.classList.remove('hidden'); }
+        catch (_) { toast('QRコードを作れませんでした'); }
+      };
+      box.querySelector('[data-a=reset]').onclick = async () => {
+        try { r.code = await rpc('reset_family_code', { room: r.id }); toast('新しい招待URLにしました'); famToggle(card, r, 'invite', true); }
+        catch (_) { toast('作り直せませんでした'); }
+      };
+    } else {
+      box.innerHTML = `<p>この部屋での、あなたの呼び名</p>
+        <input type="text" maxlength="10" data-a="nick">
+        <div class="famBtns"><button class="quiet" data-a="save">呼び名を変える</button></div>
+        <button class="famLeave" data-a="leave">この部屋から抜ける</button>`;
+      box.querySelector('[data-a=nick]').value = me.nickname;
+      box.querySelector('[data-a=save]').onclick = async () => {
+        const v = box.querySelector('[data-a=nick]').value.trim();
+        if (!v) { toast('呼び名を入れてね'); return; }
+        try { await rpc('set_family_nick', { room: r.id, nick: v }); await famLoad(); renderFam(); toast('呼び名を変えました'); } catch (_) { toast('変えられませんでした'); }
+      };
+      box.querySelector('[data-a=leave]').onclick = async () => {
+        if (!confirm('この家族の部屋から抜けますか？')) return;
+        try { await rpc('leave_family', { room: r.id }); famOpenCard = null; await famLoad(); renderFam(); toast('部屋から抜けました'); } catch (_) { toast('抜けられませんでした'); }
+      };
+    }
+  }
+  $('famBtn').addEventListener('click', openFam);
+  $('famClose').addEventListener('click', () => $('famModal').classList.add('hidden'));
+  $('famCreate').addEventListener('click', async () => {
+    const nick = $('famNewNick').value.trim();
+    if (!nick) { $('famNewErr').textContent = '呼び名を入れてね'; return; }
+    $('famNewErr').textContent = '…';
+    try {
+      const r = await rpc('create_family', { nick });
+      if (!r.ok) { $('famNewErr').textContent = r.reason === 'too_many' ? '家族の部屋は5つまでです' : '呼び名を入れてね'; return; }
+      $('famNewErr').textContent = ''; $('famNewNick').value = '';
+      await famLoad(); famOpenCard = r.id; famOpenWhat = 'invite'; renderFam();
+      toast('部屋ができました。招待URLを家族に送ってね', 3500);
+    } catch (_) { $('famNewErr').textContent = 'つくれませんでした。電波を確認してね'; }
+  });
+
+  // ----- 招待URL（?family=コード）から開いたとき -----
+  let pendingFamily = params.get('family');
+  if (pendingFamily) history.replaceState(null, '', location.pathname);   // アドレスバーから消す
+  async function famAskJoin() {
+    if (!pendingFamily) return;
+    if (scene === 'start' || !acctReady) { setTimeout(famAskJoin, 800); return; }
+    try {
+      const p = await rpc('peek_family', { code: pendingFamily });
+      if (!p.ok) { pendingFamily = null; toast('この家族の部屋の招待URLは、もう使えません', 4000); return; }
+      if (p.member) { pendingFamily = null; toast('この家族の部屋に、もう入っています。🏡 から入れます', 3500); return; }
+      $('famJoinNames').innerHTML = p.names.map(n => `<span>${esc(n)}</span>`).join('');
+      $('famJoinErr').textContent = p.count >= 6 ? 'この部屋は6人で満員です' : '';
+      $('famJoinGo').disabled = p.count >= 6;
+      $('famJoinNick').value = '';
+      $('famJoin').classList.remove('hidden');
+    } catch (_) { setTimeout(famAskJoin, 3000); }
+  }
+  $('famJoinNo').addEventListener('click', () => { pendingFamily = null; $('famJoin').classList.add('hidden'); });
+  $('famJoinGo').addEventListener('click', async () => {
+    const nick = $('famJoinNick').value.trim();
+    if (!nick) { $('famJoinErr').textContent = '呼び名を入れてね'; return; }
+    $('famJoinErr').textContent = '…';
+    try {
+      const r = await rpc('join_family', { code: pendingFamily, nick });
+      if (!r.ok) { $('famJoinErr').textContent = { full: 'この部屋は6人で満員です', invalid: 'この招待URLは、もう使えません', too_many: '家族の部屋は5つまでです' }[r.reason] || '呼び名を入れてね'; return; }
+      pendingFamily = null; $('famJoin').classList.add('hidden');
+      await famLoad();
+      const room = famRooms.find(x => x.id === r.id);
+      toast('家族の部屋に入りました', 3000);
+      if (room && scene === 'room') enterCoffee('family', room);
+    } catch (_) { $('famJoinErr').textContent = '入れませんでした。電波を確認してね'; }
+  });
+
+  // ----- 家族の部屋でのハグ：相手をタップ → ♡。相手もこっちをタップしたらハグ -----
+  const HUG_ASK_MS = 15000;
+  let famAskTo = null, famAskAt = 0;     // 自分がハグしたい相手
+  const famAsked = new Map();            // 自分にハグしたいと言ってくれた人 → 時刻
+  function famHeart(a, on) {
+    if (!a) return;
+    let h = a.el.querySelector('.cHeart');
+    if (on && !h) { h = document.createElement('span'); h.className = 'cHeart'; h.textContent = '♡'; a.el.appendChild(h); }
+    if (!on && h) h.remove();
+  }
+  function famTapOther(other) {
+    if (performance.now() < hugUntil) return;
+    const now = Date.now();
+    if (famAsked.has(other.id) && now - famAsked.get(other.id) < HUG_ASK_MS) {   // 相手が先に♡をくれていた → ハグ
+      famAsked.delete(other.id);
+      coffeeCh && coffeeCh.send({ type: 'broadcast', event: 'hughug', payload: { a: myId, b: other.id } });
+      famDoHug(other);
+      return;
+    }
+    famAskTo = other.id; famAskAt = now;
+    const me = actors.get(myId); famHeart(me, true); actorGreet(me, other);
+    coffeeCh && coffeeCh.send({ type: 'broadcast', event: 'hugask', payload: { from: myId, to: other.id } });
+    setTimeout(() => { if (famAskTo === other.id && Date.now() - famAskAt >= HUG_ASK_MS - 50) { famAskTo = null; famHeart(actors.get(myId), false); } }, HUG_ASK_MS);
+  }
+  function famGotAsk({ from, to }) {
+    const a = actors.get(from); if (!a) return;
+    if (to !== myId) return;
+    famAsked.set(from, Date.now());
+    famHeart(a, true); starTick();
+    if (famAskTo === from) {   // おたがいに同時にタップしていた
+      famAsked.delete(from);
+      coffeeCh && coffeeCh.send({ type: 'broadcast', event: 'hughug', payload: { a: myId, b: from } });
+      famDoHug(a);
+      return;
+    }
+    setTimeout(() => { if (famAsked.has(from) && Date.now() - famAsked.get(from) >= HUG_ASK_MS - 50) { famAsked.delete(from); famHeart(actors.get(from), false); } }, HUG_ASK_MS);
+  }
+  function famGotHug({ a, b }) {
+    if (b === myId && actors.get(a)) { famDoHug(actors.get(a)); return; }
+    if (a === myId) return;
+    // ほかの二人のハグ：♡をふわっと
+    [a, b].forEach(id => { const x = actors.get(id); if (!x) return; famHeart(x, true); setTimeout(() => famHeart(x, false), 2500); });
+  }
+  function famDoHug(other) {
+    if (performance.now() < hugUntil || scene !== 'coffee') return;
+    hugUntil = performance.now() + HUG_MS;
+    famAskTo = null; famHeart(actors.get(myId), false); famHeart(other, false);
+    addStat('hug', { id: other.id, country: null });
+    showHug(other.animal, 'coffee');
+  }
 
   // ===== 自分の部屋 =====
   function tapChara(el) {
@@ -2363,6 +2621,7 @@
       renderAcct();
       if (fresh && !localStorage.getItem('antipode-secret-shown')) welcomeTimer = setTimeout(showWelcome, 900);
       if (pendingLink) askLinkWhenReady();
+      if (pendingFamily) famAskJoin();
       return true;
     } catch (e) {
       acctOffline = true;   // 匿名ログインが使えない・つながらない：今まで通り、この端末の中だけで記録する
