@@ -229,6 +229,29 @@
   .dayNums { display: flex; justify-content: space-around; font-size: 12px; }
   .dayNums b { color: #fff1d6; font-size: 15px; }
 
+  .tot .wide { grid-column: span 2; }
+
+  /* ===== コーヒールーム ===== */
+  #coffeeFloor { position: absolute; inset: 0; }
+  .cActor { position: absolute; transition-property: left, top; transition-timing-function: linear; transition-duration: 0s; }
+  .cActor .flip { position: absolute; left: 0; top: 0; }
+  .cActor .flip.left { transform: scaleX(-1); }
+  .cActor .chara { --s: calc(var(--stage, 1) * .5); margin: calc(var(--ch) * -1 * var(--s)) 0 0 calc(var(--cw) * -.5 * var(--s)); transform-origin: 50% 100%; }
+  .cActor .chara.chirp { animation: chirp .5s ease-out; }
+  .cActor .shadow { position: absolute; left: calc(-22px * var(--stage, 1)); top: calc(-7px * var(--stage, 1)); width: calc(44px * var(--stage, 1)); height: calc(12px * var(--stage, 1));
+    border-radius: 50%; background: rgba(0,0,0,.28); }
+  .cActor.mine .shadow { background: radial-gradient(ellipse, rgba(255,226,160,.55), rgba(255,200,120,.15) 70%); box-shadow: 0 0 10px 2px rgba(255,210,130,.35); }
+  .youHint { top: calc(157px * -.36 * var(--stage, 1) - 30px); }
+  .youHint.off { opacity: 0; }
+  .cActor.enter { animation: cEnter .8s ease-out; }
+  .cActor.gone { opacity: 0; transition: opacity .8s; }
+  @keyframes cEnter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .cNote { position: absolute; left: 0; top: calc(-110px * var(--stage, 1)); font-size: calc(16px * var(--stage, 1)); color: #ffe7b0; pointer-events: none;
+    text-shadow: 0 0 6px rgba(255,200,120,.8); animation: cNote 1.4s ease-out forwards; }
+  @keyframes cNote { from { opacity: 0; transform: translate(-50%, 6px); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -26px); } }
+  #coffeeChip { display: flex; gap: 10px; font-size: 13px; padding: 7px 12px; border-radius: 999px; background: rgba(20,12,6,.55); border: 1px solid rgba(255,220,160,.15); }
+  #coffeeChip b { font-variant-numeric: tabular-nums; font-weight: 600; }
+
   /* ===== 押せる場所の目印 ===== */
   .tap { cursor: pointer; }
   .tap::before { content: ''; position: absolute; inset: -6%; border-radius: 10px; pointer-events: none; opacity: 0;
@@ -328,6 +351,7 @@
     <img class="bg" src="room.gif" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
     <div id="globe" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span></div>
+    <div id="roomMug" class="spot tap" data-hint="coffee" title="コーヒールーム" style="left:49%; top:56.5%; width:7.5%; height:4.6%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span></div>
     <div id="roomDoor" class="spot door tap" data-hint="door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="lockMark">🔒</span></div>
     <div class="roomSpot" id="roomSpot" data-hint="me" style="left:50%; top:84%;">
       <div class="shadow"></div>
@@ -371,6 +395,17 @@
   <div id="pl-core"></div>
 </div>
 
+<!-- ===== コーヒールーム：みんなで、話さずに、それぞれ過ごす ===== -->
+<section id="scene-coffee" class="scene" data-anchor="0.5">
+  <div class="stage">
+    <img class="bg" src="coffee.gif" alt=""><canvas class="bg" data-gif="coffee" width="540" height="960"></canvas>
+    <div id="coffeeFloor"></div>
+  </div>
+  <button class="icon corner tl" id="coffeeBack" title="部屋に戻る">⌂</button>
+  <div id="coffeeChip" class="corner tr"><span>🐾 <b id="coffeeCount">1</b></span><span>☕ <b id="coffeeTime">0:00</b></span></div>
+  <div class="note" id="coffeeNote"></div>
+</section>
+
 <!-- ===== ハグ ===== -->
 <section id="scene-hug" class="scene" data-anchor="0.5">
   <div class="stage">
@@ -408,6 +443,7 @@
       <div><span class="ci">↻</span><b id="totTimes">0</b><small>回向き合えた</small></div>
       <div><span class="ci">♡</span><b id="totHugged">0</b><small>人とハグできた</small></div>
       <div><span class="ci">◍</span><b id="totCountries">0</b><small>か国とつながった</small></div>
+      <div class="wide"><span class="ci">☕</span><b id="totCoffee">0分</b><small>コーヒールームで過ごした</small></div>
     </div>
     <div class="calHead"><button class="quiet" id="calPrev">‹</button><span id="calTitle"></span><button class="quiet" id="calNext">›</button></div>
     <div class="calWeek"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
@@ -415,7 +451,7 @@
     <div id="dayBox">
       <p id="dayTitle"></p>
       <div class="dayNums">
-        <span>✦ <b id="dayFaced">0</b>人</span><span>↻ <b id="dayTimes">0</b>回</span><span>♡ <b id="dayHugged">0</b>人</span><span>◍ <b id="dayCountries">0</b>か国</span>
+        <span>✦ <b id="dayFaced">0</b>人</span><span>↻ <b id="dayTimes">0</b>回</span><span>♡ <b id="dayHugged">0</b>人</span><span>◍ <b id="dayCountries">0</b>か国</span><span>☕ <b id="dayCoffee">0</b>分</span>
       </div>
     </div>
     <p class="sub" style="font-size:11px">記録はこのスマホの中にだけ残ります</p>
@@ -1006,7 +1042,7 @@
   }
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const todayKey = () => dayKey(new Date());
-  const emptyDay = () => ({ faced: [], times: 0, hugged: [], countries: [] });
+  const emptyDay = () => ({ faced: [], times: 0, hugged: [], countries: [], coffee: 0 });   // coffee：コーヒールームにいた時間（ミリ秒）
   // 日ごとの記録を、このスマホの中に残す
   function loadHistory() {
     let h = null;
@@ -1067,7 +1103,10 @@
     const h = loadHistory();
     // これまでの合計
     const allFaced = new Set(), allHugged = new Set(), allCountries = new Set(); let allTimes = 0;
-    Object.values(h).forEach(d => { d.faced.forEach(x => allFaced.add(x)); d.hugged.forEach(x => allHugged.add(x)); d.countries.forEach(x => allCountries.add(x)); allTimes += d.times; });
+    let allCoffee = 0;
+    Object.values(h).forEach(d => { d.faced.forEach(x => allFaced.add(x)); d.hugged.forEach(x => allHugged.add(x)); d.countries.forEach(x => allCountries.add(x)); allTimes += d.times; allCoffee += d.coffee || 0; });
+    const cm = Math.floor(allCoffee / 60000);
+    $('totCoffee').textContent = cm >= 60 ? `${Math.floor(cm / 60)}時間${cm % 60}分` : `${cm}分`;
     $('totFaced').textContent = allFaced.size; $('totTimes').textContent = allTimes;
     $('totHugged').textContent = allHugged.size; $('totCountries').textContent = allCountries.size;
     // 1か月のマス目
@@ -1078,7 +1117,8 @@
     for (let i = 0; i < first; i++) cells.push('<div></div>');
     for (let d = 1; d <= days; d++) {
       const k = dayKey(new Date(y, m, d)), rec = h[k], n = rec ? rec.faced.length : 0;
-      const lv = n === 0 ? 0 : n === 1 ? 1 : n <= 4 ? 2 : 3;   // 向き合えた人数で、星の明るさが変わる
+      let lv = n === 0 ? 0 : n === 1 ? 1 : n <= 4 ? 2 : 3;   // 向き合えた人数で、星の明るさが変わる
+      if (lv === 0 && rec && rec.coffee >= 60000) lv = 1;      // コーヒールームにいた日も、小さく灯る
       cells.push(`<button class="cal-day${k === todayKey() ? ' today' : ''}${k === selected ? ' sel' : ''}" data-k="${k}"><span>${d}</span><i class="lv${lv}"></i></button>`);
     }
     $('calGrid').innerHTML = cells.join('');
@@ -1091,6 +1131,7 @@
     $('dayTitle').textContent = `${sm}月${sd}日`;
     $('dayFaced').textContent = rec.faced.length; $('dayTimes').textContent = rec.times;
     $('dayHugged').textContent = rec.hugged.length; $('dayCountries').textContent = rec.countries.length;
+    $('dayCoffee').textContent = Math.floor((rec.coffee || 0) / 60000);
   }
   $('calPrev').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); renderRecord(''); });
   $('calNext').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); renderRecord(''); });
@@ -1243,6 +1284,7 @@
   // inviting：招待した相手を待っている（マッチングの対象外）
   // matched / facing：誰かと会っている
   function currentWorldState() {
+    if (scene === 'coffee') return 'coffee';
     if (scene === 'outside') return (isHost || invitedRoom) ? 'inviting' : channel ? 'matched' : 'waiting';
     if (scene === 'find' || scene === 'hug') return connected || scene === 'hug' ? 'facing' : 'matched';
     return 'room';
@@ -1432,6 +1474,167 @@
     $('inviteOpen').classList.add('hidden');
     go('room');
   }
+
+  // ===== コーヒールーム =====
+  // みんなの動物が、それぞれ歩いたり、ぼんやりしたり。話さない。タップすると鳴く。ハグはなし
+  const COFFEE_MAX = 8;          // 1つの部屋に入れる人数。あふれたら次の部屋へ
+  const FLOOR = { x0: 22, x1: 84, y0: 67, y1: 90 };   // 歩ける床の範囲（％）
+  let coffeeCh = null, coffeeNo = 1, coffeeSince = 0, coffeeLast = 0, coffeeEnter = 0, coffeeWalk = null, lastCoffeeChirp = 0;
+  const actors = new Map();      // id → 動物
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function makeActor(id, animal, x, y, mine) {
+    const el = document.createElement('div');
+    el.className = 'cActor enter' + (mine ? ' mine' : '');
+    el.innerHTML = '<div class="shadow"></div><div class="flip"><div class="chara"></div></div>' + (mine ? '<span class="hint meHint youHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>' : '');
+    if (mine) setTimeout(() => el.querySelector('.youHint') && el.querySelector('.youHint').classList.add('off'), 5000);
+    $('coffeeFloor').appendChild(el);
+    const a = { id, animal, x, y, el, flip: el.querySelector('.flip'), ch: el.querySelector('.chara'), ft: null, wt: null, mine };
+    placeActor(a, x, y, 0);
+    actorIdle(a);
+    actors.set(id, a);
+    return a;
+  }
+  function placeActor(a, x, y, dur) {
+    a.el.style.transitionDuration = dur + 's';
+    a.el.style.left = x + '%'; a.el.style.top = y + '%';
+    a.el.style.zIndex = Math.round(Math.max(a.y, y) * 10);   // 手前にいる子ほど前に
+    a.x = x; a.y = y;
+  }
+  function actorFrames(a, cols, ms, loop, done) {
+    clearInterval(a.ft);
+    let i = 0;
+    frame(a.ch, a.animal, 'mv', cols[0]);
+    a.ft = setInterval(() => {
+      i++;
+      if (i >= cols.length) { if (!loop) { clearInterval(a.ft); if (done) done(); return; } i = 0; }
+      frame(a.ch, a.animal, 'mv', cols[i]);
+    }, ms);
+  }
+  function actorIdle(a) { a.flip.classList.remove('left'); actorFrames(a, IDLE_LOOP, 300, true); }
+  function actorWalk(a, nx, ny) {
+    clearTimeout(a.wt);
+    const dur = Math.max(1.2, Math.hypot(nx - a.x, (ny - a.y) * 1.8) / 7);
+    a.flip.classList.toggle('left', nx < a.x);
+    actorFrames(a, MV.walk, 150, true);
+    placeActor(a, nx, ny, dur);
+    a.wt = setTimeout(() => actorIdle(a), dur * 1000);
+    return dur;
+  }
+  function actorChirp(a) {
+    clearTimeout(a.wt);
+    if (a.el.style.transitionDuration !== '0s') {   // 歩いている途中なら、その場で止まる
+      const fl = $('coffeeFloor').getBoundingClientRect(), r = a.el.getBoundingClientRect();
+      placeActor(a, (r.left - fl.left) / fl.width * 100, (r.top - fl.top) / fl.height * 100, 0);
+    }
+    a.flip.classList.remove('left');
+    actorFrames(a, [MV.wave, MV.happy, MV.wave, MV.happy], 320, false, () => actorIdle(a));
+    a.ch.classList.remove('chirp'); void a.ch.offsetWidth; a.ch.classList.add('chirp');
+    const n = document.createElement('div'); n.className = 'cNote'; n.textContent = '♪';
+    a.el.appendChild(n); setTimeout(() => n.remove(), 1400);
+    // 自分の声ははっきり、ほかの子の声は少し小さく、いる場所の方から聞こえる
+    animalVoice(a.animal, a.mine ? 1 : 0.7, a.mine ? 0 : Math.max(-1, Math.min(1, (a.x - 50) / 40)));
+  }
+  function removeActor(id) {
+    const a = actors.get(id); if (!a) return;
+    clearInterval(a.ft); clearTimeout(a.wt); actors.delete(id);
+    a.el.classList.add('gone'); setTimeout(() => a.el.remove(), 900);
+  }
+
+  // 自分の動物は、自分のスマホが動かす。歩くたびに、行き先をみんなに知らせる
+  function myCoffeeLife() {
+    clearTimeout(coffeeWalk);
+    if (scene !== 'coffee') return;
+    const a = actors.get(myId); if (!a) return;
+    let wait = rand(3500, 8000);
+    if (Math.random() < 0.55) {
+      const nx = rand(FLOOR.x0, FLOOR.x1), ny = rand(FLOOR.y0, FLOOR.y1);
+      wait += actorWalk(a, nx, ny) * 1000;
+      coffeeTrack();
+    }
+    coffeeWalk = setTimeout(myCoffeeLife, wait);
+  }
+  function coffeePayload() { const a = actors.get(myId); return { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince }; }
+  function coffeeTrack() { if (coffeeCh && coffeeCh.joined) coffeeCh.track(coffeePayload()).catch(() => {}); }
+
+  function enterCoffee() {
+    coffeeNo = 1; coffeeSince = Date.now();
+    actors.forEach((_, id) => removeActor(id));
+    makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true);
+    note('coffeeNote', '');
+    go('coffee');
+    coffeeEnter = coffeeLast = Date.now(); tickCoffee();
+    joinCoffee();
+    coffeeWalk = setTimeout(myCoffeeLife, 2500);
+  }
+  function joinCoffee() {
+    const ch = sb.channel('coffee:' + coffeeNo, { config: { presence: { key: myId }, broadcast: { self: false } } });
+    coffeeCh = ch; ch.joined = false; ch.checked = false;
+    ch.on('presence', { event: 'sync' }, () => {
+      if (coffeeCh !== ch) return;
+      const people = Object.entries(ch.presenceState()).map(([id, arr]) => ({ id, ...arr[arr.length - 1] }));
+      // 満員なら、となりの部屋へ（先に来た人から順に、8人まで）
+      if (!ch.checked && people.some(p => p.id === myId)) {
+        ch.checked = true;
+        const order = people.slice().sort((p, q) => (p.since - q.since) || (p.id < q.id ? -1 : 1));
+        if (order.findIndex(p => p.id === myId) >= COFFEE_MAX && coffeeNo < 30) {
+          coffeeCh = null; ch.untrack(); sb.removeChannel(ch);
+          coffeeNo++; actors.forEach((_, id) => { if (id !== myId) removeActor(id); });
+          joinCoffee(); return;
+        }
+      }
+      const here = new Set([myId]);
+      people.forEach(p => {
+        if (p.id === myId || p.x == null) return;
+        here.add(p.id);
+        const a = actors.get(p.id);
+        if (!a) makeActor(p.id, p.animal, p.x, p.y, false);
+        else if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) actorWalk(a, p.x, p.y);
+      });
+      actors.forEach((_, id) => { if (!here.has(id)) removeActor(id); });
+      $('coffeeCount').textContent = actors.size;
+    });
+    ch.on('broadcast', { event: 'chirp' }, ({ payload }) => { const a = actors.get(payload.id); if (a && scene === 'coffee') actorChirp(a); });
+    ch.subscribe(async st => {
+      if (coffeeCh !== ch) return;
+      if (st === 'SUBSCRIBED') { ch.joined = true; await ch.track(coffeePayload()); }
+      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') note('coffeeNote', 'つながりませんでした。ひとりで過ごしています');
+    });
+  }
+  function leaveCoffee() {
+    tickCoffee();
+    clearTimeout(coffeeWalk);
+    if (coffeeCh) { const ch = coffeeCh; coffeeCh = null; try { ch.untrack(); } catch (_) {} sb.removeChannel(ch); }
+    actors.forEach((_, id) => removeActor(id));
+  }
+  // いた時間を、今日の記録に足していく（画面を閉じていた時間は数えない）
+  function tickCoffee() {
+    if (scene !== 'coffee' || document.hidden || !coffeeLast) return;
+    const now = Date.now(), st = loadStats();
+    st.coffee = (st.coffee || 0) + Math.min(now - coffeeLast, 60000);
+    saveStats(st); coffeeLast = now;
+    const sec = Math.floor((now - coffeeEnter) / 1000);
+    $('coffeeTime').textContent = sec >= 3600 ? `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  }
+  setInterval(tickCoffee, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && scene === 'coffee') coffeeLast = Date.now(); else tickCoffee(); });
+
+  $('roomMug').addEventListener('click', () => { lastTouch = Date.now(); enterCoffee(); });
+  $('coffeeBack').addEventListener('click', () => { leaveCoffee(); go('room'); });
+  $('scene-coffee').addEventListener('click', e => {
+    if (e.target.closest('button, #coffeeChip')) return;
+    const now = Date.now();
+    if (now - lastCoffeeChirp < 600) return;
+    lastCoffeeChirp = now;
+    const g = document.createElement('div'); g.className = 'tapGlow';
+    g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
+    document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
+    const a = actors.get(myId); if (!a) return;
+    actorChirp(a);
+    if (coffeeCh && coffeeCh.joined) coffeeCh.send({ type: 'broadcast', event: 'chirp', payload: { id: myId } });
+    // 鳴いたあとは、少しその場にいてから、また歩きだす
+    clearTimeout(coffeeWalk); coffeeWalk = setTimeout(myCoffeeLife, 3000);
+  });
 
   // ===== 自分の部屋 =====
   function tapChara(el) {
