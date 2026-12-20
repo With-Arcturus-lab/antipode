@@ -170,7 +170,13 @@
   #sim { width: 70vw; max-width: 300px; }
 
   /* ===== ハグ（仮：あとで動物に置き換える） ===== */
-  .hugOrb { position: absolute; --s: calc(var(--stage, 1) * .85); margin: calc(-157px * var(--s)) 0 0 calc(-63px * var(--s)); opacity: 0; transform-origin: 50% 100%; }
+  /* ハグの絵（hugs.webp：5匹 × 右向きの4コマ。相手は左右反転して使う） */
+  .hugOrb { position: absolute; --s: calc(var(--stage, 1) * .85); margin: calc(-155px * var(--s)) 0 0 calc(-63.5px * var(--s)); opacity: 0; transform-origin: 50% 100%; }
+  .hugFlip { transform: scaleX(-1); }
+  .hugSprite { --c: 0; --r: 0; width: calc(127px * var(--s)); height: calc(155px * var(--s));
+    background: url(hugs.webp) no-repeat; image-rendering: pixelated;
+    background-size: calc(508px * var(--s)) calc(775px * var(--s));
+    background-position: calc(-127px * var(--s) * var(--c)) calc(-155px * var(--s) * var(--r)); }
   #scene-hug.play .hugOrb.me  { animation: hugL 3.4s ease-in-out forwards; }
   #scene-hug.play .hugOrb.you { animation: hugR 3.4s ease-in-out forwards; }
   @keyframes hugL { 0% { transform: translateX(-160px); opacity: 0; } 22% { transform: translateX(-34px); opacity: 1; } 32% { transform: translateX(-26px) scale(1.14,.86); } 40% { transform: translateX(-30px) scale(1); } 55% { transform: translateX(-30px) rotate(-6deg); } 70% { transform: translateX(-30px) rotate(6deg); } 82% { transform: translateX(-30px); opacity: 1; } 100% { transform: translateX(-160px); opacity: 0; } }
@@ -292,7 +298,10 @@
 <section id="scene-hug" class="scene" data-anchor="0.5">
   <div class="stage">
     <img class="bg" src="hug.gif" alt=""><canvas class="bg" data-gif="hug" width="540" height="960"></canvas>
-    <div class="spot" style="left:50%; top:84%;"><div class="hugOrb chara me" id="hugMe"></div><div class="hugOrb chara you" id="hugYou"></div></div>
+    <div class="spot" style="left:50%; top:84%;">
+      <div class="hugOrb me"><div class="hugSprite" id="hugMe"></div></div>
+      <div class="hugOrb you"><div class="hugFlip"><div class="hugSprite" id="hugYou"></div></div></div>
+    </div>
   </div>
 </section>
 
@@ -715,6 +724,7 @@
 
   // ===== ハグ =====
   const hugBtn = $('hugBtn');
+  let hugFrameTimer = null;
   function updateHug(now, partnerWants) {
     const canHug = connected && now >= hugUntil;
     if (!canHug || now > wantUntil) myWant = false;
@@ -735,8 +745,22 @@
     addStat('hug');
     if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myId } });
     const sc = $('scene-hug');
-    setSprite($('hugMe'), myAnimal, 'right');                                   // 自分は左から右向きで
-    setSprite($('hugYou'), (partner && partner.animal) || 'hamster', 'left');   // 相手は右から左向きで
+    // 自分は左から、相手は右から（相手の絵は左右反転）
+    const hm = $('hugMe'), hy = $('hugYou');
+    hm.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(myAnimal)));
+    hy.style.setProperty('--r', Math.max(0, ANIMALS.indexOf((partner && partner.animal) || 'hamster')));
+    // コマ送り：近づく → 手を伸ばす → ぎゅっ（目を^^に）とふわっを交互 → 手を伸ばしたまま離れる
+    const t0 = performance.now();
+    clearInterval(hugFrameTimer);
+    hugFrameTimer = setInterval(() => {
+      const t = (performance.now() - t0) / HUG_MS;
+      let c = 0;
+      if (t >= 0.18 && t < 0.3) c = 1;
+      else if (t >= 0.3 && t < 0.82) c = Math.floor((t - 0.3) * HUG_MS / 380) % 2 === 0 ? 3 : 2;
+      else if (t >= 0.82 && t < 0.9) c = 1;
+      hm.style.setProperty('--c', c); hy.style.setProperty('--c', c);
+      if (t >= 1) clearInterval(hugFrameTimer);
+    }, 40);
     sc.classList.remove('play'); void sc.offsetWidth;
     go('hug'); sc.classList.add('play');
     hugSound();
