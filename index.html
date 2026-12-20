@@ -2751,12 +2751,19 @@
     roomMode = 'singing';
     playFrames(rmCols('melt').slice().reverse(), 150, false, sing, 'rm');   // とろけた体を起こして
   }
+  let roomCryAt = 0, roomQuiet = 0;   // 自分の部屋で最後に鳴いた時刻と、そのあと鳴かなかったタップの数
   function sing() {
     const { spot, me } = roomEls();
     clearTimeout(wanderTimer);
     if (spot.classList.contains('walking')) standStill();
     roomMode = 'singing'; spot.classList.add('still');
-    // 自分の部屋では鳴かない（手をふるだけ）。鳴き声は、だれかに届けるときのもの
+    // 自分の部屋では、ときどきだけ鳴く（毎回だとうるさいので）
+    //  ・前に鳴いてから8秒たつまでは鳴かない
+    //  ・1回目のタップは25%。鳴かなかったタップが続くと、1回ごとに+15%（最大70%）
+    const now = Date.now();
+    if (now - roomCryAt >= 8000 && Math.random() < Math.min(0.7, 0.25 + 0.15 * roomQuiet)) {
+      roomCryAt = now; roomQuiet = 0; animalVoice(myAnimal, 0.6);
+    } else roomQuiet++;
     me.classList.remove('chirp'); void me.offsetWidth; me.classList.add('chirp');
     // 手をふって → うれしい顔（^ ^）→ もう一度ふって → うれしい顔
     stopFrames();
