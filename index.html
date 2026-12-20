@@ -624,6 +624,7 @@
   const SHEETS = {
     base: { url: 'animals.webp', cw: 126, ch: 157, sw: 504, sh: 785 },
     mv:   { url: 'moves.webp',   cw: 134, ch: 160, sw: 2546, sh: 800 },
+    cm:   { url: 'coffee_moves.webp', cw: 134, ch: 160, sw: 2680, sh: 800 },   // コーヒールームでの過ごし方
   };
   // moves.webp の列：歩き0-3、眠り4-7、うれしい8、手をふる9、しょんぼり10、むっ11、ぼんやり12-15、まばたき16-18
   const MV = { walk: [0, 1, 2, 3], sleep: [4, 5, 6, 7], happy: 8, wave: 9, sad: 10, pout: 11, idle: [12, 13, 14, 15], blink: [16, 17, 18] };
@@ -1619,22 +1620,30 @@
     setTimeout(() => { if (a.wt === hopEnd) actorWalk(a, nx, ny); }, 650);
     return 0.65 + Math.max(1.2, Math.hypot(nx - SOFA_STEP.x, (ny - SOFA_STEP.y) * 1.8) / 7);
   }
-  function actorFrames(a, cols, ms, loop, done) {
+  function actorFrames(a, cols, ms, loop, done, sheet = 'mv') {
     clearInterval(a.ft);
     let i = 0;
-    frame(a.ch, a.animal, 'mv', cols[0]);
+    frame(a.ch, a.animal, sheet, cols[0]);
     a.ft = setInterval(() => {
       i++;
       if (i >= cols.length) { if (!loop) { clearInterval(a.ft); if (done) done(); return; } i = 0; }
-      frame(a.ch, a.animal, 'mv', cols[i]);
+      frame(a.ch, a.animal, sheet, cols[i]);
     }, ms);
   }
+  // coffee_moves.webp：モードごとに4コマ（作業0-3、休憩4-7、ごはん8-11、ぼーっと12-15、読書16-19）
+  const CM = {
+    work:  { base: 0,  loop: [0, 1, 0, 3, 0, 1, 0, 2], ms: 380 },          // ペンでかりかり
+    break: { base: 4,  loop: [0, 0, 1, 2, 2, 1, 0, 3, 0], ms: 520 },       // お茶をひとくち、ほっ
+    meal:  { base: 8,  loop: [0, 1, 0, 1, 2, 0, 3, 0], ms: 420 },          // もぐもぐ
+    gaze:  { base: 12, loop: [0, 0, 0, 1, 2, 2, 2, 1, 0, 3], ms: 650 },    // ぼけーっと、うとっ
+    read:  { base: 16, loop: [0, 0, 0, 1, 0, 0, 0, 2, 3], ms: 560 },       // ページをめくる
+  };
   function actorIdle(a) { a.flip.classList.remove('left'); actorFrames(a, IDLE_LOOP, 300, true); }
   // 止まっているときの姿は、モードで変わる
   function actorRest(a) {
     a.walking = false;
     if (a.mode === 'nap') { a.flip.classList.remove('left'); actorFrames(a, [MV.sleep[2], MV.sleep[3]], 900, true); }
-    else if (a.mode === 'gaze') { clearInterval(a.ft); a.flip.classList.remove('left'); setSprite(a.ch, a.animal, 'back'); }   // 窓の外をながめる
+    else if (CM[a.mode]) { const m = CM[a.mode]; a.flip.classList.remove('left'); actorFrames(a, m.loop.map(c => m.base + c), m.ms, true, null, 'cm'); }
     else actorIdle(a);
   }
   function setActorMode(a, k, pop) {
@@ -1653,12 +1662,34 @@
     a.wt = setTimeout(() => actorRest(a), dur * 1000);
     return dur;
   }
-  function actorChirp(a) {
+  function actorStop(a) {   // 歩いている途中なら、その場で止まる
     clearTimeout(a.wt);
-    if (a.el.style.transitionDuration !== '0s') {   // 歩いている途中なら、その場で止まる
+    if (a.walking && a.el.style.transitionDuration !== '0s') {
       const fl = $('coffeeFloor').getBoundingClientRect(), r = a.el.getBoundingClientRect();
+      a.el.classList.remove('hopping');
       placeActor(a, (r.left - fl.left) / fl.width * 100, (r.top - fl.top) / fl.height * 100, 0);
+      if (a.mine) coffeeTrack();
     }
+  }
+  // あたらしく来た子に、手をふってあいさつ（うたたね中の子は、寝たまま）
+  function actorGreet(a, to) {
+    if (a.mode === 'nap' || !actors.has(a.id)) return;
+    actorStop(a);
+    a.walking = false;
+    a.flip.classList.toggle('left', to.x < a.x);
+    actorFrames(a, [MV.wave, MV.happy, MV.wave, MV.happy, MV.wave], 300, false, () => actorRest(a));
+    const n = document.createElement('div'); n.className = 'cNote'; n.textContent = '👋';
+    a.el.appendChild(n); setTimeout(() => n.remove(), 1400);
+    if (a.mine) animalVoice(a.animal, 0.5);
+  }
+  function greetAll(newcomers) {
+    newcomers.forEach(nw => actors.forEach(a => {
+      if (a === nw) return;
+      setTimeout(() => actorGreet(a, nw), 300 + Math.random() * 1200);
+    }));
+  }
+  function actorChirp(a) {
+    actorStop(a);
     a.flip.classList.remove('left');
     a.walking = false;
     actorFrames(a, [MV.wave, MV.happy, MV.wave, MV.happy], 320, false, () => actorRest(a));
@@ -1723,12 +1754,12 @@
           joinCoffee(); return;
         }
       }
-      const here = new Set([myId]);
+      const here = new Set([myId]), fresh = [];
       people.forEach(p => {
         if (p.id === myId || p.x == null) return;
         here.add(p.id);
         const a = actors.get(p.id);
-        if (!a) makeActor(p.id, p.animal, p.x, p.y, false, p.mode);
+        if (!a) fresh.push(makeActor(p.id, p.animal, p.x, p.y, false, p.mode));
         else {
           if (p.mode && p.mode !== a.mode) setActorMode(a, p.mode, true);
           if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) moveTo(a, p.x, p.y);
@@ -1736,6 +1767,11 @@
       });
       actors.forEach((_, id) => { if (!here.has(id)) removeActor(id); });
       $('coffeeCount').textContent = actors.size;
+      // 自分が入ったときは、もういた子たちが自分にあいさつ。あとから来た子には、みんなであいさつ
+      if (people.some(p => p.id === myId)) {
+        if (!ch.greeted) { ch.greeted = true; if (actors.size > 1) greetAll([actors.get(myId)]); }
+        else if (fresh.length) greetAll(fresh);
+      }
     });
     ch.on('broadcast', { event: 'chirp' }, ({ payload }) => { const a = actors.get(payload.id); if (a && scene === 'coffee') actorChirp(a); });
     ch.subscribe(async st => {
