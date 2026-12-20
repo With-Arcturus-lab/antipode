@@ -159,6 +159,7 @@
   const STALE_MS = 4000;     // 相手から届かなくなったら「向いていない」とみなす時間
 
   // テスト用の場所
+  const PLACE_NAMES = { here: '現在地', tokyo: '東京', buenosaires: 'ブエノスアイレス', paris: 'パリ', london: 'ロンドン' };
   const PLACES = {
     tokyo:       { lat: 35.7,  lon: 139.8 },
     buenosaires: { lat: -34.6, lon: -58.4 },
@@ -266,7 +267,7 @@
     const dist = distance(mine, p);
     if (dist < 1) {
       meFacing = false;
-      info.textContent = '相手と同じ場所にいるので方角が決まりません。下のテスト用の場所を変えてください';
+      info.textContent = `相手と同じ場所にいるので方角が決まりません（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）。どちらか1台だけ、テスト用の場所を変えてください`;
       glow.style.opacity = '.15'; needle.style.opacity = 0; halo.classList.remove('on');
       return;
     }
@@ -285,7 +286,7 @@
     const partnerFacing = partnerFresh && p.facing;
     halo.classList.toggle('on', partnerFacing && !meFacing);
 
-    info.textContent = `ずれ ${Math.round(ad)}° ／ 相手は約${Math.round(dist).toLocaleString()}km先`;
+    info.textContent = `ずれ ${Math.round(ad)}° ／ 相手は約${Math.round(dist).toLocaleString()}km先（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
 
     if (meFacing && partnerFacing) {
       if (mutualSince === null) mutualSince = now;
@@ -322,7 +323,7 @@
     channel.on('presence', { event: 'sync' }, () => {
       const state = channel.presenceState();
       const people = Object.entries(state)
-        .map(([key, arr]) => ({ id: key, ...arr[0] }))
+        .map(([key, arr]) => ({ id: key, ...arr[arr.length - 1] }))
         .sort((a, b) => a.at - b.at);
       // 3人目以降は入れない
       const myIndex = people.findIndex(x => x.id === myId);
@@ -341,7 +342,10 @@
       }
       const prev = partner;
       partner = {
-        id: other.id, lat: other.lat, lon: other.lon,
+        id: other.id,
+        lat: prev && prev.id === other.id && prev.lat != null ? prev.lat : other.lat,
+        lon: prev && prev.id === other.id && prev.lon != null ? prev.lon : other.lon,
+        place: prev && prev.id === other.id ? prev.place : null,
         facing: prev && prev.id === other.id ? prev.facing : false,
         seen: prev && prev.id === other.id ? prev.seen : Date.now(),
       };
@@ -352,6 +356,8 @@
     channel.on('broadcast', { event: 'pose' }, ({ payload }) => {
       if (!partner || payload.id !== partner.id) return;
       partner.facing = !!payload.facing;
+      partner.place = payload.place;
+      if (payload.lat != null) { partner.lat = payload.lat; partner.lon = payload.lon; }
       partner.seen = Date.now();
     });
 
@@ -369,7 +375,11 @@
   // 自分の向きを、相手に送り続ける
   setInterval(() => {
     if (!joined || full || !channel) return;
-    channel.send({ type: 'broadcast', event: 'pose', payload: { id: myId, facing: meFacing } });
+    const m = me();
+    channel.send({ type: 'broadcast', event: 'pose', payload: {
+      id: myId, facing: meFacing, place: placeKey,
+      lat: m ? m.lat : null, lon: m ? m.lon : null,
+    } });
   }, SEND_MS);
 
   function retrack() { if (joined && !full) channel.track(presencePayload()); }
