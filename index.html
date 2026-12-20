@@ -881,6 +881,7 @@
     base: { url: 'animals.webp', cw: 126, ch: 157, sw: 504, sh: 785 },
     mv:   { url: 'moves.webp',   cw: 134, ch: 160, sw: 2546, sh: 800 },
     cm:   { url: 'coffee_moves.webp', cw: 134, ch: 160, sw: 2680, sh: 800 },   // コーヒールームでの過ごし方
+    rm:   { url: 'room_moves.webp', cw: 160, ch: 160, sw: 7680, sh: 800 },     // 自分の部屋での過ごし方（12種類×4コマ）
   };
   // moves.webp の列：歩き0-3、眠り4-7、うれしい8、手をふる9、しょんぼり10、むっ11、ぼんやり12-15、まばたき16-18
   const MV = { walk: [0, 1, 2, 3], sleep: [4, 5, 6, 7], happy: 8, wave: 9, sad: 10, pout: 11, idle: [12, 13, 14, 15], blink: [16, 17, 18] };
@@ -2353,19 +2354,45 @@
     setTimeout(() => el.classList.remove('chirp'), 520);
     animalVoice(myAnimal);
   }
+  // ===== 部屋での過ごし方（room_moves.webp：12種類×4コマ） =====
+  // 耳が片方しか見えないコマは、絵に入れていない。その動物では、そのコマを使わない
+  const RM_NO = { window: { momonga: [1, 3], yamane: [1, 3] }, snack: { momonga: [1, 2], yamane: [1, 2] },
+                  dance: { tanuki: [1, 2], momonga: [1, 2], yamane: [1, 2] }, doze: { momonga: [1, 2], yamane: [1, 2] } };
+  const RM = {
+    window:    { m: 0,  seq: [0, 0, 1, 0, 0, 3, 0, 2, 2, 0], ms: 650 },  // 窓の外をながめる
+    stretch:   { m: 1,  seq: [0, 1, 2, 2, 2, 1, 0], ms: 420 },          // のびー
+    snack:     { m: 2,  seq: [0, 1, 2, 1, 2, 3, 3, 3, 0], ms: 480 },    // おやつ箱をのぞく
+    sleeproll: { m: 3,  seq: [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 1, 1, 1, 1], ms: 900 },   // その場で寝返り
+    roll:      { m: 4,  seq: [0, 1, 2, 3, 0, 1], ms: 260 },              // ころころ
+    melt:      { m: 5,  seq: [0, 1, 2, 3], ms: 550 },                    // とろける（眠りに落ちる）
+    guitar:    { m: 6,  seq: [0, 1, 2, 1, 0, 3, 2, 1], ms: 380 },        // ウクレレ
+    groom:     { m: 7,  seq: [0, 1, 2, 1, 2, 3, 0], ms: 400 },           // 顔を洗う
+    doze:      { m: 8,  seq: [0, 1, 1, 2, 2, 0, 1, 2, 2], ms: 600 },     // うとうと
+    doodle:    { m: 9,  seq: [0, 1, 2, 1, 2, 3, 3], ms: 450 },           // らくがき
+    dance:     { m: 10, seq: [0, 1, 2, 3], ms: 320 },                    // ゆらゆらダンス
+    cushion:   { m: 11, seq: [0, 1, 2, 2, 1, 3, 0], ms: 450 },           // クッションをぎゅっ
+  };
+  const ROOM_ACTIONS = ['stretch', 'snack', 'roll', 'guitar', 'groom', 'doodle', 'dance', 'cushion'];
+  // その動物で使えるコマだけにした並び（使えるポーズが2つ未満なら、その動きはしない）
+  function rmCols(name, animal = myAnimal) {
+    const d = RM[name], no = (RM_NO[name] || {})[animal] || [];
+    const seq = d.seq.filter(c => !no.includes(c));
+    return new Set(seq).size >= 2 ? seq.map(c => d.m * 4 + c) : null;
+  }
+
   // ===== 部屋の中で過ごす（歩く・ぼんやり・窓を見る・眠る・鳴く） =====
   const SLEEP_AFTER = 25000;   // さわらずにこの時間たつと、眠くなる
   let wanderTimer = null, frameTimer = null, roomMode = 'idle', lastTouch = Date.now();
   const roomEls = () => ({ spot: $('roomSpot'), flip: $('roomFlip'), me: $('roomMe'), zzz: $('zzz') });
   function stopFrames() { clearInterval(frameTimer); frameTimer = null; }
-  function playFrames(cols, ms, loop, done) {
+  function playFrames(cols, ms, loop, done, sheet = 'mv') {
     stopFrames();
     let i = 0; const { me } = roomEls();
-    frame(me, myAnimal, 'mv', cols[0]);
+    frame(me, myAnimal, sheet, cols[0]);
     frameTimer = setInterval(() => {
       i++;
       if (i >= cols.length) { if (!loop) { stopFrames(); if (done) done(); return; } i = 0; }
-      frame(me, myAnimal, 'mv', cols[i]);
+      frame(me, myAnimal, sheet, cols[i]);
     }, ms);
   }
   function standStill() {   // 歩いている途中なら、その場で止まる
@@ -2407,10 +2434,19 @@
       spot.style.transitionDuration = dur + 's';
       spot.style.left = nx + '%'; spot.style.top = ny + '%';
       wanderTimer = setTimeout(() => { idleFront(); wanderTimer = setTimeout(wander, 1500 + Math.random() * 2500); }, dur * 1000);
-    } else if (r < 0.62) {
-      roomMode = 'back'; stopFrames(); flip.classList.remove('left');
-      setSprite(me, myAnimal, 'back');   // 窓の外を見る
-      wanderTimer = setTimeout(() => { idleFront(); wander(); }, 2500 + Math.random() * 2500);
+    } else if (r < 0.56) {
+      roomMode = 'back'; flip.classList.remove('left');
+      const w = rmCols('window');           // 窓の外をながめる（ときどき横を向く）
+      if (w) playFrames(w, RM.window.ms, true, null, 'rm');
+      else { stopFrames(); setSprite(me, myAnimal, 'back'); }
+      wanderTimer = setTimeout(() => { idleFront(); wander(); }, 3500 + Math.random() * 3000);
+    } else if (r < 0.86) {
+      // ひとりの時間：のびー・おやつ・ころころ・ウクレレ・顔を洗う・らくがき・ダンス・クッション
+      const can = ROOM_ACTIONS.filter(n => rmCols(n));
+      const name = can[Math.floor(Math.random() * can.length)];
+      roomMode = 'action'; flip.classList.remove('left'); spot.classList.add('still');
+      playFrames(rmCols(name), RM[name].ms, true, null, 'rm');
+      wanderTimer = setTimeout(() => { spot.classList.remove('still'); idleFront(); wanderTimer = setTimeout(wander, 1500 + Math.random() * 2000); }, 3500 + Math.random() * 3000);
     } else {
       idleFront();                        // ぼんやり
       wanderTimer = setTimeout(wander, 2000 + Math.random() * 3000);
@@ -2419,21 +2455,19 @@
   function fallAsleep() {
     const { spot, flip, zzz } = roomEls();
     clearTimeout(wanderTimer);
+    if (roomMode === 'walk') standStill();   // 歩いている途中なら、まずその場で止まる（眠ったまま動かない）
     roomMode = 'falling'; flip.classList.remove('left'); spot.classList.add('still');
-    const seq = [MV.blink[1], MV.blink[2], MV.sleep[2], MV.sleep[3]]; let i = 0;
-    playFrames([seq[0]], 1000, false);
-    const step = () => {   // うとうと…と、ゆっくり眠りに落ちる
-      i++;
-      if (i < seq.length) { frame(roomEls().me, myAnimal, 'mv', seq[i]); wanderTimer = setTimeout(step, 700 + i * 200); }
-      else { roomMode = 'sleeping'; zzz.classList.add('on'); }
-    };
-    wanderTimer = setTimeout(step, 700);
+    // うとうと → とろける → その場で寝返り
+    const sleep = () => { roomMode = 'sleeping'; zzz.classList.add('on'); playFrames(rmCols('sleeproll'), RM.sleeproll.ms, true, null, 'rm'); };
+    const melt = () => playFrames(rmCols('melt'), RM.melt.ms, false, sleep, 'rm');
+    const doze = rmCols('doze');
+    if (doze) playFrames(doze, RM.doze.ms, false, melt, 'rm'); else melt();
   }
   function wakeThenSing() {
     const { zzz } = roomEls();
     clearTimeout(wanderTimer); zzz.classList.remove('on');
     roomMode = 'singing';
-    playFrames([MV.sleep[2], MV.blink[2], MV.blink[1], MV.idle[0]], 140, false, sing);
+    playFrames(rmCols('melt').slice().reverse(), 150, false, sing, 'rm');   // とろけた体を起こして
   }
   function sing() {
     const { spot, me } = roomEls();
