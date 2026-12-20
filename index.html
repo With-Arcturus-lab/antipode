@@ -781,8 +781,30 @@
   const N = { C4: 261.63, E4: 329.63, G4: 392.0, A4: 440.0, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0,
               C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760.0 };
 
+  // ===== 端末ごとの声のちがい =====
+  // 高さは「ドレミソラの中で1段上げる・下げる」だけにして、だれと重なってもきれいに響くようにする
+  const PENTA = [];
+  [65.41, 73.42, 82.41, 98.0, 110.0].forEach(f => { for (let o = 0; o < 7; o++) PENTA.push(f * 2 ** o); });
+  PENTA.sort((a, b) => a - b);
+  let VV = { step: 0, sp: 1, t0: 0 };   // いま鳴らしている声のちがい（step：音階のずらし　sp：速さ）
+  function voiceVariant(id) {
+    const h1 = hash(String(id) + 'step'), h2 = hash(String(id) + 'speed');
+    return { step: [-1, 0, 1][Math.floor(h1 * 3) % 3], sp: 0.86 + h2 * 0.28 };
+  }
+  function shiftRatio(f) {   // f にいちばん近い音を、音階の中で step 段ずらしたときの比
+    if (!VV.step) return 1;
+    let i = 0, best = Infinity;
+    PENTA.forEach((p, j) => { const d = Math.abs(Math.log(p / f)); if (d < best) { best = d; i = j; } });
+    const k = Math.max(0, Math.min(PENTA.length - 1, i + VV.step));
+    return PENTA[k] / PENTA[i];
+  }
+  const vt = t => VV.t0 + (t - VV.t0) * VV.sp;   // 鳴きはじめからの時間を、速さに合わせてのばす・ちぢめる
+
   // ひと粒の音：f0 から f1 へすべりながら、ふわっと出て消える
   function blip(ac, out, t, o) {
+    const k = shiftRatio(o.f1 || o.f0);
+    o = { ...o, f0: o.f0 * k, f1: (o.f1 || o.f0) * k, f2: o.f2 ? o.f2 * k : 0, dur: o.dur * VV.sp, glide: (o.glide || 0.05) * VV.sp };
+    t = vt(t);
     const osc = ac.createOscillator(), g = ac.createGain();
     osc.type = o.type || 'sine';
     osc.frequency.setValueAtTime(o.f0, t);
@@ -802,6 +824,7 @@
   }
   // 空気の音（鼻を鳴らす・羽ばたく、など）
   function puff(ac, out, t, freq, q, peak, dur) {
+    t = vt(t); dur *= VV.sp;
     const n = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
@@ -852,7 +875,7 @@
   const VOICE_GAIN = { tanuki: 0.8, shimaenaga: 1.6, momonga: 1.15, yamane: 1.9, usagi: 1.2 };
 
   // 動物の声を鳴らす　vol：大きさ（0〜1）　pan：聞こえる向き（-1 左 〜 1 右）
-  function animalVoice(kind, vol = 1, pan = 0) {
+  function animalVoice(kind, vol = 1, pan = 0, who = myId) {
     if (!audio) return; wakeAudio();
     if (!ANIMAL_VOICE[kind]) kind = 'tanuki';
     const t = audio.currentTime + 0.02;
@@ -864,7 +887,9 @@
     dry.connect(audio.destination);
     const send = audio.createGain(); send.gain.value = 0.9;   // 今までと同じ「部屋の響き」をかける
     dry.connect(send).connect(getReverb());
+    VV = { ...voiceVariant(who), t0: t };
     ANIMAL_VOICE[kind](audio, out, t);
+    VV = { step: 0, sp: 1, t0: 0 };
   }
 
   // ===== コンパス =====
@@ -1051,7 +1076,7 @@
       vol = 0.2 + 0.8 * Math.max(0, 1 - Math.abs(diff) / 120);
       pan = Math.max(-1, Math.min(1, diff / 90));
     }
-    animalVoice(animal || (partner && partner.animal), vol, pan);
+    animalVoice(animal || (partner && partner.animal), vol, pan, partner ? partner.id : 'x');
     pl.classList.remove('chirp'); void pl.offsetWidth; pl.classList.add('chirp');
   }
 
@@ -1605,7 +1630,7 @@
     const n = document.createElement('div'); n.className = 'cNote'; n.textContent = '♪';
     a.el.appendChild(n); setTimeout(() => n.remove(), 1400);
     // 自分の声ははっきり、ほかの子の声は少し小さく、いる場所の方から聞こえる
-    animalVoice(a.animal, a.mine ? 1 : 0.7, a.mine ? 0 : Math.max(-1, Math.min(1, (a.x - 50) / 40)));
+    animalVoice(a.animal, a.mine ? 1 : 0.7, a.mine ? 0 : Math.max(-1, Math.min(1, (a.x - 50) / 40)), a.id);
   }
   function removeActor(id) {
     const a = actors.get(id); if (!a) return;
