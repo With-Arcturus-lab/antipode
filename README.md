@@ -356,5 +356,7 @@ SQLは、ローカルのPostgreSQLで実際に動かして、他人の記録が�
 - [BIP-39 日本語単語リスト](https://github.com/bitcoinjs/bip39)（ISC License）
 - [countries-and-timezones](https://github.com/manuelmhtr/countries-and-timezones)（MIT License）
 - [Supabase](https://supabase.com/)
-- 談話室の音楽：「あたたかな灯火の傍で」蒲鉾さちこ（[OpenTracks](https://opentracks.com/)）
-  - 音源は、そのままでは取り出せない形（`lounge.bin`）に変換して置いています。**このリポジトリやアプリの中の音源を取り出して、ほかで使うことはできません。** 曲を使いたい場合は、OpenTracksから直接ダウンロードしてください
+- 音楽（[OpenTracks](https://opentracks.com/)）
+  - 自分の部屋：「時計の夢」マニーラ
+  - 談話室：「あたたかな灯火の傍で」蒲鉾さちこ
+  - 音源は、そのままでは取り出せない形（`room_bgm.bin`・`lounge.bin`）に変換して置いています。**このリポジトリやアプリの中の音源を取り出して、ほかで使うことはできません。** 曲を使いたい場合は、OpenTracksから直接ダウンロードしてください
