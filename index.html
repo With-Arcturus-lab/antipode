@@ -143,8 +143,9 @@
   .corner { position: fixed; z-index: 5; }
   .tl { top: max(16px, env(safe-area-inset-top)); left: 16px; }
   .tl2 { top: calc(max(16px, env(safe-area-inset-top)) + 58px); left: 16px; }
-  #bgmBtn.off { opacity: .45; }
-  #bgmBtn.off::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: #f3e6cf; transform: rotate(-35deg); border-radius: 2px; }
+  .tr3 { top: calc(max(16px, env(safe-area-inset-top)) + 112px); right: 16px; }
+  #bgmBtn.off, #roomBgmBtn.off { opacity: .45; }
+  #bgmBtn.off::after, #roomBgmBtn.off::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: #f3e6cf; transform: rotate(-35deg); border-radius: 2px; }
   body[data-hall="family"] #bgmBtn { display: none; }
   .tr { top: max(16px, env(safe-area-inset-top)); right: 16px; }
   .note { position: fixed; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); text-align: center; z-index: 4; padding: 0 20px; pointer-events: none;
@@ -594,6 +595,7 @@
     </div>
   </div>
   <button class="icon corner tr" id="inviteBtn" title="招待" data-hint="invite" data-cap="決まった人を招待">✉</button>
+  <button class="icon corner tr3" id="roomBgmBtn" title="音楽">🎵</button>
   <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋">🏡</button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <button class="icon" id="acctBtn" title="アカウント" data-hint="acct" data-cap="アカウント" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));">🔑</button>
@@ -730,7 +732,7 @@
     </details>
     <button class="quiet" id="acctClose">閉じる</button>
     <button class="quiet" id="storyAgain">📖 はじまりの絵本をもう一度見る</button>
-    <p class="credit">談話室の音楽：「あたたかな灯火の傍で」蒲鉾さちこ（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
+    <p class="credit">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
     <details id="acctDanger">
       <summary>アカウントを消したいとき</summary>
       <p class="sub">ユーザーIDと記録を、すべて消します。元には戻せません。</p>
@@ -1171,8 +1173,8 @@
 
   // ===== 場面の切り替え =====
   function go(name) {
-    if (name !== 'coffee' && typeof bgmStop === 'function') bgmStop();
     scene = name;
+    if (typeof bgmSync === 'function') setTimeout(bgmSync, 0);   // 場面に合わせて曲を切りかえる
     document.body.dataset.scene = name;
     const view = (name === 'outside' || name === 'travel') ? 'find' : name;   // 外で待つ・相手を探す・世界を向く、は同じ360度の丘
     if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
@@ -1197,51 +1199,63 @@
   ['touchend', 'click'].forEach(ev => document.addEventListener(ev, wakeAudio, { passive: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
 
-  // ===== 談話室のBGM =====
-  // 曲：「あたたかな灯火の傍で」蒲鉾さちこ（OpenTracks）。小さめの音で、ループ
-  // 音源は取り出しにくいように、変換した形（lounge.bin）で置いて、ここで元に戻して使う
-  const BGM_VOL = 0.16;
-  let bgmEl = null, bgmGain = null, bgmLoading = null, bgmWant = false;
+  // ===== BGM（自分の部屋・談話室） =====
+  // 自分の部屋：「時計の夢」マニーラ／談話室：「あたたかな灯火の傍で」蒲鉾さちこ（どちらも OpenTracks）。小さめの音で、ループ
+  // 音源は取り出しにくいように、変換した形（.bin）で置いて、ここで元に戻して使う
+  const BGM = {
+    room:   { file: 'room_bgm.bin', vol: 0.14, title: '「時計の夢」マニーラ' },
+    coffee: { file: 'lounge.bin',   vol: 0.16, title: '「あたたかな灯火の傍で」蒲鉾さちこ' },
+  };
   let bgmOn = (() => { try { return localStorage.getItem('antipode-bgm') !== 'off'; } catch (_) { return true; } })();
-  function bgmLoad() {
-    if (bgmLoading) return bgmLoading;
-    bgmLoading = fetch('lounge.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(buf => {
+  let bgmNow = null;   // いま流したい曲（room / coffee / null）
+  // その場面で流す曲（家族の部屋では流さない）
+  const bgmFor = () => scene === 'room' ? 'room' : (scene === 'coffee' && hall !== 'family') ? 'coffee' : null;
+  function bgmLoad(k) {
+    const T = BGM[k];
+    if (T.loading) return T.loading;
+    T.loading = fetch(T.file).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(buf => {
       const d = new Uint8Array(buf), key = new TextEncoder().encode('antipode-lounge-');
       for (let i = 0; i < d.length; i++) d[i] ^= key[i % key.length] ^ ((i * 7) & 0xFF);
       const el = new Audio(URL.createObjectURL(new Blob([d], { type: 'audio/mpeg' })));
       el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
       // iPhoneは音量をプログラムで変えられないので、Web Audioを通して小さくする
       const src = audio.createMediaElementSource(el);
-      bgmGain = audio.createGain(); bgmGain.gain.value = 0;
-      src.connect(bgmGain).connect(audio.destination);
-      bgmEl = el;
-    }).catch(() => { bgmLoading = null; });
-    return bgmLoading;
+      T.gain = audio.createGain(); T.gain.gain.value = 0;
+      src.connect(T.gain).connect(audio.destination);
+      T.el = el;
+    }).catch(() => { T.loading = null; });
+    return T.loading;
   }
-  function bgmFade(to, sec) {
-    if (!bgmGain) return;
-    const g = bgmGain.gain, t = audio.currentTime;
+  function bgmFade(T, to, sec) {
+    if (!T.gain) return;
+    const g = T.gain.gain, t = audio.currentTime;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec);
   }
-  async function bgmStart() {
-    bgmWant = true;
-    if (!bgmOn || !audio || hall === 'family') return;
+  function bgmHush(k) {   // その曲を静かに止める
+    const T = BGM[k];
+    if (!T.el || T.el.paused) return;
+    bgmFade(T, 0, 0.8);
+    setTimeout(() => { if (bgmNow !== k && T.el) T.el.pause(); }, 850);
+  }
+  // 場面に合わせて、流す曲を決める（場面が変わったら呼ぶ）
+  async function bgmSync() {
+    const want = bgmOn && audio && !document.hidden ? bgmFor() : null;
+    if (want === bgmNow) return;
+    const prev = bgmNow; bgmNow = want;
+    if (prev) bgmHush(prev);
+    if (!want) return;
     wakeAudio();
-    await bgmLoad();
-    if (!bgmEl || !bgmWant || scene !== 'coffee' || document.hidden) return;
-    try { await bgmEl.play(); } catch (_) { return; }
-    bgmFade(BGM_VOL, 2.5);   // ふわっと入る
+    await bgmLoad(want);
+    const T = BGM[want];
+    if (!T.el || bgmNow !== want) return;
+    try { await T.el.play(); } catch (_) { if (bgmNow === want) bgmNow = null; return; }
+    bgmFade(T, T.vol, 2.5);   // ふわっと入る
   }
-  function bgmStop() {
-    bgmWant = false;
-    if (!bgmEl || bgmEl.paused) return;
-    bgmFade(0, 0.8);
-    setTimeout(() => { if (!bgmWant && bgmEl) bgmEl.pause(); }, 850);
-  }
+  const bgmStop = () => setTimeout(bgmSync, 0);
+  $('roomBgmBtn').classList.toggle('off', !bgmOn); $('bgmBtn').classList.toggle('off', !bgmOn);
   document.addEventListener('visibilitychange', () => {
-    if (!bgmEl) return;
-    if (document.hidden) bgmEl.pause();
-    else if (bgmWant && bgmOn && scene === 'coffee') bgmStart();
+    if (document.hidden) { Object.values(BGM).forEach(T => T.el && T.el.pause()); bgmNow = null; }
+    else bgmSync();
   });
   function tone(freqs, gap, peak, len) {
     if (!audio) return; wakeAudio();
@@ -2315,18 +2329,20 @@
   $('bgmBtn').addEventListener('click', () => {
     bgmOn = !bgmOn;
     try { localStorage.setItem('antipode-bgm', bgmOn ? 'on' : 'off'); } catch (_) {}
-    $('bgmBtn').classList.toggle('off', !bgmOn);
-    if (bgmOn) bgmStart(); else { bgmStop(); bgmWant = false; }
-    toast(bgmOn ? '音楽：「あたたかな灯火の傍で」蒲鉾さちこ（OpenTracks）' : '音楽を止めました');
+    $('bgmBtn').classList.toggle('off', !bgmOn); $('roomBgmBtn').classList.toggle('off', !bgmOn);
+    bgmSync();
+    const k = bgmFor();
+    toast(bgmOn ? (k ? `音楽：${BGM[k].title}（OpenTracks）` : '音楽をつけました') : '音楽を止めました');
   });
+  $('roomBgmBtn').addEventListener('click', () => $('bgmBtn').click());
   function coffeeTrack() { if (coffeeCh && coffeeCh.joined) coffeeCh.track(coffeePayload()).catch(() => {}); }
 
   function enterCoffee(kind, room) {
     hall = kind === 'family' ? 'family' : 'coffee'; famRoom = room || null;
     document.body.dataset.hall = hall;
     $('coffeeHallIcon').textContent = hall === 'family' ? '🏡' : '🐾';
-    $('bgmBtn').classList.toggle('off', !bgmOn);
-    if (hall === 'coffee') setTimeout(bgmStart, 0); else bgmStop();
+    $('bgmBtn').classList.toggle('off', !bgmOn); $('roomBgmBtn').classList.toggle('off', !bgmOn);
+    setTimeout(bgmSync, 0);
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
     makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
