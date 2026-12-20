@@ -1536,14 +1536,14 @@
   }
 
   // ===== コーヒールームでの過ごし方（モード） =====
-  // 色は、色覚のちがいがあっても見分けやすい順番の6色（暗い背景用）
+  // 色は、部屋の明かりになじむ、くすんだやわらかい6色（となり合う色は明るさも変えて見分けやすく）
   const MODES = [
-    { k: 'work',  i: '✏️', n: '作業',   c: '#338ced' },
-    { k: 'break', i: '☕', n: '休憩',   c: '#e76624' },
-    { k: 'meal',  i: '🍙', n: 'ごはん', c: '#00a888' },
-    { k: 'nap',   i: '💤', n: 'うたたね', c: '#d28e05' },
-    { k: 'gaze',  i: '🌙', n: 'ぼーっと', c: '#e24d8b' },
-    { k: 'read',  i: '📖', n: '読書',   c: '#0aac23' },
+    { k: 'work',  i: '✏️', n: '作業',   c: '#6d8fbf' },
+    { k: 'break', i: '☕', n: '休憩',   c: '#d99a76' },
+    { k: 'meal',  i: '🍙', n: 'ごはん', c: '#5d977f' },
+    { k: 'nap',   i: '💤', n: 'うたたね', c: '#b3a1d6' },
+    { k: 'gaze',  i: '🌙', n: 'ぼーっと', c: '#c9a555' },
+    { k: 'read',  i: '📖', n: '読書',   c: '#d28fa6' },
   ];
   const modeOf = k => MODES.find(m => m.k === k) || MODES[1];
   let myMode = (() => { try { return localStorage.getItem('antipode-mode') || 'work'; } catch (_) { return 'work'; } })();
