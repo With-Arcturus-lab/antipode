@@ -4,202 +4,210 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0f1630">
-<title>Antipode - ステップ4</title>
+<title>Antipode</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html, body { height: 100%; background: #0b1024; }
   body {
-    background: radial-gradient(ellipse at 50% 120%, #1d2a52 0%, #0f1630 55%, #090d1f 100%);
     color: #f3e6cf;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
     overflow: hidden;
     -webkit-user-select: none; user-select: none;
     touch-action: manipulation;
   }
-  #stars { position: fixed; inset: 0; pointer-events: none; }
-  .star { position: absolute; width: 2px; height: 2px; background: #f3e6cf; opacity: .5; }
-
-  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
   .hidden { display: none !important; }
-
-  h1 { font-size: 28px; letter-spacing: .2em; font-weight: 600; }
-  .sub { font-size: 13px; opacity: .7; line-height: 1.8; max-width: 330px; }
   button {
     font: inherit; color: #1b1408; background: #f2b765; border: none; border-radius: 999px;
     padding: 14px 36px; font-size: 17px; font-weight: 600; cursor: pointer;
     box-shadow: 0 0 24px rgba(242,183,101,.45);
   }
   button:active { transform: scale(.97); }
-  button.quiet { padding: 8px 16px; font-size: 13px; background: rgba(243,230,207,.12); color: #f3e6cf; box-shadow: none; }
+  button.quiet { padding: 8px 16px; font-size: 13px; background: rgba(15,22,48,.65); color: #f3e6cf; box-shadow: none; border: 1px solid rgba(243,230,207,.18); }
   button.quiet.on { background: #f2b765; color: #1b1408; }
+  .icon { width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 48px;
+    background: rgba(15,22,48,.55); color: #f3e6cf; box-shadow: none; border: 1px solid rgba(243,230,207,.2); }
+  .sub { font-size: 13px; opacity: .75; line-height: 1.8; max-width: 330px; }
 
-  /* 光 */
-  #glowWrap { position: relative; width: 260px; height: 260px; display: flex; align-items: center; justify-content: center; }
-  #glow {
-    width: 60px; height: 60px; border-radius: 50%;
-    background: radial-gradient(circle, #fff6df 0%, #f2b765 35%, rgba(242,183,101,0) 70%);
-    transition: transform .15s linear, opacity .15s linear;
-    opacity: .15;
-  }
-  /* 相手がこっちを向いているときの、ほのかな光 */
-  #halo {
-    position: absolute; width: 230px; height: 230px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(190,210,255,0) 45%, rgba(190,210,255,.28) 62%, rgba(190,210,255,0) 72%);
-    opacity: 0; transition: opacity .6s ease;
-  }
-  #halo.on { opacity: 1; animation: breathe 2.4s ease-in-out infinite; }
-  @keyframes breathe { 0%,100% { transform: scale(.96); } 50% { transform: scale(1.04); } }
-  /* 二人が向き合っている間のモーション */
-  #pulse { display: flex; align-items: center; justify-content: center; }
-  #glowWrap.connected #pulse { animation: heartbeat 1.6s ease-in-out infinite; }
-  @keyframes heartbeat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.07); } }
-  .ripple {
-    position: absolute; width: 200px; height: 200px; border-radius: 50%;
-    border: 2px solid rgba(242,183,101,.7); opacity: 0; pointer-events: none;
-  }
-  #glowWrap.connected .ripple { animation: ripple 2.4s ease-out infinite; }
-  #glowWrap.connected .ripple:nth-of-type(3) { animation-delay: .8s; }
-  #glowWrap.connected .ripple:nth-of-type(4) { animation-delay: 1.6s; }
-  @keyframes ripple { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.9); opacity: 0; } }
-  /* 向き合ってからピコンまでの、たまっていく輪 */
-  #progress { position: absolute; width: 250px; height: 250px; transform: rotate(-90deg); opacity: 0; transition: opacity .2s; pointer-events: none; }
-  #progress circle { fill: none; stroke: rgba(255,240,210,.8); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: 289; }
-  #glowWrap.connected #needle { opacity: 0 !important; }
+  /* ===== 場面（背景の絵と、その上に重ねるもの） ===== */
+  .scene { position: fixed; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+  .scene.active { opacity: 1; pointer-events: auto; }
+  .stage { position: absolute; image-rendering: pixelated; }
+  .stage > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .spot { position: absolute; }   /* 絵の中の位置（％） */
 
-  /* ハグボタン */
-  #hugBtn { min-width: 140px; transition: opacity .3s, box-shadow .3s; }
-  #hugBtn:disabled { opacity: .18; box-shadow: none; }
-  #hugBtn.waiting { animation: wait 1.4s ease-in-out infinite; }
-  @keyframes wait { 0%,100% { box-shadow: 0 0 12px rgba(242,183,101,.4); } 50% { box-shadow: 0 0 36px rgba(242,183,101,.9); } }
-  /* 相手がハグボタンを押して待っているとき：相手の青白い光がボタンに寄り添う */
-  #hugBtn { position: relative; }
-  #hugBtn.invited { animation: invited 1.2s ease-in-out infinite; }
-  @keyframes invited {
-    0%,100% { transform: scale(1);    box-shadow: 0 0 18px rgba(169,193,242,.5); }
-    50%     { transform: scale(1.06); box-shadow: 0 0 46px rgba(169,193,242,1); }
-  }
-  #hugBtn::after {
-    content: ''; position: absolute; top: 50%; right: -30px; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
-    background: radial-gradient(circle at 40% 40%, #f4f7ff 0%, #a9c1f2 55%, rgba(169,193,242,0) 75%);
-    opacity: 0; transform: translateX(16px); transition: opacity .4s, transform .4s;
-  }
-  #hugBtn.invited::after { opacity: 1; transform: translateX(0); animation: peek 1.2s ease-in-out infinite; }
-  @keyframes peek { 0%,100% { transform: translateX(0) scale(1); } 50% { transform: translateX(-6px) scale(1.15); } }
+  /* はじめる画面 */
+  #scene-start { background: radial-gradient(ellipse at 50% 120%, #1d2a52 0%, #0f1630 55%, #090d1f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
+  #scene-start h1 { font-size: 30px; letter-spacing: .25em; font-weight: 600; }
 
-  /* ハグの演出 */
-  #main.hugging #glowWrap, #main.hugging #hugBtn { opacity: .15; transition: opacity .4s; }
-  #hugScene { position: fixed; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
-  #hugScene .orb { position: absolute; width: 96px; height: 96px; border-radius: 50%; opacity: 0; }
-  #hugScene .me  { background: radial-gradient(circle at 40% 40%, #fff6df 0%, #f2b765 55%, rgba(242,183,101,0) 72%); }
-  #hugScene .you { background: radial-gradient(circle at 60% 40%, #f4f7ff 0%, #a9c1f2 55%, rgba(169,193,242,0) 72%); }
-  #hugScene.on .me  { animation: hugL 3.4s ease-in-out forwards; }
-  #hugScene.on .you { animation: hugR 3.4s ease-in-out forwards; }
-  @keyframes hugL {
-    0%   { transform: translateX(-160px); opacity: 0; }
-    22%  { transform: translateX(-34px); opacity: 1; }
-    32%  { transform: translateX(-26px) scale(1.14, .86); }
-    40%  { transform: translateX(-30px) scale(1); }
-    55%  { transform: translateX(-30px) rotate(-6deg); }
-    70%  { transform: translateX(-30px) rotate(6deg); }
-    82%  { transform: translateX(-30px) rotate(0deg); opacity: 1; }
-    100% { transform: translateX(-160px); opacity: 0; }
-  }
-  @keyframes hugR {
-    0%   { transform: translateX(160px); opacity: 0; }
-    22%  { transform: translateX(34px); opacity: 1; }
-    32%  { transform: translateX(26px) scale(1.14, .86); }
-    40%  { transform: translateX(30px) scale(1); }
-    55%  { transform: translateX(30px) rotate(-6deg); }
-    70%  { transform: translateX(30px) rotate(6deg); }
-    82%  { transform: translateX(30px) rotate(0deg); opacity: 1; }
-    100% { transform: translateX(160px); opacity: 0; }
-  }
+  /* 自分（仮：あとで動物に置き換える） */
+  .me-chara { width: 34px; height: 34px; margin: -34px 0 0 -17px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #fff6df 0%, #f2b765 55%, rgba(242,183,101,0) 72%);
+    animation: idle 2.6s ease-in-out infinite; }
+  @keyframes idle { 0%,100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-4px) scale(.97, 1.03); } }
+  .me-chara.chirp { animation: chirp .45s ease-out; }
+  @keyframes chirp { 0% { transform: scale(1); } 30% { transform: scale(1.35, .8); } 60% { transform: scale(.9, 1.15); } 100% { transform: scale(1); } }
 
-  #flash {
-    position: fixed; inset: 0; pointer-events: none; opacity: 0;
-    background: radial-gradient(circle at 50% 45%, rgba(255,240,210,.9) 0%, rgba(242,183,101,.35) 35%, rgba(0,0,0,0) 70%);
-  }
+  /* 部屋の窓の星（＝今ドアの外にいる人） */
+  #windowSky { position: absolute; }
+  .pstar { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+    background: #fff4d8; box-shadow: 0 0 8px 3px rgba(255,236,190,.85); animation: twinkle 2.2s ease-in-out infinite; }
+  .pstar.dim { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; background: #d8def0; box-shadow: 0 0 5px 1px rgba(200,210,240,.5); animation: none; opacity: .65; }
+  .pstar.new { animation: born 1.2s ease-out, twinkle 2.2s ease-in-out 1.2s infinite; }
+  @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+  @keyframes born { 0% { transform: scale(0); opacity: 0; } 40% { transform: scale(2.2); opacity: 1; } 100% { transform: scale(1); } }
+
+  /* ドア（さわれる場所） */
+  .door { cursor: pointer; border-radius: 6px; }
+  .door::after { content: ''; position: absolute; inset: 0; border-radius: 6px; box-shadow: inset 0 0 0 2px rgba(255,236,190,0); transition: box-shadow .3s; }
+  .door:active::after { box-shadow: inset 0 0 0 2px rgba(255,236,190,.6); }
+  .door.letter::before { content: '✉'; position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 22px; color: #fff1d6;
+    text-shadow: 0 0 10px rgba(255,220,160,1); animation: letter 1.6s ease-in-out infinite; }
+  @keyframes letter { 0%,100% { opacity: .7; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } }
+  .door.locked { animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .lockMark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 26px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .door.locked .lockMark { opacity: 1; }
+
+  /* 画面の上に浮かぶボタン */
+  .corner { position: fixed; z-index: 5; }
+  .tl { top: max(16px, env(safe-area-inset-top)); left: 16px; }
+  .tr { top: max(16px, env(safe-area-inset-top)); right: 16px; }
+  .note { position: fixed; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); text-align: center; z-index: 4; padding: 0 20px; pointer-events: none;
+    font-size: 13px; opacity: .85; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+
+  /* 流れ星（相手が見つかった合図） */
+  #shootingStar { position: fixed; z-index: 6; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff6df;
+    box-shadow: 0 0 14px 6px rgba(255,220,150,.9); opacity: 0; pointer-events: none; }
+  #shootingStar::after { content: ''; position: absolute; top: 50%; right: 4px; width: 90px; height: 2px; margin-top: -1px; transform-origin: right center;
+    background: linear-gradient(to left, rgba(255,230,180,.9), rgba(255,230,180,0)); transform: rotate(var(--tail, 30deg)); }
+
+  /* ===== 相手の方角を探す ===== */
+  #partnerLight { position: fixed; z-index: 3; width: 60px; height: 60px; margin: -30px 0 0 -30px; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+  #pl-core { width: 60px; height: 60px; border-radius: 50%;
+    background: radial-gradient(circle, #f4f7ff 0%, #a9c1f2 35%, rgba(169,193,242,0) 70%);
+    transition: transform .15s linear, opacity .15s linear; }
+  #pl-halo { position: absolute; width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(190,210,255,0) 40%, rgba(190,210,255,.35) 58%, rgba(190,210,255,0) 70%); opacity: 0; transition: opacity .6s; }
+  #partnerLight.wants #pl-halo { opacity: 1; animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform: scale(.94); } 50% { transform: scale(1.06); } }
+  #progress { position: absolute; width: 190px; height: 190px; transform: rotate(-90deg); opacity: 0; transition: opacity .2s; }
+  #progress circle { fill: none; stroke: rgba(255,240,210,.85); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: 289; }
+  .ripple { position: absolute; width: 160px; height: 160px; border-radius: 50%; border: 2px solid rgba(242,183,101,.75); opacity: 0; }
+  #partnerLight.connected .ripple { animation: ripple 2.4s ease-out infinite; }
+  #partnerLight.connected .ripple.r2 { animation-delay: .8s; }
+  #partnerLight.connected .ripple.r3 { animation-delay: 1.6s; }
+  @keyframes ripple { 0% { transform: scale(.4); opacity: .85; } 100% { transform: scale(2); opacity: 0; } }
+  #partnerLight.connected #pl-core { animation: heartbeat 1.6s ease-in-out infinite;
+    background: radial-gradient(circle, #fffaf0 0%, #f6d9a8 35%, rgba(242,183,101,0) 70%); }
+  @keyframes heartbeat { 0%,100% { filter: brightness(1); } 15% { filter: brightness(1.4); } 30% { filter: brightness(1); } 45% { filter: brightness(1.25); } }
+  #partnerLight.leaving { transition: transform 1.6s ease-in, opacity 1.6s ease-in; transform: translateY(-260px) scale(.4); opacity: 0; }
+
+  #flash { position: fixed; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 55%, rgba(255,240,210,.85) 0%, rgba(242,183,101,.3) 35%, rgba(0,0,0,0) 70%); }
   #flash.on { animation: flash 1.6s ease-out; }
   @keyframes flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
-  #needle { position: absolute; width: 2px; height: 120px; top: 10px; left: 50%; transform-origin: 50% 120px; background: linear-gradient(to top, rgba(243,230,207,0), rgba(243,230,207,.35)); opacity: 0; }
 
-  #status { font-size: 15px; min-height: 1.6em; }
-  #info { font-size: 12px; opacity: .55; min-height: 1.5em; font-variant-numeric: tabular-nums; }
+  #findUi { position: fixed; left: 0; right: 0; bottom: max(40px, env(safe-area-inset-bottom)); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  #hugBtn { position: relative; min-width: 150px; transition: opacity .3s, box-shadow .3s; }
+  #hugBtn:disabled { opacity: .2; box-shadow: none; }
+  #hugBtn.waiting { animation: wait 1.4s ease-in-out infinite; }
+  @keyframes wait { 0%,100% { box-shadow: 0 0 12px rgba(242,183,101,.4); } 50% { box-shadow: 0 0 36px rgba(242,183,101,.95); } }
+  #hugBtn.invited { animation: invited 1.2s ease-in-out infinite; }
+  @keyframes invited { 0%,100% { transform: scale(1); box-shadow: 0 0 18px rgba(169,193,242,.5); } 50% { transform: scale(1.06); box-shadow: 0 0 46px rgba(169,193,242,1); } }
+  #hugBtn::after { content: ''; position: absolute; top: 50%; right: -30px; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #f4f7ff 0%, #a9c1f2 55%, rgba(169,193,242,0) 75%); opacity: 0; transform: translateX(16px); transition: opacity .4s, transform .4s; }
+  #hugBtn.invited::after { opacity: 1; transform: translateX(0); animation: peek 1.2s ease-in-out infinite; }
+  @keyframes peek { 0%,100% { transform: translateX(0) scale(1); } 50% { transform: translateX(-6px) scale(1.15); } }
+  #sim { width: 70vw; max-width: 300px; }
 
-  #invite { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  #inviteOpen { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; }
-  #inviteModal {
-    position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 24px;
-    background: rgba(5,8,20,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-    animation: fadeIn .25s ease;
-  }
-  #inviteModal .sheet {
-    width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 16px;
-    padding: 28px 20px 20px; border-radius: 20px; text-align: center;
-    background: #1a2347; border: 1px solid rgba(243,230,207,.12); box-shadow: 0 10px 40px rgba(0,0,0,.4);
-  }
+  /* ===== ハグ（仮：あとで動物に置き換える） ===== */
+  .hugOrb { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; opacity: 0; }
+  .hugOrb.me  { background: radial-gradient(circle at 40% 40%, #fff6df 0%, #f2b765 55%, rgba(242,183,101,0) 72%); }
+  .hugOrb.you { background: radial-gradient(circle at 60% 40%, #f4f7ff 0%, #a9c1f2 55%, rgba(169,193,242,0) 72%); }
+  #scene-hug.play .hugOrb.me  { animation: hugL 3.4s ease-in-out forwards; }
+  #scene-hug.play .hugOrb.you { animation: hugR 3.4s ease-in-out forwards; }
+  @keyframes hugL { 0% { transform: translateX(-160px); opacity: 0; } 22% { transform: translateX(-34px); opacity: 1; } 32% { transform: translateX(-26px) scale(1.14,.86); } 40% { transform: translateX(-30px) scale(1); } 55% { transform: translateX(-30px) rotate(-6deg); } 70% { transform: translateX(-30px) rotate(6deg); } 82% { transform: translateX(-30px); opacity: 1; } 100% { transform: translateX(-160px); opacity: 0; } }
+  @keyframes hugR { 0% { transform: translateX(160px); opacity: 0; } 22% { transform: translateX(34px); opacity: 1; } 32% { transform: translateX(26px) scale(1.14,.86); } 40% { transform: translateX(30px) scale(1); } 55% { transform: translateX(30px) rotate(-6deg); } 70% { transform: translateX(30px) rotate(6deg); } 82% { transform: translateX(30px); opacity: 1; } 100% { transform: translateX(160px); opacity: 0; } }
+
+  /* ===== 招待URLのポップアップ ===== */
+  #inviteModal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: rgba(5,8,20,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  #inviteModal .sheet { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 28px 20px 20px; border-radius: 20px; text-align: center;
+    background: #1a2347; border: 1px solid rgba(243,230,207,.12); box-shadow: 0 10px 40px rgba(0,0,0,.4); }
   .sheetTitle { font-size: 15px; font-weight: 600; }
-  #inviteUrl { font-size: 12px; opacity: .75; word-break: break-all; -webkit-user-select: text; user-select: text;
-    background: rgba(0,0,0,.25); padding: 10px 12px; border-radius: 10px; width: 100%; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  #inviteUrl { font-size: 12px; opacity: .75; word-break: break-all; -webkit-user-select: text; user-select: text; background: rgba(0,0,0,.25); padding: 10px 12px; border-radius: 10px; width: 100%; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 
-  #simBox { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 80%; max-width: 320px; }
-  #sim { width: 100%; }
-  #testBox { position: fixed; bottom: 16px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; opacity: .8; padding: 0 12px; }
+  /* ===== テスト用パネル ===== */
+  #testToggle { position: fixed; z-index: 15; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 36px; height: 36px; line-height: 36px; font-size: 16px; }
+  #testPanel { position: fixed; z-index: 15; left: 12px; right: 12px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 46px); padding: 12px; border-radius: 14px;
+    background: rgba(10,14,32,.92); font-size: 11px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+  #info { opacity: .7; font-variant-numeric: tabular-nums; min-height: 1.4em; }
 </style>
 </head>
 <body>
-<div id="stars"></div>
-<div id="flash"></div>
 
-<!-- はじめる画面 -->
-<section id="start" class="screen">
+<!-- ===== はじめる ===== -->
+<section id="scene-start" class="scene active">
   <h1>Antipode</h1>
-  <p class="sub" id="startSub">ステップ3：2台のスマホで向き合ってみよう<br>位置情報とコンパスを使います</p>
+  <p class="sub" id="startSub">地球のどこかにいる誰かと、向き合う</p>
   <button id="startBtn">はじめる</button>
   <p class="sub" id="startNote"></p>
 </section>
 
-<!-- メイン画面 -->
-<section id="main" class="screen hidden">
-  <div id="invite">
-    <button id="makeInvite">招待URLを作る</button>
+<!-- ===== 自分の部屋 ===== -->
+<section id="scene-room" class="scene" data-anchor="1">
+  <div class="stage">
+    <img class="bg" src="room.gif" alt="">
+    <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
+    <div id="roomDoor" class="spot door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="lockMark">🔒</span></div>
+    <div class="spot" style="left:50%; top:80%;"><div class="me-chara" id="roomMe"></div></div>
   </div>
-  <button class="quiet hidden" id="inviteOpen">✉ 招待URL</button>
+  <button class="icon corner tr" id="inviteBtn" title="招待">✉</button>
+  <div class="note" id="roomNote"></div>
+</section>
 
-  <div id="glowWrap">
-    <div id="halo"></div>
-    <div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>
-    <svg id="progress" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>
-    <div id="needle"></div>
-    <div id="pulse"><div id="glow"></div></div>
+<!-- ===== ドアの外（相手を待つ） ===== -->
+<section id="scene-outside" class="scene" data-anchor="0">
+  <div class="stage">
+    <img class="bg" src="outside.gif" alt="">
+    <div id="outsideDoor" class="spot door" style="left:17.6%; top:66.7%; width:10.2%; height:12.5%;"></div>
+    <div class="spot" style="left:41%; top:83%;"><div class="me-chara" id="outsideMe"></div></div>
   </div>
-  <button id="hugBtn" disabled>ハグ</button>
-  <div id="status"></div>
-  <div id="info"></div>
-  <p class="sub" id="geo"></p>
-  <button class="quiet hidden" id="geoRetry">位置情報をもう一度試す</button>
+  <button class="icon corner tl" id="outsideBack" title="部屋に戻る">⌂</button>
+  <button class="icon corner tr hidden" id="inviteOpen" title="招待URL">✉</button>
+  <div class="note" id="outsideNote"></div>
+</section>
 
-  <div id="simBox" class="hidden">
-    <span class="sub">コンパスがないので、スライダーで向きを動かせます</span>
-    <input id="sim" type="range" min="0" max="359" value="0">
-  </div>
-
-  <div id="testBox">
-    <span>テスト用：自分がいることにする場所</span>
-    <div class="row" id="placeRow">
-      <button class="quiet on" data-place="here">現在地</button>
-      <button class="quiet" data-place="tokyo">東京</button>
-      <button class="quiet" data-place="buenosaires">ブエノスアイレス</button>
-      <button class="quiet" data-place="paris">パリ</button>
-      <button class="quiet" data-place="london">ロンドン</button>
+<!-- ===== 相手の方角を探す ===== -->
+<section id="scene-find" class="scene" data-anchor="0.5">
+  <div class="stage"><img class="bg" src="find.gif" alt=""></div>
+  <button class="icon corner tl" id="findBack" title="部屋に戻る">⌂</button>
+  <div id="findUi">
+    <div id="simBox" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <span class="sub">コンパスがないので、スライダーで向きを動かせます</span>
+      <input id="sim" type="range" min="0" max="359" value="0">
     </div>
+    <button id="hugBtn" disabled>ハグ</button>
+  </div>
+</section>
+<div id="partnerLight" class="hidden">
+  <div class="ripple"></div><div class="ripple r2"></div><div class="ripple r3"></div>
+  <div id="pl-halo"></div>
+  <svg id="progress" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>
+  <div id="pl-core"></div>
+</div>
+
+<!-- ===== ハグ ===== -->
+<section id="scene-hug" class="scene" data-anchor="0.5">
+  <div class="stage">
+    <img class="bg" src="hug.gif" alt="">
+    <div class="spot" style="left:50%; top:79%;"><div class="hugOrb me"></div><div class="hugOrb you"></div></div>
   </div>
 </section>
 
-<!-- ハグの演出（仮：あとで動物キャラクターに置き換える） -->
-<div id="hugScene"><div class="orb me"></div><div class="orb you"></div></div>
+<div id="shootingStar"></div>
+<div id="flash"></div>
 
 <!-- 招待URLのポップアップ -->
 <div id="inviteModal" class="hidden">
@@ -210,8 +218,23 @@
       <button id="shareBtn">送る</button>
       <button class="quiet" id="copyBtn">コピー</button>
     </div>
+    <p class="sub">送ったら、ドアの外で相手を待ちます</p>
     <button class="quiet" id="closeInvite">閉じる</button>
   </div>
+</div>
+
+<!-- テスト用パネル -->
+<button class="icon hidden" id="testToggle">⚙</button>
+<div id="testPanel" class="hidden">
+  <span>テスト用：自分がいることにする場所（2台のうち1台だけ変える）</span>
+  <div class="row" id="placeRow">
+    <button class="quiet on" data-place="here">現在地</button>
+    <button class="quiet" data-place="tokyo">東京</button>
+    <button class="quiet" data-place="buenosaires">ブエノスアイレス</button>
+    <button class="quiet" data-place="paris">パリ</button>
+    <button class="quiet" data-place="london">ロンドン</button>
+  </div>
+  <div id="info"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -223,15 +246,18 @@
 
   // ===== 設定（試作で調整する値） =====
   const RANGE = 25;          // 向いているとみなす幅（±度）
-  const RANGE_OUT = 40;      // 一度向いたら、ここまでずれるまでは「向いている」のまま（手ぶれ対策）
-  const GRACE_MS = 1500;     // 向き合ったあと、一瞬それても、この時間は向き合ったままにする
+  const RANGE_OUT = 40;      // 一度向いたら、ここまでずれるまでは「向いている」のまま
+  const GRACE_MS = 1500;     // 向き合ったあと、一瞬それても向き合ったままにする時間
   const HOLD_MS = 1000;      // 二人がこの時間向き合い続けたらピコン
-  const SMOOTH = 0.12;       // 方角のなめらかさ（小さいほどなめらか）
+  const SMOOTH = 0.12;       // 方角のなめらかさ
   const DECLINATION = -8;    // 磁北と真北のずれ（日本付近）
   const SEND_MS = 250;       // 自分の向きを相手に送る間隔
   const STALE_MS = 4000;     // 相手から届かなくなったら「向いていない」とみなす時間
+  const WANT_MS = 6000;      // ハグボタンを押してから相手を待つ時間
+  const HUG_MS = 3600;       // ハグの演出の長さ
+  const VIEW_DEG = 60;       // 画面の端から端で見える方角の幅の半分（相手の光の左右の動き）
+  const MAX_STARS = 24;      // 窓に出す星の数の上限
 
-  // テスト用の場所
   const PLACE_NAMES = { here: '現在地', tokyo: '東京', buenosaires: 'ブエノスアイレス', paris: 'パリ', london: 'ロンドン' };
   const PLACES = {
     tokyo:       { lat: 35.7,  lon: 139.8 },
@@ -239,58 +265,31 @@
     paris:       { lat: 48.9,  lon: 2.4 },
     london:      { lat: 51.5,  lon: -0.1 },
   };
-
-  // ===== 背景の星 =====
-  const starsEl = document.getElementById('stars');
-  for (let i = 0; i < 60; i++) {
-    const s = document.createElement('div');
-    s.className = 'star';
-    s.style.left = Math.random() * 100 + '%';
-    s.style.top = Math.random() * 70 + '%';
-    s.style.opacity = (0.2 + Math.random() * 0.6).toFixed(2);
-    starsEl.appendChild(s);
-  }
+  const IMG_W = 540, IMG_H = 960;   // 背景の絵の大きさ
 
   const $ = id => document.getElementById(id);
-  const glow = $('glow'), halo = $('halo'), needle = $('needle'), flash = $('flash');
-  const glowWrap = $('glowWrap'), progress = $('progress'), progressArc = progress.querySelector('circle');
-  function setConnected(on, prog) {
-    glowWrap.classList.toggle('connected', on);
-    const show = !on && prog > 0;
-    progress.style.opacity = show ? 1 : 0;
-    progressArc.style.strokeDashoffset = (289 * (1 - (show ? prog : 0))).toFixed(1);
-  }
-  const statusEl = $('status'), info = $('info');
 
   // ===== 状態 =====
-  // 端末ごとに同じIDを使う（開き直しても「別の人」として数えられないように）
-  const myId = (() => {
-    try {
-      let id = localStorage.getItem('antipode-id');
-      if (!id) { id = randomId(10); localStorage.setItem('antipode-id', id); }
-      return id;
-    } catch (_) { return randomId(10); }
-  })();
-  const joinedAt = Date.now();
-  let realHere = null;               // 本当の現在地（10kmくらいに丸める）
-  let placeKey = 'here';
-  let heading = null, sx = 0, sy = 0, gotEvent = false;
-  let meFacing = false;              // 自分が相手の方角を向いているか
-  let partner = null;                // { id, lat, lon, facing, seen }
-  let mutualSince = null, fired = false, lostSince = null;
-  let channel = null, roomId = null, joined = false, full = false;
-  let audio = null;
-  let connected = false;             // 二人が向き合っている（ピコンのあと）
-  let myWant = false, wantUntil = 0; // 自分がハグボタンを押して待っているか
-  let hugUntil = 0;                  // ハグの演出中
-  const WANT_MS = 6000;              // ハグボタンを押してから、相手を待つ時間
-  const HUG_MS = 3600;               // ハグの演出の長さ
-  const hugBtn = $('hugBtn');
-
   function randomId(n) {
     const a = new Uint8Array(n); crypto.getRandomValues(a);
     return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
   }
+  const myId = (() => {
+    try { let id = localStorage.getItem('antipode-id'); if (!id) { id = randomId(10); localStorage.setItem('antipode-id', id); } return id; }
+    catch (_) { return randomId(10); }
+  })();
+  let scene = 'start';
+  let realHere = null, placeKey = 'here';
+  let heading = null, sx = 0, sy = 0, gotEvent = false, compassDenied = false;
+  let meFacing = false, partner = null;
+  let mutualSince = null, fired = false, lostSince = null, connected = false;
+  let myWant = false, wantUntil = 0, hugUntil = 0;
+  let channel = null, roomId = null, joined = false, full = false, isHost = false;
+  let audio = null;
+  let leaving = false;
+  const params = new URLSearchParams(location.search);
+  let invitedRoom = params.get('room');
+
   const me = () => placeKey === 'here' ? realHere : PLACES[placeKey];
 
   // ===== 地球の上での方角と距離 =====
@@ -307,50 +306,54 @@
     return 2 * 6371 * Math.asin(Math.sqrt(h));
   }
 
+  // ===== 背景の絵を画面に合わせる（はみ出す分は、場面ごとに決めた側を切る） =====
+  function layout() {
+    const vw = innerWidth, vh = innerHeight;
+    const s = Math.max(vw / IMG_W, vh / IMG_H);
+    const w = IMG_W * s, h = IMG_H * s;
+    document.querySelectorAll('.scene[data-anchor]').forEach(sc => {
+      const a = Number(sc.dataset.anchor);
+      const st = sc.querySelector('.stage');
+      st.style.width = w + 'px'; st.style.height = h + 'px';
+      st.style.left = ((vw - w) * a) + 'px';
+      st.style.top = ((vh - h) / 2) + 'px';
+    });
+  }
+  addEventListener('resize', layout); layout();
+  function stageRect(name) { return $('scene-' + name).querySelector('.stage').getBoundingClientRect(); }
+
+  // ===== 場面の切り替え =====
+  function go(name) {
+    scene = name;
+    document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === 'scene-' + name));
+    $('partnerLight').classList.toggle('hidden', name !== 'find');
+    if (name !== 'find') $('partnerLight').classList.remove('leaving');
+    setWorldState();
+    renderRoom();
+  }
+
   // ===== 音 =====
-  // 音の準備：iPhoneは別のアプリに切り替えると音が止まるので、画面に触れるたびに起こし直す
-  function wakeAudio() {
-    if (!audio) return;
-    if (audio.state !== 'running') audio.resume().catch(() => {});
-  }
-  function unlockAudio() {
-    // 無音を一瞬鳴らして、音を出せる状態にしておく
-    const b = audio.createBuffer(1, 1, 22050), src = audio.createBufferSource();
-    src.buffer = b; src.connect(audio.destination); src.start(0);
-  }
+  function wakeAudio() { if (audio && audio.state !== 'running') audio.resume().catch(() => {}); }
+  function unlockAudio() { const b = audio.createBuffer(1, 1, 22050), src = audio.createBufferSource(); src.buffer = b; src.connect(audio.destination); src.start(0); }
   ['touchend', 'click'].forEach(ev => document.addEventListener(ev, wakeAudio, { passive: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
-
-  function chime() {
-    if (!audio) return;
-    wakeAudio();
+  function tone(freqs, gap, peak, len) {
+    if (!audio) return; wakeAudio();
     const now = audio.currentTime;
-    [659.25, 880].forEach((f, i) => { // ミ → ラ
-      const o = audio.createOscillator(), g = audio.createGain();
+    freqs.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = now + i * gap;
       o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, now + i * 0.12);
-      g.gain.exponentialRampToValueAtTime(0.3, now + i * 0.12 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 1.2);
-      o.connect(g).connect(audio.destination);
-      o.start(now + i * 0.12); o.stop(now + i * 0.12 + 1.3);
-    });
-  }
-
-  function hugSound() {
-    if (!audio) return;
-    wakeAudio();
-    const now = audio.currentTime;
-    [523.25, 783.99, 1046.5].forEach((f, i) => { // ド・ソ・ド（ドレミソラの5音から）
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      const t = now + i * 0.18;
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.18, t + 0.25);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
-      o.connect(g).connect(audio.destination);
-      o.start(t); o.stop(t + 2.7);
+      g.gain.exponentialRampToValueAtTime(peak, t + Math.min(0.25, len / 8));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + 0.1);
     });
   }
+  // ドレミソラの5音だけを使う
+  const chime    = () => tone([659.25, 880], 0.12, 0.3, 1.2);              // ピコン：ミ→ラ
+  const hugSound = () => tone([523.25, 783.99, 1046.5], 0.18, 0.18, 2.6);  // ハグ：ド・ソ・ド
+  const starTick = () => tone([1567.98], 0, 0.06, 0.9);                    // 星が灯る：高いソ
+  const myVoice  = () => tone([1174.66, 1318.51], 0.07, 0.12, 0.5);        // 自分の鳴き声：レ→ミ（仮）
 
   // ===== コンパス =====
   function screenAngle() {
@@ -363,313 +366,376 @@
     else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) h = (360 - e.alpha) % 360;
     if (h == null) return;
     gotEvent = true;
-    const raw = (h + screenAngle() + DECLINATION + 720) % 360;
-    const r = rad(raw);
+    const r = rad((h + screenAngle() + DECLINATION + 720) % 360);
     if (heading === null) { sx = Math.cos(r); sy = Math.sin(r); }
     else { sx += (Math.cos(r) - sx) * SMOOTH; sy += (Math.sin(r) - sy) * SMOOTH; }
     heading = (deg(Math.atan2(sy, sx)) + 360) % 360;
   }
 
-  // ===== 見た目と判定（いつも回しておく） =====
+  // ===== 相手の方角を探す：毎フレームの判定と見た目 =====
+  const pl = $('partnerLight'), plCore = $('pl-core'), progressArc = $('progress').querySelector('circle');
   function tick() {
     const now = performance.now();
+    if (scene !== 'find' || leaving) return;
     const mine = me();
     const p = partner && partner.lat != null ? partner : null;
-    const partnerFresh = p && (Date.now() - p.seen < STALE_MS);
+    const fresh = p && (Date.now() - p.seen < STALE_MS);
+    const info = $('info');
 
     if (!p || !mine || heading === null) {
-      meFacing = false;
-      glow.style.transform = 'scale(1)'; glow.style.opacity = '.15';
-      needle.style.opacity = 0;
-      halo.classList.remove('on');
-      mutualSince = null; fired = false;
-      setConnected(false, 0);
-      connected = false; updateHug(now, false);
-      info.textContent = '';
+      meFacing = false; fired = false; mutualSince = null; connected = false;
+      pl.style.opacity = 0; updateHug(now, false);
+      info.textContent = !mine ? '自分の位置がまだ分かりません' : heading === null ? 'コンパスを待っています…' : '';
       return;
     }
-
     const dist = distance(mine, p);
     if (dist < 1) {
-      meFacing = false;
-      info.textContent = `相手と同じ場所にいるので方角が決まりません（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）。どちらか1台だけ、テスト用の場所を変えてください`;
-      glow.style.opacity = '.15'; needle.style.opacity = 0; halo.classList.remove('on');
-      setConnected(false, 0);
-      connected = false; updateHug(now, false);
+      meFacing = false; connected = false; pl.style.opacity = 0; updateHug(now, false);
+      info.textContent = `相手と同じ場所にいるので方角が決まりません（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
+      $('testPanel').classList.remove('hidden');
       return;
     }
 
     const target = bearing(mine, p);
-    const diff = ((target - heading + 540) % 360) - 180;
+    const diff = ((target - heading + 540) % 360) - 180;  // ＋なら相手は右、−なら左
     const ad = Math.abs(diff);
     if (ad <= RANGE) meFacing = true; else if (ad > RANGE_OUT) meFacing = false;
 
-    const k = Math.max(0, 1 - ad / 120);
-    glow.style.transform = `scale(${(1 + k * k * 3.2).toFixed(3)})`;
-    glow.style.opacity = (0.25 + k * 0.75).toFixed(3);
-    needle.style.opacity = 1;
-    needle.style.transform = `translateX(-50%) rotate(${diff.toFixed(1)}deg)`;
+    // 相手の光を、地平線の上の「相手のいる方向」に置く
+    const r = stageRect('find');
+    const x = innerWidth / 2 + Math.max(-1.15, Math.min(1.15, diff / VIEW_DEG)) * innerWidth / 2;
+    const y = r.top + r.height * 0.57;
+    pl.style.left = x + 'px'; pl.style.top = y + 'px';
+    const k = Math.max(0, 1 - ad / 90);
+    pl.style.opacity = (0.25 + 0.75 * k).toFixed(3);
+    plCore.style.transform = `scale(${(0.6 + k * k * 1.8).toFixed(3)})`;
 
-    const partnerFacing = partnerFresh && p.facing;
-    halo.classList.toggle('on', partnerFacing && !meFacing);
-
-    info.textContent = `ずれ ${Math.round(ad)}° ／ 相手は約${Math.round(dist).toLocaleString()}km先（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
+    const partnerFacing = fresh && p.facing;
+    pl.classList.toggle('wants', partnerFacing && !fired);   // 相手がこっちを向いている
 
     if (meFacing && partnerFacing) {
       lostSince = null;
       if (mutualSince === null) mutualSince = now;
       if (!fired && now - mutualSince >= HOLD_MS) fire();
     } else if (fired) {
-      // 向き合ったあとの一瞬のぶれでは切らない
       if (lostSince === null) lostSince = now;
       if (now - lostSince > GRACE_MS) { fired = false; mutualSince = null; lostSince = null; }
     } else {
       mutualSince = null;
     }
-    setConnected(fired, !fired && mutualSince !== null ? Math.min(1, (now - mutualSince) / HOLD_MS) : 0);
     connected = fired;
-    updateHug(now, partnerFresh && p.want);
+    pl.classList.toggle('connected', connected);
+    const prog = !fired && mutualSince !== null ? Math.min(1, (now - mutualSince) / HOLD_MS) : 0;
+    $('progress').style.opacity = prog > 0 ? 1 : 0;
+    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+
+    updateHug(now, fresh && p.want);
+    setWorldState();
+    info.textContent = `ずれ ${Math.round(ad)}° ／ 相手は約${Math.round(dist).toLocaleString()}km先（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
   }
   setInterval(tick, 50);
 
-  // ===== ハグ =====
-  function updateHug(now, partnerWants) {
-    const hugging = now < hugUntil;
-    const canHug = connected && !hugging;
-    if (!canHug || now > wantUntil) myWant = false;
-    hugBtn.disabled = !canHug;
-    hugBtn.classList.toggle('waiting', canHug && myWant);
-    hugBtn.classList.toggle('invited', canHug && !myWant && partnerWants);
-    // 二人とも押していたらハグ成立
-    if (canHug && myWant && partnerWants) playHug(true);
-  }
-  hugBtn.addEventListener('click', () => {
-    if (hugBtn.disabled) return;
-    myWant = true;
-    wantUntil = performance.now() + WANT_MS;
-    sendPose(); // すぐ相手に伝える
-  });
-  function playHug(tellPartner) {
-    const now = performance.now();
-    if (now < hugUntil) return;
-    hugUntil = now + HUG_MS;
-    myWant = false;
-    if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myId } });
-    const scene = $('hugScene');
-    scene.classList.remove('on'); void scene.offsetWidth; scene.classList.add('on');
-    $('main').classList.add('hugging');
-    setTimeout(() => { $('main').classList.remove('hugging'); scene.classList.remove('on'); }, HUG_MS);
-    hugSound();
-    if (navigator.vibrate) navigator.vibrate([240, 120, 600]);
-  }
-
   function fire() {
     fired = true;
-    halo.classList.remove('on');
-    flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     chime();
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
   }
 
-  // ===== Supabase：二人だけの部屋 =====
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  function presencePayload() {
-    const m = me();
-    return { lat: m ? m.lat : null, lon: m ? m.lon : null, at: joinedAt };
+  // ===== ハグ =====
+  const hugBtn = $('hugBtn');
+  function updateHug(now, partnerWants) {
+    const canHug = connected && now >= hugUntil;
+    if (!canHug || now > wantUntil) myWant = false;
+    hugBtn.disabled = !canHug;
+    hugBtn.classList.toggle('waiting', canHug && myWant);
+    hugBtn.classList.toggle('invited', canHug && !myWant && partnerWants);
+    if (canHug && myWant && partnerWants) playHug(true);
+  }
+  hugBtn.addEventListener('click', () => {
+    if (hugBtn.disabled) return;
+    myWant = true; wantUntil = performance.now() + WANT_MS;
+    sendPose();
+  });
+  function playHug(tellPartner) {
+    const now = performance.now();
+    if (now < hugUntil || scene !== 'find') return;
+    hugUntil = now + HUG_MS; myWant = false;
+    if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myId } });
+    const sc = $('scene-hug');
+    sc.classList.remove('play'); void sc.offsetWidth;
+    go('hug'); sc.classList.add('play');
+    hugSound();
+    if (navigator.vibrate) navigator.vibrate([240, 120, 600]);
+    setTimeout(() => { sc.classList.remove('play'); if (scene === 'hug') go('find'); }, HUG_MS);
   }
 
-  function joinRoom(id) {
-    roomId = id;
-    channel = sb.channel('room:' + id, {
-      config: { presence: { key: myId }, broadcast: { self: false } },
+  // ===== Supabase =====
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // --- 世界全体：今どこに何人いるか（部屋の窓の星に使う） ---
+  let world = null, worldJoined = false, worldState = null, knownStars = new Set(), firstStars = true;
+  function joinWorld() {
+    world = sb.channel('world', { config: { presence: { key: myId } } });
+    world.on('presence', { event: 'sync' }, renderRoom);
+    world.subscribe(async st => { if (st === 'SUBSCRIBED') { worldJoined = true; worldState = null; setWorldState(); } });
+  }
+  function currentWorldState() {
+    if (scene === 'outside') return 'waiting';
+    if (scene === 'find' || scene === 'hug') return connected || scene === 'hug' ? 'facing' : 'waiting';
+    return 'room';
+  }
+  function setWorldState() {
+    if (!worldJoined) return;
+    const st = currentWorldState();
+    if (st === worldState) return;
+    worldState = st;
+    world.track({ state: st, at: Date.now() });
+  }
+
+  // 部屋の窓：外で待っている人は明るい星、向き合っている二人は並んだ暗い星
+  function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+  function renderRoom() {
+    if (!world) return;
+    const sky = $('windowSky');
+    const people = Object.entries(world.presenceState())
+      .map(([key, arr]) => ({ id: key, ...arr[arr.length - 1] }))
+      .filter(x => x.id !== myId);
+    const waiting = people.filter(x => x.state === 'waiting').slice(0, MAX_STARS);
+    const facing = people.filter(x => x.state === 'facing').sort((a, b) => a.id < b.id ? -1 : 1).slice(0, MAX_STARS);
+    const html = [];
+    const seen = new Set();
+    let born = false;
+    waiting.forEach(x => {
+      const key = 'w' + x.id; seen.add(key);
+      const isNew = !knownStars.has(key); if (isNew) born = true;
+      html.push(`<div class="pstar${isNew ? ' new' : ''}" style="left:${(6 + hash(x.id) * 88).toFixed(1)}%;top:${(10 + hash(x.id + 'y') * 80).toFixed(1)}%"></div>`);
     });
+    for (let i = 0; i < facing.length; i += 2) {
+      const x = facing[i], key = 'f' + x.id; seen.add(key);
+      const L = 6 + hash(x.id) * 84, T = 10 + hash(x.id + 'y') * 80;
+      html.push(`<div class="pstar dim" style="left:${L.toFixed(1)}%;top:${T.toFixed(1)}%"></div>`);
+      if (facing[i + 1]) html.push(`<div class="pstar dim" style="left:${(L + 3).toFixed(1)}%;top:${T.toFixed(1)}%"></div>`);
+    }
+    sky.innerHTML = html.join('');
+    knownStars = seen;
+    if (born && scene === 'room' && !firstStars) starTick();
+    if (people.length) firstStars = false;
+  }
+
+  // --- 二人だけの部屋 ---
+  function presencePayload() { const m = me(); return { lat: m ? m.lat : null, lon: m ? m.lon : null, at: Date.now() }; }
+  function joinRoom(id) {
+    if (channel) return;
+    roomId = id; full = false; partner = null; joined = false;
+    channel = sb.channel('room:' + id, { config: { presence: { key: myId }, broadcast: { self: false } } });
 
     channel.on('presence', { event: 'sync' }, () => {
-      const state = channel.presenceState();
-      const people = Object.entries(state)
+      if (!channel) return;
+      const people = Object.entries(channel.presenceState())
         .map(([key, arr]) => ({ id: key, ...arr[arr.length - 1] }))
         .sort((a, b) => a.at - b.at);
-      // 3人目以降は入れない
       const myIndex = people.findIndex(x => x.id === myId);
       if (myIndex >= 2) {
         full = true;
-        partner = null;
-        statusEl.textContent = 'この部屋はもう二人がつながっています。ほかのタブやアプリで同じURLを開いていたら閉じて、1分ほど待ってから開き直してください';
-        channel.unsubscribe();
+        note('outsideNote', 'この招待は、もう二人がつながっています');
+        leaveRoom(false);
         return;
       }
       const other = people.slice(0, 2).find(x => x.id !== myId);
-      if (!other) {
-        if (partner) statusEl.textContent = '相手がいなくなりました。待っています…';
-        else statusEl.textContent = '相手を待っています…';
-        partner = null;
-        return;
-      }
-      const prev = partner;
+      if (!other) { if (partner) partnerLeft(); return; }
+      const prev = partner && partner.id === other.id ? partner : null;
       partner = {
         id: other.id,
-        lat: prev && prev.id === other.id && prev.lat != null ? prev.lat : other.lat,
-        lon: prev && prev.id === other.id && prev.lon != null ? prev.lon : other.lon,
-        place: prev && prev.id === other.id ? prev.place : null,
-        facing: prev && prev.id === other.id ? prev.facing : false,
-        seen: prev && prev.id === other.id ? prev.seen : Date.now(),
+        lat: prev && prev.lat != null ? prev.lat : other.lat,
+        lon: prev && prev.lon != null ? prev.lon : other.lon,
+        place: prev ? prev.place : null, facing: prev ? prev.facing : false,
+        want: prev ? prev.want : false, seen: prev ? prev.seen : Date.now(),
       };
-      statusEl.textContent = '相手とつながりました。相手の方角を探してみよう';
-      if (!$('inviteModal').classList.contains('hidden')) closeInvite(); // 相手が来たらポップアップを閉じる
+      if (!prev && scene === 'outside') partnerFound();
     });
-
     channel.on('broadcast', { event: 'pose' }, ({ payload }) => {
       if (!partner || payload.id !== partner.id) return;
-      partner.facing = !!payload.facing;
-      partner.want = !!payload.want;
-      partner.place = payload.place;
+      partner.facing = !!payload.facing; partner.want = !!payload.want; partner.place = payload.place;
       if (payload.lat != null) { partner.lat = payload.lat; partner.lon = payload.lon; }
       partner.seen = Date.now();
     });
+    channel.on('broadcast', { event: 'hug' }, ({ payload }) => { if (partner && payload.id === partner.id) playHug(false); });
+    channel.on('broadcast', { event: 'bye' }, ({ payload }) => { if (partner && payload.id === partner.id) partnerLeft(); });
 
-    channel.on('broadcast', { event: 'hug' }, ({ payload }) => {
-      if (partner && payload.id === partner.id) playHug(false);
-    });
-
-    channel.subscribe(async status => {
-      if (status === 'SUBSCRIBED') {
-        joined = true;
-        await channel.track(presencePayload());
-        if (!partner) statusEl.textContent = '相手を待っています…';
-      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        statusEl.textContent = 'つながりませんでした。電波を確認して、ページを開き直してください';
-      }
+    channel.subscribe(async st => {
+      if (st === 'SUBSCRIBED') { joined = true; await channel.track(presencePayload()); }
+      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') note('outsideNote', 'つながりませんでした。電波を確認して、もう一度ドアから出てください');
     });
   }
-
-  // 自分の向きを、相手に送り続ける
+  function leaveRoom(sayBye) {
+    if (!channel) return;
+    if (sayBye && joined) channel.send({ type: 'broadcast', event: 'bye', payload: { id: myId } });
+    const ch = channel; channel = null; joined = false; partner = null;
+    setTimeout(() => ch.unsubscribe(), 300);
+    fired = false; connected = false; mutualSince = null; myWant = false;
+  }
   setInterval(sendPose, SEND_MS);
   function sendPose() {
     if (!joined || full || !channel) return;
     const m = me();
     channel.send({ type: 'broadcast', event: 'pose', payload: {
-      id: myId, facing: meFacing, want: myWant, place: placeKey,
-      lat: m ? m.lat : null, lon: m ? m.lon : null,
+      id: myId, facing: meFacing, want: myWant, place: placeKey, lat: m ? m.lat : null, lon: m ? m.lon : null,
     } });
   }
 
-  function retrack() { if (joined && !full) channel.track(presencePayload()); }
+  // 相手が見つかった：流れ星が流れてきて、方角を探す画面へ
+  function partnerFound() {
+    closeInvite(true);
+    note('outsideNote', '');
+    const st = $('shootingStar');
+    const fromX = innerWidth * 0.95, fromY = innerHeight * 0.08;
+    const toX = innerWidth * 0.62, toY = innerHeight * 0.55;
+    st.style.setProperty('--tail', (Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI) + 'deg');
+    st.animate([
+      { left: fromX + 'px', top: fromY + 'px', opacity: 0 },
+      { opacity: 1, offset: .15 },
+      { left: toX + 'px', top: toY + 'px', opacity: 1, offset: .85 },
+      { left: toX + 'px', top: toY + 'px', opacity: 0, transform: 'scale(3)' },
+    ], { duration: 1500, easing: 'ease-in' });
+    starTick();
+    setTimeout(() => { if (scene === 'outside' && partner) go('find'); }, 1400);
+  }
+
+  // 相手がいなくなった：相手の光が空に昇って消え、自分も部屋に戻る
+  function partnerLeft() {
+    if (leaving) return;
+    leaving = true;
+    leaveRoom(false);
+    if (scene === 'find' || scene === 'hug') {
+      if (scene === 'hug') go('find');
+      pl.classList.remove('connected', 'wants');
+      pl.style.opacity = '';
+      pl.classList.add('leaving');
+      setTimeout(() => { leaving = false; backToRoom(); }, 1800);
+    } else {
+      leaving = false; backToRoom();
+    }
+  }
+
+  function backToRoom() {
+    leaveRoom(true);
+    isHost = false;
+    // 使い終わった招待URLは消しておく（開き直しても同じ部屋に入らないように）
+    if (location.search) history.replaceState(null, '', location.pathname);
+    invitedRoom = null;
+    $('roomDoor').classList.remove('letter');
+    $('inviteOpen').classList.add('hidden');
+    go('room');
+  }
+
+  // ===== 自分の部屋 =====
+  function tapChara(el) {
+    el.classList.remove('chirp'); void el.offsetWidth; el.classList.add('chirp');
+    myVoice();
+  }
+  $('roomMe').parentElement.addEventListener('click', () => tapChara($('roomMe')));
+  $('outsideMe').parentElement.addEventListener('click', () => tapChara($('outsideMe')));
+
+  function goOutside() {
+    if (compassDenied) {
+      const d = $('roomDoor'); d.classList.remove('locked'); void d.offsetWidth; d.classList.add('locked');
+      note('roomNote', 'コンパスを使えるようにすると、外に出られます');
+      return;
+    }
+    note('roomNote', '');
+    go('outside');
+    if (invitedRoom) { joinRoom(invitedRoom); note('outsideNote', ''); }
+    else if (!channel) note('outsideNote', '知らない人との出会いは、ステップ7で作ります。今は ✉ から招待してね');
+  }
+  $('roomDoor').addEventListener('click', goOutside);
+  $('outsideDoor').addEventListener('click', backToRoom);
+  $('outsideBack').addEventListener('click', backToRoom);
+  $('findBack').addEventListener('click', backToRoom);
+
+  function note(id, text) { $(id).textContent = text; }
 
   // ===== 招待URL =====
-  function inviteUrl(id) {
-    const u = new URL(location.href);
-    u.search = ''; u.hash = '';
-    u.searchParams.set('room', id);
-    return u.toString();
-  }
-  $('makeInvite').addEventListener('click', () => {
+  function inviteUrl(id) { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('room', id); return u.toString(); }
+  $('inviteBtn').addEventListener('click', () => {
+    if (compassDenied) { goOutside(); return; }
     const id = randomId(12);
-    history.replaceState(null, '', inviteUrl(id));
-    $('makeInvite').classList.add('hidden');
+    isHost = true;
     $('inviteUrl').textContent = inviteUrl(id);
     if (!navigator.share) $('shareBtn').classList.add('hidden');
     openInvite();
+    go('outside');
+    note('outsideNote', '');
     joinRoom(id);
   });
-  function openInvite() {
-    $('copyBtn').textContent = 'コピー';
-    $('inviteOpen').classList.add('hidden');
-    $('inviteModal').classList.remove('hidden');
-  }
-  function closeInvite() {
+  function openInvite() { $('copyBtn').textContent = 'コピー'; $('inviteModal').classList.remove('hidden'); $('inviteOpen').classList.add('hidden'); }
+  function closeInvite(silent) {
     $('inviteModal').classList.add('hidden');
-    $('inviteOpen').classList.remove('hidden');
+    if (!silent && isHost && scene === 'outside') $('inviteOpen').classList.remove('hidden');
+    if (silent) $('inviteOpen').classList.add('hidden');
   }
-  $('closeInvite').addEventListener('click', closeInvite);
+  $('closeInvite').addEventListener('click', () => closeInvite(false));
   $('inviteOpen').addEventListener('click', openInvite);
-  $('inviteModal').addEventListener('click', e => { if (e.target.id === 'inviteModal') closeInvite(); });
-  $('shareBtn').addEventListener('click', async () => {
-    try { await navigator.share({ url: inviteUrl(roomId) }); } catch (_) {}
-  });
+  $('inviteModal').addEventListener('click', e => { if (e.target.id === 'inviteModal') closeInvite(false); });
+  $('shareBtn').addEventListener('click', async () => { try { await navigator.share({ url: inviteUrl(roomId) }); } catch (_) {} });
   $('copyBtn').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(inviteUrl(roomId)); $('copyBtn').textContent = 'コピーしました'; }
     catch (_) { $('copyBtn').textContent = 'コピーできませんでした'; }
   });
 
-  // ===== テスト用の場所 =====
+  // ===== テスト用パネル =====
+  $('testToggle').addEventListener('click', () => $('testPanel').classList.toggle('hidden'));
   document.querySelectorAll('#placeRow button').forEach(b => {
     b.addEventListener('click', () => {
       document.querySelectorAll('#placeRow button').forEach(x => x.classList.remove('on'));
-      b.classList.add('on');
-      placeKey = b.dataset.place;
+      b.classList.add('on'); placeKey = b.dataset.place;
       mutualSince = null; fired = false;
-      retrack();
+      if (joined) channel.track(presencePayload());
     });
   });
 
-  // ===== 位置情報 =====
+  // ===== 位置情報（10kmくらいに丸めて使う） =====
   function getLocation() {
-    const geo = $('geo'), retry = $('geoRetry');
-    retry.classList.add('hidden');
-    if (!('geolocation' in navigator)) { geo.textContent = 'このブラウザは位置情報に対応していません。テスト用の場所を選んでください'; return; }
-    geo.textContent = '位置を確認しています…';
+    if (!('geolocation' in navigator)) return;
     navigator.geolocation.getCurrentPosition(pos => {
-      realHere = {
-        lat: Math.round(pos.coords.latitude * 10) / 10,
-        lon: Math.round(pos.coords.longitude * 10) / 10,
-      };
-      geo.textContent = '';
-      retrack();
+      realHere = { lat: Math.round(pos.coords.latitude * 10) / 10, lon: Math.round(pos.coords.longitude * 10) / 10 };
+      if (joined) channel.track(presencePayload());
     }, err => {
-      geo.textContent = err.code === 1
-        ? '位置情報が許可されていません。設定アプリの位置情報サービスと、Safariの「ぁあ」→「Webサイトの設定」→「位置情報」を確認してください。テスト用の場所を選べば、そのまま試せます'
-        : '位置が取れませんでした。もう一度試すか、テスト用の場所を選んでください';
-      retry.classList.remove('hidden');
+      if (err.code === 1) note('roomNote', '位置情報が許可されていません。設定アプリの位置情報サービスと、Safariの「ぁあ」→「Webサイトの設定」→「位置情報」を確認してください（⚙ のテスト用の場所でも試せます）');
     }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
   }
-  $('geoRetry').addEventListener('click', getLocation);
 
   // ===== はじめる =====
-  const params = new URLSearchParams(location.search);
-  const invitedRoom = params.get('room');
-  if (invitedRoom) $('startSub').innerHTML = '招待が届いています<br>「はじめる」を押すと、相手の方角を探せます';
-
+  if (invitedRoom) $('startSub').innerHTML = '招待が届いています<br>部屋のドアから外に出ると、相手に会えます';
   $('startBtn').addEventListener('click', async () => {
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); unlockAudio(); } catch (_) {}
     getLocation();
-
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      try {
-        const res = await DeviceOrientationEvent.requestPermission();
-        if (res !== 'granted') {
-          $('startNote').textContent = 'コンパスの使用が許可されませんでした。設定アプリ → Safari →「モーションと画面の向きへのアクセス」をオンにしてから、もう一度試してください。';
-          return;
-        }
-      } catch (err) {
-        $('startNote').textContent = 'コンパスの許可を取れませんでした：' + err.message;
-        return;
-      }
+      let denied;
+      try { denied = (await DeviceOrientationEvent.requestPermission()) !== 'granted'; }
+      catch (_) { denied = true; }
+      // スマホで断られたときだけ鍵をかける（パソコンはスライダーで試せるようにする）
+      compassDenied = denied && matchMedia('(pointer: coarse)').matches;
     }
-    window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
+    if (!compassDenied) window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
+    if (compassDenied) note('roomNote', 'コンパスが許可されていないので、部屋の中だけで過ごせます。設定アプリ → Safari →「モーションと画面の向きへのアクセス」をオンにすると外に出られます');
 
-    $('start').classList.add('hidden');
-    $('main').classList.remove('hidden');
+    joinWorld();
+    $('testToggle').classList.remove('hidden');
+    if (invitedRoom) $('roomDoor').classList.add('letter');
+    go('room');
 
-    if (invitedRoom) {
-      $('invite').classList.add('hidden');
-      joinRoom(invitedRoom);
-    }
-
-    // コンパスがない（パソコンなど）ときは、スライダーで向きを試せるようにする
+    // コンパスがない（パソコンなど）ときは、方角を探す画面でスライダーを使えるようにする
     setTimeout(() => {
-      if (gotEvent) return;
+      if (gotEvent || compassDenied) return;
       $('simBox').classList.remove('hidden');
       const sim = $('sim');
       const setSim = () => { heading = Number(sim.value); };
-      sim.addEventListener('input', setSim);
-      setSim();
+      sim.addEventListener('input', setSim); setSim();
     }, 2500);
   });
 
-  if (!window.isSecureContext) {
-    $('startNote').textContent = '※ コンパスはHTTPS（鍵マークのURL）でしか使えません。GitHub Pagesで公開してから試してください。';
-  }
+  if (!window.isSecureContext) $('startNote').textContent = '※ コンパスはHTTPS（鍵マークのURL）でしか使えません。GitHub Pagesで公開してから試してください。';
 })();
 </script>
 </body>
