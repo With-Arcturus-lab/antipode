@@ -210,10 +210,11 @@
   const SUPABASE_KEY = 'sb_publishable_vI0LgVZecpZsVFCrvCLvcA_Yb0nzwxK';
 
   // ===== 設定（試作で調整する値） =====
-  const RANGE = 20;          // 向いているとみなす幅（±度）
-  const RANGE_OUT = 25;      // 外れたとみなす幅（ちらつき防止）
+  const RANGE = 25;          // 向いているとみなす幅（±度）
+  const RANGE_OUT = 40;      // 一度向いたら、ここまでずれるまでは「向いている」のまま（手ぶれ対策）
+  const GRACE_MS = 1500;     // 向き合ったあと、一瞬それても、この時間は向き合ったままにする
   const HOLD_MS = 1000;      // 二人がこの時間向き合い続けたらピコン
-  const SMOOTH = 0.2;        // 方角のなめらかさ
+  const SMOOTH = 0.12;       // 方角のなめらかさ（小さいほどなめらか）
   const DECLINATION = -8;    // 磁北と真北のずれ（日本付近）
   const SEND_MS = 250;       // 自分の向きを相手に送る間隔
   const STALE_MS = 4000;     // 相手から届かなくなったら「向いていない」とみなす時間
@@ -264,7 +265,7 @@
   let heading = null, sx = 0, sy = 0, gotEvent = false;
   let meFacing = false;              // 自分が相手の方角を向いているか
   let partner = null;                // { id, lat, lon, facing, seen }
-  let mutualSince = null, fired = false;
+  let mutualSince = null, fired = false, lostSince = null;
   let channel = null, roomId = null, joined = false, full = false;
   let audio = null;
   let connected = false;             // 二人が向き合っている（ピコンのあと）
@@ -403,14 +404,17 @@
     info.textContent = `ずれ ${Math.round(ad)}° ／ 相手は約${Math.round(dist).toLocaleString()}km先（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
 
     if (meFacing && partnerFacing) {
+      lostSince = null;
       if (mutualSince === null) mutualSince = now;
       if (!fired && now - mutualSince >= HOLD_MS) fire();
-      setConnected(fired, Math.min(1, (now - mutualSince) / HOLD_MS));
+    } else if (fired) {
+      // 向き合ったあとの一瞬のぶれでは切らない
+      if (lostSince === null) lostSince = now;
+      if (now - lostSince > GRACE_MS) { fired = false; mutualSince = null; lostSince = null; }
     } else {
       mutualSince = null;
-      fired = false;
-      setConnected(false, 0);
     }
+    setConnected(fired, !fired && mutualSince !== null ? Math.min(1, (now - mutualSince) / HOLD_MS) : 0);
     connected = fired;
     updateHug(now, partnerFresh && p.want);
   }
