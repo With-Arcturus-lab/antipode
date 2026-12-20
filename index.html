@@ -53,8 +53,6 @@
   #targetRow button.on { background: #f2b765; color: #1b1408; }
 
   #info { font-size: 13px; opacity: .6; min-height: 1.5em; font-variant-numeric: tabular-nums; }
-  #pikon { font-size: 22px; font-weight: 600; letter-spacing: .15em; opacity: 0; transition: opacity .3s; color: #fff1d6; }
-  #pikon.on { opacity: 1; }
 
   #sim { width: 80%; max-width: 320px; }
   #simBox { display: flex; flex-direction: column; gap: 6px; font-size: 12px; opacity: .8; }
@@ -84,7 +82,6 @@
     <div id="needle"></div>
     <div id="glow"></div>
   </div>
-  <div id="pikon">ピコン！</div>
   <div id="info">コンパスを待っています…</div>
   <div id="simBox" class="hidden">
     <span>このデバイスにはコンパスがないので、スライダーで向きを試せます</span>
@@ -112,7 +109,7 @@
   }
 
   const $ = id => document.getElementById(id);
-  const glow = $('glow'), needle = $('needle'), info = $('info'), pikon = $('pikon'), flash = $('flash');
+  const glow = $('glow'), needle = $('needle'), info = $('info'), flash = $('flash');
 
   let target = 0;          // 目標の方角（度）
   let heading = null;      // なめらかにした今の方角
@@ -181,13 +178,12 @@
       if (!fired && now - inRangeSince >= HOLD_MS) fire();
     } else if (ad > RANGE_OUT) {
       inRangeSince = null;
-      if (fired) { fired = false; pikon.classList.remove('on'); }
+      fired = false;
     }
   }
 
   function fire() {
     fired = true;
-    pikon.classList.add('on');
     flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
     chime();
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]); // Androidのみ（iPhoneは非対応）
@@ -199,7 +195,7 @@
       document.querySelectorAll('#targetRow button').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
       target = Number(b.dataset.deg);
-      inRangeSince = null; fired = false; pikon.classList.remove('on');
+      inRangeSince = null; fired = false;
       if (heading !== null) render();
     });
   });
