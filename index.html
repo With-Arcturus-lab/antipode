@@ -800,6 +800,13 @@
   const SMOOTH = 0.12;       // 方角のなめらかさ
   const DECLINATION = -8;    // 磁北と真北のずれ（日本付近）
   const SEND_MS = 250;       // 自分の向きを相手に送る間隔
+  const NEAR_KM = 2;         // これより近い相手は、位置ではなく「おたがいの向き」で向かい合う
+  // 相手のいる方角。とても近い人は位置からは方角が出せないので、
+  // 「相手が向いている方角の、ちょうど反対」を相手の方角とみなす（向かい合うと、二人のスマホは反対を向くから）
+  function partnerBearing(mine, p) {
+    if (distance(mine, p) < NEAR_KM) return typeof p.h === 'number' ? (p.h + 180) % 360 : null;
+    return bearing(mine, p);
+  }
   const STALE_MS = 4000;     // 相手から届かなくなったら「向いていない」とみなす時間
   const WANT_MS = 6000;      // ハグボタンを押してから相手を待つ時間
   const HUG_MS = 3600;       // ハグの演出の長さ
@@ -1198,17 +1205,16 @@
       return;
     }
     const dist = distance(mine, p);
-    if (dist < 1) {
+    const target = partnerBearing(mine, p);
+    if (dist < NEAR_KM && !samePlaceWarned) {
+      samePlaceWarned = true;
+      toast('相手はすぐ近くにいます。おたがいの方を向いてみて！', 5000);
+    }
+    if (target === null) {   // 近くの相手のコンパスを待っている
       meFacing = false; connected = false; pl.style.opacity = 0; updateHug(now, false);
-      info.textContent = `相手と同じ場所にいるので方角が決まりません（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
-      if (!samePlaceWarned) {
-        samePlaceWarned = true;
-        toast(TEST_MODE ? '相手と同じ場所にいるので、方角が決まりません。⚙ で、どちらか1台の場所を変えてね' : '相手がとても近くにいるので、方角が決まりません', 5000);
-      }
+      info.textContent = '相手のコンパスを待っています…';
       return;
     }
-
-    const target = bearing(mine, p);
     const diff = ((target - heading + 540) % 360) - 180;  // ＋なら相手は右、−なら左
     const ad = Math.abs(diff);
     if (ad <= RANGE) meFacing = true; else if (ad > RANGE_OUT) meFacing = false;
@@ -1361,8 +1367,9 @@
   function hearPartner(animal) {
     let vol = 0.35, pan = 0;
     const mine = me();
-    if (partner && partner.lat != null && mine && heading !== null) {
-      const diff = ((bearing(mine, partner) - heading + 540) % 360) - 180;
+    const tb = partner && partner.lat != null && mine ? partnerBearing(mine, partner) : null;
+    if (tb !== null && heading !== null) {
+      const diff = ((tb - heading + 540) % 360) - 180;
       vol = 0.2 + 0.8 * Math.max(0, 1 - Math.abs(diff) / 120);
       pan = Math.max(-1, Math.min(1, diff / 90));
     }
@@ -1728,6 +1735,7 @@
     });
     channel.on('broadcast', { event: 'pose' }, ({ payload }) => {
       if (!partner || payload.id !== partner.id) return;
+      partner.h = typeof payload.h === 'number' ? payload.h : null;
       partner.facing = !!payload.facing; partner.want = !!payload.want; partner.place = payload.place; partner.country = payload.country || partner.country; partner.animal = payload.animal || partner.animal;
       if (payload.lat != null) { partner.lat = payload.lat; partner.lon = payload.lon; }
       partner.seen = Date.now();
@@ -1756,6 +1764,7 @@
     const l = sharedLoc();
     channel.send({ type: 'broadcast', event: 'pose', payload: {
       id: myId, facing: meFacing, want: myWant, place: placeKey, country: myCountry(), animal: myAnimal, lat: l.lat, lon: l.lon,
+      h: heading === null ? null : Math.round(heading),   // いま向いている方角（近くの人と向かい合うときに使う）
     } });
   }
 
@@ -1793,8 +1802,9 @@
     // 相手のいる方角の空に、流れ星が落ちてくる
     const pm = panoMetrics(), mine = me();
     let toX = innerWidth / 2;
-    if (partner && partner.lat != null && mine && heading !== null) {
-      const diff = ((bearing(mine, partner) - heading + 540) % 360) - 180;
+    const tb = partner && partner.lat != null && mine ? partnerBearing(mine, partner) : null;
+    if (tb !== null && heading !== null) {
+      const diff = ((tb - heading + 540) % 360) - 180;
       toX = Math.max(40, Math.min(innerWidth - 40, innerWidth / 2 + diff / 360 * pm.w));
     }
     const toY = pm.top + pm.h * 0.57;
