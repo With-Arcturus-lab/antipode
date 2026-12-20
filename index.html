@@ -49,6 +49,23 @@
   }
   #halo.on { opacity: 1; animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 0%,100% { transform: scale(.96); } 50% { transform: scale(1.04); } }
+  /* 二人が向き合っている間のモーション */
+  #pulse { display: flex; align-items: center; justify-content: center; }
+  #glowWrap.connected #pulse { animation: heartbeat 1.6s ease-in-out infinite; }
+  @keyframes heartbeat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.07); } }
+  .ripple {
+    position: absolute; width: 200px; height: 200px; border-radius: 50%;
+    border: 2px solid rgba(242,183,101,.7); opacity: 0; pointer-events: none;
+  }
+  #glowWrap.connected .ripple { animation: ripple 2.4s ease-out infinite; }
+  #glowWrap.connected .ripple:nth-of-type(3) { animation-delay: .8s; }
+  #glowWrap.connected .ripple:nth-of-type(4) { animation-delay: 1.6s; }
+  @keyframes ripple { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.9); opacity: 0; } }
+  /* 向き合ってからピコンまでの、たまっていく輪 */
+  #progress { position: absolute; width: 250px; height: 250px; transform: rotate(-90deg); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #progress circle { fill: none; stroke: rgba(255,240,210,.8); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: 289; }
+  #glowWrap.connected #needle { opacity: 0 !important; }
+
   #flash {
     position: fixed; inset: 0; pointer-events: none; opacity: 0;
     background: radial-gradient(circle at 50% 45%, rgba(255,240,210,.9) 0%, rgba(242,183,101,.35) 35%, rgba(0,0,0,0) 70%);
@@ -104,8 +121,10 @@
 
   <div id="glowWrap">
     <div id="halo"></div>
+    <div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>
+    <svg id="progress" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>
     <div id="needle"></div>
-    <div id="glow"></div>
+    <div id="pulse"><div id="glow"></div></div>
   </div>
   <div id="status"></div>
   <div id="info"></div>
@@ -180,6 +199,13 @@
 
   const $ = id => document.getElementById(id);
   const glow = $('glow'), halo = $('halo'), needle = $('needle'), flash = $('flash');
+  const glowWrap = $('glowWrap'), progress = $('progress'), progressArc = progress.querySelector('circle');
+  function setConnected(on, prog) {
+    glowWrap.classList.toggle('connected', on);
+    const show = !on && prog > 0;
+    progress.style.opacity = show ? 1 : 0;
+    progressArc.style.strokeDashoffset = (289 * (1 - (show ? prog : 0))).toFixed(1);
+  }
   const statusEl = $('status'), info = $('info');
 
   // ===== 状態 =====
@@ -281,6 +307,7 @@
       needle.style.opacity = 0;
       halo.classList.remove('on');
       mutualSince = null; fired = false;
+      setConnected(false, 0);
       info.textContent = '';
       return;
     }
@@ -290,6 +317,7 @@
       meFacing = false;
       info.textContent = `相手と同じ場所にいるので方角が決まりません（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）。どちらか1台だけ、テスト用の場所を変えてください`;
       glow.style.opacity = '.15'; needle.style.opacity = 0; halo.classList.remove('on');
+      setConnected(false, 0);
       return;
     }
 
@@ -312,9 +340,11 @@
     if (meFacing && partnerFacing) {
       if (mutualSince === null) mutualSince = now;
       if (!fired && now - mutualSince >= HOLD_MS) fire();
+      setConnected(fired, Math.min(1, (now - mutualSince) / HOLD_MS));
     } else {
       mutualSince = null;
-      if (!meFacing || !partnerFacing) fired = false;
+      fired = false;
+      setConnected(false, 0);
     }
   }
   setInterval(tick, 50);
