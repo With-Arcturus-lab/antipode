@@ -270,6 +270,7 @@
   // ===== はじめる =====
   $('startBtn').addEventListener('click', async () => {
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+    getLocation(); // タップの直後に位置情報を聞く（iPhoneで確実に確認が出るように）
 
     // iPhoneは許可をもらう必要がある
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -290,8 +291,6 @@
     } else {
       window.addEventListener('deviceorientation', onOrient);
     }
-
-    getLocation();
 
     $('start').classList.add('hidden');
     $('main').classList.remove('hidden');
