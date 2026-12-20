@@ -53,6 +53,8 @@
   #targetRow button.on { background: #f2b765; color: #1b1408; }
   #targetRow button:disabled { opacity: .35; }
 
+  #geo { max-width: 320px; font-size: 13px; }
+  #geoRetry { padding: 8px 20px; font-size: 14px; }
   #info { font-size: 13px; opacity: .6; min-height: 1.5em; font-variant-numeric: tabular-nums; }
 
   #sim { width: 80%; max-width: 320px; }
@@ -84,6 +86,8 @@
     <div id="glow"></div>
   </div>
   <div id="info">コンパスを待っています…</div>
+  <div id="geo" class="sub"></div>
+  <button id="geoRetry" class="hidden">位置情報をもう一度試す</button>
   <div id="simBox" class="hidden">
     <span>このデバイスにはコンパスがないので、スライダーで向きを試せます</span>
     <input id="sim" type="range" min="0" max="359" value="180">
@@ -236,6 +240,33 @@
     });
   });
 
+  // ===== 位置情報（都市くらいの粗さに丸めて使う） =====
+  function getLocation() {
+    const cityBtns = document.querySelectorAll('#targetRow button:not([data-key="north"])');
+    const geo = $('geo'), retry = $('geoRetry');
+    cityBtns.forEach(b => b.disabled = true);
+    retry.classList.add('hidden');
+    if (!('geolocation' in navigator)) { geo.textContent = 'このブラウザは位置情報に対応していないので、北だけ試せます'; return; }
+    geo.textContent = '位置を確認しています…（都市のボタンは、位置が分かると押せるようになります）';
+    navigator.geolocation.getCurrentPosition(pos => {
+      here = {
+        lat: Math.round(pos.coords.latitude * 10) / 10,
+        lon: Math.round(pos.coords.longitude * 10) / 10,
+      };
+      cityBtns.forEach(b => b.disabled = false);
+      geo.textContent = '';
+      setTarget();
+    }, err => {
+      if (err.code === 1) {
+        geo.textContent = '位置情報が許可されていません。iPhoneは「設定 → プライバシーとセキュリティ → 位置情報サービス」をオンにし、その中の「Safariのウェブサイト」を「使用中のみ」にしてから、もう一度試してください。';
+      } else {
+        geo.textContent = '位置が取れませんでした（電波や屋内のせいかもしれません）。少し待ってから、もう一度試してください。';
+      }
+      retry.classList.remove('hidden');
+    }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
+  }
+  $('geoRetry').addEventListener('click', getLocation);
+
   // ===== はじめる =====
   $('startBtn').addEventListener('click', async () => {
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
@@ -260,21 +291,7 @@
       window.addEventListener('deviceorientation', onOrient);
     }
 
-    // 位置情報（都市くらいの粗さに丸めて使う）
-    const cityBtns = document.querySelectorAll('#targetRow button:not([data-key="north"])');
-    cityBtns.forEach(b => b.disabled = true);
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(pos => {
-        here = {
-          lat: Math.round(pos.coords.latitude * 10) / 10,
-          lon: Math.round(pos.coords.longitude * 10) / 10,
-        };
-        cityBtns.forEach(b => b.disabled = false);
-        setTarget();
-      }, () => {
-        info.textContent = '位置情報が使えないので、北だけ試せます';
-      }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
-    }
+    getLocation();
 
     $('start').classList.add('hidden');
     $('main').classList.remove('hidden');
