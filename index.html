@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0f1630">
-<title>Antipode - ステップ1</title>
+<title>Antipode - ステップ2</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -48,9 +48,10 @@
   /* 向きのヒント（ステップ1の確認用） */
   #needle { position: absolute; width: 2px; height: 120px; top: 10px; left: 50%; transform-origin: 50% 120px; background: linear-gradient(to top, rgba(243,230,207,0), rgba(243,230,207,.35)); }
 
-  #targetRow { display: flex; gap: 8px; }
+  #targetRow { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   #targetRow button { padding: 8px 16px; font-size: 14px; background: rgba(243,230,207,.12); color: #f3e6cf; box-shadow: none; }
   #targetRow button.on { background: #f2b765; color: #1b1408; }
+  #targetRow button:disabled { opacity: .35; }
 
   #info { font-size: 13px; opacity: .6; min-height: 1.5em; font-variant-numeric: tabular-nums; }
 
@@ -65,7 +66,7 @@
 <!-- はじめる画面 -->
 <section id="start" class="screen">
   <h1>Antipode</h1>
-  <p class="sub">ステップ1：コンパスのテスト<br>スマホを縦に持って、決めた方角を向いてみよう</p>
+  <p class="sub">ステップ2：世界の都市を向いてみよう<br>位置情報とコンパスを使います</p>
   <button id="startBtn">はじめる</button>
   <p class="sub" id="startNote"></p>
 </section>
@@ -73,10 +74,10 @@
 <!-- コンパス画面 -->
 <section id="main" class="screen hidden">
   <div id="targetRow">
-    <button data-deg="0" class="on">北</button>
-    <button data-deg="90">東</button>
-    <button data-deg="180">南</button>
-    <button data-deg="270">西</button>
+    <button data-key="north" class="on">北</button>
+    <button data-key="buenosaires">ブエノスアイレス</button>
+    <button data-key="paris">パリ</button>
+    <button data-key="london">ロンドン</button>
   </div>
   <div id="glowWrap">
     <div id="needle"></div>
@@ -96,6 +97,14 @@
   const RANGE_OUT = 25;    // 外れたとみなす幅（ちらつき防止）
   const HOLD_MS = 1000;    // この時間向き続けたらピコン
   const SMOOTH = 0.2;      // 方角のなめらかさ（小さいほどなめらか）
+  const DECLINATION = -8;  // 磁北と真北のずれ（日本付近は西に約7〜9度）。コンパスは磁北を指すので補正する
+
+  // 目標の都市（緯度・経度）
+  const CITIES = {
+    buenosaires: { lat: -34.6037, lon: -58.3816 },
+    paris:       { lat: 48.8566,  lon: 2.3522 },
+    london:      { lat: 51.5074,  lon: -0.1278 },
+  };
 
   // ===== 背景の星 =====
   const starsEl = document.getElementById('stars');
@@ -112,6 +121,9 @@
   const glow = $('glow'), needle = $('needle'), info = $('info'), flash = $('flash');
 
   let target = 0;          // 目標の方角（度）
+  let targetKey = 'north';
+  let here = null;         // 自分の位置（都市くらいの粗さに丸める）
+  let distanceKm = null;
   let heading = null;      // なめらかにした今の方角
   let sx = 0, sy = 0;      // なめらか用（円の平均）
   let inRangeSince = null, fired = false;
@@ -135,6 +147,30 @@
     });
   }
 
+  // ===== 地球の上での方角と距離 =====
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  function bearing(a, b) { // a から b への最初の方角（真北から時計回り）
+    const p1 = rad(a.lat), p2 = rad(b.lat), dl = rad(b.lon - a.lon);
+    const y = Math.sin(dl) * Math.cos(p2);
+    const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return (deg(Math.atan2(y, x)) + 360) % 360;
+  }
+  function distance(a, b) {
+    const p1 = rad(a.lat), p2 = rad(b.lat);
+    const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  }
+  function setTarget() {
+    if (targetKey === 'north' || !here) { target = 0; distanceKm = null; }
+    else {
+      const c = CITIES[targetKey];
+      target = bearing(here, c);
+      distanceKm = distance(here, c);
+    }
+    inRangeSince = null; fired = false;
+    if (heading !== null) render();
+  }
+
   // ===== 方角の受け取り =====
   function screenAngle() {
     if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
@@ -150,7 +186,7 @@
     }
     if (h == null) return;
     gotEvent = true;
-    update((h + screenAngle() + 360) % 360);
+    update((h + screenAngle() + DECLINATION + 720) % 360);
   }
 
   function update(raw) {
@@ -170,7 +206,8 @@
     glow.style.transform = `scale(${scale.toFixed(3)})`;
     glow.style.opacity = (0.25 + k * 0.75).toFixed(3);
     needle.style.transform = `translateX(-50%) rotate(${diff.toFixed(1)}deg)`;
-    info.textContent = `今の向き ${Math.round(heading)}° ／ ずれ ${Math.round(ad)}°`;
+    const dist = distanceKm ? ` ／ 約${Math.round(distanceKm).toLocaleString()}km先` : '';
+    info.textContent = `ずれ ${Math.round(ad)}°${dist}`;
 
     const now = performance.now();
     if (ad <= RANGE) {
@@ -194,9 +231,8 @@
     b.addEventListener('click', () => {
       document.querySelectorAll('#targetRow button').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
-      target = Number(b.dataset.deg);
-      inRangeSince = null; fired = false;
-      if (heading !== null) render();
+      targetKey = b.dataset.key;
+      setTarget();
     });
   });
 
@@ -222,6 +258,22 @@
       window.addEventListener('deviceorientationabsolute', onOrient);
     } else {
       window.addEventListener('deviceorientation', onOrient);
+    }
+
+    // 位置情報（都市くらいの粗さに丸めて使う）
+    const cityBtns = document.querySelectorAll('#targetRow button:not([data-key="north"])');
+    cityBtns.forEach(b => b.disabled = true);
+    if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        here = {
+          lat: Math.round(pos.coords.latitude * 10) / 10,
+          lon: Math.round(pos.coords.longitude * 10) / 10,
+        };
+        cityBtns.forEach(b => b.disabled = false);
+        setTarget();
+      }, () => {
+        info.textContent = '位置情報が使えないので、北だけ試せます';
+      }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
     }
 
     $('start').classList.add('hidden');
