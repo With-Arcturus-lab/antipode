@@ -324,6 +324,10 @@
   #linkForm { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
   #linkForm input { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(243,230,207,.2); background: rgba(0,0,0,.25); color: #f3e6cf; }
   .aErr { color: #f2a28a; font-size: 12px; min-height: 1em; }
+  .dangerLink { background: none; box-shadow: none; color: #e89a86; font-size: 12px; font-weight: 400; padding: 6px; text-decoration: underline; text-underline-offset: 3px; opacity: .85; }
+  #delAsk { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(5,8,20,.7); }
+  .delList { text-align: left; font-size: 13px; line-height: 1.7; margin: 0 0 0 1.2em; padding: 0; }
+  button.danger { background: #c9604a; color: #fff6ea; box-shadow: 0 4px 14px rgba(201,96,74,.35); }
 
   /* ===== 押せる場所の目印 ===== */
   .tap { cursor: pointer; }
@@ -504,7 +508,7 @@
       <button id="shareBtn">送る</button>
       <button class="quiet" id="copyBtn">コピー</button>
     </div>
-    <p class="sub">送ったら、ドアの外で相手を待ちます</p>
+    <p class="sub">送ったら、ドアの外で相手を待ちます<br>この招待は24時間使えます</p>
     <button class="quiet" id="closeInvite">閉じる</button>
   </div>
 </div>
@@ -561,6 +565,21 @@
       </form>
     </details>
     <button class="quiet" id="acctClose">閉じる</button>
+    <button class="dangerLink" id="acctDelete">アカウントを消す</button>
+  </div>
+</div>
+
+<!-- アカウントを消すときの確認 -->
+<div id="delAsk" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle" id="delTitle">アカウントを消しますか？</p>
+    <ul class="delList" id="delList">
+      <li>ユーザーID・記録・スタンプ帳が、すべて消えます</li>
+      <li>同じユーザーIDで入っている、ほかの端末からも消えます</li>
+      <li>消したあとは、元に戻せません</li>
+    </ul>
+    <p class="aErr" id="delErr" aria-live="polite"></p>
+    <div class="row"><button class="danger" id="delGo">消す</button><button class="quiet" id="delNo">やめる</button></div>
   </div>
 </div>
 
@@ -716,7 +735,13 @@
   let leaving = false;
   let samePlaceWarned = false;
   const params = new URLSearchParams(location.search);
-  let invitedRoom = params.get('room');
+  // 招待URLは24時間だけ使える（t：作った時刻）
+  const INVITE_TTL = 24 * 60 * 60 * 1000;
+  let invitedRoom = params.get('room'), inviteExpired = false;
+  if (invitedRoom) {
+    const t = parseInt(params.get('t') || '', 36) * 1000;
+    if (!t || Date.now() - t > INVITE_TTL || t - Date.now() > 10 * 60 * 1000) { inviteExpired = true; invitedRoom = null; }
+  }
   // テスト用の道具（⚙）は、URLに ?test をつけて開いたときだけ出す（?test=0 で消す）
   let TEST_MODE = false;
   try {
@@ -2142,11 +2167,16 @@
   function note(id, text) { $(id).textContent = text; }
 
   // ===== 招待URL =====
-  function inviteUrl(id) { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('room', id); return u.toString(); }
+  let inviteMadeAt = 0;
+  function inviteUrl(id) {
+    const u = new URL(location.href); u.search = ''; u.hash = '';
+    u.searchParams.set('room', id); u.searchParams.set('t', Math.floor(inviteMadeAt / 1000).toString(36));
+    return u.toString();
+  }
   $('inviteBtn').addEventListener('click', () => {
     if (compassDenied) { goOutside(); return; }
     const id = randomId(12);
-    isHost = true;
+    isHost = true; inviteMadeAt = Date.now();
     $('inviteUrl').textContent = inviteUrl(id);
     if (!navigator.share) $('shareBtn').classList.add('hidden');
     openInvite();
@@ -2274,14 +2304,36 @@
     }
   }
 
-  async function initAccount() {
+  // 記録・アカウントの手がかりを、この端末から消す（動物やモードの好みは残す）
+  function clearLocalAccount() {
+    ['antipode-account', 'antipode-history', 'antipode-stamps', 'antipode-imported', 'antipode-secret-shown', 'antipode-id', 'antipode-stats']
+      .forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
+  }
+  async function initAccount(retried) {
     try {
       const { data } = await sb.auth.getSession();
       if (!data || !data.session) {
         const r = await sb.auth.signInAnonymously();
         if (r.error) throw r.error;
       }
-      const info = await rpc('ensure_account');
+      let info;
+      try { info = await rpc('ensure_account'); }
+      catch (e) {
+        // ほかの端末でアカウントが消された：まっさらから、もう一度
+        if (!retried && /user gone/.test(e.message || '')) {
+          await sb.auth.signOut().catch(() => {});
+          clearLocalAccount(); renderCounter(false);
+          toast('このアカウントは消されたので、新しくはじめます', 4000);
+          return initAccount(true);
+        }
+        throw e;
+      }
+      const prev = loadCred();
+      // 前のアカウントがなくなって、新しくできたとき：前の記録をこの端末から持ちこまない
+      if (info.created && prev && prev.userId && prev.userId !== info.user_id) {
+        clearLocalAccount(); renderCounter(false);
+        toast('前のアカウントは消されていたので、新しくはじめます', 4000);
+      }
       let cred = loadCred();
       if (!cred || cred.userId !== info.user_id) cred = { userId: info.user_id, pass: null };
       let fresh = false;
@@ -2291,8 +2343,8 @@
       }
       saveCred(cred);
       acctReady = true; acctOffline = false;
-      // これまでこの端末の中にだけあった記録を、1回だけ引っ越す
-      if (localStorage.getItem('antipode-imported') !== info.user_id) {
+      // アカウントができる前に、この端末の中にだけあった記録を、1回だけ引っ越す
+      if (!prev && localStorage.getItem('antipode-imported') !== info.user_id) {
         const h = loadHistory(), st = loadStamps();
         if (Object.keys(h).length || Object.keys(st).length) await rpc('import_local', { days: h, stamps: st });
         localStorage.setItem('antipode-imported', info.user_id);
@@ -2409,6 +2461,32 @@
     } catch (_) { toast('QRコードを作れませんでした。電波を確認してね'); }
   });
 
+  // ----- アカウントを消す -----
+  $('acctDelete').addEventListener('click', () => {
+    $('delTitle').textContent = acctReady ? 'アカウントを消しますか？' : 'この端末の記録を消しますか？';
+    $('delList').innerHTML = acctReady
+      ? '<li>ユーザーID・記録・スタンプ帳が、すべて消えます</li><li>同じユーザーIDで入っている、ほかの端末からも消えます</li><li>消したあとは、元に戻せません</li>'
+      : '<li>この端末に残っている記録・スタンプ帳が、すべて消えます</li><li>消したあとは、元に戻せません</li>';
+    $('delErr').textContent = '';
+    $('delGo').disabled = false; $('delGo').parentElement.classList.remove('hidden');
+    $('delAsk').classList.remove('hidden');
+  });
+  $('delNo').addEventListener('click', () => $('delAsk').classList.add('hidden'));
+  $('delGo').addEventListener('click', async () => {
+    $('delGo').disabled = true; $('delErr').textContent = '…';
+    if (acctReady) {
+      try { await rpc('delete_my_account'); }
+      catch (_) { $('delErr').textContent = '消せませんでした。電波を確認して、もう一度ためしてね'; $('delGo').disabled = false; return; }
+      await sb.auth.signOut().catch(() => {});
+    }
+    clearLocalAccount();
+    $('delErr').textContent = '';
+    $('delTitle').textContent = '消しました';
+    $('delList').innerHTML = '<li>まっさらな状態から、もう一度はじまります</li>';
+    $('delGo').parentElement.classList.add('hidden');
+    setTimeout(() => location.replace(location.pathname), 1800);
+  });
+
   // ----- ほかの端末のアカウントに入る -----
   async function linkTo(u, p) {
     const uid = normId(u), pass = normPass(p);
@@ -2469,6 +2547,10 @@
 
   // ===== はじめる =====
   if (invitedRoom) $('startSub').innerHTML = '招待が届いています<br>部屋のドアから外に出ると、相手に会えます';
+  if (inviteExpired) {
+    $('startSub').innerHTML = 'この招待は期限が切れています<br><small>招待は24時間だけ使えます。もう一度送ってもらってね</small>';
+    history.replaceState(null, '', location.pathname);   // 期限切れのURLは、アドレスバーから消す
+  }
   $('startBtn').addEventListener('click', async () => {
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); unlockAudio(); } catch (_) {}
     getLocation();

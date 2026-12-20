@@ -89,6 +89,8 @@ declare
   made boolean := false;
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
+  -- ログインが消されている（アカウントを消した）ときは、アプリに知らせて、まっさらからやり直してもらう
+  if not exists (select 1 from auth.users where id = auth.uid()) then raise exception 'user gone'; end if;
   select a.* into acc from public.accounts a join public.devices d on d.account_id = a.id where d.auth_uid = auth.uid();
   if not found then
     loop
@@ -248,11 +250,26 @@ begin
   end loop;
 end $$;
 
+-- アカウントを消す：ユーザーIDと記録をすべて消し、つながっていた端末のログインも消す。元には戻せない
+create or replace function public.delete_my_account() returns boolean
+language plpgsql security definer set search_path = public as $$
+declare acc uuid := public.my_account(); uids uuid[];
+begin
+  if acc is null then return false; end if;
+  select array_agg(auth_uid) into uids from public.devices where account_id = acc;
+  delete from public.accounts where id = acc;      -- 端末のつながり・記録・会った人・スタンプも、いっしょに消える
+  begin
+    delete from auth.users where id = any(uids);   -- 匿名ログインそのものも消す（個人情報は入っていない）
+  exception when others then null;                 -- 消せない設定のときも、記録は上で消えている
+  end;
+  return true;
+end $$;
+
 -- 関数を使えるのは、ログインしている端末だけ（匿名ログインも含む）
 revoke all on function public.my_account(), public.ensure_account(), public.set_secret(text), public.set_animal(text),
   public.link_device(text, text), public.add_face(date, text, text), public.add_hug(date, text),
-  public.add_coffee(date, text, int), public.add_stamp(text, date), public.import_local(jsonb, jsonb) from public, anon;
+  public.add_coffee(date, text, int), public.add_stamp(text, date), public.import_local(jsonb, jsonb), public.delete_my_account() from public, anon;
 grant execute on function public.my_account(), public.ensure_account(), public.set_secret(text), public.set_animal(text),
   public.link_device(text, text), public.add_face(date, text, text), public.add_hug(date, text),
-  public.add_coffee(date, text, int), public.add_stamp(text, date), public.import_local(jsonb, jsonb) to authenticated;
+  public.add_coffee(date, text, int), public.add_stamp(text, date), public.import_local(jsonb, jsonb), public.delete_my_account() to authenticated;
 grant select on public.day_records, public.meetings, public.stamps to authenticated;
