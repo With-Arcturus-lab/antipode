@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0f1630">
-<title>Antipode - ステップ3</title>
+<title>Antipode - ステップ4</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -66,6 +66,43 @@
   #progress circle { fill: none; stroke: rgba(255,240,210,.8); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: 289; }
   #glowWrap.connected #needle { opacity: 0 !important; }
 
+  /* ハグボタン */
+  #hugBtn { min-width: 140px; transition: opacity .3s, box-shadow .3s; }
+  #hugBtn:disabled { opacity: .18; box-shadow: none; }
+  #hugBtn.waiting { animation: wait 1.4s ease-in-out infinite; }
+  @keyframes wait { 0%,100% { box-shadow: 0 0 12px rgba(242,183,101,.4); } 50% { box-shadow: 0 0 36px rgba(242,183,101,.9); } }
+  #hugBtn.invited { animation: invited .9s ease-in-out infinite; }
+  @keyframes invited { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); box-shadow: 0 0 40px rgba(255,240,210,.9); } }
+
+  /* ハグの演出 */
+  #main.hugging #glowWrap, #main.hugging #hugBtn { opacity: .15; transition: opacity .4s; }
+  #hugScene { position: fixed; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+  #hugScene .orb { position: absolute; width: 96px; height: 96px; border-radius: 50%; opacity: 0; }
+  #hugScene .me  { background: radial-gradient(circle at 40% 40%, #fff6df 0%, #f2b765 55%, rgba(242,183,101,0) 72%); }
+  #hugScene .you { background: radial-gradient(circle at 60% 40%, #f4f7ff 0%, #a9c1f2 55%, rgba(169,193,242,0) 72%); }
+  #hugScene.on .me  { animation: hugL 3.4s ease-in-out forwards; }
+  #hugScene.on .you { animation: hugR 3.4s ease-in-out forwards; }
+  @keyframes hugL {
+    0%   { transform: translateX(-160px); opacity: 0; }
+    22%  { transform: translateX(-34px); opacity: 1; }
+    32%  { transform: translateX(-26px) scale(1.14, .86); }
+    40%  { transform: translateX(-30px) scale(1); }
+    55%  { transform: translateX(-30px) rotate(-6deg); }
+    70%  { transform: translateX(-30px) rotate(6deg); }
+    82%  { transform: translateX(-30px) rotate(0deg); opacity: 1; }
+    100% { transform: translateX(-160px); opacity: 0; }
+  }
+  @keyframes hugR {
+    0%   { transform: translateX(160px); opacity: 0; }
+    22%  { transform: translateX(34px); opacity: 1; }
+    32%  { transform: translateX(26px) scale(1.14, .86); }
+    40%  { transform: translateX(30px) scale(1); }
+    55%  { transform: translateX(30px) rotate(-6deg); }
+    70%  { transform: translateX(30px) rotate(6deg); }
+    82%  { transform: translateX(30px) rotate(0deg); opacity: 1; }
+    100% { transform: translateX(160px); opacity: 0; }
+  }
+
   #flash {
     position: fixed; inset: 0; pointer-events: none; opacity: 0;
     background: radial-gradient(circle at 50% 45%, rgba(255,240,210,.9) 0%, rgba(242,183,101,.35) 35%, rgba(0,0,0,0) 70%);
@@ -126,6 +163,7 @@
     <div id="needle"></div>
     <div id="pulse"><div id="glow"></div></div>
   </div>
+  <button id="hugBtn" disabled>ハグ</button>
   <div id="status"></div>
   <div id="info"></div>
   <p class="sub" id="geo"></p>
@@ -147,6 +185,9 @@
     </div>
   </div>
 </section>
+
+<!-- ハグの演出（仮：あとで動物キャラクターに置き換える） -->
+<div id="hugScene"><div class="orb me"></div><div class="orb you"></div></div>
 
 <!-- 招待URLのポップアップ -->
 <div id="inviteModal" class="hidden">
@@ -226,6 +267,12 @@
   let mutualSince = null, fired = false;
   let channel = null, roomId = null, joined = false, full = false;
   let audio = null;
+  let connected = false;             // 二人が向き合っている（ピコンのあと）
+  let myWant = false, wantUntil = 0; // 自分がハグボタンを押して待っているか
+  let hugUntil = 0;                  // ハグの演出中
+  const WANT_MS = 6000;              // ハグボタンを押してから、相手を待つ時間
+  const HUG_MS = 3600;               // ハグの演出の長さ
+  const hugBtn = $('hugBtn');
 
   function randomId(n) {
     const a = new Uint8Array(n); crypto.getRandomValues(a);
@@ -276,6 +323,22 @@
     });
   }
 
+  function hugSound() {
+    if (!audio) return;
+    wakeAudio();
+    const now = audio.currentTime;
+    [523.25, 783.99, 1046.5].forEach((f, i) => { // ド・ソ・ド（ドレミソラの5音から）
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      const t = now + i * 0.18;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.18, t + 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + 2.7);
+    });
+  }
+
   // ===== コンパス =====
   function screenAngle() {
     if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
@@ -308,6 +371,7 @@
       halo.classList.remove('on');
       mutualSince = null; fired = false;
       setConnected(false, 0);
+      connected = false; updateHug(now, false);
       info.textContent = '';
       return;
     }
@@ -318,6 +382,7 @@
       info.textContent = `相手と同じ場所にいるので方角が決まりません（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）。どちらか1台だけ、テスト用の場所を変えてください`;
       glow.style.opacity = '.15'; needle.style.opacity = 0; halo.classList.remove('on');
       setConnected(false, 0);
+      connected = false; updateHug(now, false);
       return;
     }
 
@@ -346,8 +411,41 @@
       fired = false;
       setConnected(false, 0);
     }
+    connected = fired;
+    updateHug(now, partnerFresh && p.want);
   }
   setInterval(tick, 50);
+
+  // ===== ハグ =====
+  function updateHug(now, partnerWants) {
+    const hugging = now < hugUntil;
+    const canHug = connected && !hugging;
+    if (!canHug || now > wantUntil) myWant = false;
+    hugBtn.disabled = !canHug;
+    hugBtn.classList.toggle('waiting', canHug && myWant);
+    hugBtn.classList.toggle('invited', canHug && !myWant && partnerWants);
+    // 二人とも押していたらハグ成立
+    if (canHug && myWant && partnerWants) playHug(true);
+  }
+  hugBtn.addEventListener('click', () => {
+    if (hugBtn.disabled) return;
+    myWant = true;
+    wantUntil = performance.now() + WANT_MS;
+    sendPose(); // すぐ相手に伝える
+  });
+  function playHug(tellPartner) {
+    const now = performance.now();
+    if (now < hugUntil) return;
+    hugUntil = now + HUG_MS;
+    myWant = false;
+    if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myId } });
+    const scene = $('hugScene');
+    scene.classList.remove('on'); void scene.offsetWidth; scene.classList.add('on');
+    $('main').classList.add('hugging');
+    setTimeout(() => { $('main').classList.remove('hugging'); scene.classList.remove('on'); }, HUG_MS);
+    hugSound();
+    if (navigator.vibrate) navigator.vibrate([240, 120, 600]);
+  }
 
   function fire() {
     fired = true;
@@ -408,9 +506,14 @@
     channel.on('broadcast', { event: 'pose' }, ({ payload }) => {
       if (!partner || payload.id !== partner.id) return;
       partner.facing = !!payload.facing;
+      partner.want = !!payload.want;
       partner.place = payload.place;
       if (payload.lat != null) { partner.lat = payload.lat; partner.lon = payload.lon; }
       partner.seen = Date.now();
+    });
+
+    channel.on('broadcast', { event: 'hug' }, ({ payload }) => {
+      if (partner && payload.id === partner.id) playHug(false);
     });
 
     channel.subscribe(async status => {
@@ -425,14 +528,15 @@
   }
 
   // 自分の向きを、相手に送り続ける
-  setInterval(() => {
+  setInterval(sendPose, SEND_MS);
+  function sendPose() {
     if (!joined || full || !channel) return;
     const m = me();
     channel.send({ type: 'broadcast', event: 'pose', payload: {
-      id: myId, facing: meFacing, place: placeKey,
+      id: myId, facing: meFacing, want: myWant, place: placeKey,
       lat: m ? m.lat : null, lon: m ? m.lon : null,
     } });
-  }, SEND_MS);
+  }
 
   function retrack() { if (joined && !full) channel.track(presencePayload()); }
 
