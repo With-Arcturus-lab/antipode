@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0f1630">
 <title>Antipode</title>
+<link rel="icon" type="image/png" href="icon_tanuki.png" id="favIcon">
+<link rel="apple-touch-icon" href="icon_tanuki.png" id="touchIcon">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #0b1024; }
@@ -884,6 +886,14 @@
     if (OLD_NAMES[myAnimal]) { myAnimal = OLD_NAMES[myAnimal]; localStorage.setItem('antipode-animal', myAnimal); }   // 前の版の呼び名から引っ越し
   } catch (_) {}
   if (!ANIMALS.includes(myAnimal)) myAnimal = null;
+  // タブとホーム画面のアイコンを、自分の動物にする
+  function setIcon(a) {
+    const f = 'icon_' + (ANIMALS.includes(a) ? a : 'tanuki') + '.png';
+    const fav = document.getElementById('favIcon'), touch = document.getElementById('touchIcon');
+    if (fav && !fav.href.endsWith(f)) fav.href = f;
+    if (touch && !touch.href.endsWith(f)) touch.href = f;
+  }
+  setIcon(myAnimal);
   const SHEETS = {
     base: { url: 'animals.webp', cw: 126, ch: 157, sw: 504, sh: 785 },
     mv:   { url: 'moves.webp',   cw: 134, ch: 160, sw: 2546, sh: 800 },
@@ -2595,7 +2605,7 @@
   });
   $('selectDone').addEventListener('click', () => {
     if (!picked) return;
-    myAnimal = picked;
+    myAnimal = picked; setIcon(myAnimal);
     try { localStorage.setItem('antipode-animal', myAnimal); } catch (_) {}
     remote('set_animal', { a: myAnimal });
     setSprite($('roomMe'), myAnimal, 'front');
@@ -2774,7 +2784,7 @@
   }
   function adoptAnimal(a) {
     if (a && ANIMALS.includes(a) && a !== myAnimal) {
-      myAnimal = a;
+      myAnimal = a; setIcon(myAnimal);
       try { localStorage.setItem('antipode-animal', a); } catch (_) {}
       if (scene === 'room') setSprite($('roomMe'), myAnimal, 'front');
     }
