@@ -229,6 +229,43 @@
   .dayNums { display: flex; justify-content: space-around; font-size: 12px; }
   .dayNums b { color: #fff1d6; font-size: 15px; }
 
+  /* ===== 世界を向く ===== */
+  #globe { cursor: pointer; }
+  .globeTwinkle { position: absolute; right: 4%; top: 0; font-size: calc(14px * var(--stage, 1)); color: #ffe7b0; text-shadow: 0 0 6px #ffd27a; animation: gtw 2.8s ease-in-out infinite; pointer-events: none; }
+  @keyframes gtw { 0%,100% { opacity: .15; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+  #travelModal, #stampModal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 14px;
+    background: rgba(5,8,20,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .tsheet { width: 100%; max-width: 380px; max-height: 90vh; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 20px 14px 14px; border-radius: 20px;
+    background: #1a2347; border: 1px solid rgba(243,230,207,.12); box-shadow: 0 10px 40px rgba(0,0,0,.45); text-align: center; }
+  #travelSearch { font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(243,230,207,.2); background: rgba(0,0,0,.25); color: #f3e6cf; }
+  #travelList, #stampGrid { overflow-y: auto; flex: 1; min-height: 0; text-align: left; -webkit-overflow-scrolling: touch; }
+  .tgroup { font-size: 11px; opacity: .6; margin: 10px 4px 4px; }
+  .trow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 8px; border-radius: 10px; background: none; box-shadow: none; color: #f3e6cf; font-size: 14px; font-weight: 400; text-align: left; }
+  .trow:active { background: rgba(242,183,101,.15); }
+  .trow .f { font-size: 20px; width: 26px; text-align: center; }
+  .trow .nm { flex: 1; }
+  .trow .nm small { display: block; font-size: 11px; opacity: .6; }
+  .trow .km { font-size: 11px; opacity: .6; font-variant-numeric: tabular-nums; }
+  .trow .st { font-size: 14px; }
+  #stampGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stamp { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 10px; background: rgba(255,255,255,.04); font-size: 10px; text-align: center; }
+  .stamp .f { font-size: 22px; filter: grayscale(1); opacity: .25; }
+  .stamp.got { background: rgba(242,183,101,.14); border: 1px solid rgba(242,183,101,.4); }
+  .stamp.got .f { filter: none; opacity: 1; }
+  .stamp span { opacity: .45; } .stamp.got span { opacity: .95; }
+  .stamp.special { grid-column: span 4; flex-direction: row; justify-content: center; gap: 8px; font-size: 12px; }
+  #travelInfo { position: fixed; left: 12px; right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 5; padding: 12px 14px; border-radius: 16px;
+    background: rgba(10,14,32,.78); border: 1px solid rgba(255,220,150,.2); display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; }
+  .tiName { font-size: 17px; } .tiName small { font-size: 12px; opacity: .65; margin-left: 6px; }
+  .tiNums { display: flex; gap: 14px; font-size: 12px; opacity: .9; flex-wrap: wrap; justify-content: center; } .tiNums b { font-weight: 600; }
+  .tiHint { font-size: 12px; opacity: .75; min-height: 1em; }
+  body[data-scene="travel"] #hugBtn { display: none; }
+  body[data-scene="travel"] #findUi { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 150px); }
+  #partnerLight.gold #pl-core { background: radial-gradient(circle, #fffaf0 0%, #ffd27a 35%, rgba(255,190,90,0) 70%); }
+  #partnerLight.gold #progress circle { stroke: rgba(255,230,170,.95); }
+  #antipodeGlow { position: fixed; left: 0; right: 0; bottom: 0; height: 55vh; z-index: 2; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255,215,140,.85) 0%, rgba(255,190,90,.35) 35%, rgba(0,0,0,0) 70%); transition: opacity .2s; }
+
   /* ===== テスト用パネル ===== */
   #testToggle { position: fixed; z-index: 15; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 36px; height: 36px; line-height: 36px; font-size: 16px; }
   #testPanel { position: fixed; z-index: 15; left: 12px; right: 12px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 46px); padding: 12px; border-radius: 14px;
@@ -267,6 +304,7 @@
   <div class="stage">
     <img class="bg" src="room.gif" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
+    <div id="globe" class="spot" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="globeTwinkle">✦</span></div>
     <div id="roomDoor" class="spot door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="lockMark">🔒</span></div>
     <div class="roomSpot" id="roomSpot" style="left:50%; top:84%;">
       <div class="shadow"></div>
@@ -362,6 +400,39 @@
 </div>
 
 <div id="toast" class="hidden"></div>
+
+<!-- ===== 世界を向く：場所をえらぶ ===== -->
+<div id="travelModal" class="hidden">
+  <div class="sheet tsheet">
+    <p class="sheetTitle">どこを向く？</p>
+    <input id="travelSearch" type="search" placeholder="都市や国の名前でさがす" autocomplete="off">
+    <div class="row">
+      <button class="quiet" id="pickAntipode">🌏 地球の裏側</button>
+      <button class="quiet" id="openStamps">📒 スタンプ帳 <span id="stampCount"></span></button>
+    </div>
+    <div id="travelList"></div>
+    <button class="quiet" id="closeTravel">閉じる</button>
+  </div>
+</div>
+
+<!-- ===== スタンプ帳 ===== -->
+<div id="stampModal" class="hidden">
+  <div class="sheet tsheet">
+    <p class="sheetTitle">スタンプ帳</p>
+    <p class="sub" id="stampSummary"></p>
+    <div id="stampGrid"></div>
+    <button class="quiet" id="closeStamps">閉じる</button>
+  </div>
+</div>
+
+<!-- ===== 世界を向いているときの案内 ===== -->
+<div id="travelInfo" class="hidden">
+  <div class="tiName"><span id="tiFlag"></span> <b id="tiCity"></b><small id="tiCountry"></small></div>
+  <div class="tiNums"><span>📏 <b id="tiDist"></b></span><span>🧭 <b id="tiDir"></b></span><span>🕰 <b id="tiTime"></b></span></div>
+  <p class="tiHint" id="tiHint"></p>
+  <button class="quiet" id="tiChange">ほかの場所</button>
+</div>
+<div id="antipodeGlow"></div>
 
 <!-- テスト用パネル -->
 <button class="icon hidden" id="testToggle">⚙</button>
@@ -567,12 +638,14 @@
   function go(name) {
     scene = name;
     document.body.dataset.scene = name;
-    const view = name === 'outside' ? 'find' : name;   // 外で待つときも、相手を探すときも、同じ360度の丘
+    const view = (name === 'outside' || name === 'travel') ? 'find' : name;   // 外で待つ・相手を探す・世界を向く、は同じ360度の丘
     if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
     document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === 'scene-' + view));
     if (name !== 'outside') $('inviteOpen').classList.add('hidden');
     if (name !== 'outside') note('outsideNote', '');
-    $('partnerLight').classList.toggle('hidden', name !== 'find');
+    $('partnerLight').classList.toggle('hidden', name !== 'find' && name !== 'travel');
+    if (name !== 'travel') { $('travelInfo').classList.add('hidden'); $('antipodeGlow').style.opacity = 0; pl.classList.remove('gold'); travel = null; }
+    if (name === 'travel' || name === 'find') { pl.classList.remove('connected', 'wants', 'leaving'); }
     if (name !== 'find') $('partnerLight').classList.remove('leaving');
     setWorldState();
     renderRoom();
@@ -674,6 +747,7 @@
     return typeof window.orientation === 'number' ? window.orientation : 0;
   }
   function onOrient(e) {
+    if (e.beta != null) { tiltB = e.beta; tiltG = e.gamma; }
     let h = null;
     if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
     else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) h = (360 - e.alpha) % 360;
@@ -689,7 +763,8 @@
   const pl = $('partnerLight'), plCore = $('pl-core'), progressArc = $('progress').querySelector('circle');
   function tick() {
     const now = performance.now();
-    if (scene === 'find' || scene === 'outside') turnPano();
+    if (scene === 'find' || scene === 'outside' || scene === 'travel') turnPano();
+    if (scene === 'travel') { tickTravel(now); return; }
     if (scene !== 'find' || leaving) return;
     const mine = me();
     const p = partner && partner.lat != null ? partner : null;
@@ -752,6 +827,27 @@
     info.textContent = `ずれ ${Math.round(ad)}° ／ 相手は約${Math.round(dist).toLocaleString()}km先（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
   }
   setInterval(tick, 50);
+
+  function tickTravel(now) {
+    if (!travel) return;
+    if (travel.antipode) { pl.style.opacity = 0; tickAntipode(now); return; }
+    const mine = me();
+    if (!mine || heading === null) { pl.style.opacity = 0; return; }
+    const diff = ((bearing(mine, travel) - heading + 540) % 360) - 180, ad = Math.abs(diff);
+    const pm = panoMetrics();
+    pl.style.left = Math.max(-20, Math.min(innerWidth + 20, innerWidth / 2 + diff / 360 * pm.w)) + 'px';
+    pl.style.top = (pm.top + pm.h * 0.57) + 'px';
+    const k = Math.max(0, 1 - ad / 90);
+    pl.style.opacity = (0.3 + 0.7 * k).toFixed(3);
+    plCore.style.transform = `scale(${(0.6 + k * k * 1.8).toFixed(3)})`;
+    if (ad <= RANGE) { tLost = null; if (tSince === null) tSince = now; if (!tFired && now - tSince >= HOLD_MS) travelFire(); }
+    else if (tFired) { if (ad > RANGE_OUT) { if (tLost === null) tLost = now; if (now - tLost > GRACE_MS) { tFired = false; tSince = null; tLost = null; renderTravelInfo(); } } }
+    else tSince = null;
+    pl.classList.toggle('connected', tFired);
+    const prog = !tFired && tSince !== null ? Math.min(1, (now - tSince) / HOLD_MS) : 0;
+    $('progress').style.opacity = prog > 0 ? 1 : 0;
+    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+  }
 
   function fire() {
     fired = true;
@@ -934,6 +1030,137 @@
   $('closeRecord').addEventListener('click', () => $('recordModal').classList.add('hidden'));
   $('recordModal').addEventListener('click', e => { if (e.target.id === 'recordModal') $('recordModal').classList.add('hidden'); });
   renderCounter(false);
+
+  // ===== 世界を向く（ひとりでも楽しめる） =====
+  const CITIES = [{"g":"asia","n":"東京","c":"日本","cc":"JP","lat":35.68,"lon":139.69,"tz":"Asia/Tokyo"},{"g":"asia","n":"大阪","c":"日本","cc":"JP","lat":34.69,"lon":135.5,"tz":"Asia/Tokyo"},{"g":"asia","n":"札幌","c":"日本","cc":"JP","lat":43.06,"lon":141.35,"tz":"Asia/Tokyo"},{"g":"asia","n":"那覇","c":"日本","cc":"JP","lat":26.21,"lon":127.68,"tz":"Asia/Tokyo"},{"g":"asia","n":"ソウル","c":"韓国","cc":"KR","lat":37.57,"lon":126.98,"tz":"Asia/Seoul"},{"g":"asia","n":"釜山","c":"韓国","cc":"KR","lat":35.18,"lon":129.08,"tz":"Asia/Seoul"},{"g":"asia","n":"北京","c":"中国","cc":"CN","lat":39.9,"lon":116.4,"tz":"Asia/Shanghai"},{"g":"asia","n":"上海","c":"中国","cc":"CN","lat":31.23,"lon":121.47,"tz":"Asia/Shanghai"},{"g":"asia","n":"香港","c":"香港","cc":"HK","lat":22.32,"lon":114.17,"tz":"Asia/Hong_Kong"},{"g":"asia","n":"台北","c":"台湾","cc":"TW","lat":25.03,"lon":121.57,"tz":"Asia/Taipei"},{"g":"asia","n":"ウランバートル","c":"モンゴル","cc":"MN","lat":47.89,"lon":106.91,"tz":"Asia/Ulaanbaatar"},{"g":"asia","n":"マニラ","c":"フィリピン","cc":"PH","lat":14.6,"lon":120.98,"tz":"Asia/Manila"},{"g":"asia","n":"ハノイ","c":"ベトナム","cc":"VN","lat":21.03,"lon":105.85,"tz":"Asia/Ho_Chi_Minh"},{"g":"asia","n":"ホーチミン","c":"ベトナム","cc":"VN","lat":10.82,"lon":106.63,"tz":"Asia/Ho_Chi_Minh"},{"g":"asia","n":"バンコク","c":"タイ","cc":"TH","lat":13.76,"lon":100.5,"tz":"Asia/Bangkok"},{"g":"asia","n":"チェンマイ","c":"タイ","cc":"TH","lat":18.79,"lon":98.98,"tz":"Asia/Bangkok"},{"g":"asia","n":"シェムリアップ","c":"カンボジア","cc":"KH","lat":13.36,"lon":103.86,"tz":"Asia/Phnom_Penh"},{"g":"asia","n":"クアラルンプール","c":"マレーシア","cc":"MY","lat":3.14,"lon":101.69,"tz":"Asia/Kuala_Lumpur"},{"g":"asia","n":"シンガポール","c":"シンガポール","cc":"SG","lat":1.35,"lon":103.82,"tz":"Asia/Singapore"},{"g":"asia","n":"ジャカルタ","c":"インドネシア","cc":"ID","lat":-6.21,"lon":106.85,"tz":"Asia/Jakarta"},{"g":"asia","n":"バリ島","c":"インドネシア","cc":"ID","lat":-8.65,"lon":115.22,"tz":"Asia/Makassar"},{"g":"asia","n":"ヤンゴン","c":"ミャンマー","cc":"MM","lat":16.87,"lon":96.2,"tz":"Asia/Yangon"},{"g":"asia","n":"カトマンズ","c":"ネパール","cc":"NP","lat":27.72,"lon":85.32,"tz":"Asia/Kathmandu"},{"g":"asia","n":"デリー","c":"インド","cc":"IN","lat":28.61,"lon":77.21,"tz":"Asia/Kolkata"},{"g":"asia","n":"ムンバイ","c":"インド","cc":"IN","lat":19.08,"lon":72.88,"tz":"Asia/Kolkata"},{"g":"asia","n":"コロンボ","c":"スリランカ","cc":"LK","lat":6.93,"lon":79.86,"tz":"Asia/Colombo"},{"g":"asia","n":"マーレ","c":"モルディブ","cc":"MV","lat":4.18,"lon":73.51,"tz":"Indian/Maldives"},{"g":"asia","n":"タシケント","c":"ウズベキスタン","cc":"UZ","lat":41.3,"lon":69.24,"tz":"Asia/Tashkent"},{"g":"asia","n":"ドバイ","c":"アラブ首長国連邦","cc":"AE","lat":25.2,"lon":55.27,"tz":"Asia/Dubai"},{"g":"asia","n":"ドーハ","c":"カタール","cc":"QA","lat":25.29,"lon":51.53,"tz":"Asia/Qatar"},{"g":"asia","n":"テヘラン","c":"イラン","cc":"IR","lat":35.69,"lon":51.39,"tz":"Asia/Tehran"},{"g":"asia","n":"エルサレム","c":"イスラエル","cc":"IL","lat":31.77,"lon":35.21,"tz":"Asia/Jerusalem"},{"g":"asia","n":"ペトラ","c":"ヨルダン","cc":"JO","lat":30.33,"lon":35.44,"tz":"Asia/Amman"},{"g":"europe","n":"イスタンブール","c":"トルコ","cc":"TR","lat":41.01,"lon":28.98,"tz":"Europe/Istanbul"},{"g":"europe","n":"カッパドキア","c":"トルコ","cc":"TR","lat":38.64,"lon":34.83,"tz":"Europe/Istanbul"},{"g":"oceania","n":"シドニー","c":"オーストラリア","cc":"AU","lat":-33.87,"lon":151.21,"tz":"Australia/Sydney"},{"g":"oceania","n":"メルボルン","c":"オーストラリア","cc":"AU","lat":-37.81,"lon":144.96,"tz":"Australia/Melbourne"},{"g":"oceania","n":"ケアンズ","c":"オーストラリア","cc":"AU","lat":-16.92,"lon":145.77,"tz":"Australia/Brisbane"},{"g":"oceania","n":"パース","c":"オーストラリア","cc":"AU","lat":-31.95,"lon":115.86,"tz":"Australia/Perth"},{"g":"oceania","n":"ウルル","c":"オーストラリア","cc":"AU","lat":-25.34,"lon":131.04,"tz":"Australia/Darwin"},{"g":"oceania","n":"オークランド","c":"ニュージーランド","cc":"NZ","lat":-36.85,"lon":174.76,"tz":"Pacific/Auckland"},{"g":"oceania","n":"クイーンズタウン","c":"ニュージーランド","cc":"NZ","lat":-45.03,"lon":168.66,"tz":"Pacific/Auckland"},{"g":"oceania","n":"グアム","c":"グアム","cc":"GU","lat":13.44,"lon":144.79,"tz":"Pacific/Guam"},{"g":"oceania","n":"ホノルル","c":"アメリカ","cc":"US","lat":21.31,"lon":-157.86,"tz":"Pacific/Honolulu"},{"g":"oceania","n":"ナンディ","c":"フィジー","cc":"FJ","lat":-17.8,"lon":177.42,"tz":"Pacific/Fiji"},{"g":"oceania","n":"タヒチ","c":"フランス領ポリネシア","cc":"PF","lat":-17.54,"lon":-149.57,"tz":"Pacific/Tahiti"},{"g":"europe","n":"ロンドン","c":"イギリス","cc":"GB","lat":51.51,"lon":-0.13,"tz":"Europe/London"},{"g":"europe","n":"エディンバラ","c":"イギリス","cc":"GB","lat":55.95,"lon":-3.19,"tz":"Europe/London"},{"g":"europe","n":"ダブリン","c":"アイルランド","cc":"IE","lat":53.35,"lon":-6.26,"tz":"Europe/Dublin"},{"g":"europe","n":"パリ","c":"フランス","cc":"FR","lat":48.86,"lon":2.35,"tz":"Europe/Paris"},{"g":"europe","n":"ニース","c":"フランス","cc":"FR","lat":43.7,"lon":7.27,"tz":"Europe/Paris"},{"g":"europe","n":"モン・サン・ミシェル","c":"フランス","cc":"FR","lat":48.64,"lon":-1.51,"tz":"Europe/Paris"},{"g":"europe","n":"ブリュッセル","c":"ベルギー","cc":"BE","lat":50.85,"lon":4.35,"tz":"Europe/Brussels"},{"g":"europe","n":"アムステルダム","c":"オランダ","cc":"NL","lat":52.37,"lon":4.9,"tz":"Europe/Amsterdam"},{"g":"europe","n":"ベルリン","c":"ドイツ","cc":"DE","lat":52.52,"lon":13.4,"tz":"Europe/Berlin"},{"g":"europe","n":"ミュンヘン","c":"ドイツ","cc":"DE","lat":48.14,"lon":11.58,"tz":"Europe/Berlin"},{"g":"europe","n":"ウィーン","c":"オーストリア","cc":"AT","lat":48.21,"lon":16.37,"tz":"Europe/Vienna"},{"g":"europe","n":"ザルツブルク","c":"オーストリア","cc":"AT","lat":47.81,"lon":13.06,"tz":"Europe/Vienna"},{"g":"europe","n":"チューリッヒ","c":"スイス","cc":"CH","lat":47.38,"lon":8.54,"tz":"Europe/Zurich"},{"g":"europe","n":"ツェルマット","c":"スイス","cc":"CH","lat":46.02,"lon":7.75,"tz":"Europe/Zurich"},{"g":"europe","n":"プラハ","c":"チェコ","cc":"CZ","lat":50.08,"lon":14.44,"tz":"Europe/Prague"},{"g":"europe","n":"ブダペスト","c":"ハンガリー","cc":"HU","lat":47.5,"lon":19.04,"tz":"Europe/Budapest"},{"g":"europe","n":"クラクフ","c":"ポーランド","cc":"PL","lat":50.06,"lon":19.94,"tz":"Europe/Warsaw"},{"g":"europe","n":"コペンハーゲン","c":"デンマーク","cc":"DK","lat":55.68,"lon":12.57,"tz":"Europe/Copenhagen"},{"g":"europe","n":"ストックホルム","c":"スウェーデン","cc":"SE","lat":59.33,"lon":18.07,"tz":"Europe/Stockholm"},{"g":"europe","n":"オスロ","c":"ノルウェー","cc":"NO","lat":59.91,"lon":10.75,"tz":"Europe/Oslo"},{"g":"europe","n":"トロムソ","c":"ノルウェー","cc":"NO","lat":69.65,"lon":18.96,"tz":"Europe/Oslo"},{"g":"europe","n":"ヘルシンキ","c":"フィンランド","cc":"FI","lat":60.17,"lon":24.94,"tz":"Europe/Helsinki"},{"g":"europe","n":"ロヴァニエミ","c":"フィンランド","cc":"FI","lat":66.5,"lon":25.73,"tz":"Europe/Helsinki"},{"g":"europe","n":"レイキャビク","c":"アイスランド","cc":"IS","lat":64.15,"lon":-21.94,"tz":"Atlantic/Reykjavik"},{"g":"europe","n":"マドリード","c":"スペイン","cc":"ES","lat":40.42,"lon":-3.7,"tz":"Europe/Madrid"},{"g":"europe","n":"バルセロナ","c":"スペイン","cc":"ES","lat":41.39,"lon":2.17,"tz":"Europe/Madrid"},{"g":"europe","n":"リスボン","c":"ポルトガル","cc":"PT","lat":38.72,"lon":-9.14,"tz":"Europe/Lisbon"},{"g":"europe","n":"ローマ","c":"イタリア","cc":"IT","lat":41.9,"lon":12.5,"tz":"Europe/Rome"},{"g":"europe","n":"ミラノ","c":"イタリア","cc":"IT","lat":45.46,"lon":9.19,"tz":"Europe/Rome"},{"g":"europe","n":"ヴェネツィア","c":"イタリア","cc":"IT","lat":45.44,"lon":12.33,"tz":"Europe/Rome"},{"g":"europe","n":"フィレンツェ","c":"イタリア","cc":"IT","lat":43.77,"lon":11.26,"tz":"Europe/Rome"},{"g":"europe","n":"アテネ","c":"ギリシャ","cc":"GR","lat":37.98,"lon":23.73,"tz":"Europe/Athens"},{"g":"europe","n":"サントリーニ島","c":"ギリシャ","cc":"GR","lat":36.39,"lon":25.46,"tz":"Europe/Athens"},{"g":"europe","n":"ドゥブロヴニク","c":"クロアチア","cc":"HR","lat":42.65,"lon":18.09,"tz":"Europe/Zagreb"},{"g":"europe","n":"モスクワ","c":"ロシア","cc":"RU","lat":55.76,"lon":37.62,"tz":"Europe/Moscow"},{"g":"europe","n":"サンクトペテルブルク","c":"ロシア","cc":"RU","lat":59.93,"lon":30.34,"tz":"Europe/Moscow"},{"g":"africa","n":"カイロ","c":"エジプト","cc":"EG","lat":30.04,"lon":31.24,"tz":"Africa/Cairo"},{"g":"africa","n":"マラケシュ","c":"モロッコ","cc":"MA","lat":31.63,"lon":-7.99,"tz":"Africa/Casablanca"},{"g":"africa","n":"ナイロビ","c":"ケニア","cc":"KE","lat":-1.29,"lon":36.82,"tz":"Africa/Nairobi"},{"g":"africa","n":"ザンジバル","c":"タンザニア","cc":"TZ","lat":-6.16,"lon":39.2,"tz":"Africa/Dar_es_Salaam"},{"g":"africa","n":"アディスアベバ","c":"エチオピア","cc":"ET","lat":9.03,"lon":38.74,"tz":"Africa/Addis_Ababa"},{"g":"africa","n":"ケープタウン","c":"南アフリカ","cc":"ZA","lat":-33.92,"lon":18.42,"tz":"Africa/Johannesburg"},{"g":"africa","n":"ヴィクトリアの滝","c":"ジンバブエ","cc":"ZW","lat":-17.92,"lon":25.86,"tz":"Africa/Harare"},{"g":"africa","n":"アンタナナリボ","c":"マダガスカル","cc":"MG","lat":-18.88,"lon":47.51,"tz":"Indian/Antananarivo"},{"g":"africa","n":"ダカール","c":"セネガル","cc":"SN","lat":14.72,"lon":-17.47,"tz":"Africa/Dakar"},{"g":"africa","n":"ラゴス","c":"ナイジェリア","cc":"NG","lat":6.52,"lon":3.38,"tz":"Africa/Lagos"},{"g":"namerica","n":"ニューヨーク","c":"アメリカ","cc":"US","lat":40.71,"lon":-74.01,"tz":"America/New_York"},{"g":"namerica","n":"ワシントンD.C.","c":"アメリカ","cc":"US","lat":38.91,"lon":-77.04,"tz":"America/New_York"},{"g":"namerica","n":"ボストン","c":"アメリカ","cc":"US","lat":42.36,"lon":-71.06,"tz":"America/New_York"},{"g":"namerica","n":"マイアミ","c":"アメリカ","cc":"US","lat":25.76,"lon":-80.19,"tz":"America/New_York"},{"g":"namerica","n":"シカゴ","c":"アメリカ","cc":"US","lat":41.88,"lon":-87.63,"tz":"America/Chicago"},{"g":"namerica","n":"ニューオーリンズ","c":"アメリカ","cc":"US","lat":29.95,"lon":-90.07,"tz":"America/Chicago"},{"g":"namerica","n":"ロサンゼルス","c":"アメリカ","cc":"US","lat":34.05,"lon":-118.24,"tz":"America/Los_Angeles"},{"g":"namerica","n":"サンフランシスコ","c":"アメリカ","cc":"US","lat":37.77,"lon":-122.42,"tz":"America/Los_Angeles"},{"g":"namerica","n":"シアトル","c":"アメリカ","cc":"US","lat":47.61,"lon":-122.33,"tz":"America/Los_Angeles"},{"g":"namerica","n":"ラスベガス","c":"アメリカ","cc":"US","lat":36.17,"lon":-115.14,"tz":"America/Los_Angeles"},{"g":"namerica","n":"グランドキャニオン","c":"アメリカ","cc":"US","lat":36.06,"lon":-112.14,"tz":"America/Phoenix"},{"g":"namerica","n":"アンカレッジ","c":"アメリカ","cc":"US","lat":61.22,"lon":-149.9,"tz":"America/Anchorage"},{"g":"namerica","n":"バンクーバー","c":"カナダ","cc":"CA","lat":49.28,"lon":-123.12,"tz":"America/Vancouver"},{"g":"namerica","n":"トロント","c":"カナダ","cc":"CA","lat":43.65,"lon":-79.38,"tz":"America/Toronto"},{"g":"namerica","n":"ケベック・シティー","c":"カナダ","cc":"CA","lat":46.81,"lon":-71.21,"tz":"America/Toronto"},{"g":"namerica","n":"イエローナイフ","c":"カナダ","cc":"CA","lat":62.45,"lon":-114.37,"tz":"America/Edmonton"},{"g":"namerica","n":"メキシコシティ","c":"メキシコ","cc":"MX","lat":19.43,"lon":-99.13,"tz":"America/Mexico_City"},{"g":"namerica","n":"カンクン","c":"メキシコ","cc":"MX","lat":21.16,"lon":-86.85,"tz":"America/Cancun"},{"g":"namerica","n":"ハバナ","c":"キューバ","cc":"CU","lat":23.11,"lon":-82.37,"tz":"America/Havana"},{"g":"namerica","n":"ヌーク","c":"グリーンランド","cc":"GL","lat":64.18,"lon":-51.72,"tz":"America/Godthab"},{"g":"samerica","n":"ボゴタ","c":"コロンビア","cc":"CO","lat":4.71,"lon":-74.07,"tz":"America/Bogota"},{"g":"samerica","n":"キト","c":"エクアドル","cc":"EC","lat":-0.18,"lon":-78.47,"tz":"America/Guayaquil"},{"g":"samerica","n":"ガラパゴス諸島","c":"エクアドル","cc":"EC","lat":-0.74,"lon":-90.31,"tz":"Pacific/Galapagos"},{"g":"samerica","n":"リマ","c":"ペルー","cc":"PE","lat":-12.05,"lon":-77.04,"tz":"America/Lima"},{"g":"samerica","n":"クスコ","c":"ペルー","cc":"PE","lat":-13.53,"lon":-71.97,"tz":"America/Lima"},{"g":"samerica","n":"ウユニ","c":"ボリビア","cc":"BO","lat":-20.46,"lon":-66.83,"tz":"America/La_Paz"},{"g":"samerica","n":"サンティアゴ","c":"チリ","cc":"CL","lat":-33.45,"lon":-70.67,"tz":"America/Santiago"},{"g":"samerica","n":"イースター島","c":"チリ","cc":"CL","lat":-27.11,"lon":-109.35,"tz":"Pacific/Easter"},{"g":"samerica","n":"ブエノスアイレス","c":"アルゼンチン","cc":"AR","lat":-34.6,"lon":-58.38,"tz":"America/Argentina/Buenos_Aires"},{"g":"samerica","n":"ウシュアイア","c":"アルゼンチン","cc":"AR","lat":-54.8,"lon":-68.3,"tz":"America/Argentina/Ushuaia"},{"g":"samerica","n":"イグアスの滝","c":"アルゼンチン","cc":"AR","lat":-25.69,"lon":-54.44,"tz":"America/Argentina/Buenos_Aires"},{"g":"samerica","n":"リオデジャネイロ","c":"ブラジル","cc":"BR","lat":-22.91,"lon":-43.17,"tz":"America/Sao_Paulo"},{"g":"samerica","n":"サンパウロ","c":"ブラジル","cc":"BR","lat":-23.55,"lon":-46.63,"tz":"America/Sao_Paulo"},{"g":"samerica","n":"モンテビデオ","c":"ウルグアイ","cc":"UY","lat":-34.9,"lon":-56.16,"tz":"America/Montevideo"},{"g":"antarctica","n":"昭和基地","c":"南極","cc":"AQ","lat":-69.0,"lon":39.58,"tz":"Antarctica/Syowa"}];
+  CITIES.forEach(c => c.id = c.cc + '-' + c.n);
+  const REGIONS = { asia: 'アジア', oceania: 'オセアニア', europe: 'ヨーロッパ', africa: 'アフリカ', namerica: '北アメリカ', samerica: '南アメリカ', antarctica: '南極' };
+  const DIR16 = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
+  const flag = cc => String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0)));
+  const dirName = b => DIR16[Math.round(b / 22.5) % 16];
+  let travel = null;          // 向こうとしている場所 { ..., antipode?: true }
+  let tFired = false, tSince = null, tLost = null, tiltB = null, tiltG = null;
+
+  // スタンプ（向けた場所）をこのスマホに残す
+  function loadStamps() { try { return JSON.parse(localStorage.getItem('antipode-stamps')) || {}; } catch (_) { return {}; } }
+  function addStamp(id) {
+    const st = loadStamps();
+    if (st[id]) return false;
+    st[id] = dayKey(new Date());
+    try { localStorage.setItem('antipode-stamps', JSON.stringify(st)); } catch (_) {}
+    return true;
+  }
+  const stampTotal = () => Object.keys(loadStamps()).filter(k => k !== 'antipode').length;
+
+  // 現地の時刻と、自分との時差
+  function localTime(tz) {
+    const now = new Date();
+    const t = new Intl.DateTimeFormat('ja-JP', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(now);
+    const at = z => new Date(now.toLocaleString('en-US', { timeZone: z }));
+    let myTz; try { myTz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) { myTz = 'UTC'; }
+    const diff = Math.round((at(tz) - at(myTz)) / 360000) / 10;
+    return `${t}（${diff === 0 ? '時差なし' : (diff > 0 ? '+' : '') + diff + '時間'}）`;
+  }
+
+  // 場所をえらぶ一覧
+  function openTravel() {
+    $('travelSearch').value = '';
+    renderTravelList('');
+    $('stampCount').textContent = `${stampTotal()}/${CITIES.length}`;
+    $('travelModal').classList.remove('hidden');
+  }
+  function renderTravelList(q) {
+    const mine = me(), stamps = loadStamps(), html = [];
+    q = q.trim();
+    let last = '';
+    CITIES.filter(c => !q || c.n.includes(q) || c.c.includes(q)).forEach(c => {
+      if (c.g !== last) { html.push(`<div class="tgroup">${REGIONS[c.g]}</div>`); last = c.g; }
+      const km = mine ? `${Math.round(distance(mine, c)).toLocaleString()}km` : '';
+      html.push(`<button class="trow" data-id="${c.id}"><span class="f">${flag(c.cc)}</span><span class="nm">${c.n}<small>${c.c}</small></span><span class="km">${km}</span><span class="st">${stamps[c.id] ? '📮' : ''}</span></button>`);
+    });
+    $('travelList').innerHTML = html.join('') || '<p class="sub" style="text-align:center">見つかりませんでした</p>';
+    $('travelList').querySelectorAll('.trow').forEach(b => b.addEventListener('click', () => startTravel(CITIES.find(c => c.id === b.dataset.id))));
+  }
+  $('travelSearch').addEventListener('input', e => renderTravelList(e.target.value));
+  $('globe').addEventListener('click', () => { lastTouch = Date.now(); openTravel(); });
+  $('closeTravel').addEventListener('click', () => $('travelModal').classList.add('hidden'));
+  $('travelModal').addEventListener('click', e => { if (e.target.id === 'travelModal') $('travelModal').classList.add('hidden'); });
+  $('pickAntipode').addEventListener('click', () => startTravel({ antipode: true }));
+  $('tiChange').addEventListener('click', openTravel);
+
+  // スタンプ帳
+  function openStamps() {
+    const st = loadStamps(), got = stampTotal();
+    const countries = new Set(CITIES.filter(c => st[c.id]).map(c => c.cc));
+    $('stampSummary').textContent = `${got} / ${CITIES.length} の場所、${countries.size} の国と地域を向きました`;
+    const html = [`<div class="stamp special${st.antipode ? ' got' : ''}"><span class="f">🌏</span><span>地球の裏側${st.antipode ? `（${st.antipode.slice(5).replace('-', '/')}）` : ''}</span></div>`];
+    CITIES.forEach(c => html.push(`<div class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
+    $('stampGrid').innerHTML = html.join('');
+    $('stampModal').classList.remove('hidden');
+  }
+  $('openStamps').addEventListener('click', openStamps);
+  $('closeStamps').addEventListener('click', () => $('stampModal').classList.add('hidden'));
+  $('stampModal').addEventListener('click', e => { if (e.target.id === 'stampModal') $('stampModal').classList.add('hidden'); });
+
+  // 丘に出て、その場所を向く
+  function startTravel(place) {
+    $('travelModal').classList.add('hidden');
+    if (compassDenied) { goOutside(); return; }
+    const mine = me();
+    if (!mine) { toast('位置情報がわからないので、方角が計算できません。位置情報の設定を確認してね'); return; }
+    if (place.antipode) {
+      // 地球の裏側＝自分の真下を、地球をつきぬけた先
+      const a = { lat: -mine.lat, lon: mine.lon > 0 ? mine.lon - 180 : mine.lon + 180 };
+      const near = CITIES.map(c => ({ c, d: distance(a, c) })).sort((x, y) => x.d - y.d)[0];
+      travel = { antipode: true, lat: a.lat, lon: a.lon, near };
+    } else travel = place;
+    tFired = false; tSince = null; tLost = null;
+    $('travelInfo').classList.remove('hidden');
+    renderTravelInfo();
+    pl.classList.add('gold');
+    go('travel');
+  }
+  function renderTravelInfo() {
+    const mine = me(), t = travel;
+    if (!t || !mine) return;
+    if (t.antipode) {
+      const ns = t.lat >= 0 ? '北緯' : '南緯', ew = t.lon >= 0 ? '東経' : '西経';
+      $('tiFlag').textContent = '🌏'; $('tiCity').textContent = '地球の裏側';
+      $('tiCountry').textContent = `${ns}${Math.abs(t.lat).toFixed(1)}° ${ew}${Math.abs(t.lon).toFixed(1)}°`;
+      $('tiDist').textContent = '約20,000km（地球のはんぶん）';
+      $('tiDir').textContent = '足の下';
+      $('tiTime').textContent = `いちばん近い都市は${t.near.c.n}（${Math.round(t.near.d).toLocaleString()}km）`;
+      $('tiHint').textContent = gotEvent ? 'スマホを水平にして、画面を空に向けてみよう。スマホの背中が、地球の裏側を向きます' : 'このデバイスでは傾きがわからないので、画面をタップすると向けます';
+    } else {
+      $('tiFlag').textContent = flag(t.cc); $('tiCity').textContent = t.n; $('tiCountry').textContent = t.c;
+      $('tiDist').textContent = `約${Math.round(distance(mine, t)).toLocaleString()}km`;
+      $('tiDir').textContent = dirName(bearing(mine, t));
+      $('tiTime').textContent = localTime(t.tz);
+      $('tiHint').textContent = '金色の光が正面に来るように、ゆっくり回ってみよう';
+    }
+  }
+  function travelFire() {
+    tFired = true;
+    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    chime();
+    if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
+    const id = travel.antipode ? 'antipode' : travel.id;
+    if (addStamp(id)) toast(`${travel.antipode ? '🌏 地球の裏側' : flag(travel.cc) + ' ' + travel.n} のスタンプをもらったよ`, 3500);
+    $('tiHint').textContent = travel.antipode ? '今、地球をつきぬけて、反対側を向いています' : `今、${travel.n}のほうを向いています`;
+  }
+  // 地球の裏側：スマホが水平に近いほど、足もとから光がのぼる
+  function tickAntipode(now) {
+    const flat = (tiltB === null) ? 0 : Math.max(0, 1 - (Math.abs(tiltB) + Math.abs(tiltG)) / 70);
+    $('antipodeGlow').style.opacity = (0.15 + 0.85 * flat).toFixed(2);
+    const facing = tiltB !== null && Math.abs(tiltB) < 18 && Math.abs(tiltG) < 18;
+    if (facing) { tLost = null; if (tSince === null) tSince = now; if (!tFired && now - tSince > HOLD_MS) travelFire(); }
+    else { tSince = null; if (tFired) { if (tLost === null) tLost = now; if (now - tLost > GRACE_MS) { tFired = false; tLost = null; renderTravelInfo(); } } }
+  }
+  $('scene-find').addEventListener('click', e => {
+    if (scene === 'travel' && travel && travel.antipode && !gotEvent && !tFired && !e.target.closest('button, input')) travelFire();
+  });
+  // 1分ごとに、現地の時刻を更新
+  setInterval(() => { if (scene === 'travel' && travel && !travel.antipode) $('tiTime').textContent = localTime(travel.tz); }, 30000);
 
   // ===== Supabase =====
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
