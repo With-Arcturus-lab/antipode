@@ -249,6 +249,27 @@
   .cNote { position: absolute; left: 0; top: calc(-110px * var(--stage, 1)); font-size: calc(16px * var(--stage, 1)); color: #ffe7b0; pointer-events: none;
     text-shadow: 0 0 6px rgba(255,200,120,.8); animation: cNote 1.4s ease-out forwards; }
   @keyframes cNote { from { opacity: 0; transform: translate(-50%, 6px); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -26px); } }
+  .cMode { position: absolute; left: 0; top: calc(157px * -.42 * var(--stage, 1) - 30px); transform: translateX(-50%); pointer-events: none;
+    font-size: calc(13px * var(--stage, 1) + 4px); line-height: 1; padding: 3px 5px; border-radius: 10px; background: rgba(20,12,6,.6); border: 1px solid rgba(255,220,160,.2); }
+  .cMode.pop { animation: chirp .45s ease-out; }
+  .cActor.mine .youHint { top: calc(157px * -.42 * var(--stage, 1) - 58px); }
+  #modeBar { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 4px;
+    padding: 5px; border-radius: 18px; background: rgba(20,12,6,.6); border: 1px solid rgba(255,220,160,.15); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  #modeBar button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px; padding: 6px 0 4px; border-radius: 13px; background: none; box-shadow: none;
+    color: #f3e6cf; font-weight: 400; }
+  #modeBar button .mi { font-size: 20px; line-height: 1; }
+  #modeBar button .mn { font-size: 9px; opacity: .7; white-space: nowrap; }
+  #modeBar button.on { background: rgba(242,183,101,.22); box-shadow: inset 0 0 0 1px rgba(242,183,101,.55); }
+  #modeBar button.on .mn { opacity: 1; }
+  .pie { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 6px; }
+  .pie:empty { display: none; }
+  .pie svg { width: 84px; height: 84px; flex: none; }
+  .pie svg path { stroke: #1d140c; stroke-width: 2; }
+  .pie ul { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 11px; text-align: left; }
+  .pie li { display: flex; align-items: center; gap: 6px; }
+  .pie li i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+  .pie li span { flex: 1; color: #f3e6cf; }
+  .pie li b { font-size: 11px !important; color: #fff1d6; font-weight: 600; font-variant-numeric: tabular-nums; }
   #coffeeChip { display: flex; gap: 10px; font-size: 13px; padding: 7px 12px; border-radius: 999px; background: rgba(20,12,6,.55); border: 1px solid rgba(255,220,160,.15); }
   #coffeeChip b { font-variant-numeric: tabular-nums; font-weight: 600; }
 
@@ -404,6 +425,7 @@
   <button class="icon corner tl" id="coffeeBack" title="部屋に戻る">⌂</button>
   <div id="coffeeChip" class="corner tr"><span>🐾 <b id="coffeeCount">1</b></span><span>☕ <b id="coffeeTime">0:00</b></span></div>
   <div class="note" id="coffeeNote"></div>
+  <div id="modeBar"></div>
 </section>
 
 <!-- ===== ハグ ===== -->
@@ -443,7 +465,7 @@
       <div><span class="ci">↻</span><b id="totTimes">0</b><small>回向き合えた</small></div>
       <div><span class="ci">♡</span><b id="totHugged">0</b><small>人とハグできた</small></div>
       <div><span class="ci">◍</span><b id="totCountries">0</b><small>か国とつながった</small></div>
-      <div class="wide"><span class="ci">☕</span><b id="totCoffee">0分</b><small>コーヒールームで過ごした</small></div>
+      <div class="wide"><span class="ci">☕</span><b id="totCoffee">0分</b><small>コーヒールームで過ごした</small><div class="pie" id="totPie"></div></div>
     </div>
     <div class="calHead"><button class="quiet" id="calPrev">‹</button><span id="calTitle"></span><button class="quiet" id="calNext">›</button></div>
     <div class="calWeek"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
@@ -451,8 +473,9 @@
     <div id="dayBox">
       <p id="dayTitle"></p>
       <div class="dayNums">
-        <span>✦ <b id="dayFaced">0</b>人</span><span>↻ <b id="dayTimes">0</b>回</span><span>♡ <b id="dayHugged">0</b>人</span><span>◍ <b id="dayCountries">0</b>か国</span><span>☕ <b id="dayCoffee">0</b>分</span>
+        <span>✦ <b id="dayFaced">0</b>人</span><span>↻ <b id="dayTimes">0</b>回</span><span>♡ <b id="dayHugged">0</b>人</span><span>◍ <b id="dayCountries">0</b>か国</span><span>☕ <b id="dayCoffee">0分</b></span>
       </div>
+      <div class="pie" id="dayPie"></div>
     </div>
     <p class="sub" style="font-size:11px">記録はこのスマホの中にだけ残ります</p>
     <button class="quiet" id="closeRecord">閉じる</button>
@@ -1105,6 +1128,9 @@
     const allFaced = new Set(), allHugged = new Set(), allCountries = new Set(); let allTimes = 0;
     let allCoffee = 0;
     Object.values(h).forEach(d => { d.faced.forEach(x => allFaced.add(x)); d.hugged.forEach(x => allHugged.add(x)); d.countries.forEach(x => allCountries.add(x)); allTimes += d.times; allCoffee += d.coffee || 0; });
+    const allModes = {};
+    Object.values(h).forEach(d => Object.entries(d.coffeeModes || {}).forEach(([k, v]) => allModes[k] = (allModes[k] || 0) + v));
+    renderPie($('totPie'), allModes);
     const cm = Math.floor(allCoffee / 60000);
     $('totCoffee').textContent = cm >= 60 ? `${Math.floor(cm / 60)}時間${cm % 60}分` : `${cm}分`;
     $('totFaced').textContent = allFaced.size; $('totTimes').textContent = allTimes;
@@ -1131,7 +1157,8 @@
     $('dayTitle').textContent = `${sm}月${sd}日`;
     $('dayFaced').textContent = rec.faced.length; $('dayTimes').textContent = rec.times;
     $('dayHugged').textContent = rec.hugged.length; $('dayCountries').textContent = rec.countries.length;
-    $('dayCoffee').textContent = Math.floor((rec.coffee || 0) / 60000);
+    $('dayCoffee').textContent = fmtMin(rec.coffee || 0);
+    renderPie($('dayPie'), rec.coffeeModes);
   }
   $('calPrev').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); renderRecord(''); });
   $('calNext').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); renderRecord(''); });
@@ -1475,6 +1502,36 @@
     go('room');
   }
 
+  // ===== コーヒールームでの過ごし方（モード） =====
+  // 色は、色覚のちがいがあっても見分けやすい順番の6色（暗い背景用）
+  const MODES = [
+    { k: 'work',  i: '✏️', n: '作業',   c: '#338ced' },
+    { k: 'break', i: '☕', n: '休憩',   c: '#e76624' },
+    { k: 'meal',  i: '🍙', n: 'ごはん', c: '#00a888' },
+    { k: 'nap',   i: '💤', n: 'うたたね', c: '#d28e05' },
+    { k: 'gaze',  i: '🌙', n: 'ぼーっと', c: '#e24d8b' },
+    { k: 'read',  i: '📖', n: '読書',   c: '#0aac23' },
+  ];
+  const modeOf = k => MODES.find(m => m.k === k) || MODES[1];
+  let myMode = (() => { try { return localStorage.getItem('antipode-mode') || 'work'; } catch (_) { return 'work'; } })();
+  const fmtMin = ms => { const m = Math.floor(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}時間${m % 60}分` : `${m}分`; };
+  // 過ごし方の内訳を、ドーナツ型の円グラフで
+  function renderPie(el, modes) {
+    const items = MODES.map(m => ({ ...m, v: (modes && modes[m.k]) || 0 })).filter(m => m.v >= 60000);
+    const total = items.reduce((a, m) => a + m.v, 0);
+    if (!total) { el.innerHTML = ''; return; }
+    let a0 = -Math.PI / 2;
+    const R = 40, r = 25, C = 42, pt = (rad, a) => `${(C + rad * Math.cos(a)).toFixed(2)} ${(C + rad * Math.sin(a)).toFixed(2)}`;
+    const paths = items.map(m => {
+      const a1 = a0 + (m.v / total) * Math.PI * 2 - (items.length === 1 ? 0.0001 : 0), big = a1 - a0 > Math.PI ? 1 : 0;
+      const d = `M${pt(R, a0)} A${R} ${R} 0 ${big} 1 ${pt(R, a1)} L${pt(r, a1)} A${r} ${r} 0 ${big} 0 ${pt(r, a0)}Z`;
+      a0 = a1;
+      return `<path d="${d}" fill="${m.c}"><title>${m.n} ${fmtMin(m.v)}（${Math.round(m.v / total * 100)}%）</title></path>`;
+    }).join('');
+    const legend = items.map(m => `<li><i style="background:${m.c}"></i><span>${m.i} ${m.n}</span><b>${fmtMin(m.v)}</b></li>`).join('');
+    el.innerHTML = `<svg viewBox="0 0 84 84" role="img" aria-label="過ごし方の内訳">${paths}</svg><ul>${legend}</ul>`;
+  }
+
   // ===== コーヒールーム =====
   // みんなの動物が、それぞれ歩いたり、ぼんやりしたり。話さない。タップすると鳴く。ハグはなし
   const COFFEE_MAX = 8;          // 1つの部屋に入れる人数。あふれたら次の部屋へ
@@ -1483,15 +1540,15 @@
   const actors = new Map();      // id → 動物
   const rand = (a, b) => a + Math.random() * (b - a);
 
-  function makeActor(id, animal, x, y, mine) {
+  function makeActor(id, animal, x, y, mine, mode) {
     const el = document.createElement('div');
     el.className = 'cActor enter' + (mine ? ' mine' : '');
-    el.innerHTML = '<div class="shadow"></div><div class="flip"><div class="chara"></div></div>' + (mine ? '<span class="hint meHint youHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>' : '');
+    el.innerHTML = '<div class="shadow"></div><div class="flip"><div class="chara"></div></div><span class="cMode"></span>' + (mine ? '<span class="hint meHint youHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>' : '');
     if (mine) setTimeout(() => el.querySelector('.youHint') && el.querySelector('.youHint').classList.add('off'), 5000);
     $('coffeeFloor').appendChild(el);
-    const a = { id, animal, x, y, el, flip: el.querySelector('.flip'), ch: el.querySelector('.chara'), ft: null, wt: null, mine };
+    const a = { id, animal, x, y, el, flip: el.querySelector('.flip'), ch: el.querySelector('.chara'), ft: null, wt: null, mine, mode: mode || 'break', walking: false };
     placeActor(a, x, y, 0);
-    actorIdle(a);
+    setActorMode(a, a.mode, false);
     actors.set(id, a);
     return a;
   }
@@ -1512,13 +1569,27 @@
     }, ms);
   }
   function actorIdle(a) { a.flip.classList.remove('left'); actorFrames(a, IDLE_LOOP, 300, true); }
+  // 止まっているときの姿は、モードで変わる
+  function actorRest(a) {
+    a.walking = false;
+    if (a.mode === 'nap') { a.flip.classList.remove('left'); actorFrames(a, [MV.sleep[2], MV.sleep[3]], 900, true); }
+    else if (a.mode === 'gaze') { clearInterval(a.ft); a.flip.classList.remove('left'); setSprite(a.ch, a.animal, 'back'); }   // 窓の外をながめる
+    else actorIdle(a);
+  }
+  function setActorMode(a, k, pop) {
+    a.mode = k;
+    const b = a.el.querySelector('.cMode'); b.textContent = modeOf(k).i;
+    if (pop) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    if (!a.walking) actorRest(a);
+  }
   function actorWalk(a, nx, ny) {
     clearTimeout(a.wt);
     const dur = Math.max(1.2, Math.hypot(nx - a.x, (ny - a.y) * 1.8) / 7);
     a.flip.classList.toggle('left', nx < a.x);
     actorFrames(a, MV.walk, 150, true);
+    a.walking = true;
     placeActor(a, nx, ny, dur);
-    a.wt = setTimeout(() => actorIdle(a), dur * 1000);
+    a.wt = setTimeout(() => actorRest(a), dur * 1000);
     return dur;
   }
   function actorChirp(a) {
@@ -1528,7 +1599,8 @@
       placeActor(a, (r.left - fl.left) / fl.width * 100, (r.top - fl.top) / fl.height * 100, 0);
     }
     a.flip.classList.remove('left');
-    actorFrames(a, [MV.wave, MV.happy, MV.wave, MV.happy], 320, false, () => actorIdle(a));
+    a.walking = false;
+    actorFrames(a, [MV.wave, MV.happy, MV.wave, MV.happy], 320, false, () => actorRest(a));
     a.ch.classList.remove('chirp'); void a.ch.offsetWidth; a.ch.classList.add('chirp');
     const n = document.createElement('div'); n.className = 'cNote'; n.textContent = '♪';
     a.el.appendChild(n); setTimeout(() => n.remove(), 1400);
@@ -1546,21 +1618,27 @@
     clearTimeout(coffeeWalk);
     if (scene !== 'coffee') return;
     const a = actors.get(myId); if (!a) return;
-    let wait = rand(3500, 8000);
-    if (Math.random() < 0.55) {
-      const nx = rand(FLOOR.x0, FLOOR.x1), ny = rand(FLOOR.y0, FLOOR.y1);
-      wait += actorWalk(a, nx, ny) * 1000;
-      coffeeTrack();
+    let wait = rand(3500, 8000), go = null;
+    const near = (x0, x1, y0, y1) => a.x >= x0 && a.x <= x1 && a.y >= y0 && a.y <= y1;
+    switch (a.mode) {
+      case 'break': if (Math.random() < 0.55) go = [rand(FLOOR.x0, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)]; break;      // のんびり歩きまわる
+      case 'work':  if (Math.random() < 0.1) go = [Math.min(FLOOR.x1, Math.max(FLOOR.x0, a.x + rand(-8, 8))), a.y]; wait += 6000; break;   // ほとんど動かない
+      case 'meal':  if (!near(36, 62, 66, 71)) go = [rand(38, 60), rand(67, 70)]; break;     // テーブルのそば
+      case 'read':  if (!near(22, 32, 68, 78)) go = [rand(23, 30), rand(70, 76)]; break;     // ひじかけ椅子のそば
+      case 'gaze':  if (a.y > 70) go = [Math.min(FLOOR.x1, Math.max(FLOOR.x0, a.x)), rand(67, 69)]; break;   // 窓の近くへ
+      case 'nap':   break;                                                                    // その場で眠る
     }
+    if (go) { wait += actorWalk(a, go[0], go[1]) * 1000; coffeeTrack(); }
     coffeeWalk = setTimeout(myCoffeeLife, wait);
   }
-  function coffeePayload() { const a = actors.get(myId); return { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince }; }
+  function coffeePayload() { const a = actors.get(myId); return { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode }; }
   function coffeeTrack() { if (coffeeCh && coffeeCh.joined) coffeeCh.track(coffeePayload()).catch(() => {}); }
 
   function enterCoffee() {
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
-    makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true);
+    makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode);
+    renderModeBar();
     note('coffeeNote', '');
     go('coffee');
     coffeeEnter = coffeeLast = Date.now(); tickCoffee();
@@ -1588,8 +1666,11 @@
         if (p.id === myId || p.x == null) return;
         here.add(p.id);
         const a = actors.get(p.id);
-        if (!a) makeActor(p.id, p.animal, p.x, p.y, false);
-        else if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) actorWalk(a, p.x, p.y);
+        if (!a) makeActor(p.id, p.animal, p.x, p.y, false, p.mode);
+        else {
+          if (p.mode && p.mode !== a.mode) setActorMode(a, p.mode, true);
+          if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) actorWalk(a, p.x, p.y);
+        }
       });
       actors.forEach((_, id) => { if (!here.has(id)) removeActor(id); });
       $('coffeeCount').textContent = actors.size;
@@ -1611,7 +1692,10 @@
   function tickCoffee() {
     if (scene !== 'coffee' || document.hidden || !coffeeLast) return;
     const now = Date.now(), st = loadStats();
-    st.coffee = (st.coffee || 0) + Math.min(now - coffeeLast, 60000);
+    const add = Math.min(now - coffeeLast, 60000);
+    st.coffee = (st.coffee || 0) + add;
+    st.coffeeModes = st.coffeeModes || {};
+    st.coffeeModes[myMode] = (st.coffeeModes[myMode] || 0) + add;
     saveStats(st); coffeeLast = now;
     const sec = Math.floor((now - coffeeEnter) / 1000);
     $('coffeeTime').textContent = sec >= 3600 ? `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
@@ -1619,10 +1703,27 @@
   setInterval(tickCoffee, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && scene === 'coffee') coffeeLast = Date.now(); else tickCoffee(); });
 
+  function renderModeBar() {
+    $('modeBar').innerHTML = MODES.map(m => `<button data-k="${m.k}" class="${m.k === myMode ? 'on' : ''}" title="${m.n}"><span class="mi">${m.i}</span><span class="mn">${m.n}</span></button>`).join('');
+    $('modeBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => setMyMode(b.dataset.k)));
+  }
+  function setMyMode(k) {
+    if (k === myMode) return;
+    tickCoffee();                       // ここまでの時間は、前のモードの分として記録
+    myMode = k;
+    try { localStorage.setItem('antipode-mode', k); } catch (_) {}
+    $('modeBar').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    const a = actors.get(myId); if (!a) return;
+    setActorMode(a, k, true);
+    starTick();
+    coffeeTrack();
+    clearTimeout(coffeeWalk); coffeeWalk = setTimeout(myCoffeeLife, 600);
+  }
+
   $('roomMug').addEventListener('click', () => { lastTouch = Date.now(); enterCoffee(); });
   $('coffeeBack').addEventListener('click', () => { leaveCoffee(); go('room'); });
   $('scene-coffee').addEventListener('click', e => {
-    if (e.target.closest('button, #coffeeChip')) return;
+    if (e.target.closest('button, #coffeeChip, #modeBar')) return;
     const now = Date.now();
     if (now - lastCoffeeChirp < 600) return;
     lastCoffeeChirp = now;
