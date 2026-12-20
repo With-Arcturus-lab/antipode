@@ -894,14 +894,43 @@
   const MV = { walk: [0, 1, 2, 3], sleep: [4, 5, 6, 7], happy: 8, wave: 9, sad: 10, pout: 11, idle: [12, 13, 14, 15], blink: [16, 17, 18] };
   // ぼんやりしているときの動き（耳がぴくっ、ときどき、ゆっくりまばたき）
   const IDLE_LOOP = [12, 12, 13, 12, 12, 12, 14, 12, 16, 17, 18, 17, 16, 12, 12, 15];
+  // 絵は最初に全部読みこんで、展開しておく（切りかえた瞬間に、キャラクターが一瞬消えないように）
+  const sheetReady = {};
+  const sheetImgs = Object.entries(SHEETS).map(([k, S]) => {
+    const img = new Image();
+    img.src = S.url;
+    (img.decode ? img.decode() : new Promise((ok, ng) => { img.onload = ok; img.onerror = ng; }))
+      .then(() => { sheetReady[k] = true; }, () => { sheetReady[k] = true; });   // 読めなかったときも、止まらないようにする
+    return img;   // ここで持っておくと、展開した絵が手放されない
+  });
+  // 展開した絵を、見えないところでずっと使っておく（Safariが絵を手放して、また読み直さないように）
+  const keep = document.createElement('div');
+  keep.setAttribute('aria-hidden', 'true');
+  keep.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;background-repeat:no-repeat;background-size:1px 1px;'
+    + 'background-image:' + Object.values(SHEETS).map(S => `url(${S.url})`).join(',');
+  document.body.appendChild(keep);
   function frame(el, animal, sheet, col) {
     const S = SHEETS[sheet];
     if (el.dataset.sheet !== sheet) {
+      // まだ準備ができていない絵には切りかえず、今の絵のまま待つ
+      if (!sheetReady[sheet] && el.dataset.sheet) {
+        el._pending = [animal, sheet, col];
+        if (!el._waiting) {
+          el._waiting = true;
+          const wait = () => {
+            if (!el._pending) { el._waiting = false; return; }
+            if (!sheetReady[el._pending[1]]) { setTimeout(wait, 60); return; }
+            el._waiting = false; const p = el._pending; el._pending = null; frame(el, p[0], p[1], p[2]);
+          };
+          setTimeout(wait, 60);
+        }
+        return;
+      }
       el.dataset.sheet = sheet;
       el.style.backgroundImage = `url(${S.url})`;
       el.style.setProperty('--cw', S.cw + 'px'); el.style.setProperty('--ch', S.ch + 'px');
       el.style.setProperty('--sw', S.sw + 'px'); el.style.setProperty('--sh', S.sh + 'px');
-    }
+    } else if (el._pending) { el._pending = null; }   // 待っているあいだに、今の絵のコマが来たら、そちらを優先する
     el.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(animal)));
     el.style.setProperty('--c', col);
   }
