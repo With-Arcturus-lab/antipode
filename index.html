@@ -75,6 +75,7 @@
   .roomSpot.walking .chara, .roomSpot.still .chara { animation: none; }
   /* ベッドに乗る・おりるときの、ぴょん（左右反転とぶつからないよう translate だけを動かす） */
   .roomSpot.hopping .flip { animation: rHop .6s ease-out; }
+  .roomSpot.boing .flip { animation: rHop .6s ease-out; }
   @keyframes rHop { 0% { translate: 0 0; } 15% { translate: 0 calc(3px * var(--stage, 1)); } 50% { translate: 0 calc(-34px * var(--stage, 1)); } 85% { translate: 0 0; } 92% { translate: 0 calc(2px * var(--stage, 1)); } 100% { translate: 0 0; } }
   .roomSpot .chara.chirp { animation: chirp .5s ease-out; }
   .shadow { position: absolute; left: 0; top: 0; width: calc(70px * var(--stage, 1)); height: calc(12px * var(--stage, 1)); margin: calc(-6px * var(--stage, 1)) 0 0 calc(-35px * var(--stage, 1));
@@ -2765,14 +2766,44 @@
       roomCryAt = now; roomQuiet = 0; animalVoice(myAnimal, 0.6);
     } else roomQuiet++;
     me.classList.remove('chirp'); void me.offsetWidth; me.classList.add('chirp');
-    // 手をふって → うれしい顔（^ ^）→ もう一度ふって → うれしい顔
-    stopFrames();
-    frame(me, myAnimal, 'mv', MV.wave);
-    setTimeout(() => frame(me, myAnimal, 'mv', MV.happy), 300);
-    setTimeout(() => frame(me, myAnimal, 'mv', MV.wave), 650);
-    setTimeout(() => frame(me, myAnimal, 'mv', MV.happy), 950);
-    setTimeout(() => { me.classList.remove('chirp'); spot.classList.remove('still'); idleFront(); wanderTimer = setTimeout(wander, 1500); }, 1500);
+    // さわったときの動きは、いくつかの中からランダム（同じ動きが2回続かないように）
+    stopFrames(); tapTimers.forEach(clearTimeout); tapTimers = [];
+    const can = TAP_MOVES.filter(m => m.ok());
+    let pick = can[Math.floor(Math.random() * can.length)];
+    if (pick.name === lastTap && can.length > 1) pick = can[(can.indexOf(pick) + 1 + Math.floor(Math.random() * (can.length - 1))) % can.length];
+    lastTap = pick.name;
+    const ms = pick.run(me, spot);
+    later(() => { me.classList.remove('chirp'); spot.classList.remove('boing'); roomEls().flip.classList.remove('left'); spot.classList.remove('still'); idleFront(); wanderTimer = setTimeout(wander, 1500); }, ms);
   }
+  // さわったときの動き。run は動きを始めて、かかる時間（ミリ秒）を返す
+  let lastTap = '', tapTimers = [];
+  const later = (fn, t) => { tapTimers.push(setTimeout(fn, t)); };
+  const TAP_MOVES = [
+    { name: 'wave', ok: () => true, run: me => {          // 手をふる → うれしい顔、を2回
+      [[0, MV.wave], [300, MV.happy], [650, MV.wave], [950, MV.happy]].forEach(([t, c]) => later(() => frame(me, myAnimal, 'mv', c), t));
+      return 1500; } },
+    { name: 'hop', ok: () => true, run: (me, spot) => {   // うれしくて、その場でぴょん
+      frame(me, myAnimal, 'mv', MV.happy);
+      spot.classList.remove('boing'); void spot.offsetWidth; spot.classList.add('boing');
+      later(() => { spot.classList.remove('boing'); void spot.offsetWidth; spot.classList.add('boing'); }, 650);
+      return 1400; } },
+    { name: 'spin', ok: () => true, run: () => {          // くるっと見まわして、にこっ
+      const { flip, me } = roomEls();
+      frame(me, myAnimal, 'mv', MV.walk[0]);
+      later(() => flip.classList.add('left'), 200);
+      later(() => flip.classList.remove('left'), 450);
+      later(() => flip.classList.add('left'), 700);
+      later(() => { flip.classList.remove('left'); frame(me, myAnimal, 'mv', MV.happy); }, 950);
+      return 1600; } },
+    { name: 'shy', ok: () => true, run: me => {           // ぷくっ → てれて、にこっ
+      frame(me, myAnimal, 'mv', MV.pout);
+      later(() => frame(me, myAnimal, 'mv', MV.happy), 700);
+      return 1500; } },
+    { name: 'dance', ok: () => !!rmCols('dance'), run: me => {   // ちょっとだけダンス
+      const c = rmCols('dance'); playFrames(c.concat(c), 220, false, null, 'rm'); return c.length * 2 * 220 + 200; } },
+    { name: 'stretch', ok: () => !!rmCols('stretch'), run: me => {   // のびー
+      const c = rmCols('stretch'); playFrames(c, 260, false, null, 'rm'); return c.length * 260 + 200; } },
+  ];
   $('roomSpot').addEventListener('click', () => {
     lastTouch = Date.now();
     if (roomMode === 'sleeping' || roomMode === 'falling') wakeThenSing();
