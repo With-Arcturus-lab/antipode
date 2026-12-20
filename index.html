@@ -150,6 +150,10 @@
   body[data-scene="outside"] #hugBtn { display: none; }
   #outsideNote { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 96px); }
   /* 360度の景色：向いている方角に合わせて、横に回る */
+  /* 横長の画面：絵のまわりを、その場面に合った暗い色でふちどる */
+  body.wide #scene-room, body.wide #scene-coffee { background: radial-gradient(ellipse at 50% 60%, #2a1a0e 0%, #140c06 60%, #0a0603 100%); }
+  body.wide #scene-hug, body.wide #scene-select { background: radial-gradient(ellipse at 50% 60%, #16244a 0%, #0b1230 60%, #060a1c 100%); }
+  body.wide .scene .stage { box-shadow: 0 0 60px 30px rgba(0,0,0,.45); }
   #pano { position: absolute; left: 0; right: 0; background-image: url(pano.webp); background-repeat: repeat-x; image-rendering: pixelated; }
   #partnerLight { position: fixed; z-index: 3; width: 60px; height: 60px; margin: -30px 0 0 -30px; pointer-events: none; display: flex; align-items: center; justify-content: center; }
   #pl-core { width: 60px; height: 60px; border-radius: 50%;
@@ -871,13 +875,17 @@
   }
 
   // ===== 背景の絵を画面に合わせる（はみ出す分は、場面ごとに決めた側を切る） =====
+  // 横長の画面（iPadの横向き・PC）では、縦長の絵を上下ぜんぶ見せて、左右は暗い色でふちどる
+  const isWide = () => innerWidth / innerHeight > 0.8;
+  const stageScale = () => isWide() ? innerHeight / IMG_H : Math.max(innerWidth / IMG_W, innerHeight / IMG_H);
   function layout() {
     const vw = innerWidth, vh = innerHeight;
-    const s = Math.max(vw / IMG_W, vh / IMG_H);
+    const s = stageScale();
     const w = IMG_W * s, h = IMG_H * s;
     document.documentElement.style.setProperty('--stage', s.toFixed(4));
+    document.body.classList.toggle('wide', isWide());
     document.querySelectorAll('.scene[data-anchor]').forEach(sc => {
-      const a = Number(sc.dataset.anchor);
+      const a = isWide() ? 0.5 : Number(sc.dataset.anchor);
       const st = sc.querySelector('.stage');
       st.style.width = w + 'px'; st.style.height = h + 'px';
       st.style.left = ((vw - w) * a) + 'px';
@@ -887,7 +895,7 @@
   addEventListener('resize', layout); layout();
   // 360度の景色を、背景の絵と同じ大きさ・高さにそろえる
   function panoMetrics() {
-    const s = Math.max(innerWidth / IMG_W, innerHeight / IMG_H);
+    const s = stageScale();
     return { w: PANO_W * s, h: IMG_H * s, top: (innerHeight - IMG_H * s) / 2 };
   }
   function layoutPano() {
