@@ -336,6 +336,14 @@
   .delList { text-align: left; font-size: 13px; line-height: 1.7; margin: 0 0 0 1.2em; padding: 0; }
   button.danger { background: #c9604a; color: #fff6ea; box-shadow: 0 4px 14px rgba(201,96,74,.35); }
 
+  /* ===== はじめて開いた端末 ===== */
+  #firstAsk, #firstLink { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
+    background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  #firstAsk .asheet { gap: 12px; }
+  #firstAsk button { font-size: 16px; padding: 14px; }
+  #firstLinkForm { display: flex; flex-direction: column; gap: 8px; }
+  #firstLinkForm input { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(243,230,207,.2); background: rgba(0,0,0,.25); color: #f3e6cf; }
+
   /* ===== 家族の部屋 ===== */
   .tr2 { top: calc(max(16px, env(safe-area-inset-top)) + 56px); right: 16px; }
   #famModal, #famJoin { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 14px;
@@ -661,6 +669,29 @@
   </div>
 </div>
 
+<!-- はじめて開いた端末：はじめてか、ほかの端末で使っていたかを聞く -->
+<div id="firstAsk" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">Antipode ははじめて？</p>
+    <button id="firstNew">はじめて使う</button>
+    <button class="quiet" id="firstOld">ほかの端末で使っていた</button>
+    <p class="sub">ほかの端末で使っていた人は、前の動物と記録のままつづきから使えます。</p>
+  </div>
+</div>
+<div id="firstLink" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">つづきから使う</p>
+    <p class="sub">前の端末の 🔑 で見られる、ユーザーIDとあいことばを入れてね。<br>前の端末で「QRコード」を出して、この端末のカメラで読みとっても入れます。</p>
+    <form id="firstLinkForm" autocomplete="on">
+      <input type="text" id="firstUser" name="username" autocomplete="username" placeholder="ユーザーID（例：K7Q2-M9XD）" autocapitalize="characters" spellcheck="false">
+      <input type="password" id="firstPass" name="password" autocomplete="current-password" placeholder="あいことば（6つのことば）">
+      <p class="aErr" id="firstErr" aria-live="polite"></p>
+      <button type="submit">入る</button>
+    </form>
+    <button class="quiet" id="firstBack">もどる</button>
+  </div>
+</div>
+
 <!-- QRコードから開いたとき -->
 <div id="linkAsk" class="hidden">
   <div class="sheet asheet">
@@ -805,6 +836,8 @@
     catch (_) { return randomId(12); }
   })();
   let scene = 'start';
+  // この端末ではじめて開いたか（動物をまだ選んでいなくて、「はじめて？」にも答えていない）
+  const FRESH_DEVICE = (() => { try { return !localStorage.getItem('antipode-animal') && !localStorage.getItem('antipode-first-done'); } catch (_) { return false; } })();
   let realHere = null, placeKey = 'here';
   let heading = null, sx = 0, sy = 0, gotEvent = false, compassDenied = false;
   let meFacing = false, partner = null;
@@ -2235,7 +2268,7 @@
   if (pendingFamily) history.replaceState(null, '', location.pathname);   // アドレスバーから消す
   async function famAskJoin() {
     if (!pendingFamily) return;
-    if (scene === 'start' || !acctReady) { setTimeout(famAskJoin, 800); return; }
+    if (scene === 'start' || scene === 'select' || !acctReady || firstOpen() || !$('acctModal').classList.contains('hidden')) { setTimeout(famAskJoin, 800); return; }   // アカウントができました、を閉じてから
     try {
       const p = await rpc('peek_family', { code: pendingFamily });
       if (!p.ok) { pendingFamily = null; toast('この家族の部屋の招待URLは、もう使えません', 4000); return; }
@@ -2686,6 +2719,7 @@
   let welcomeTimer = null;
   function showWelcome() {
     if (localStorage.getItem('antipode-secret-shown')) return;   // ほかのアカウントに入ったときは出さない
+    if (firstOpen() || !$('famJoin').classList.contains('hidden')) { welcomeTimer = setTimeout(showWelcome, 1500); return; }   // ほかの確認が出ているあいだは待つ
     if (scene === 'start' || scene === 'select') { welcomeTimer = setTimeout(showWelcome, 1500); return; }
     openAcct(true);
     try { localStorage.setItem('antipode-secret-shown', '1'); } catch (_) {}
@@ -2819,7 +2853,7 @@
       const r = await rpc('link_device', { u: uid, p: pass });
       if (!r.ok) return r.reason === 'locked' ? 'まちがいが続いたので、10分ほどおいてからためしてね' : 'ユーザーIDか、あいことばがちがうようです';
       saveCred({ userId: r.user_id, pass });
-      try { localStorage.setItem('antipode-imported', r.user_id); localStorage.setItem('antipode-secret-shown', '1'); } catch (_) {}
+      try { localStorage.setItem('antipode-imported', r.user_id); localStorage.setItem('antipode-secret-shown', '1'); localStorage.setItem('antipode-first-done', '1'); } catch (_) {}
       clearTimeout(welcomeTimer);
       adoptAnimal(r.animal);
       if (scene === 'select' && myAnimal) { setSprite($('roomMe'), myAnimal, 'front'); go('room'); }   // 新しい端末：アカウントの動物で、そのまま部屋へ
@@ -2910,6 +2944,25 @@
     await Promise.race([accountP, new Promise(r => setTimeout(r, 4000))]);   // ユーザーIDが決まってから、みんなの前に出る
     afterStart();
     go(myAnimal ? 'room' : 'select');
+    if (FRESH_DEVICE && !pendingLink && !localStorage.getItem('antipode-first-done')) $('firstAsk').classList.remove('hidden');
+  });
+
+  // ----- はじめて？／つづきから -----
+  const firstOpen = () => !$('firstAsk').classList.contains('hidden') || !$('firstLink').classList.contains('hidden');
+  function firstDone() { try { localStorage.setItem('antipode-first-done', '1'); } catch (_) {} }
+  $('firstNew').addEventListener('click', () => { firstDone(); $('firstAsk').classList.add('hidden'); });   // 動物をえらぶ → アカウントができました
+  $('firstOld').addEventListener('click', () => {
+    $('firstAsk').classList.add('hidden');
+    $('firstErr').textContent = acctReady ? '' : 'いまはサーバーにつながっていません。電波を確認してね';
+    $('firstLink').classList.remove('hidden');
+  });
+  $('firstBack').addEventListener('click', () => { $('firstLink').classList.add('hidden'); $('firstAsk').classList.remove('hidden'); });
+  $('firstLinkForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('firstErr').textContent = '…';
+    const err = await linkTo($('firstUser').value, $('firstPass').value);   // 入れたら、前の動物で部屋へ
+    $('firstErr').textContent = err;
+    if (!err) { firstDone(); $('firstPass').value = ''; $('firstLink').classList.add('hidden'); }
   });
 
   // ===== 家族の部屋に直行する端末（お父さんの端末など） =====
