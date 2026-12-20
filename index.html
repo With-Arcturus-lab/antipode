@@ -280,6 +280,31 @@
   #coffeeChip { display: flex; gap: 10px; font-size: 13px; padding: 7px 12px; border-radius: 999px; background: rgba(20,12,6,.55); border: 1px solid rgba(255,220,160,.15); }
   #coffeeChip b { font-variant-numeric: tabular-nums; font-weight: 600; }
 
+  /* ===== アカウント ===== */
+  #acctModal, #linkAsk { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 14px;
+    background: rgba(5,8,20,.65); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .asheet { width: 100%; max-width: 360px; max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 20px 16px 16px;
+    border-radius: 20px; background: #1d140c; border: 1px solid rgba(255,220,160,.18); text-align: center; }
+  #acctBody { display: flex; flex-direction: column; gap: 10px; }
+  .aBox { background: rgba(255,220,160,.07); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .aBox small { font-size: 11px; opacity: .65; }
+  .aBox b { font-size: 22px; letter-spacing: .08em; color: #fff1d6; font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text; }
+  #acctWords { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; -webkit-user-select: text; user-select: text; }
+  #acctWords span { font-size: 14px; padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.07); color: #fff1d6; }
+  #acctWords.masked span { color: transparent; text-shadow: 0 0 8px rgba(255,241,214,.8); }
+  .tiny { font-size: 11px; padding: 4px 12px; }
+  .aWarn { font-size: 12px; line-height: 1.6; background: rgba(242,183,101,.12); border: 1px solid rgba(242,183,101,.35); border-radius: 10px; padding: 8px; }
+  #pwForm { display: flex; flex-direction: column; }
+  #pwForm input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  #pwSink { display: none; }
+  #acctQrImg { background: #fff; border-radius: 10px; padding: 10px; width: 220px; margin: 0 auto; }
+  #acctQrImg img, #acctQrImg svg { display: block; width: 100%; height: auto; }
+  #acctLinkBox { text-align: left; font-size: 13px; }
+  #acctLinkBox summary { cursor: pointer; opacity: .8; padding: 4px 0; text-align: center; }
+  #linkForm { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  #linkForm input { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(243,230,207,.2); background: rgba(0,0,0,.25); color: #f3e6cf; }
+  .aErr { color: #f2a28a; font-size: 12px; min-height: 1em; }
+
   /* ===== 押せる場所の目印 ===== */
   .tap { cursor: pointer; }
   .tap::before { content: ''; position: absolute; inset: -6%; border-radius: 10px; pointer-events: none; opacity: 0;
@@ -390,6 +415,7 @@
   </div>
   <button class="icon corner tr" id="inviteBtn" title="招待">✉</button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
+  <button class="icon" id="acctBtn" title="アカウント" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));">🔑</button>
   <div id="counter" class="corner tl" title="今日のきろく">
     <div><span class="ci">✦</span><b id="cFaced">0</b><span class="cl">人と向き合えた</span></div>
     <div><span class="ci">↻</span><b id="cTimes">0</b><span class="cl">回向き合えた</span></div>
@@ -463,6 +489,63 @@
   </div>
 </div>
 
+<!-- アカウント：ユーザーIDとあいことば -->
+<div id="acctModal" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle" id="acctTitle">アカウント</p>
+    <p class="sub" id="acctLead"></p>
+    <div id="acctBody">
+      <div class="aBox">
+        <small>ユーザーID</small>
+        <b id="acctId">----</b>
+      </div>
+      <div class="aBox">
+        <small>あいことば</small>
+        <div id="acctWords" class="masked"></div>
+        <button class="quiet tiny" id="acctReveal">見る</button>
+      </div>
+      <p class="aWarn">📸 スクショかメモに残してね。<br>機種変更や、ほかの端末から入るときに使います。<br>人には見せないでね。</p>
+      <div class="row">
+        <button class="quiet" id="acctCopy">コピー</button>
+        <button class="quiet" id="acctQrBtn">QRコード</button>
+      </div>
+      <form id="pwForm" autocomplete="on" action="about:blank" method="post" target="pwSink">
+        <input type="text" name="username" id="pwUser" autocomplete="username" readonly>
+        <input type="password" name="password" id="pwPass" autocomplete="new-password" readonly>
+        <button type="submit" id="pwSave">🔐 パスワードとして保存</button>
+      </form>
+      <iframe name="pwSink" id="pwSink" title="" tabindex="-1" aria-hidden="true"></iframe>
+      <div id="acctQr" class="hidden">
+        <div id="acctQrImg"></div>
+        <p class="sub">新しい端末のカメラで読みとると、このアカウントに入れます。<br>人に見せないでね。</p>
+      </div>
+    </div>
+    <p class="sub hidden" id="acctOffline">いまはサーバーにつながっていないので、記録はこの端末の中にだけ保存されています。</p>
+    <details id="acctLinkBox">
+      <summary>ほかの端末のアカウントに入る</summary>
+      <form id="linkForm" autocomplete="on">
+        <input type="text" id="linkUser" name="username" autocomplete="username" placeholder="ユーザーID（例：K7Q2-M9XD）" autocapitalize="characters" spellcheck="false">
+        <input type="password" id="linkPass" name="password" autocomplete="current-password" placeholder="あいことば（6つのことば）">
+        <p class="sub">この端末の記録は、入ったアカウントに足し合わされます。</p>
+        <p class="aErr" id="linkErr" aria-live="polite"></p>
+        <button type="submit" id="linkGo">入る</button>
+      </form>
+    </details>
+    <button class="quiet" id="acctClose">閉じる</button>
+  </div>
+</div>
+
+<!-- QRコードから開いたとき -->
+<div id="linkAsk" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">このアカウントに入りますか？</p>
+    <div class="aBox"><small>ユーザーID</small><b id="linkAskId"></b></div>
+    <p class="sub">この端末の記録は、このアカウントに足し合わされます。</p>
+    <p class="aErr" id="linkAskErr" aria-live="polite"></p>
+    <div class="row"><button id="linkAskGo">入る</button><button class="quiet" id="linkAskNo">やめる</button></div>
+  </div>
+</div>
+
 <!-- 記録のカレンダー -->
 <div id="recordModal" class="hidden">
   <div class="sheet rec">
@@ -484,7 +567,7 @@
       </div>
       <div class="pie" id="dayPie"></div>
     </div>
-    <p class="sub" style="font-size:11px">記録はこのスマホの中にだけ残ります</p>
+    <p class="sub" style="font-size:11px" id="recWhere">記録はこのスマホの中にだけ残ります</p>
     <button class="quiet" id="closeRecord">閉じる</button>
   </div>
 </div>
@@ -583,9 +666,15 @@
     const a = new Uint8Array(n); crypto.getRandomValues(a);
     return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
   }
-  const myId = (() => {
+  // myId：みんなから見た「わたし」。アカウントができたら、ユーザーID（K7Q2-M9XD など）になる
+  let myId = (() => {
     try { let id = localStorage.getItem('antipode-id'); if (!id) { id = randomId(10); localStorage.setItem('antipode-id', id); } return id; }
     catch (_) { return randomId(10); }
+  })();
+  // この端末だけの番号（同じユーザーIDで、どの端末が後から来たかを見分ける）
+  const deviceId = (() => {
+    try { let id = localStorage.getItem('antipode-device'); if (!id) { id = randomId(12); localStorage.setItem('antipode-device', id); } return id; }
+    catch (_) { return randomId(12); }
   })();
   let scene = 'start';
   let realHere = null, placeKey = 'here';
@@ -1129,8 +1218,10 @@
       st.times++;
       if (!st.faced.includes(partner.id)) st.faced.push(partner.id);           // 同じ相手は1人と数える
       if (partner.country && !st.countries.includes(partner.country)) st.countries.push(partner.country);
+      remote('add_face', { d: todayKey(), other: partner.id, country: partner.country || null });
     } else if (kind === 'hug') {
       if (!st.hugged.includes(partner.id)) st.hugged.push(partner.id);
+      remote('add_hug', { d: todayKey(), other: partner.id });
     }
     saveStats(st);
     renderCounter(true);
@@ -1151,6 +1242,7 @@
   // ===== 記録のカレンダー =====
   let calMonth = new Date(); calMonth.setDate(1);
   function openRecord() {
+    pullRecords().then(ok => { if (ok && !$('recordModal').classList.contains('hidden')) renderRecord(todayKey()); });
     calMonth = new Date(); calMonth.setDate(1);
     renderRecord(todayKey());
     $('recordModal').classList.remove('hidden');
@@ -1216,6 +1308,7 @@
     if (st[id]) return false;
     st[id] = dayKey(new Date());
     try { localStorage.setItem('antipode-stamps', JSON.stringify(st)); } catch (_) {}
+    remote('add_stamp', { place: id, d: st[id] });
     return true;
   }
   const stampTotal = () => Object.keys(loadStamps()).filter(k => k !== 'antipode').length;
@@ -1258,6 +1351,7 @@
 
   // スタンプ帳
   function openStamps() {
+    pullRecords().then(ok => { if (ok && !$('stampModal').classList.contains('hidden')) { $('stampModal').classList.add('hidden'); openStamps(); } });
     const st = loadStamps(), got = stampTotal();
     const countries = new Set(CITIES.filter(c => st[c.id]).map(c => c.cc));
     $('stampSummary').textContent = `${got} / ${CITIES.length} の場所、${countries.size} の国と地域を向きました`;
@@ -1391,14 +1485,20 @@
   }
 
   // --- 二人だけの部屋 ---
-  function presencePayload() { const m = me(); return { lat: m ? m.lat : null, lon: m ? m.lon : null, at: Date.now() }; }
+  let roomSince = 0;
+  function presencePayload() { const m = me(); return { lat: m ? m.lat : null, lon: m ? m.lon : null, at: Date.now(), dev: deviceId, since: roomSince }; }
+  // 同じユーザーIDで、あとから別の端末が入ってきたら、こっちは身を引く
+  function newerTwin(state, since) {
+    return (state[myId] || []).some(m => m.dev && m.dev !== deviceId && (m.since || 0) > since);
+  }
   function joinRoom(id) {
     if (channel) return;
-    roomId = id; full = false; partner = null; joined = false;
+    roomId = id; full = false; partner = null; joined = false; roomSince = Date.now();
     channel = sb.channel('room:' + id, { config: { presence: { key: myId }, broadcast: { self: false } } });
 
     channel.on('presence', { event: 'sync' }, () => {
       if (!channel) return;
+      if (newerTwin(channel.presenceState(), roomSince)) { toast('ほかの端末で入ったので、こちらは部屋に戻りました', 3500); backToRoom(); return; }
       const people = Object.entries(channel.presenceState())
         .map(([key, arr]) => ({ id: key, ...arr[arr.length - 1] }))
         .sort((a, b) => a.at - b.at);
@@ -1555,6 +1655,11 @@
     if (!total) { el.innerHTML = ''; return; }
     let a0 = -Math.PI / 2;
     const R = 40, r = 25, C = 42, pt = (rad, a) => `${(C + rad * Math.cos(a)).toFixed(2)} ${(C + rad * Math.sin(a)).toFixed(2)}`;
+    if (items.length === 1) {   // 1つだけのときは、まるい輪をそのまま描く（始まりと終わりが同じ点だと弧が消えるため）
+      const m = items[0];
+      el.innerHTML = `<svg viewBox="0 0 84 84" role="img" aria-label="過ごし方の内訳"><circle cx="42" cy="42" r="32.5" fill="none" stroke="${m.c}" stroke-width="15"><title>${m.n} ${fmtMin(m.v)}（100%）</title></circle></svg><ul><li><i style="background:${m.c}"></i><span>${m.i} ${m.n}</span><b>${fmtMin(m.v)}</b></li></ul>`;
+      return;
+    }
     const paths = items.map(m => {
       const a1 = a0 + (m.v / total) * Math.PI * 2 - (items.length === 1 ? 0.0001 : 0), big = a1 - a0 > Math.PI ? 1 : 0;
       const d = `M${pt(R, a0)} A${R} ${R} 0 ${big} 1 ${pt(R, a1)} L${pt(r, a1)} A${r} ${r} 0 ${big} 0 ${pt(r, a0)}Z`;
@@ -1724,7 +1829,7 @@
     if (go) { wait += moveTo(a, go[0], go[1]) * 1000; coffeeTrack(); }
     coffeeWalk = setTimeout(myCoffeeLife, wait);
   }
-  function coffeePayload() { const a = actors.get(myId); return { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode }; }
+  function coffeePayload() { const a = actors.get(myId); return { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId }; }
   function coffeeTrack() { if (coffeeCh && coffeeCh.joined) coffeeCh.track(coffeePayload()).catch(() => {}); }
 
   function enterCoffee() {
@@ -1743,6 +1848,7 @@
     coffeeCh = ch; ch.joined = false; ch.checked = false;
     ch.on('presence', { event: 'sync' }, () => {
       if (coffeeCh !== ch) return;
+      if (newerTwin(ch.presenceState(), coffeeSince)) { leaveCoffee(); go('room'); toast('ほかの端末でコーヒールームに入ったので、こちらは部屋に戻りました', 3500); return; }
       const people = Object.entries(ch.presenceState()).map(([id, arr]) => ({ id, ...arr[arr.length - 1] }));
       // 満員なら、となりの部屋へ（先に来た人から順に、8人まで）
       if (!ch.checked && people.some(p => p.id === myId)) {
@@ -1781,7 +1887,7 @@
     });
   }
   function leaveCoffee() {
-    tickCoffee();
+    tickCoffee(); flushCoffee();
     clearTimeout(coffeeWalk);
     if (coffeeCh) { const ch = coffeeCh; coffeeCh = null; try { ch.untrack(); } catch (_) {} sb.removeChannel(ch); }
     actors.forEach((_, id) => removeActor(id));
@@ -1794,12 +1900,13 @@
     st.coffee = (st.coffee || 0) + add;
     st.coffeeModes = st.coffeeModes || {};
     st.coffeeModes[myMode] = (st.coffeeModes[myMode] || 0) + add;
+    pendingCoffee[myMode] = (pendingCoffee[myMode] || 0) + add;
     saveStats(st); coffeeLast = now;
     const sec = Math.floor((now - coffeeEnter) / 1000);
     $('coffeeTime').textContent = sec >= 3600 ? `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   }
   setInterval(tickCoffee, 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && scene === 'coffee') coffeeLast = Date.now(); else tickCoffee(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && scene === 'coffee') coffeeLast = Date.now(); else { tickCoffee(); flushCoffee(); } });
 
   function renderModeBar() {
     $('modeBar').innerHTML = MODES.map(m => `<button data-k="${m.k}" class="${m.k === myMode ? 'on' : ''}" title="${m.n}"><span class="mi">${m.i}</span><span class="mn">${m.n}</span></button>`).join('');
@@ -1807,7 +1914,7 @@
   }
   function setMyMode(k) {
     if (k === myMode) return;
-    tickCoffee();                       // ここまでの時間は、前のモードの分として記録
+    tickCoffee(); flushCoffee();        // ここまでの時間は、前のモードの分として記録
     myMode = k;
     try { localStorage.setItem('antipode-mode', k); } catch (_) {}
     $('modeBar').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
@@ -1961,6 +2068,7 @@
     if (!picked) return;
     myAnimal = picked;
     try { localStorage.setItem('antipode-animal', myAnimal); } catch (_) {}
+    remote('set_animal', { a: myAnimal });
     setSprite($('roomMe'), myAnimal, 'front');
     go('room');
   });
@@ -2060,6 +2168,260 @@
     }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
   }
 
+  // ===== アカウント（名前もメールも持たない：匿名ログイン＋ユーザーID＋あいことば） =====
+  // あいことばは、2048語の中から6つ（BIP-39 日本語単語リスト、ISCライセンス）
+  const WORDS = ["あいこくしん", "あいさつ", "あいだ", "あおぞら", "あかちゃん", "あきる", "あけがた", "あける", "あこがれる", "あさい", "あさひ", "あしあと", "あじわう", "あずかる", "あずき", "あそぶ", "あたえる", "あたためる", "あたりまえ", "あたる", "あつい", "あつかう", "あっしゅく", "あつまり", "あつめる", "あてな", "あてはまる", "あひる", "あぶら", "あぶる", "あふれる", "あまい", "あまど", "あまやかす", "あまり", "あみもの", "あめりか", "あやまる", "あゆむ", "あらいぐま", "あらし", "あらすじ", "あらためる", "あらゆる", "あらわす", "ありがとう", "あわせる", "あわてる", "あんい", "あんがい", "あんこ", "あんぜん", "あんてい", "あんない", "あんまり", "いいだす", "いおん", "いがい", "いがく", "いきおい", "いきなり", "いきもの", "いきる", "いくじ", "いくぶん", "いけばな", "いけん", "いこう", "いこく", "いこつ", "いさましい", "いさん", "いしき", "いじゅう", "いじょう", "いじわる", "いずみ", "いずれ", "いせい", "いせえび", "いせかい", "いせき", "いぜん", "いそうろう", "いそがしい", "いだい", "いだく", "いたずら", "いたみ", "いたりあ", "いちおう", "いちじ", "いちど", "いちば", "いちぶ", "いちりゅう", "いつか", "いっしゅん", "いっせい", "いっそう", "いったん", "いっち", "いってい", "いっぽう", "いてざ", "いてん", "いどう", "いとこ", "いない", "いなか", "いねむり", "いのち", "いのる", "いはつ", "いばる", "いはん", "いびき", "いひん", "いふく", "いへん", "いほう", "いみん", "いもうと", "いもたれ", "いもり", "いやがる", "いやす", "いよかん", "いよく", "いらい", "いらすと", "いりぐち", "いりょう", "いれい", "いれもの", "いれる", "いろえんぴつ", "いわい", "いわう", "いわかん", "いわば", "いわゆる", "いんげんまめ", "いんさつ", "いんしょう", "いんよう", "うえき", "うえる", "うおざ", "うがい", "うかぶ", "うかべる", "うきわ", "うくらいな", "うくれれ", "うけたまわる", "うけつけ", "うけとる", "うけもつ", "うける", "うごかす", "うごく", "うこん", "うさぎ", "うしなう", "うしろがみ", "うすい", "うすぎ", "うすぐらい", "うすめる", "うせつ", "うちあわせ", "うちがわ", "うちき", "うちゅう", "うっかり", "うつくしい", "うったえる", "うつる", "うどん", "うなぎ", "うなじ", "うなずく", "うなる", "うねる", "うのう", "うぶげ", "うぶごえ", "うまれる", "うめる", "うもう", "うやまう", "うよく", "うらがえす", "うらぐち", "うらない", "うりあげ", "うりきれ", "うるさい", "うれしい", "うれゆき", "うれる", "うろこ", "うわき", "うわさ", "うんこう", "うんちん", "うんてん", "うんどう", "えいえん", "えいが", "えいきょう", "えいご", "えいせい", "えいぶん", "えいよう", "えいわ", "えおり", "えがお", "えがく", "えきたい", "えくせる", "えしゃく", "えすて", "えつらん", "えのぐ", "えほうまき", "えほん", "えまき", "えもじ", "えもの", "えらい", "えらぶ", "えりあ", "えんえん", "えんかい", "えんぎ", "えんげき", "えんしゅう", "えんぜつ", "えんそく", "えんちょう", "えんとつ", "おいかける", "おいこす", "おいしい", "おいつく", "おうえん", "おうさま", "おうじ", "おうせつ", "おうたい", "おうふく", "おうべい", "おうよう", "おえる", "おおい", "おおう", "おおどおり", "おおや", "おおよそ", "おかえり", "おかず", "おがむ", "おかわり", "おぎなう", "おきる", "おくさま", "おくじょう", "おくりがな", "おくる", "おくれる", "おこす", "おこなう", "おこる", "おさえる", "おさない", "おさめる", "おしいれ", "おしえる", "おじぎ", "おじさん", "おしゃれ", "おそらく", "おそわる", "おたがい", "おたく", "おだやか", "おちつく", "おっと", "おつり", "おでかけ", "おとしもの", "おとなしい", "おどり", "おどろかす", "おばさん", "おまいり", "おめでとう", "おもいで", "おもう", "おもたい", "おもちゃ", "おやつ", "おやゆび", "およぼす", "おらんだ", "おろす", "おんがく", "おんけい", "おんしゃ", "おんせん", "おんだん", "おんちゅう", "おんどけい", "かあつ", "かいが", "がいき", "がいけん", "がいこう", "かいさつ", "かいしゃ", "かいすいよく", "かいぜん", "かいぞうど", "かいつう", "かいてん", "かいとう", "かいふく", "がいへき", "かいほう", "かいよう", "がいらい", "かいわ", "かえる", "かおり", "かかえる", "かがく", "かがし", "かがみ", "かくご", "かくとく", "かざる", "がぞう", "かたい", "かたち", "がちょう", "がっきゅう", "がっこう", "がっさん", "がっしょう", "かなざわし", "かのう", "がはく", "かぶか", "かほう", "かほご", "かまう", "かまぼこ", "かめれおん", "かゆい", "かようび", "からい", "かるい", "かろう", "かわく", "かわら", "がんか", "かんけい", "かんこう", "かんしゃ", "かんそう", "かんたん", "かんち", "がんばる", "きあい", "きあつ", "きいろ", "ぎいん", "きうい", "きうん", "きえる", "きおう", "きおく", "きおち", "きおん", "きかい", "きかく", "きかんしゃ", "ききて", "きくばり", "きくらげ", "きけんせい", "きこう", "きこえる", "きこく", "きさい", "きさく", "きさま", "きさらぎ", "ぎじかがく", "ぎしき", "ぎじたいけん", "ぎじにってい", "ぎじゅつしゃ", "きすう", "きせい", "きせき", "きせつ", "きそう", "きぞく", "きぞん", "きたえる", "きちょう", "きつえん", "ぎっちり", "きつつき", "きつね", "きてい", "きどう", "きどく", "きない", "きなが", "きなこ", "きぬごし", "きねん", "きのう", "きのした", "きはく", "きびしい", "きひん", "きふく", "きぶん", "きぼう", "きほん", "きまる", "きみつ", "きむずかしい", "きめる", "きもだめし", "きもち", "きもの", "きゃく", "きやく", "ぎゅうにく", "きよう", "きょうりゅう", "きらい", "きらく", "きりん", "きれい", "きれつ", "きろく", "ぎろん", "きわめる", "ぎんいろ", "きんかくじ", "きんじょ", "きんようび", "ぐあい", "くいず", "くうかん", "くうき", "くうぐん", "くうこう", "ぐうせい", "くうそう", "ぐうたら", "くうふく", "くうぼ", "くかん", "くきょう", "くげん", "ぐこう", "くさい", "くさき", "くさばな", "くさる", "くしゃみ", "くしょう", "くすのき", "くすりゆび", "くせげ", "くせん", "ぐたいてき", "くださる", "くたびれる", "くちこみ", "くちさき", "くつした", "ぐっすり", "くつろぐ", "くとうてん", "くどく", "くなん", "くねくね", "くのう", "くふう", "くみあわせ", "くみたてる", "くめる", "くやくしょ", "くらす", "くらべる", "くるま", "くれる", "くろう", "くわしい", "ぐんかん", "ぐんしょく", "ぐんたい", "ぐんて", "けあな", "けいかく", "けいけん", "けいこ", "けいさつ", "げいじゅつ", "けいたい", "げいのうじん", "けいれき", "けいろ", "けおとす", "けおりもの", "げきか", "げきげん", "げきだん", "げきちん", "げきとつ", "げきは", "げきやく", "げこう", "げこくじょう", "げざい", "けさき", "げざん", "けしき", "けしごむ", "けしょう", "げすと", "けたば", "けちゃっぷ", "けちらす", "けつあつ", "けつい", "けつえき", "けっこん", "けつじょ", "けっせき", "けってい", "けつまつ", "げつようび", "げつれい", "けつろん", "げどく", "けとばす", "けとる", "けなげ", "けなす", "けなみ", "けぬき", "げねつ", "けねん", "けはい", "げひん", "けぶかい", "げぼく", "けまり", "けみかる", "けむし", "けむり", "けもの", "けらい", "けろけろ", "けわしい", "けんい", "けんえつ", "けんお", "けんか", "げんき", "けんげん", "けんこう", "けんさく", "けんしゅう", "けんすう", "げんそう", "けんちく", "けんてい", "けんとう", "けんない", "けんにん", "げんぶつ", "けんま", "けんみん", "けんめい", "けんらん", "けんり", "こあくま", "こいぬ", "こいびと", "ごうい", "こうえん", "こうおん", "こうかん", "ごうきゅう", "ごうけい", "こうこう", "こうさい", "こうじ", "こうすい", "ごうせい", "こうそく", "こうたい", "こうちゃ", "こうつう", "こうてい", "こうどう", "こうない", "こうはい", "ごうほう", "ごうまん", "こうもく", "こうりつ", "こえる", "こおり", "ごかい", "ごがつ", "ごかん", "こくご", "こくさい", "こくとう", "こくない", "こくはく", "こぐま", "こけい", "こける", "ここのか", "こころ", "こさめ", "こしつ", "こすう", "こせい", "こせき", "こぜん", "こそだて", "こたい", "こたえる", "こたつ", "こちょう", "こっか", "こつこつ", "こつばん", "こつぶ", "こてい", "こてん", "ことがら", "ことし", "ことば", "ことり", "こなごな", "こねこね", "このまま", "このみ", "このよ", "ごはん", "こひつじ", "こふう", "こふん", "こぼれる", "ごまあぶら", "こまかい", "ごますり", "こまつな", "こまる", "こむぎこ", "こもじ", "こもち", "こもの", "こもん", "こやく", "こやま", "こゆう", "こゆび", "こよい", "こよう", "こりる", "これくしょん", "ころっけ", "こわもて", "こわれる", "こんいん", "こんかい", "こんき", "こんしゅう", "こんすい", "こんだて", "こんとん", "こんなん", "こんびに", "こんぽん", "こんまけ", "こんや", "こんれい", "こんわく", "ざいえき", "さいかい", "さいきん", "ざいげん", "ざいこ", "さいしょ", "さいせい", "ざいたく", "ざいちゅう", "さいてき", "ざいりょう", "さうな", "さかいし", "さがす", "さかな", "さかみち", "さがる", "さぎょう", "さくし", "さくひん", "さくら", "さこく", "さこつ", "さずかる", "ざせき", "さたん", "さつえい", "ざつおん", "ざっか", "ざつがく", "さっきょく", "ざっし", "さつじん", "ざっそう", "さつたば", "さつまいも", "さてい", "さといも", "さとう", "さとおや", "さとし", "さとる", "さのう", "さばく", "さびしい", "さべつ", "さほう", "さほど", "さます", "さみしい", "さみだれ", "さむけ", "さめる", "さやえんどう", "さゆう", "さよう", "さよく", "さらだ", "ざるそば", "さわやか", "さわる", "さんいん", "さんか", "さんきゃく", "さんこう", "さんさい", "ざんしょ", "さんすう", "さんせい", "さんそ", "さんち", "さんま", "さんみ", "さんらん", "しあい", "しあげ", "しあさって", "しあわせ", "しいく", "しいん", "しうち", "しえい", "しおけ", "しかい", "しかく", "じかん", "しごと", "しすう", "じだい", "したうけ", "したぎ", "したて", "したみ", "しちょう", "しちりん", "しっかり", "しつじ", "しつもん", "してい", "してき", "してつ", "じてん", "じどう", "しなぎれ", "しなもの", "しなん", "しねま", "しねん", "しのぐ", "しのぶ", "しはい", "しばかり", "しはつ", "しはらい", "しはん", "しひょう", "しふく", "じぶん", "しへい", "しほう", "しほん", "しまう", "しまる", "しみん", "しむける", "じむしょ", "しめい", "しめる", "しもん", "しゃいん", "しゃうん", "しゃおん", "じゃがいも", "しやくしょ", "しゃくほう", "しゃけん", "しゃこ", "しゃざい", "しゃしん", "しゃせん", "しゃそう", "しゃたい", "しゃちょう", "しゃっきん", "じゃま", "しゃりん", "しゃれい", "じゆう", "じゅうしょ", "しゅくはく", "じゅしん", "しゅっせき", "しゅみ", "しゅらば", "じゅんばん", "しょうかい", "しょくたく", "しょっけん", "しょどう", "しょもつ", "しらせる", "しらべる", "しんか", "しんこう", "じんじゃ", "しんせいじ", "しんちく", "しんりん", "すあげ", "すあし", "すあな", "ずあん", "すいえい", "すいか", "すいとう", "ずいぶん", "すいようび", "すうがく", "すうじつ", "すうせん", "すおどり", "すきま", "すくう", "すくない", "すける", "すごい", "すこし", "ずさん", "すずしい", "すすむ", "すすめる", "すっかり", "ずっしり", "ずっと", "すてき", "すてる", "すねる", "すのこ", "すはだ", "すばらしい", "ずひょう", "ずぶぬれ", "すぶり", "すふれ", "すべて", "すべる", "ずほう", "すぼん", "すまい", "すめし", "すもう", "すやき", "すらすら", "するめ", "すれちがう", "すろっと", "すわる", "すんぜん", "すんぽう", "せあぶら", "せいかつ", "せいげん", "せいじ", "せいよう", "せおう", "せかいかん", "せきにん", "せきむ", "せきゆ", "せきらんうん", "せけん", "せこう", "せすじ", "せたい", "せたけ", "せっかく", "せっきゃく", "ぜっく", "せっけん", "せっこつ", "せっさたくま", "せつぞく", "せつだん", "せつでん", "せっぱん", "せつび", "せつぶん", "せつめい", "せつりつ", "せなか", "せのび", "せはば", "せびろ", "せぼね", "せまい", "せまる", "せめる", "せもたれ", "せりふ", "ぜんあく", "せんい", "せんえい", "せんか", "せんきょ", "せんく", "せんげん", "ぜんご", "せんさい", "せんしゅ", "せんすい", "せんせい", "せんぞ", "せんたく", "せんちょう", "せんてい", "せんとう", "せんぬき", "せんねん", "せんぱい", "ぜんぶ", "ぜんぽう", "せんむ", "せんめんじょ", "せんもん", "せんやく", "せんゆう", "せんよう", "ぜんら", "ぜんりゃく", "せんれい", "せんろ", "そあく", "そいとげる", "そいね", "そうがんきょう", "そうき", "そうご", "そうしん", "そうだん", "そうなん", "そうび", "そうめん", "そうり", "そえもの", "そえん", "そがい", "そげき", "そこう", "そこそこ", "そざい", "そしな", "そせい", "そせん", "そそぐ", "そだてる", "そつう", "そつえん", "そっかん", "そつぎょう", "そっけつ", "そっこう", "そっせん", "そっと", "そとがわ", "そとづら", "そなえる", "そなた", "そふぼ", "そぼく", "そぼろ", "そまつ", "そまる", "そむく", "そむりえ", "そめる", "そもそも", "そよかぜ", "そらまめ", "そろう", "そんかい", "そんけい", "そんざい", "そんしつ", "そんぞく", "そんちょう", "ぞんび", "ぞんぶん", "そんみん", "たあい", "たいいん", "たいうん", "たいえき", "たいおう", "だいがく", "たいき", "たいぐう", "たいけん", "たいこ", "たいざい", "だいじょうぶ", "だいすき", "たいせつ", "たいそう", "だいたい", "たいちょう", "たいてい", "だいどころ", "たいない", "たいねつ", "たいのう", "たいはん", "だいひょう", "たいふう", "たいへん", "たいほ", "たいまつばな", "たいみんぐ", "たいむ", "たいめん", "たいやき", "たいよう", "たいら", "たいりょく", "たいる", "たいわん", "たうえ", "たえる", "たおす", "たおる", "たおれる", "たかい", "たかね", "たきび", "たくさん", "たこく", "たこやき", "たさい", "たしざん", "だじゃれ", "たすける", "たずさわる", "たそがれ", "たたかう", "たたく", "ただしい", "たたみ", "たちばな", "だっかい", "だっきゃく", "だっこ", "だっしゅつ", "だったい", "たてる", "たとえる", "たなばた", "たにん", "たぬき", "たのしみ", "たはつ", "たぶん", "たべる", "たぼう", "たまご", "たまる", "だむる", "ためいき", "ためす", "ためる", "たもつ", "たやすい", "たよる", "たらす", "たりきほんがん", "たりょう", "たりる", "たると", "たれる", "たれんと", "たろっと", "たわむれる", "だんあつ", "たんい", "たんおん", "たんか", "たんき", "たんけん", "たんご", "たんさん", "たんじょうび", "だんせい", "たんそく", "たんたい", "だんち", "たんてい", "たんとう", "だんな", "たんにん", "だんねつ", "たんのう", "たんぴん", "だんぼう", "たんまつ", "たんめい", "だんれつ", "だんろ", "だんわ", "ちあい", "ちあん", "ちいき", "ちいさい", "ちえん", "ちかい", "ちから", "ちきゅう", "ちきん", "ちけいず", "ちけん", "ちこく", "ちさい", "ちしき", "ちしりょう", "ちせい", "ちそう", "ちたい", "ちたん", "ちちおや", "ちつじょ", "ちてき", "ちてん", "ちぬき", "ちぬり", "ちのう", "ちひょう", "ちへいせん", "ちほう", "ちまた", "ちみつ", "ちみどろ", "ちめいど", "ちゃんこなべ", "ちゅうい", "ちゆりょく", "ちょうし", "ちょさくけん", "ちらし", "ちらみ", "ちりがみ", "ちりょう", "ちるど", "ちわわ", "ちんたい", "ちんもく", "ついか", "ついたち", "つうか", "つうじょう", "つうはん", "つうわ", "つかう", "つかれる", "つくね", "つくる", "つけね", "つける", "つごう", "つたえる", "つづく", "つつじ", "つつむ", "つとめる", "つながる", "つなみ", "つねづね", "つのる", "つぶす", "つまらない", "つまる", "つみき", "つめたい", "つもり", "つもる", "つよい", "つるぼ", "つるみく", "つわもの", "つわり", "てあし", "てあて", "てあみ", "ていおん", "ていか", "ていき", "ていけい", "ていこく", "ていさつ", "ていし", "ていせい", "ていたい", "ていど", "ていねい", "ていひょう", "ていへん", "ていぼう", "てうち", "ておくれ", "てきとう", "てくび", "でこぼこ", "てさぎょう", "てさげ", "てすり", "てそう", "てちがい", "てちょう", "てつがく", "てつづき", "でっぱ", "てつぼう", "てつや", "でぬかえ", "てぬき", "てぬぐい", "てのひら", "てはい", "てぶくろ", "てふだ", "てほどき", "てほん", "てまえ", "てまきずし", "てみじか", "てみやげ", "てらす", "てれび", "てわけ", "てわたし", "でんあつ", "てんいん", "てんかい", "てんき", "てんぐ", "てんけん", "てんごく", "てんさい", "てんし", "てんすう", "でんち", "てんてき", "てんとう", "てんない", "てんぷら", "てんぼうだい", "てんめつ", "てんらんかい", "でんりょく", "でんわ", "どあい", "といれ", "どうかん", "とうきゅう", "どうぐ", "とうし", "とうむぎ", "とおい", "とおか", "とおく", "とおす", "とおる", "とかい", "とかす", "ときおり", "ときどき", "とくい", "とくしゅう", "とくてん", "とくに", "とくべつ", "とけい", "とける", "とこや", "とさか", "としょかん", "とそう", "とたん", "とちゅう", "とっきゅう", "とっくん", "とつぜん", "とつにゅう", "とどける", "ととのえる", "とない", "となえる", "となり", "とのさま", "とばす", "どぶがわ", "とほう", "とまる", "とめる", "ともだち", "ともる", "どようび", "とらえる", "とんかつ", "どんぶり", "ないかく", "ないこう", "ないしょ", "ないす", "ないせん", "ないそう", "なおす", "ながい", "なくす", "なげる", "なこうど", "なさけ", "なたでここ", "なっとう", "なつやすみ", "ななおし", "なにごと", "なにもの", "なにわ", "なのか", "なふだ", "なまいき", "なまえ", "なまみ", "なみだ", "なめらか", "なめる", "なやむ", "ならう", "ならび", "ならぶ", "なれる", "なわとび", "なわばり", "にあう", "にいがた", "にうけ", "におい", "にかい", "にがて", "にきび", "にくしみ", "にくまん", "にげる", "にさんかたんそ", "にしき", "にせもの", "にちじょう", "にちようび", "にっか", "にっき", "にっけい", "にっこう", "にっさん", "にっしょく", "にっすう", "にっせき", "にってい", "になう", "にほん", "にまめ", "にもつ", "にやり", "にゅういん", "にりんしゃ", "にわとり", "にんい", "にんか", "にんき", "にんげん", "にんしき", "にんずう", "にんそう", "にんたい", "にんち", "にんてい", "にんにく", "にんぷ", "にんまり", "にんむ", "にんめい", "にんよう", "ぬいくぎ", "ぬかす", "ぬぐいとる", "ぬぐう", "ぬくもり", "ぬすむ", "ぬまえび", "ぬめり", "ぬらす", "ぬんちゃく", "ねあげ", "ねいき", "ねいる", "ねいろ", "ねぐせ", "ねくたい", "ねくら", "ねこぜ", "ねこむ", "ねさげ", "ねすごす", "ねそべる", "ねだん", "ねつい", "ねっしん", "ねつぞう", "ねったいぎょ", "ねぶそく", "ねふだ", "ねぼう", "ねほりはほり", "ねまき", "ねまわし", "ねみみ", "ねむい", "ねむたい", "ねもと", "ねらう", "ねわざ", "ねんいり", "ねんおし", "ねんかん", "ねんきん", "ねんぐ", "ねんざ", "ねんし", "ねんちゃく", "ねんど", "ねんぴ", "ねんぶつ", "ねんまつ", "ねんりょう", "ねんれい", "のいず", "のおづま", "のがす", "のきなみ", "のこぎり", "のこす", "のこる", "のせる", "のぞく", "のぞむ", "のたまう", "のちほど", "のっく", "のばす", "のはら", "のべる", "のぼる", "のみもの", "のやま", "のらいぬ", "のらねこ", "のりもの", "のりゆき", "のれん", "のんき", "ばあい", "はあく", "ばあさん", "ばいか", "ばいく", "はいけん", "はいご", "はいしん", "はいすい", "はいせん", "はいそう", "はいち", "ばいばい", "はいれつ", "はえる", "はおる", "はかい", "ばかり", "はかる", "はくしゅ", "はけん", "はこぶ", "はさみ", "はさん", "はしご", "ばしょ", "はしる", "はせる", "ぱそこん", "はそん", "はたん", "はちみつ", "はつおん", "はっかく", "はづき", "はっきり", "はっくつ", "はっけん", "はっこう", "はっさん", "はっしん", "はったつ", "はっちゅう", "はってん", "はっぴょう", "はっぽう", "はなす", "はなび", "はにかむ", "はぶらし", "はみがき", "はむかう", "はめつ", "はやい", "はやし", "はらう", "はろうぃん", "はわい", "はんい", "はんえい", "はんおん", "はんかく", "はんきょう", "ばんぐみ", "はんこ", "はんしゃ", "はんすう", "はんだん", "ぱんち", "ぱんつ", "はんてい", "はんとし", "はんのう", "はんぱ", "はんぶん", "はんぺん", "はんぼうき", "はんめい", "はんらん", "はんろん", "ひいき", "ひうん", "ひえる", "ひかく", "ひかり", "ひかる", "ひかん", "ひくい", "ひけつ", "ひこうき", "ひこく", "ひさい", "ひさしぶり", "ひさん", "びじゅつかん", "ひしょ", "ひそか", "ひそむ", "ひたむき", "ひだり", "ひたる", "ひつぎ", "ひっこし", "ひっし", "ひつじゅひん", "ひっす", "ひつぜん", "ぴったり", "ぴっちり", "ひつよう", "ひてい", "ひとごみ", "ひなまつり", "ひなん", "ひねる", "ひはん", "ひびく", "ひひょう", "ひほう", "ひまわり", "ひまん", "ひみつ", "ひめい", "ひめじし", "ひやけ", "ひやす", "ひよう", "びょうき", "ひらがな", "ひらく", "ひりつ", "ひりょう", "ひるま", "ひるやすみ", "ひれい", "ひろい", "ひろう", "ひろき", "ひろゆき", "ひんかく", "ひんけつ", "ひんこん", "ひんしゅ", "ひんそう", "ぴんち", "ひんぱん", "びんぼう", "ふあん", "ふいうち", "ふうけい", "ふうせん", "ぷうたろう", "ふうとう", "ふうふ", "ふえる", "ふおん", "ふかい", "ふきん", "ふくざつ", "ふくぶくろ", "ふこう", "ふさい", "ふしぎ", "ふじみ", "ふすま", "ふせい", "ふせぐ", "ふそく", "ぶたにく", "ふたん", "ふちょう", "ふつう", "ふつか", "ふっかつ", "ふっき", "ふっこく", "ぶどう", "ふとる", "ふとん", "ふのう", "ふはい", "ふひょう", "ふへん", "ふまん", "ふみん", "ふめつ", "ふめん", "ふよう", "ふりこ", "ふりる", "ふるい", "ふんいき", "ぶんがく", "ぶんぐ", "ふんしつ", "ぶんせき", "ふんそう", "ぶんぽう", "へいあん", "へいおん", "へいがい", "へいき", "へいげん", "へいこう", "へいさ", "へいしゃ", "へいせつ", "へいそ", "へいたく", "へいてん", "へいねつ", "へいわ", "へきが", "へこむ", "べにいろ", "べにしょうが", "へらす", "へんかん", "べんきょう", "べんごし", "へんさい", "へんたい", "べんり", "ほあん", "ほいく", "ぼうぎょ", "ほうこく", "ほうそう", "ほうほう", "ほうもん", "ほうりつ", "ほえる", "ほおん", "ほかん", "ほきょう", "ぼきん", "ほくろ", "ほけつ", "ほけん", "ほこう", "ほこる", "ほしい", "ほしつ", "ほしゅ", "ほしょう", "ほせい", "ほそい", "ほそく", "ほたて", "ほたる", "ぽちぶくろ", "ほっきょく", "ほっさ", "ほったん", "ほとんど", "ほめる", "ほんい", "ほんき", "ほんけ", "ほんしつ", "ほんやく", "まいにち", "まかい", "まかせる", "まがる", "まける", "まこと", "まさつ", "まじめ", "ますく", "まぜる", "まつり", "まとめ", "まなぶ", "まぬけ", "まねく", "まほう", "まもる", "まゆげ", "まよう", "まろやか", "まわす", "まわり", "まわる", "まんが", "まんきつ", "まんぞく", "まんなか", "みいら", "みうち", "みえる", "みがく", "みかた", "みかん", "みけん", "みこん", "みじかい", "みすい", "みすえる", "みせる", "みっか", "みつかる", "みつける", "みてい", "みとめる", "みなと", "みなみかさい", "みねらる", "みのう", "みのがす", "みほん", "みもと", "みやげ", "みらい", "みりょく", "みわく", "みんか", "みんぞく", "むいか", "むえき", "むえん", "むかい", "むかう", "むかえ", "むかし", "むぎちゃ", "むける", "むげん", "むさぼる", "むしあつい", "むしば", "むじゅん", "むしろ", "むすう", "むすこ", "むすぶ", "むすめ", "むせる", "むせん", "むちゅう", "むなしい", "むのう", "むやみ", "むよう", "むらさき", "むりょう", "むろん", "めいあん", "めいうん", "めいえん", "めいかく", "めいきょく", "めいさい", "めいし", "めいそう", "めいぶつ", "めいれい", "めいわく", "めぐまれる", "めざす", "めした", "めずらしい", "めだつ", "めまい", "めやす", "めんきょ", "めんせき", "めんどう", "もうしあげる", "もうどうけん", "もえる", "もくし", "もくてき", "もくようび", "もちろん", "もどる", "もらう", "もんく", "もんだい", "やおや", "やける", "やさい", "やさしい", "やすい", "やすたろう", "やすみ", "やせる", "やそう", "やたい", "やちん", "やっと", "やっぱり", "やぶる", "やめる", "ややこしい", "やよい", "やわらかい", "ゆうき", "ゆうびんきょく", "ゆうべ", "ゆうめい", "ゆけつ", "ゆしゅつ", "ゆせん", "ゆそう", "ゆたか", "ゆちゃく", "ゆでる", "ゆにゅう", "ゆびわ", "ゆらい", "ゆれる", "ようい", "ようか", "ようきゅう", "ようじ", "ようす", "ようちえん", "よかぜ", "よかん", "よきん", "よくせい", "よくぼう", "よけい", "よごれる", "よさん", "よしゅう", "よそう", "よそく", "よっか", "よてい", "よどがわく", "よねつ", "よやく", "よゆう", "よろこぶ", "よろしい", "らいう", "らくがき", "らくご", "らくさつ", "らくだ", "らしんばん", "らせん", "らぞく", "らたい", "らっか", "られつ", "りえき", "りかい", "りきさく", "りきせつ", "りくぐん", "りくつ", "りけん", "りこう", "りせい", "りそう", "りそく", "りてん", "りねん", "りゆう", "りゅうがく", "りよう", "りょうり", "りょかん", "りょくちゃ", "りょこう", "りりく", "りれき", "りろん", "りんご", "るいけい", "るいさい", "るいじ", "るいせき", "るすばん", "るりがわら", "れいかん", "れいぎ", "れいせい", "れいぞうこ", "れいとう", "れいぼう", "れきし", "れきだい", "れんあい", "れんけい", "れんこん", "れんさい", "れんしゅう", "れんぞく", "れんらく", "ろうか", "ろうご", "ろうじん", "ろうそく", "ろくが", "ろこつ", "ろじうら", "ろしゅつ", "ろせん", "ろてん", "ろめん", "ろれつ", "ろんぎ", "ろんぱ", "ろんぶん", "ろんり", "わかす", "わかめ", "わかやま", "わかれる", "わしつ", "わじまし", "わすれもの", "わらう", "われる"];
+  let acctReady = false, acctOffline = false, pendingCoffee = {}, remoteQueue = [];
+  const loadCred = () => { try { return JSON.parse(localStorage.getItem('antipode-account')) || null; } catch (_) { return null; } };
+  const saveCred = c => { try { localStorage.setItem('antipode-account', JSON.stringify(c)); } catch (_) {} };
+  function makePass() {
+    const a = new Uint16Array(6); crypto.getRandomValues(a);
+    return Array.from(a, n => WORDS[n % 2048]).join('・');
+  }
+  // 入力のゆれ（空白・読点・全角半角）をそろえる
+  const normPass = p => String(p || '').normalize('NFKC').trim().split(/[\s・、,，\-ー_]+/).filter(Boolean).join('・');
+  const normId = u => String(u || '').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^(.{4})(.{4})$/, '$1-$2');
+
+  async function rpc(fn, args) {
+    const r = await sb.rpc(fn, args || {});
+    if (r.error) throw r.error;
+    return r.data;
+  }
+  // サーバーへの記録（つながっていないときは、つながるまで待つ）
+  function remote(fn, args) {
+    if (!acctReady) { remoteQueue.push([fn, args]); return; }
+    rpc(fn, args).catch(() => remoteQueue.push([fn, args]));
+  }
+  function flushQueue() {
+    const q = remoteQueue; remoteQueue = [];
+    q.forEach(([fn, args]) => remote(fn, args));
+  }
+  function flushCoffee() {
+    const p = pendingCoffee; pendingCoffee = {};
+    Object.entries(p).forEach(([mode, ms]) => { if (ms >= 1000) remote('add_coffee', { d: todayKey(), mode, ms: Math.round(ms) }); });
+  }
+  setInterval(flushCoffee, 60000);
+
+  // サーバーの記録を、この端末の表示用に写す
+  async function pullRecords() {
+    if (!acctReady) return false;
+    try {
+      const [d, m, st] = await Promise.all([sb.from('day_records').select('*'), sb.from('meetings').select('*'), sb.from('stamps').select('*')]);
+      if (d.error || m.error || st.error) return false;
+      const h = {};
+      const day = k => h[k] || (h[k] = { ...emptyDay(), coffeeModes: {} });
+      d.data.forEach(r => {
+        const x = day(r.day);
+        x.times = r.times; x.countries = r.countries || [];
+        x.coffeeModes = r.coffee || {};
+        x.coffee = Object.values(x.coffeeModes).reduce((a, b) => a + Number(b), 0);
+      });
+      m.data.forEach(r => { const x = day(r.day); x.faced.push(r.other_id); if (r.hugged) x.hugged.push(r.other_id); });
+      // まだ送っていないコーヒールームの時間も、表示には足しておく
+      const t = day(todayKey());
+      Object.entries(pendingCoffee).forEach(([k, v]) => { t.coffeeModes[k] = (Number(t.coffeeModes[k]) || 0) + v; t.coffee += v; });
+      const stamps = {};
+      st.data.forEach(r => stamps[r.place_id] = r.first_day);
+      localStorage.setItem('antipode-history', JSON.stringify(h));
+      localStorage.setItem('antipode-stamps', JSON.stringify(stamps));
+      renderCounter(false);
+      return true;
+    } catch (_) { return false; }
+  }
+
+  // ユーザーIDが決まったら、みんなから見た「わたし」をそれにする
+  function useAccountId(uid) {
+    if (!uid || uid === myId) return;
+    myId = uid;
+    try { localStorage.setItem('antipode-id', uid); } catch (_) {}
+    if (world) { try { sb.removeChannel(world); } catch (_) {} world = null; worldJoined = false; worldState = null; joinWorld(); }
+  }
+  function adoptAnimal(a) {
+    if (a && ANIMALS.includes(a) && a !== myAnimal) {
+      myAnimal = a;
+      try { localStorage.setItem('antipode-animal', a); } catch (_) {}
+      if (scene === 'room') setSprite($('roomMe'), myAnimal, 'front');
+    }
+  }
+
+  async function initAccount() {
+    try {
+      const { data } = await sb.auth.getSession();
+      if (!data || !data.session) {
+        const r = await sb.auth.signInAnonymously();
+        if (r.error) throw r.error;
+      }
+      const info = await rpc('ensure_account');
+      let cred = loadCred();
+      if (!cred || cred.userId !== info.user_id) cred = { userId: info.user_id, pass: null };
+      let fresh = false;
+      if (!info.has_secret) {
+        const pass = makePass();
+        if (await rpc('set_secret', { p: pass })) { cred.pass = pass; fresh = true; }
+      }
+      saveCred(cred);
+      acctReady = true; acctOffline = false;
+      // これまでこの端末の中にだけあった記録を、1回だけ引っ越す
+      if (localStorage.getItem('antipode-imported') !== info.user_id) {
+        const h = loadHistory(), st = loadStamps();
+        if (Object.keys(h).length || Object.keys(st).length) await rpc('import_local', { days: h, stamps: st });
+        localStorage.setItem('antipode-imported', info.user_id);
+      }
+      if (myAnimal) { if (info.animal !== myAnimal) remote('set_animal', { a: myAnimal }); } else adoptAnimal(info.animal);
+      useAccountId(info.user_id);
+      flushQueue();
+      await pullRecords();
+      renderAcct();
+      if (fresh && !localStorage.getItem('antipode-secret-shown')) welcomeTimer = setTimeout(showWelcome, 900);
+      if (pendingLink) askLinkWhenReady();
+      return true;
+    } catch (e) {
+      acctOffline = true;   // 匿名ログインが使えない・つながらない：今まで通り、この端末の中だけで記録する
+      renderAcct();
+      return false;
+    }
+  }
+  let welcomeTimer = null;
+  function showWelcome() {
+    if (localStorage.getItem('antipode-secret-shown')) return;   // ほかのアカウントに入ったときは出さない
+    if (scene === 'start' || scene === 'select') { welcomeTimer = setTimeout(showWelcome, 1500); return; }
+    openAcct(true);
+    try { localStorage.setItem('antipode-secret-shown', '1'); } catch (_) {}
+  }
+
+  // ----- アカウントの画面 -----
+  function renderAcct() {
+    const c = loadCred();
+    $('acctBody').classList.toggle('hidden', !acctReady);
+    $('acctOffline').classList.toggle('hidden', acctReady);
+    $('acctLinkBox').classList.toggle('hidden', !acctReady);
+    $('recWhere').textContent = acctReady ? `記録はユーザーID ${c ? c.userId : ''} に保存されています` : '記録はこのスマホの中にだけ残ります';
+    if (!acctReady || !c) return;
+    $('acctId').textContent = c.userId;
+    $('pwUser').value = c.userId; $('pwPass').value = c.pass || '';
+    const w = $('acctWords');
+    if (c.pass) w.innerHTML = c.pass.split('・').map(x => `<span>${x}</span>`).join('');
+    else w.innerHTML = '<span style="color:#f3e6cf;text-shadow:none">この端末では表示できません</span>';
+    $('acctReveal').classList.toggle('hidden', !c.pass);
+    $('acctCopy').disabled = $('acctQrBtn').disabled = $('pwSave').disabled = !c.pass;
+  }
+  function openAcct(welcome) {
+    renderAcct();
+    $('acctTitle').textContent = welcome ? 'あなたのアカウントができました' : 'アカウント';
+    $('acctLead').textContent = welcome ? '名前もメールも使いません。このユーザーIDとあいことばが、あなたの記録の鍵です。' : '';
+    $('acctWords').classList.toggle('masked', !welcome);
+    $('acctReveal').textContent = welcome ? 'かくす' : '見る';
+    $('acctQr').classList.add('hidden');
+    $('linkErr').textContent = '';
+    $('acctModal').classList.remove('hidden');
+  }
+  $('acctBtn').addEventListener('click', () => openAcct(false));
+  $('acctClose').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); });
+  $('acctReveal').addEventListener('click', () => {
+    const m = $('acctWords').classList.toggle('masked');
+    $('acctReveal').textContent = m ? '見る' : 'かくす';
+  });
+  $('acctCopy').addEventListener('click', async () => {
+    const c = loadCred(); if (!c || !c.pass) return;
+    try { await navigator.clipboard.writeText(`Antipode\nユーザーID：${c.userId}\nあいことば：${c.pass}`); toast('コピーしました。メモに貼っておいてね'); }
+    catch (_) { toast('コピーできませんでした。スクショで残してね'); }
+  });
+  // パスワード管理（iPhoneの「パスワード」やGoogleパスワードマネージャー）に保存してもらう
+  $('pwForm').addEventListener('submit', async e => {
+    const c = loadCred(); if (!c || !c.pass) { e.preventDefault(); return; }
+    if (window.PasswordCredential && navigator.credentials) {
+      e.preventDefault();
+      try { await navigator.credentials.store(new PasswordCredential({ id: c.userId, password: c.pass, name: 'Antipode' })); toast('保存の確認が出たら「保存」を押してね'); return; }
+      catch (_) {}
+      $('pwForm').submit();
+    } else {
+      toast('保存の確認が出たら「保存」を押してね', 3500);   // Safari：送信のあと、保存するか聞いてくる
+    }
+  });
+  // QRコード（ライブラリは使うときだけ読み込む）
+  let qrLib = null;
+  function loadQrLib() {
+    if (qrLib) return qrLib;
+    qrLib = new Promise((ok, ng) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+      sc.onload = () => ok(window.qrcode); sc.onerror = () => { qrLib = null; ng(); };
+      document.head.appendChild(sc);
+    });
+    return qrLib;
+  }
+  $('acctQrBtn').addEventListener('click', async () => {
+    const box = $('acctQr');
+    if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+    const c = loadCred(); if (!c || !c.pass) return;
+    try {
+      const qrcode = await loadQrLib();
+      // # のうしろはサーバーに送られないので、あいことばがどこにも記録されない
+      const url = location.origin + location.pathname + '#link=' + encodeURIComponent(c.userId + '~' + c.pass);
+      const q = qrcode(0, 'M'); q.addData(url); q.make();
+      $('acctQrImg').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      box.classList.remove('hidden');
+    } catch (_) { toast('QRコードを作れませんでした。電波を確認してね'); }
+  });
+
+  // ----- ほかの端末のアカウントに入る -----
+  async function linkTo(u, p) {
+    const uid = normId(u), pass = normPass(p);
+    if (!/^[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(uid)) return 'ユーザーIDは「K7Q2-M9XD」のような8文字です';
+    if (pass.split('・').length !== 6) return 'あいことばは6つのことばです';
+    if (!acctReady) return 'いまはサーバーにつながっていません';
+    try {
+      const r = await rpc('link_device', { u: uid, p: pass });
+      if (!r.ok) return r.reason === 'locked' ? 'まちがいが続いたので、10分ほどおいてからためしてね' : 'ユーザーIDか、あいことばがちがうようです';
+      saveCred({ userId: r.user_id, pass });
+      try { localStorage.setItem('antipode-imported', r.user_id); localStorage.setItem('antipode-secret-shown', '1'); } catch (_) {}
+      clearTimeout(welcomeTimer);
+      adoptAnimal(r.animal);
+      if (scene === 'select' && myAnimal) { setSprite($('roomMe'), myAnimal, 'front'); go('room'); }   // 新しい端末：アカウントの動物で、そのまま部屋へ
+      useAccountId(r.user_id);
+      await pullRecords();
+      renderAcct();
+      toast(`ユーザーID ${r.user_id} に入りました`, 3500);
+      return '';
+    } catch (_) { return 'つながりませんでした。電波を確認してね'; }
+  }
+  $('linkForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('linkErr').textContent = '…';
+    const err = await linkTo($('linkUser').value, $('linkPass').value);
+    $('linkErr').textContent = err;
+    if (!err) { $('linkPass').value = ''; $('acctLinkBox').open = false; $('acctModal').classList.add('hidden'); }
+  });
+  // QRコードから開いたとき：#link=ユーザーID~あいことば
+  let pendingLink = null;
+  (() => {
+    const m = location.hash.match(/^#link=(.+)$/);
+    if (!m) return;
+    try { const [u, p] = decodeURIComponent(m[1]).split('~'); pendingLink = { u, p }; } catch (_) {}
+    history.replaceState(null, '', location.pathname + location.search);   // アドレスバーから消す
+  })();
+  function askLinkWhenReady() {   // はじめる画面のあとで聞く
+    if (scene === 'start') { setTimeout(askLinkWhenReady, 800); return; }
+    askLink();
+  }
+  function askLink() {
+    if (!pendingLink) return;
+    const mine = loadCred();
+    if (mine && mine.userId === normId(pendingLink.u)) { pendingLink = null; toast('このアカウントに、もう入っています'); return; }
+    $('linkAskId').textContent = normId(pendingLink.u);
+    $('linkAskErr').textContent = '';
+    $('linkAsk').classList.remove('hidden');
+  }
+  $('linkAskGo').addEventListener('click', async () => {
+    $('linkAskErr').textContent = '…';
+    const err = await linkTo(pendingLink.u, pendingLink.p);
+    $('linkAskErr').textContent = err;
+    if (!err) { pendingLink = null; $('linkAsk').classList.add('hidden'); }
+  });
+  $('linkAskNo').addEventListener('click', () => { pendingLink = null; $('linkAsk').classList.add('hidden'); });
+
+  const accountP = initAccount();
+
   // ===== はじめる =====
   if (invitedRoom) $('startSub').innerHTML = '招待が届いています<br>部屋のドアから外に出ると、相手に会えます';
   $('startBtn').addEventListener('click', async () => {
@@ -2075,6 +2437,7 @@
     if (!compassDenied) window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
     if (compassDenied) note('roomNote', 'コンパスが許可されていないので、部屋の中だけで過ごせます。設定アプリ → Safari →「モーションと画面の向きへのアクセス」をオンにすると外に出られます');
 
+    await Promise.race([accountP, new Promise(r => setTimeout(r, 4000))]);   // ユーザーIDが決まってから、みんなの前に出る
     joinWorld();
     loadGifs();
     if (TEST_MODE) $('testToggle').classList.remove('hidden');
