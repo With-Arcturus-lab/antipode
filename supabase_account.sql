@@ -122,7 +122,8 @@ end $$;
 create or replace function public.set_secret(p text) returns boolean
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  if length(coalesce(p, '')) < 12 then raise exception 'too short'; end if;
+  -- 6つの単語（中国語は1文字が1語なので、短くても6語あればよい）
+  if length(coalesce(p, '')) < 12 and coalesce(array_length(string_to_array(p, '・'), 1), 0) < 6 then raise exception 'too short'; end if;
   update public.accounts set secret_hash = crypt(p, gen_salt('bf', 10))
    where id = public.my_account() and secret_hash is null;
   return found;
