@@ -732,7 +732,7 @@
     </details>
     <button class="quiet" id="acctClose">閉じる</button>
     <button class="quiet" id="storyAgain">📖 はじまりの絵本をもう一度見る</button>
-    <p class="credit">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
+    <p class="credit">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
     <details id="acctDanger">
       <summary>アカウントを消したいとき</summary>
       <p class="sub">ユーザーIDと記録を、すべて消します。元には戻せません。</p>
@@ -1200,16 +1200,19 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
 
   // ===== BGM（自分の部屋・談話室） =====
-  // 自分の部屋：「時計の夢」マニーラ／談話室：「あたたかな灯火の傍で」蒲鉾さちこ（どちらも OpenTracks）。小さめの音で、ループ
+  // 自分の部屋：「時計の夢」マニーラ／談話室：「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外：「夜明けを待つ星」のる（どれも OpenTracks）。小さめの音で、ループ
   // 音源は取り出しにくいように、変換した形（.bin）で置いて、ここで元に戻して使う
   const BGM = {
-    room:   { file: 'room_bgm.bin', vol: 0.14, title: '「時計の夢」マニーラ' },
+    room:   { file: 'room_bgm.bin', vol: 0.24, title: '「時計の夢」マニーラ' },
     coffee: { file: 'lounge.bin',   vol: 0.16, title: '「あたたかな灯火の傍で」蒲鉾さちこ' },
+    outside:{ file: 'outside_bgm.bin', vol: 0.043, title: '「夜明けを待つ星」のる' },   // 元の音が大きめなので、小さくしぼる
   };
   let bgmOn = (() => { try { return localStorage.getItem('antipode-bgm') !== 'off'; } catch (_) { return true; } })();
   let bgmNow = null;   // いま流したい曲（room / coffee / null）
   // その場面で流す曲（家族の部屋では流さない）
-  const bgmFor = () => scene === 'room' ? 'room' : (scene === 'coffee' && hall !== 'family') ? 'coffee' : null;
+  //  ドアの外（外で待つ・相手を探す）は「夜明けを待つ星」。ハグの間は、それまでの曲をそのまま流す
+  const bgmFor = () => scene === 'room' ? 'room' : (scene === 'coffee' && hall !== 'family') ? 'coffee'
+    : (scene === 'outside' || scene === 'find') ? 'outside' : scene === 'hug' ? bgmNow : null;
   function bgmLoad(k) {
     const T = BGM[k];
     if (T.loading) return T.loading;
