@@ -425,3 +425,58 @@ begin
 end $$;
 revoke all on function public.set_nickname(text) from public, anon;
 grant execute on function public.set_nickname(text) to authenticated;
+
+-- =====================================================================
+-- 使われていないアカウントの片づけ（毎日1回、自動）
+-- 消すのは、次のすべてに当てはまるアカウントだけ：
+--   ・作ってから30日以上たっている
+--   ・どの端末からも、30日以上開かれていない
+--   ・記録（カレンダー・会った人・スタンプ）が1つもない
+--   ・家族の部屋に入っていない
+-- 一度だけ開いた人や、テストで作ったアカウントが、たまり続けないようにする
+-- =====================================================================
+create or replace function public.cleanup_unused_accounts(days int default 30) returns int
+language plpgsql security definer set search_path = public as $$
+declare
+  cutoff timestamptz := now() - make_interval(days => greatest(days, 7));   -- 7日より短くはしない（まちがって消さないため）
+  accs uuid[]; uids uuid[]; n int := 0;
+begin
+  select array_agg(a.id) into accs
+  from public.accounts a
+  where a.created_at < cutoff
+    and coalesce((select max(d.last_seen) from public.devices d where d.account_id = a.id), a.created_at) < cutoff
+    and not exists (select 1 from public.day_records r where r.account_id = a.id)
+    and not exists (select 1 from public.meetings m where m.account_id = a.id)
+    and not exists (select 1 from public.stamps s where s.account_id = a.id)
+    and not exists (select 1 from public.family_members f where f.account_id = a.id);
+  if accs is not null then
+    select array_agg(auth_uid) into uids from public.devices where account_id = any(accs);
+    delete from public.accounts where id = any(accs);   -- 端末のつながりも、いっしょに消える
+    n := cardinality(accs);
+    begin
+      delete from auth.users where id = any(uids);      -- 匿名ログインそのものも消す
+    exception when others then null;
+    end;
+  end if;
+  -- アカウントまでできずに残った、古い匿名ログインも消す
+  begin
+    delete from auth.users u
+    where u.is_anonymous and u.created_at < cutoff
+      and not exists (select 1 from public.devices d where d.auth_uid = u.id);
+  exception when others then null;
+  end;
+  delete from public.family_rooms r where not exists (select 1 from public.family_members m where m.room_id = r.id);
+  return n;
+end $$;
+-- アプリからは呼べない（毎日の自動実行だけが使う）
+revoke all on function public.cleanup_unused_accounts(int) from public, anon, authenticated;
+
+-- 毎日 4:17（日本時間 13:17）に実行する。もう登録してあれば、上書きされるだけ
+do $$
+begin
+  create extension if not exists pg_cron;
+  perform cron.schedule('antipode-cleanup', '17 4 * * *', 'select public.cleanup_unused_accounts(30)');
+exception when others then
+  raise notice '自動の片づけを登録できませんでした（pg_cron が使えません）：%', sqlerrm;
+end $$;
+
