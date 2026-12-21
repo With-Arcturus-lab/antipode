@@ -144,8 +144,20 @@
   .tl { top: max(16px, env(safe-area-inset-top)); left: 16px; }
   .tl2 { top: calc(max(16px, env(safe-area-inset-top)) + 58px); left: 16px; }
   .tr3 { top: calc(max(16px, env(safe-area-inset-top)) + 112px); right: 16px; }
-  #bgmBtn.off, #roomBgmBtn.off { opacity: .45; }
-  #bgmBtn.off::after, #roomBgmBtn.off::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: #f3e6cf; transform: rotate(-35deg); border-radius: 2px; }
+  #bgmPanel { position: fixed; z-index: 24; width: 232px; padding: 12px 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px;
+    background: rgba(20,16,12,.92); border: 1px solid rgba(243,230,207,.18); box-shadow: 0 10px 30px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #bgmPanel.hidden { display: none; }
+  .bgmRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .bgmRow b { font-size: 14px; }
+  #bgmToggle { min-width: 64px; }
+  #bgmToggle.off { background: rgba(243,230,207,.12); color: #f3e6cf; }
+  #bgmVol { flex: 1; accent-color: #f2b765; }
+  #bgmPanel.mute #bgmVol { opacity: .35; }
+  .bgmQ { font-size: 13px; opacity: .7; }
+  #bgmNowTitle { font-size: 10px; line-height: 1.5; opacity: .6; text-align: center; }
+  #bgmNowTitle:empty { display: none; }
+  .bgmIcon.off { opacity: .45; }
+  .bgmIcon.off::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: #f3e6cf; transform: rotate(-35deg); border-radius: 2px; }
   body[data-hall="family"] #bgmBtn { display: none; }
   .tr { top: max(16px, env(safe-area-inset-top)); right: 16px; }
   .note { position: fixed; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); text-align: center; z-index: 4; padding: 0 20px; pointer-events: none;
@@ -595,7 +607,7 @@
     </div>
   </div>
   <button class="icon corner tr" id="inviteBtn" title="招待" data-hint="invite" data-cap="決まった人を招待">✉</button>
-  <button class="icon corner tr3" id="roomBgmBtn" title="音楽">🎵</button>
+  <button class="icon corner tr3 bgmIcon" id="roomBgmBtn" title="音楽">🎵</button>
   <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋">🏡</button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <button class="icon" id="acctBtn" title="アカウント" data-hint="acct" data-cap="アカウント" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));">🔑</button>
@@ -618,6 +630,7 @@
   <div class="stage"></div>
   <div id="pano"></div>
   <button class="icon corner tl" id="findBack" title="部屋に戻る">⌂</button>
+  <button class="icon corner tl2 bgmIcon" id="findBgmBtn" title="音楽">🎵</button>
   <div id="findUi">
     <div id="simBox" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:4px">
       <span class="sub">コンパスがないので、スライダーで向きを動かせます</span>
@@ -640,7 +653,7 @@
     <div id="coffeeFloor"></div>
   </div>
   <button class="icon corner tl" id="coffeeBack" title="部屋に戻る">⌂</button>
-  <button class="icon corner tl2" id="bgmBtn" title="音楽">🎵</button>
+  <button class="icon corner tl2 bgmIcon" id="bgmBtn" title="音楽">🎵</button>
   <div id="coffeeChip" class="corner tr"><span id="coffeeHallIcon">🐾</span><b id="coffeeCount">1</b><span id="coffeeTimeBox">☕ <b id="coffeeTime">0:00</b></span></div>
   <div class="note" id="coffeeNote"></div>
   <div id="modeBar"></div>
@@ -781,6 +794,13 @@
     <p class="aErr" id="famJoinErr" aria-live="polite"></p>
     <div class="row"><button id="famJoinGo">入る</button><button class="quiet" id="famJoinNo">やめる</button></div>
   </div>
+</div>
+
+<!-- 音楽：ON/OFFと音量（どの場所の 🎵 からも、同じ設定） -->
+<div id="bgmPanel" class="hidden" role="dialog" aria-label="音楽">
+  <div class="bgmRow"><b>🎵 音楽</b><button class="tiny" id="bgmToggle">ON</button></div>
+  <div class="bgmRow"><span class="bgmQ">🔈</span><input type="range" id="bgmVol" min="0" max="100" step="5" aria-label="音量"><span class="bgmQ">🔊</span></div>
+  <p id="bgmNowTitle"></p>
 </div>
 
 <!-- ニックネームをつける（まだない人に、1回だけ） -->
@@ -1173,8 +1193,11 @@
 
   // ===== 場面の切り替え =====
   function go(name) {
+    const meadow = n => n === 'outside' || n === 'find' || n === 'travel';
+    const sceneChanged = scene !== name && !(meadow(scene) && meadow(name));   // 草原の中で場面が変わっても、音楽のパネルは閉じない
     scene = name;
     if (typeof bgmSync === 'function') setTimeout(bgmSync, 0);   // 場面に合わせて曲を切りかえる
+    const bp = document.getElementById('bgmPanel'); if (bp && sceneChanged) bp.classList.add('hidden');
     document.body.dataset.scene = name;
     const view = (name === 'outside' || name === 'travel') ? 'find' : name;   // 外で待つ・相手を探す・世界を向く、は同じ360度の丘
     if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
@@ -1252,10 +1275,14 @@
     const T = BGM[want];
     if (!T.el || bgmNow !== want) return;
     try { await T.el.play(); } catch (_) { if (bgmNow === want) bgmNow = null; return; }
-    bgmFade(T, T.vol, 2.5);   // ふわっと入る
+    bgmFade(T, T.vol * bgmMul(), 2.5);   // ふわっと入る
   }
   const bgmStop = () => setTimeout(bgmSync, 0);
-  $('roomBgmBtn').classList.toggle('off', !bgmOn); $('bgmBtn').classList.toggle('off', !bgmOn);
+  // 音量（0〜100。60がもとの大きさ）
+  let bgmLevel = (() => { try { const v = +localStorage.getItem('antipode-bgm-vol'); return localStorage.getItem('antipode-bgm-vol') !== null && v >= 0 && v <= 100 ? v : 60; } catch (_) { return 60; } })();
+  const bgmMul = () => bgmLevel / 60;
+  function bgmIcons() { document.querySelectorAll('.bgmIcon').forEach(b => b.classList.toggle('off', !bgmOn || bgmLevel === 0)); }
+  bgmIcons();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { Object.values(BGM).forEach(T => T.el && T.el.pause()); bgmNow = null; }
     else bgmSync();
@@ -2329,22 +2356,49 @@
     if (scene === 'coffee' && hall !== 'family') { const a = actors.get(myId); if (a) setActorName(a, myNick); coffeeTrack(); }
     const inp = $('acctNick'); if (inp && document.activeElement !== inp) inp.value = myNick;
   }
-  $('bgmBtn').addEventListener('click', () => {
+  // 🎵：押すと、ON/OFFと音量の小さなパネルが開く
+  function bgmPanelShow(btn) {
+    const P = $('bgmPanel'), r = btn.getBoundingClientRect();
+    if (!P.classList.contains('hidden') && P.dataset.from === btn.id) { P.classList.add('hidden'); return; }
+    P.dataset.from = btn.id;
+    P.style.top = (r.bottom + 8) + 'px';
+    if (r.left < innerWidth / 2) { P.style.left = r.left + 'px'; P.style.right = 'auto'; } else { P.style.right = (innerWidth - r.right) + 'px'; P.style.left = 'auto'; }
+    bgmPanelRender();
+    P.classList.remove('hidden');
+  }
+  function bgmPanelRender() {
+    $('bgmToggle').textContent = bgmOn ? 'ON' : 'OFF';
+    $('bgmToggle').classList.toggle('off', !bgmOn);
+    $('bgmPanel').classList.toggle('mute', !bgmOn);
+    $('bgmVol').value = bgmLevel;
+    const k = bgmFor();
+    $('bgmNowTitle').textContent = k ? `${BGM[k].title}（OpenTracks）` : '';
+  }
+  document.querySelectorAll('.bgmIcon').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); bgmPanelShow(b); }));
+  $('bgmPanel').addEventListener('click', e => e.stopPropagation());
+  $('bgmPanel').addEventListener('pointerdown', e => e.stopPropagation());
+  document.addEventListener('pointerdown', () => $('bgmPanel').classList.add('hidden'));
+  $('bgmToggle').addEventListener('click', () => {
     bgmOn = !bgmOn;
     try { localStorage.setItem('antipode-bgm', bgmOn ? 'on' : 'off'); } catch (_) {}
-    $('bgmBtn').classList.toggle('off', !bgmOn); $('roomBgmBtn').classList.toggle('off', !bgmOn);
+    if (bgmOn && bgmLevel === 0) { bgmLevel = 60; try { localStorage.setItem('antipode-bgm-vol', 60); } catch (_) {} }
+    bgmIcons(); bgmPanelRender();
     bgmSync();
-    const k = bgmFor();
-    toast(bgmOn ? (k ? `音楽：${BGM[k].title}（OpenTracks）` : '音楽をつけました') : '音楽を止めました');
   });
-  $('roomBgmBtn').addEventListener('click', () => $('bgmBtn').click());
+  $('bgmVol').addEventListener('input', () => {
+    bgmLevel = +$('bgmVol').value;
+    try { localStorage.setItem('antipode-bgm-vol', bgmLevel); } catch (_) {}
+    if (!bgmOn && bgmLevel > 0) { bgmOn = true; try { localStorage.setItem('antipode-bgm', 'on'); } catch (_) {} bgmPanelRender(); bgmSync(); }
+    if (bgmNow && BGM[bgmNow].gain) bgmFade(BGM[bgmNow], BGM[bgmNow].vol * bgmMul(), 0.15);   // 動かしたら、すぐその大きさに
+    bgmIcons();
+  });
   function coffeeTrack() { if (coffeeCh && coffeeCh.joined) coffeeCh.track(coffeePayload()).catch(() => {}); }
 
   function enterCoffee(kind, room) {
     hall = kind === 'family' ? 'family' : 'coffee'; famRoom = room || null;
     document.body.dataset.hall = hall;
     $('coffeeHallIcon').textContent = hall === 'family' ? '🏡' : '🐾';
-    $('bgmBtn').classList.toggle('off', !bgmOn); $('roomBgmBtn').classList.toggle('off', !bgmOn);
+    bgmIcons();
     setTimeout(bgmSync, 0);
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
