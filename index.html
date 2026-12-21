@@ -2,6 +2,30 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<script>
+/* ことば（多言語）：保存した言語 → 端末の言語 の順に決めて、日本語以外なら辞書（lang_xx.js）を先に読みこむ */
+(function () {
+  var L = ['ja', 'en', 'ko', 'fr', 'zh-hans', 'zh-hant', 'it', 'es', 'pt'];
+  var q = (location.search.match(/[?&]lang=([\w-]+)/) || [])[1];
+  var s = null; try { s = localStorage.getItem('antipode-lang'); } catch (e) {}
+  function pick() {
+    var ls = navigator.languages || [navigator.language || 'ja'];
+    for (var i = 0; i < ls.length; i++) {
+      var l = String(ls[i] || '').toLowerCase();
+      if (l.indexOf('ja') === 0) return 'ja';
+      if (l.indexOf('zh') === 0) return /hant|tw|hk|mo/.test(l) ? 'zh-hant' : 'zh-hans';
+      var b = l.split('-')[0];
+      if (L.indexOf(b) >= 0) return b;
+    }
+    return 'en';   // それ以外の言語の人には、英語で
+  }
+  var lang = L.indexOf(q) >= 0 ? q : L.indexOf(s) >= 0 ? s : pick();
+  if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
+  window.LANG = lang;
+  document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=1"><\/script>');
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0f1630">
 <title>Antipode</title>
@@ -47,6 +71,7 @@
   #scene-start::before { content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(to bottom, rgba(8,16,38,.55) 0%, rgba(8,16,38,0) 38%, rgba(8,16,38,0) 75%, rgba(8,16,38,.45) 100%); }
   #scene-start > * { position: relative; }
+  #scene-start > .langBtn { position: absolute; }
   #scene-start h1 { font-family: Georgia, 'Times New Roman', 'Hiragino Mincho ProN', serif; font-size: clamp(40px, 12vw, 64px); font-weight: 700;
     letter-spacing: .03em; color: #f6e7c8; text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 18px rgba(255,220,160,.25); }
   #startSub { font-size: 15px; letter-spacing: .12em; color: #f3e6cf; opacity: 1; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
@@ -443,6 +468,15 @@
   body:has(#simBox:not(.hidden)) #guide { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 96px); }
   #guide { text-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.7); }
 
+  /* ===== ことばを選ぶ ===== */
+  .langBtn { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 2; padding: 7px 12px; font-size: 13px;
+    background: rgba(15,22,48,.55); color: #f3e6cf; border: 1px solid rgba(243,230,207,.25); border-radius: 999px; box-shadow: none; min-width: 0; }
+  #langSheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 14px;
+    background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .langList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .langList button { min-width: 0; padding: 10px 6px; font-size: 14px; }
+  .langList button.on { outline: 2px solid #f2b765; }
+
   /* ===== ニックネーム ===== */
   #nickAsk { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
@@ -574,6 +608,7 @@
 
 <!-- ===== はじめる ===== -->
 <section id="scene-start" class="scene active">
+  <button class="langBtn" id="langBtn" title="Language">🌐 <span id="langName">日本語</span></button>
   <h1>Antipode</h1>
   <p class="sub" id="startSub">世界の端っこで、誰かとギュっ</p>
   <div id="startBtns">
@@ -752,6 +787,7 @@
       </form>
     </details>
     <button class="quiet" id="acctClose">閉じる</button>
+    <button class="quiet" id="acctLang">🌐 <span class="langNow"></span></button>
     <button class="quiet" id="storyAgain">📖 はじまりの絵本をもう一度見る</button>
     <p class="credit">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
     <details id="acctDanger">
@@ -801,6 +837,15 @@
     <p class="sub">呼び名は、この部屋の人にだけ見えます。</p>
     <p class="aErr" id="famJoinErr" aria-live="polite"></p>
     <div class="row"><button id="famJoinGo">入る</button><button class="quiet" id="famJoinNo">やめる</button></div>
+  </div>
+</div>
+
+<!-- ことばを選ぶ -->
+<div id="langSheet" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">🌐 Language</p>
+    <div class="langList" id="langList"></div>
+    <button class="quiet" id="langClose">×</button>
   </div>
 </div>
 
@@ -957,6 +1002,39 @@
 </script>
 <script>
 (() => {
+  // ===== ことば（多言語） =====
+  // 日本語の文をそのまま鍵にして、辞書（lang_xx.js の window.I18N）で置きかえる
+  const LANG = window.LANG || 'ja';
+  const I18N = (LANG !== 'ja' && window.I18N) || {};
+  const tr = (s, ...a) => { const r = I18N[s] != null ? I18N[s] : s; return a.length ? r.replace(/\{(\d)\}/g, (_, i) => a[+i]) : r; };
+  const LOCALE = { ja: 'ja-JP', en: 'en-GB', ko: 'ko-KR', fr: 'fr-FR', 'zh-hans': 'zh-CN', 'zh-hant': 'zh-TW', it: 'it-IT', es: 'es-419', pt: 'pt-BR' }[LANG] || 'ja-JP';
+  // 画面の文字（HTMLに書いた文字も、あとからJSが入れた文字も）を、辞書にあれば置きかえる
+  const I18N_ATTRS = ['title', 'placeholder', 'aria-label', 'data-cap'];
+  function trAttrs(el) {
+    for (const a of I18N_ATTRS) {
+      const v = el.getAttribute(a); if (!v || I18N[v.trim()] == null) continue;
+      const w = I18N[v.trim()]; if (w !== v) el.setAttribute(a, w);
+    }
+  }
+  function trNode(n) {
+    if (n.nodeType === 3) {
+      const raw = n.data, k = raw.trim();
+      if (n._tr === raw) return;   // さっき訳したばかりの文字（訳した結果が、また別の鍵と同じでも、くり返さない）
+      if (k && I18N[k] != null) { const v = raw.replace(k, I18N[k]); n._tr = v; if (v !== raw) n.data = v; }
+    } else if (n.nodeType === 1 && n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE') {
+      trAttrs(n);
+      n.childNodes.forEach(trNode);
+    }
+  }
+  if (LANG !== 'ja') {
+    trNode(document.body);
+    new MutationObserver(ms => ms.forEach(m => {
+      if (m.type === 'childList') m.addedNodes.forEach(trNode);
+      else if (m.type === 'characterData') trNode(m.target);
+      else trAttrs(m.target);
+    })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
+  }
+
   // ===== Supabase（公開してよい鍵だけを書く。secret の鍵は絶対に書かない） =====
   const SUPABASE_URL = 'https://lpnbepjviuozdfauwlnf.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_vI0LgVZecpZsVFCrvCLvcA_Yb0nzwxK';
@@ -1542,7 +1620,7 @@
         : hugProg > 0 ? 'そのまま、見つめ合っていて…'
         : connected ? 'つながった！\nそのまま見つめ合うと、ギュっ'
         : meFacing ? (partnerFacing ? 'そのまま…' : 'あなたは向けています。\n相手がこちらを向くのを、待とう')
-        : (partnerFacing ? '相手は、あなたの方を向いています！\n' : '') + (ad > 45 ? side : '光が正面に来るように、もう少し…'));
+        : (partnerFacing ? tr('相手は、あなたの方を向いています！') + '\n' : '') + tr(ad > 45 ? side : '光が正面に来るように、もう少し…'));
     }
     pl.classList.toggle('hugring', hugProg > 0);
     pl.classList.toggle('hugready', hugProg >= 1);   // 自分は満ちた：相手を待っている
@@ -1747,12 +1825,12 @@
     Object.values(h).forEach(d => Object.entries(d.coffeeModes || {}).forEach(([k, v]) => allModes[k] = (allModes[k] || 0) + v));
     renderPie($('totPie'), allModes);
     const cm = Math.floor(allCoffee / 60000);
-    $('totCoffee').textContent = cm >= 60 ? `${Math.floor(cm / 60)}時間${cm % 60}分` : `${cm}分`;
+    $('totCoffee').textContent = cm >= 60 ? tr('{0}時間{1}分', Math.floor(cm / 60), cm % 60) : tr('{0}分', cm);
     $('totFaced').textContent = allFaced.size; $('totTimes').textContent = allTimes;
     $('totHugged').textContent = allHugged.size; $('totCountries').textContent = allCountries.size;
     // 1か月のマス目
     const y = calMonth.getFullYear(), m = calMonth.getMonth();
-    $('calTitle').textContent = `${y}年 ${m + 1}月`;
+    $('calTitle').textContent = new Intl.DateTimeFormat(LOCALE, { year: 'numeric', month: 'long' }).format(new Date(y, m, 1));
     const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
     const cells = [];
     for (let i = 0; i < first; i++) cells.push('<div></div>');
@@ -1769,7 +1847,7 @@
     if (!selected) return;
     const rec = h[selected] || emptyDay();
     const [sy, sm, sd] = selected.split('-').map(Number);
-    $('dayTitle').textContent = `${sm}月${sd}日`;
+    $('dayTitle').textContent = new Intl.DateTimeFormat(LOCALE, { month: 'long', day: 'numeric' }).format(new Date(sy, sm - 1, sd));
     $('dayFaced').textContent = rec.faced.length; $('dayTimes').textContent = rec.times;
     $('dayHugged').textContent = rec.hugged.length; $('dayCountries').textContent = rec.countries.length;
     $('dayCoffee').textContent = fmtMin(rec.coffee || 0);
@@ -1783,11 +1861,18 @@
 
   // ===== 世界を向く（ひとりでも楽しめる） =====
   const CITIES = [{"g":"asia","n":"東京","c":"日本","cc":"JP","lat":35.68,"lon":139.69,"tz":"Asia/Tokyo"},{"g":"asia","n":"大阪","c":"日本","cc":"JP","lat":34.69,"lon":135.5,"tz":"Asia/Tokyo"},{"g":"asia","n":"札幌","c":"日本","cc":"JP","lat":43.06,"lon":141.35,"tz":"Asia/Tokyo"},{"g":"asia","n":"那覇","c":"日本","cc":"JP","lat":26.21,"lon":127.68,"tz":"Asia/Tokyo"},{"g":"asia","n":"ソウル","c":"韓国","cc":"KR","lat":37.57,"lon":126.98,"tz":"Asia/Seoul"},{"g":"asia","n":"釜山","c":"韓国","cc":"KR","lat":35.18,"lon":129.08,"tz":"Asia/Seoul"},{"g":"asia","n":"北京","c":"中国","cc":"CN","lat":39.9,"lon":116.4,"tz":"Asia/Shanghai"},{"g":"asia","n":"上海","c":"中国","cc":"CN","lat":31.23,"lon":121.47,"tz":"Asia/Shanghai"},{"g":"asia","n":"香港","c":"香港","cc":"HK","lat":22.32,"lon":114.17,"tz":"Asia/Hong_Kong"},{"g":"asia","n":"台北","c":"台湾","cc":"TW","lat":25.03,"lon":121.57,"tz":"Asia/Taipei"},{"g":"asia","n":"ウランバートル","c":"モンゴル","cc":"MN","lat":47.89,"lon":106.91,"tz":"Asia/Ulaanbaatar"},{"g":"asia","n":"マニラ","c":"フィリピン","cc":"PH","lat":14.6,"lon":120.98,"tz":"Asia/Manila"},{"g":"asia","n":"ハノイ","c":"ベトナム","cc":"VN","lat":21.03,"lon":105.85,"tz":"Asia/Ho_Chi_Minh"},{"g":"asia","n":"ホーチミン","c":"ベトナム","cc":"VN","lat":10.82,"lon":106.63,"tz":"Asia/Ho_Chi_Minh"},{"g":"asia","n":"バンコク","c":"タイ","cc":"TH","lat":13.76,"lon":100.5,"tz":"Asia/Bangkok"},{"g":"asia","n":"チェンマイ","c":"タイ","cc":"TH","lat":18.79,"lon":98.98,"tz":"Asia/Bangkok"},{"g":"asia","n":"シェムリアップ","c":"カンボジア","cc":"KH","lat":13.36,"lon":103.86,"tz":"Asia/Phnom_Penh"},{"g":"asia","n":"クアラルンプール","c":"マレーシア","cc":"MY","lat":3.14,"lon":101.69,"tz":"Asia/Kuala_Lumpur"},{"g":"asia","n":"シンガポール","c":"シンガポール","cc":"SG","lat":1.35,"lon":103.82,"tz":"Asia/Singapore"},{"g":"asia","n":"ジャカルタ","c":"インドネシア","cc":"ID","lat":-6.21,"lon":106.85,"tz":"Asia/Jakarta"},{"g":"asia","n":"バリ島","c":"インドネシア","cc":"ID","lat":-8.65,"lon":115.22,"tz":"Asia/Makassar"},{"g":"asia","n":"ヤンゴン","c":"ミャンマー","cc":"MM","lat":16.87,"lon":96.2,"tz":"Asia/Yangon"},{"g":"asia","n":"カトマンズ","c":"ネパール","cc":"NP","lat":27.72,"lon":85.32,"tz":"Asia/Kathmandu"},{"g":"asia","n":"デリー","c":"インド","cc":"IN","lat":28.61,"lon":77.21,"tz":"Asia/Kolkata"},{"g":"asia","n":"ムンバイ","c":"インド","cc":"IN","lat":19.08,"lon":72.88,"tz":"Asia/Kolkata"},{"g":"asia","n":"コロンボ","c":"スリランカ","cc":"LK","lat":6.93,"lon":79.86,"tz":"Asia/Colombo"},{"g":"asia","n":"マーレ","c":"モルディブ","cc":"MV","lat":4.18,"lon":73.51,"tz":"Indian/Maldives"},{"g":"asia","n":"タシケント","c":"ウズベキスタン","cc":"UZ","lat":41.3,"lon":69.24,"tz":"Asia/Tashkent"},{"g":"asia","n":"ドバイ","c":"アラブ首長国連邦","cc":"AE","lat":25.2,"lon":55.27,"tz":"Asia/Dubai"},{"g":"asia","n":"ドーハ","c":"カタール","cc":"QA","lat":25.29,"lon":51.53,"tz":"Asia/Qatar"},{"g":"asia","n":"テヘラン","c":"イラン","cc":"IR","lat":35.69,"lon":51.39,"tz":"Asia/Tehran"},{"g":"asia","n":"エルサレム","c":"イスラエル","cc":"IL","lat":31.77,"lon":35.21,"tz":"Asia/Jerusalem"},{"g":"asia","n":"ペトラ","c":"ヨルダン","cc":"JO","lat":30.33,"lon":35.44,"tz":"Asia/Amman"},{"g":"europe","n":"イスタンブール","c":"トルコ","cc":"TR","lat":41.01,"lon":28.98,"tz":"Europe/Istanbul"},{"g":"europe","n":"カッパドキア","c":"トルコ","cc":"TR","lat":38.64,"lon":34.83,"tz":"Europe/Istanbul"},{"g":"oceania","n":"シドニー","c":"オーストラリア","cc":"AU","lat":-33.87,"lon":151.21,"tz":"Australia/Sydney"},{"g":"oceania","n":"メルボルン","c":"オーストラリア","cc":"AU","lat":-37.81,"lon":144.96,"tz":"Australia/Melbourne"},{"g":"oceania","n":"ケアンズ","c":"オーストラリア","cc":"AU","lat":-16.92,"lon":145.77,"tz":"Australia/Brisbane"},{"g":"oceania","n":"パース","c":"オーストラリア","cc":"AU","lat":-31.95,"lon":115.86,"tz":"Australia/Perth"},{"g":"oceania","n":"ウルル","c":"オーストラリア","cc":"AU","lat":-25.34,"lon":131.04,"tz":"Australia/Darwin"},{"g":"oceania","n":"オークランド","c":"ニュージーランド","cc":"NZ","lat":-36.85,"lon":174.76,"tz":"Pacific/Auckland"},{"g":"oceania","n":"クイーンズタウン","c":"ニュージーランド","cc":"NZ","lat":-45.03,"lon":168.66,"tz":"Pacific/Auckland"},{"g":"oceania","n":"グアム","c":"グアム","cc":"GU","lat":13.44,"lon":144.79,"tz":"Pacific/Guam"},{"g":"oceania","n":"ホノルル","c":"アメリカ","cc":"US","lat":21.31,"lon":-157.86,"tz":"Pacific/Honolulu"},{"g":"oceania","n":"ナンディ","c":"フィジー","cc":"FJ","lat":-17.8,"lon":177.42,"tz":"Pacific/Fiji"},{"g":"oceania","n":"タヒチ","c":"フランス領ポリネシア","cc":"PF","lat":-17.54,"lon":-149.57,"tz":"Pacific/Tahiti"},{"g":"europe","n":"ロンドン","c":"イギリス","cc":"GB","lat":51.51,"lon":-0.13,"tz":"Europe/London"},{"g":"europe","n":"エディンバラ","c":"イギリス","cc":"GB","lat":55.95,"lon":-3.19,"tz":"Europe/London"},{"g":"europe","n":"ダブリン","c":"アイルランド","cc":"IE","lat":53.35,"lon":-6.26,"tz":"Europe/Dublin"},{"g":"europe","n":"パリ","c":"フランス","cc":"FR","lat":48.86,"lon":2.35,"tz":"Europe/Paris"},{"g":"europe","n":"ニース","c":"フランス","cc":"FR","lat":43.7,"lon":7.27,"tz":"Europe/Paris"},{"g":"europe","n":"モン・サン・ミシェル","c":"フランス","cc":"FR","lat":48.64,"lon":-1.51,"tz":"Europe/Paris"},{"g":"europe","n":"ブリュッセル","c":"ベルギー","cc":"BE","lat":50.85,"lon":4.35,"tz":"Europe/Brussels"},{"g":"europe","n":"アムステルダム","c":"オランダ","cc":"NL","lat":52.37,"lon":4.9,"tz":"Europe/Amsterdam"},{"g":"europe","n":"ベルリン","c":"ドイツ","cc":"DE","lat":52.52,"lon":13.4,"tz":"Europe/Berlin"},{"g":"europe","n":"ミュンヘン","c":"ドイツ","cc":"DE","lat":48.14,"lon":11.58,"tz":"Europe/Berlin"},{"g":"europe","n":"ウィーン","c":"オーストリア","cc":"AT","lat":48.21,"lon":16.37,"tz":"Europe/Vienna"},{"g":"europe","n":"ザルツブルク","c":"オーストリア","cc":"AT","lat":47.81,"lon":13.06,"tz":"Europe/Vienna"},{"g":"europe","n":"チューリッヒ","c":"スイス","cc":"CH","lat":47.38,"lon":8.54,"tz":"Europe/Zurich"},{"g":"europe","n":"ツェルマット","c":"スイス","cc":"CH","lat":46.02,"lon":7.75,"tz":"Europe/Zurich"},{"g":"europe","n":"プラハ","c":"チェコ","cc":"CZ","lat":50.08,"lon":14.44,"tz":"Europe/Prague"},{"g":"europe","n":"ブダペスト","c":"ハンガリー","cc":"HU","lat":47.5,"lon":19.04,"tz":"Europe/Budapest"},{"g":"europe","n":"クラクフ","c":"ポーランド","cc":"PL","lat":50.06,"lon":19.94,"tz":"Europe/Warsaw"},{"g":"europe","n":"コペンハーゲン","c":"デンマーク","cc":"DK","lat":55.68,"lon":12.57,"tz":"Europe/Copenhagen"},{"g":"europe","n":"ストックホルム","c":"スウェーデン","cc":"SE","lat":59.33,"lon":18.07,"tz":"Europe/Stockholm"},{"g":"europe","n":"オスロ","c":"ノルウェー","cc":"NO","lat":59.91,"lon":10.75,"tz":"Europe/Oslo"},{"g":"europe","n":"トロムソ","c":"ノルウェー","cc":"NO","lat":69.65,"lon":18.96,"tz":"Europe/Oslo"},{"g":"europe","n":"ヘルシンキ","c":"フィンランド","cc":"FI","lat":60.17,"lon":24.94,"tz":"Europe/Helsinki"},{"g":"europe","n":"ロヴァニエミ","c":"フィンランド","cc":"FI","lat":66.5,"lon":25.73,"tz":"Europe/Helsinki"},{"g":"europe","n":"レイキャビク","c":"アイスランド","cc":"IS","lat":64.15,"lon":-21.94,"tz":"Atlantic/Reykjavik"},{"g":"europe","n":"マドリード","c":"スペイン","cc":"ES","lat":40.42,"lon":-3.7,"tz":"Europe/Madrid"},{"g":"europe","n":"バルセロナ","c":"スペイン","cc":"ES","lat":41.39,"lon":2.17,"tz":"Europe/Madrid"},{"g":"europe","n":"リスボン","c":"ポルトガル","cc":"PT","lat":38.72,"lon":-9.14,"tz":"Europe/Lisbon"},{"g":"europe","n":"ローマ","c":"イタリア","cc":"IT","lat":41.9,"lon":12.5,"tz":"Europe/Rome"},{"g":"europe","n":"ミラノ","c":"イタリア","cc":"IT","lat":45.46,"lon":9.19,"tz":"Europe/Rome"},{"g":"europe","n":"ヴェネツィア","c":"イタリア","cc":"IT","lat":45.44,"lon":12.33,"tz":"Europe/Rome"},{"g":"europe","n":"フィレンツェ","c":"イタリア","cc":"IT","lat":43.77,"lon":11.26,"tz":"Europe/Rome"},{"g":"europe","n":"アテネ","c":"ギリシャ","cc":"GR","lat":37.98,"lon":23.73,"tz":"Europe/Athens"},{"g":"europe","n":"サントリーニ島","c":"ギリシャ","cc":"GR","lat":36.39,"lon":25.46,"tz":"Europe/Athens"},{"g":"europe","n":"ドゥブロヴニク","c":"クロアチア","cc":"HR","lat":42.65,"lon":18.09,"tz":"Europe/Zagreb"},{"g":"europe","n":"モスクワ","c":"ロシア","cc":"RU","lat":55.76,"lon":37.62,"tz":"Europe/Moscow"},{"g":"europe","n":"サンクトペテルブルク","c":"ロシア","cc":"RU","lat":59.93,"lon":30.34,"tz":"Europe/Moscow"},{"g":"africa","n":"カイロ","c":"エジプト","cc":"EG","lat":30.04,"lon":31.24,"tz":"Africa/Cairo"},{"g":"africa","n":"マラケシュ","c":"モロッコ","cc":"MA","lat":31.63,"lon":-7.99,"tz":"Africa/Casablanca"},{"g":"africa","n":"ナイロビ","c":"ケニア","cc":"KE","lat":-1.29,"lon":36.82,"tz":"Africa/Nairobi"},{"g":"africa","n":"ザンジバル","c":"タンザニア","cc":"TZ","lat":-6.16,"lon":39.2,"tz":"Africa/Dar_es_Salaam"},{"g":"africa","n":"アディスアベバ","c":"エチオピア","cc":"ET","lat":9.03,"lon":38.74,"tz":"Africa/Addis_Ababa"},{"g":"africa","n":"ケープタウン","c":"南アフリカ","cc":"ZA","lat":-33.92,"lon":18.42,"tz":"Africa/Johannesburg"},{"g":"africa","n":"ヴィクトリアの滝","c":"ジンバブエ","cc":"ZW","lat":-17.92,"lon":25.86,"tz":"Africa/Harare"},{"g":"africa","n":"アンタナナリボ","c":"マダガスカル","cc":"MG","lat":-18.88,"lon":47.51,"tz":"Indian/Antananarivo"},{"g":"africa","n":"ダカール","c":"セネガル","cc":"SN","lat":14.72,"lon":-17.47,"tz":"Africa/Dakar"},{"g":"africa","n":"ラゴス","c":"ナイジェリア","cc":"NG","lat":6.52,"lon":3.38,"tz":"Africa/Lagos"},{"g":"namerica","n":"ニューヨーク","c":"アメリカ","cc":"US","lat":40.71,"lon":-74.01,"tz":"America/New_York"},{"g":"namerica","n":"ワシントンD.C.","c":"アメリカ","cc":"US","lat":38.91,"lon":-77.04,"tz":"America/New_York"},{"g":"namerica","n":"ボストン","c":"アメリカ","cc":"US","lat":42.36,"lon":-71.06,"tz":"America/New_York"},{"g":"namerica","n":"マイアミ","c":"アメリカ","cc":"US","lat":25.76,"lon":-80.19,"tz":"America/New_York"},{"g":"namerica","n":"シカゴ","c":"アメリカ","cc":"US","lat":41.88,"lon":-87.63,"tz":"America/Chicago"},{"g":"namerica","n":"ニューオーリンズ","c":"アメリカ","cc":"US","lat":29.95,"lon":-90.07,"tz":"America/Chicago"},{"g":"namerica","n":"ロサンゼルス","c":"アメリカ","cc":"US","lat":34.05,"lon":-118.24,"tz":"America/Los_Angeles"},{"g":"namerica","n":"サンフランシスコ","c":"アメリカ","cc":"US","lat":37.77,"lon":-122.42,"tz":"America/Los_Angeles"},{"g":"namerica","n":"シアトル","c":"アメリカ","cc":"US","lat":47.61,"lon":-122.33,"tz":"America/Los_Angeles"},{"g":"namerica","n":"ラスベガス","c":"アメリカ","cc":"US","lat":36.17,"lon":-115.14,"tz":"America/Los_Angeles"},{"g":"namerica","n":"グランドキャニオン","c":"アメリカ","cc":"US","lat":36.06,"lon":-112.14,"tz":"America/Phoenix"},{"g":"namerica","n":"アンカレッジ","c":"アメリカ","cc":"US","lat":61.22,"lon":-149.9,"tz":"America/Anchorage"},{"g":"namerica","n":"バンクーバー","c":"カナダ","cc":"CA","lat":49.28,"lon":-123.12,"tz":"America/Vancouver"},{"g":"namerica","n":"トロント","c":"カナダ","cc":"CA","lat":43.65,"lon":-79.38,"tz":"America/Toronto"},{"g":"namerica","n":"ケベック・シティー","c":"カナダ","cc":"CA","lat":46.81,"lon":-71.21,"tz":"America/Toronto"},{"g":"namerica","n":"イエローナイフ","c":"カナダ","cc":"CA","lat":62.45,"lon":-114.37,"tz":"America/Edmonton"},{"g":"namerica","n":"メキシコシティ","c":"メキシコ","cc":"MX","lat":19.43,"lon":-99.13,"tz":"America/Mexico_City"},{"g":"namerica","n":"カンクン","c":"メキシコ","cc":"MX","lat":21.16,"lon":-86.85,"tz":"America/Cancun"},{"g":"namerica","n":"ハバナ","c":"キューバ","cc":"CU","lat":23.11,"lon":-82.37,"tz":"America/Havana"},{"g":"namerica","n":"ヌーク","c":"グリーンランド","cc":"GL","lat":64.18,"lon":-51.72,"tz":"America/Godthab"},{"g":"samerica","n":"ボゴタ","c":"コロンビア","cc":"CO","lat":4.71,"lon":-74.07,"tz":"America/Bogota"},{"g":"samerica","n":"キト","c":"エクアドル","cc":"EC","lat":-0.18,"lon":-78.47,"tz":"America/Guayaquil"},{"g":"samerica","n":"ガラパゴス諸島","c":"エクアドル","cc":"EC","lat":-0.74,"lon":-90.31,"tz":"Pacific/Galapagos"},{"g":"samerica","n":"リマ","c":"ペルー","cc":"PE","lat":-12.05,"lon":-77.04,"tz":"America/Lima"},{"g":"samerica","n":"クスコ","c":"ペルー","cc":"PE","lat":-13.53,"lon":-71.97,"tz":"America/Lima"},{"g":"samerica","n":"ウユニ","c":"ボリビア","cc":"BO","lat":-20.46,"lon":-66.83,"tz":"America/La_Paz"},{"g":"samerica","n":"サンティアゴ","c":"チリ","cc":"CL","lat":-33.45,"lon":-70.67,"tz":"America/Santiago"},{"g":"samerica","n":"イースター島","c":"チリ","cc":"CL","lat":-27.11,"lon":-109.35,"tz":"Pacific/Easter"},{"g":"samerica","n":"ブエノスアイレス","c":"アルゼンチン","cc":"AR","lat":-34.6,"lon":-58.38,"tz":"America/Argentina/Buenos_Aires"},{"g":"samerica","n":"ウシュアイア","c":"アルゼンチン","cc":"AR","lat":-54.8,"lon":-68.3,"tz":"America/Argentina/Ushuaia"},{"g":"samerica","n":"イグアスの滝","c":"アルゼンチン","cc":"AR","lat":-25.69,"lon":-54.44,"tz":"America/Argentina/Buenos_Aires"},{"g":"samerica","n":"リオデジャネイロ","c":"ブラジル","cc":"BR","lat":-22.91,"lon":-43.17,"tz":"America/Sao_Paulo"},{"g":"samerica","n":"サンパウロ","c":"ブラジル","cc":"BR","lat":-23.55,"lon":-46.63,"tz":"America/Sao_Paulo"},{"g":"samerica","n":"モンテビデオ","c":"ウルグアイ","cc":"UY","lat":-34.9,"lon":-56.16,"tz":"America/Montevideo"},{"g":"antarctica","n":"昭和基地","c":"南極","cc":"AQ","lat":-69.0,"lon":39.58,"tz":"Antarctica/Syowa"}];
-  CITIES.forEach(c => c.id = c.cc + '-' + c.n);
-  const REGIONS = { asia: 'アジア', oceania: 'オセアニア', europe: 'ヨーロッパ', africa: 'アフリカ', namerica: '北アメリカ', samerica: '南アメリカ', antarctica: '南極' };
+  CITIES.forEach(c => c.id = c.cc + '-' + c.n);   // スタンプの記録は、日本語の名前の id のまま（言語を変えても消えない）
+  // 表示する名前を、その言語にする。国名はブラウザの辞書（Intl）を使う
+  (() => {
+    let region = null;
+    try { if (LANG !== 'ja') region = new Intl.DisplayNames([LOCALE], { type: 'region' }); } catch (_) {}
+    CITIES.forEach(c => { c.n = tr(c.n); if (region) { try { c.c = region.of(c.cc) || tr(c.c); } catch (_) { c.c = tr(c.c); } } });
+  })();
+  const REGIONS_JA = { asia: 'アジア', oceania: 'オセアニア', europe: 'ヨーロッパ', africa: 'アフリカ', namerica: '北アメリカ', samerica: '南アメリカ', antarctica: '南極' };
+  const REGIONS = Object.fromEntries(Object.entries(REGIONS_JA).map(([k, v]) => [k, tr(v)]));
   const DIR16 = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
   const flag = cc => String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0)));
-  const dirName = b => DIR16[Math.round(b / 22.5) % 16];
+  const dirName = b => tr(DIR16[Math.round(b / 22.5) % 16]);
   let travel = null;          // 向こうとしている場所 { ..., antipode?: true }
   let tFired = false, tSince = null, tLost = null, tiltB = null, tiltG = null;
 
@@ -1806,11 +1891,11 @@
   // 現地の時刻と、自分との時差
   function localTime(tz) {
     const now = new Date();
-    const t = new Intl.DateTimeFormat('ja-JP', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(now);
+    const t = new Intl.DateTimeFormat(LOCALE, { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(now);
     const at = z => new Date(now.toLocaleString('en-US', { timeZone: z }));
     let myTz; try { myTz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) { myTz = 'UTC'; }
     const diff = Math.round((at(tz) - at(myTz)) / 360000) / 10;
-    return `${t}（${diff === 0 ? '時差なし' : (diff > 0 ? '+' : '') + diff + '時間'}）`;
+    return tr('{0}（{1}）', t, diff === 0 ? tr('時差なし') : tr('{0}時間', (diff > 0 ? '+' : '') + diff));
   }
 
   // 場所をえらぶ一覧
@@ -1844,8 +1929,8 @@
     pullRecords().then(ok => { if (ok && !$('stampModal').classList.contains('hidden')) { $('stampModal').classList.add('hidden'); openStamps(); } });
     const st = loadStamps(), got = stampTotal();
     const countries = new Set(CITIES.filter(c => st[c.id]).map(c => c.cc));
-    $('stampSummary').textContent = `${got} / ${CITIES.length} の場所、${countries.size} の国と地域を向きました`;
-    const html = [`<div class="stamp special${st.antipode ? ' got' : ''}"><span class="f">🌏</span><span>地球の裏側${st.antipode ? `（${st.antipode.slice(5).replace('-', '/')}）` : ''}</span></div>`];
+    $('stampSummary').textContent = tr('{0} / {1} の場所、{2} の国と地域を向きました', got, CITIES.length, countries.size);
+    const html = [`<div class="stamp special${st.antipode ? ' got' : ''}"><span class="f">🌏</span><span>${tr('地球の裏側')}${st.antipode ? `（${st.antipode.slice(5).replace('-', '/')}）` : ''}</span></div>`];
     CITIES.forEach(c => html.push(`<div class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
     $('stampGrid').innerHTML = html.join('');
     $('stampModal').classList.remove('hidden');
@@ -1879,14 +1964,15 @@
     if (t.antipode) {
       const ns = t.lat >= 0 ? '北緯' : '南緯', ew = t.lon >= 0 ? '東経' : '西経';
       $('tiFlag').textContent = '🌏'; $('tiCity').textContent = '地球の裏側';
-      $('tiCountry').textContent = `${ns}${Math.abs(t.lat).toFixed(1)}° ${ew}${Math.abs(t.lon).toFixed(1)}°`;
+      $('tiCountry').textContent = LANG === 'ja' ? `${ns}${Math.abs(t.lat).toFixed(1)}° ${ew}${Math.abs(t.lon).toFixed(1)}°`
+        : `${Math.abs(t.lat).toFixed(1)}°${tr(ns)} ${Math.abs(t.lon).toFixed(1)}°${tr(ew)}`;   // ほかの言語は「35.7°N」の形
       $('tiDist').textContent = '約20,000km（地球のはんぶん）';
       $('tiDir').textContent = '足の下';
-      $('tiTime').textContent = `いちばん近い都市は${t.near.c.n}（${Math.round(t.near.d).toLocaleString()}km）`;
+      $('tiTime').textContent = tr('いちばん近い都市は{0}（{1}km）', t.near.c.n, Math.round(t.near.d).toLocaleString(LOCALE));
       $('tiHint').textContent = gotEvent ? 'スマホを水平にして、画面を空に向けてみよう。スマホの背中が、地球の裏側を向きます' : 'このデバイスでは傾きがわからないので、画面をタップすると向けます';
     } else {
       $('tiFlag').textContent = flag(t.cc); $('tiCity').textContent = t.n; $('tiCountry').textContent = t.c;
-      $('tiDist').textContent = `約${Math.round(distance(mine, t)).toLocaleString()}km`;
+      $('tiDist').textContent = tr('約{0}km', Math.round(distance(mine, t)).toLocaleString(LOCALE));
       $('tiDir').textContent = dirName(bearing(mine, t));
       $('tiTime').textContent = localTime(t.tz);
       $('tiHint').textContent = '金色の光が正面に来るように、ゆっくり回ってみよう';
@@ -1898,8 +1984,8 @@
     chime();
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
     const id = travel.antipode ? 'antipode' : travel.id;
-    if (addStamp(id)) toast(`${travel.antipode ? '🌏 地球の裏側' : flag(travel.cc) + ' ' + travel.n} のスタンプをもらったよ`, 3500);
-    $('tiHint').textContent = travel.antipode ? '今、地球をつきぬけて、反対側を向いています' : `今、${travel.n}のほうを向いています`;
+    if (addStamp(id)) toast(tr('{0} のスタンプをもらったよ', travel.antipode ? '🌏 ' + tr('地球の裏側') : flag(travel.cc) + ' ' + travel.n), 3500);
+    $('tiHint').textContent = travel.antipode ? '今、地球をつきぬけて、反対側を向いています' : tr('今、{0}のほうを向いています', travel.n);
   }
   // 地球の裏側：スマホが水平に近いほど、足もとから光がのぼる
   function tickAntipode(now) {
@@ -2141,12 +2227,12 @@
   // ===== 談話室での過ごし方（モード） =====
   // 色は、部屋の明かりになじむ、くすんだやわらかい6色（となり合う色は明るさも変えて見分けやすく）
   const MODES = [
-    { k: 'work',  i: '✏️', n: '作業',   c: '#6d8fbf' },
-    { k: 'break', i: '☕', n: '休憩',   c: '#d99a76' },
-    { k: 'meal',  i: '🍙', n: 'ごはん', c: '#5d977f' },
-    { k: 'nap',   i: '💤', n: 'うたたね', c: '#b3a1d6' },
-    { k: 'gaze',  i: '🌙', n: 'ぼーっと', c: '#c9a555' },
-    { k: 'read',  i: '📖', n: '読書',   c: '#d28fa6' },
+    { k: 'work',  i: '✏️', n: tr('作業'),   c: '#6d8fbf' },
+    { k: 'break', i: '☕', n: tr('休憩'),   c: '#d99a76' },
+    { k: 'meal',  i: '🍙', n: tr('ごはん'), c: '#5d977f' },
+    { k: 'nap',   i: '💤', n: tr('うたたね'), c: '#b3a1d6' },
+    { k: 'gaze',  i: '🌙', n: tr('ぼーっと'), c: '#c9a555' },
+    { k: 'read',  i: '📖', n: tr('読書'),   c: '#d28fa6' },
   ];
   const modeOf = k => MODES.find(m => m.k === k) || MODES[1];
   // ニックネーム（表示名）：談話室で、ほかの人にも見える
@@ -2157,7 +2243,7 @@
     if (typeof refreshMyNick === 'function') refreshMyNick();
   }
   let myMode = (() => { try { return localStorage.getItem('antipode-mode') || 'work'; } catch (_) { return 'work'; } })();
-  const fmtMin = ms => { const m = Math.floor(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}時間${m % 60}分` : `${m}分`; };
+  const fmtMin = ms => { const m = Math.floor(ms / 60000); return m >= 60 ? tr('{0}時間{1}分', Math.floor(m / 60), m % 60) : tr('{0}分', m); };
   // 過ごし方の内訳を、ドーナツ型の円グラフで
   function renderPie(el, modes) {
     const items = MODES.map(m => ({ ...m, v: (modes && modes[m.k]) || 0 })).filter(m => m.v >= 60000);
@@ -2548,7 +2634,7 @@
     $('famList').innerHTML = famRooms.length ? '' : '<p class="sub">まだ家族の部屋はありません</p>';
     famRooms.forEach(r => {
       const card = document.createElement('div'); card.className = 'famCard';
-      const names = r.members.map(m => `<span class="${m.me ? 'me' : ''}">${esc(m.nickname)}${m.me ? '（わたし）' : ''}</span>`).join('');
+      const names = r.members.map(m => `<span class="${m.me ? 'me' : ''}">${esc(m.nickname)}${m.me ? tr('（わたし）') : ''}</span>`).join('');
       card.innerHTML = `<div class="famNames">${names}</div>
         <div class="famBtns"><button data-a="enter">入る</button><button class="quiet" data-a="invite">招待</button><button class="quiet" data-a="set">⚙</button></div>
         <div class="famMore hidden"></div>`;
@@ -2604,7 +2690,7 @@
         try { await rpc('set_family_nick', { room: r.id, nick: v }); await famLoad(); renderFam(); toast('呼び名を変えました'); } catch (_) { toast('変えられませんでした'); }
       };
       box.querySelector('[data-a=leave]').onclick = async () => {
-        if (!confirm('この家族の部屋から抜けますか？')) return;
+        if (!confirm(tr('この家族の部屋から抜けますか？'))) return;
         try { await rpc('leave_family', { room: r.id });
           if (localStorage.getItem('antipode-direct-family') === r.id) localStorage.removeItem('antipode-direct-family'); famOpenCard = null; await famLoad(); renderFam(); toast('部屋から抜けました'); } catch (_) { toast('抜けられませんでした'); }
       };
@@ -3018,7 +3104,8 @@
   function note(id, text) { $(id).textContent = text; }
   // ----- 外での、いまやることの一言（はじめてハグできるまで） -----
   const guided = () => { try { return !!localStorage.getItem('antipode-guided'); } catch (_) { return true; } };
-  function setGuide(t) { const g = $('guide'); if (g.textContent !== t) g.textContent = t; }
+  let guideRaw = '';
+  function setGuide(t) { if (guideRaw === t) return; guideRaw = t; $('guide').textContent = t; }
   setInterval(() => {
     if (scene !== 'outside') { if (scene !== 'find') setGuide(''); return; }
     if (partner) setGuide('見つかった！');
@@ -3096,12 +3183,19 @@
   let acctReady = false, acctOffline = false, pendingCoffee = {}, remoteQueue = [];
   const loadCred = () => { try { return JSON.parse(localStorage.getItem('antipode-account')) || null; } catch (_) { return null; } };
   const saveCred = c => { try { localStorage.setItem('antipode-account', JSON.stringify(c)); } catch (_) {} };
+  // あいことばの単語：日本語は上の単語リスト、ほかの言語は lang_xx.js の単語リスト（どれも BIP-39 の公式の2048語）
+  const PASS_WORDS = (LANG !== 'ja' && Array.isArray(window.I18N_WORDS) && window.I18N_WORDS.length === 2048) ? window.I18N_WORDS : WORDS;
+  const PASS_SEP = PASS_WORDS === WORDS ? '・' : ' ';
   function makePass() {
     const a = new Uint16Array(6); crypto.getRandomValues(a);
-    return Array.from(a, n => WORDS[n % 2048]).join('・');
+    return Array.from(a, n => PASS_WORDS[n % 2048]).join(PASS_SEP);
   }
-  // 入力のゆれ（空白・読点・全角半角）をそろえる
-  const normPass = p => String(p || '').normalize('NFKC').trim().split(/[\s・、,，\-ー_]+/).filter(Boolean).join('・');
+  // 入力のゆれ（空白・読点・全角半角・大文字小文字・アクセント記号）をそろえる。サーバーには、この形で送る
+  const normPass = p => {
+    let w = String(p || '').normalize('NFKC').trim().split(/[\s・、,，\-ー_]+/).filter(Boolean);
+    if (w.length === 1 && /^[\u4e00-\u9fff]{6}$/.test(w[0])) w = [...w[0]];   // 中国語：6文字を続けて入れたとき
+    return w.map(x => /[A-Za-z\u00C0-\u024F]/.test(x) ? x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : x).join('・');
+  };
   const normId = u => String(u || '').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^(.{4})(.{4})$/, '$1-$2');
 
   async function rpc(fn, args) {
@@ -3201,7 +3295,7 @@
       let fresh = false;
       if (!info.has_secret) {
         const pass = makePass();
-        if (await rpc('set_secret', { p: pass })) { cred.pass = pass; fresh = true; }
+        if (await rpc('set_secret', { p: normPass(pass) })) { cred.pass = pass; fresh = true; }   // 日本語は、normPass しても同じ形
       }
       saveCred(cred);
       acctReady = true; acctOffline = false;
@@ -3222,7 +3316,7 @@
       if (pendingFamily) famAskJoin();
       return true;
     } catch (e) {
-      acctOffline = true;   // 匿名ログインが使えない・つながらない：今まで通り、この端末の中だけで記録する
+      acctOffline = true; console.warn("acct", e && (e.message || e));   // 匿名ログインが使えない・つながらない：今まで通り、この端末の中だけで記録する
       renderAcct();
       return false;
     }
@@ -3243,14 +3337,14 @@
     $('acctOffline').classList.toggle('hidden', acctReady);
     if (document.activeElement !== $('acctNick')) $('acctNick').value = myNick;
     $('acctLinkBox').classList.toggle('hidden', !acctReady);
-    $('recWhere').textContent = acctReady ? `記録はユーザーID ${c ? c.userId : ''} に保存されています` : '記録はこのスマホの中にだけ残ります';
+    $('recWhere').textContent = acctReady ? tr('記録はユーザーID {0} に保存されています', c ? c.userId : '') : '記録はこのスマホの中にだけ残ります';
     if (!acctReady || !c) return;
     $('acctId').textContent = c.userId;
     buildPwForm(c);
     $('pwHelpSite').textContent = location.host; $('pwHelpId').textContent = c.userId;
     $('pwHelp').classList.toggle('hidden', !(IS_IOS && c.pass));
     const w = $('acctWords');
-    if (c.pass) w.innerHTML = c.pass.split('・').map(x => `<span>${x}</span>`).join('');
+    if (c.pass) w.innerHTML = c.pass.split(/[・\s]+/).map(x => `<span>${x}</span>`).join('');
     else w.innerHTML = '<span style="color:#f3e6cf;text-shadow:none">この端末では表示できません</span>';
     $('acctReveal').classList.toggle('hidden', !c.pass);
     $('acctCopy').disabled = $('acctQrBtn').disabled = !c.pass;
@@ -3274,7 +3368,7 @@
   });
   $('acctCopy').addEventListener('click', async () => {
     const c = loadCred(); if (!c || !c.pass) return;
-    try { await navigator.clipboard.writeText(`Antipode\nユーザーID：${c.userId}\nあいことば：${c.pass}`); toast('コピーしました。メモに貼っておいてね'); }
+    try { await navigator.clipboard.writeText(tr('Antipode\nユーザーID：{0}\nあいことば：{1}', c.userId, c.pass)); toast('コピーしました。メモに貼っておいてね'); }
     catch (_) { toast('コピーできませんでした。スクショで残してね'); }
   });
   // パスワード管理（iPhoneの「パスワード」やGoogleパスワードマネージャー）に保存してもらう
@@ -3373,7 +3467,7 @@
       useAccountId(r.user_id);
       await pullRecords();
       renderAcct();
-      toast(`ユーザーID ${r.user_id} に入りました`, 3500);
+      toast(tr('ユーザーID {0} に入りました', r.user_id), 3500);
       return '';
     } catch (_) { return 'つながりませんでした。電波を確認してね'; }
   }
@@ -3519,6 +3613,22 @@
   }
   $('storyNext').addEventListener('click', () => { if (storyPage < STORY.length - 1) showStoryPage(storyPage + 1); else closeStory(); });
   $('storySkip').addEventListener('click', closeStory);
+  // ----- ことばを選ぶ（選んだら、その言語で開き直す） -----
+  const LANG_NAMES = { ja: '日本語', en: 'English', ko: '한국어', fr: 'Français', 'zh-hans': '简体中文', 'zh-hant': '繁體中文', it: 'Italiano', es: 'Español', pt: 'Português' };
+  $('langName').textContent = LANG_NAMES[LANG];
+  document.querySelectorAll('.langNow').forEach(e => e.textContent = LANG_NAMES[LANG]);
+  $('langList').innerHTML = Object.entries(LANG_NAMES).map(([k, n]) => `<button class="${k === LANG ? 'on' : 'quiet'}" data-l="${k}" lang="${k}">${n}</button>`).join('');
+  $('langList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-l]'); if (!b) return;
+    try { localStorage.setItem('antipode-lang', b.dataset.l); } catch (_) {}
+    if (b.dataset.l === LANG) { $('langSheet').classList.add('hidden'); return; }
+    location.replace(location.pathname + location.search.replace(/[?&]lang=[\w-]+/, '').replace(/^&/, '?') + location.hash);
+  });
+  const openLang = () => $('langSheet').classList.remove('hidden');
+  $('langBtn').addEventListener('click', openLang);
+  $('acctLang').addEventListener('click', openLang);
+  $('langClose').addEventListener('click', () => $('langSheet').classList.add('hidden'));
+
   // ----- ニックネーム -----
   async function saveNick(v) {
     v = (v || '').replace(/\s+/g, ' ').trim().slice(0, 10);
@@ -3528,7 +3638,7 @@
   }
   $('acctNickSave').addEventListener('click', async () => {
     const err = await saveNick($('acctNick').value);
-    toast(err || (myNick ? `ニックネームを「${myNick}」にしました` : 'ニックネームを消しました'));
+    toast(err || (myNick ? tr('ニックネームを「{0}」にしました', myNick) : 'ニックネームを消しました'));
     $('acctNick').value = myNick;
   });
   $('acctNick').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('acctNickSave').click(); } });
@@ -3547,7 +3657,7 @@
     $('nickAskErr').textContent = '…';
     const err = await saveNick(v);
     $('nickAskErr').textContent = err;
-    if (!err) { $('nickAsk').classList.add('hidden'); toast(`よろしくね、${myNick}`); }
+    if (!err) { $('nickAsk').classList.add('hidden'); toast(tr('よろしくね、{0}', myNick)); }
   });
   $('nickAskInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('nickAskGo').click(); } });
   $('nickAskLater').addEventListener('click', () => $('nickAsk').classList.add('hidden'));
