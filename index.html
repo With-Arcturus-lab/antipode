@@ -23,7 +23,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=1"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=2"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -264,6 +264,43 @@
   #scene-hug.play .hugOrb.you { animation: hugR 3.4s ease-in-out forwards; }
   @keyframes hugL { 0% { transform: translateX(-160px); opacity: 0; } 22% { transform: translateX(-34px); opacity: 1; } 32% { transform: translateX(-26px) scale(1.14,.86); } 40% { transform: translateX(-30px) scale(1); } 55% { transform: translateX(-30px) rotate(-6deg); } 70% { transform: translateX(-30px) rotate(6deg); } 82% { transform: translateX(-30px); opacity: 1; } 100% { transform: translateX(-160px); opacity: 0; } }
   @keyframes hugR { 0% { transform: translateX(160px); opacity: 0; } 22% { transform: translateX(34px); opacity: 1; } 32% { transform: translateX(26px) scale(1.14,.86); } 40% { transform: translateX(30px) scale(1); } 55% { transform: translateX(30px) rotate(-6deg); } 70% { transform: translateX(30px) rotate(6deg); } 82% { transform: translateX(30px); opacity: 1; } 100% { transform: translateX(160px); opacity: 0; } }
+
+  /* ===== はじめての練習：星の子 ===== */
+  #starKid { position: fixed; z-index: 4; width: 84px; height: 84px; margin: -42px 0 0 -42px; pointer-events: none; opacity: 0; transition: opacity .6s; display: none; }
+  body[data-scene="tutor"] #starKid { display: block; }
+  .skSprite { --f: 0; width: 100%; height: 100%; background: url(star_kid.webp) no-repeat; background-size: 500% 100%; background-position: calc(var(--f) * 25%) 0; }
+  #starKid .skSprite { animation: skBob 2.4s ease-in-out infinite; }
+  #starKid.puff .skSprite { animation: skPuff .6s ease-out; }
+  @keyframes skBob { 50% { transform: translateY(-6px); } }
+  @keyframes skPuff { 0% { transform: scale(1); } 35% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  #edgeGlow { display: none; }
+  body[data-scene="tutor"] #edgeGlow { display: block; }
+  #edgeGlow i { position: fixed; top: 0; bottom: 0; width: 22vw; max-width: 120px; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  #edgeGlow .L { left: 0; background: radial-gradient(ellipse 100% 45% at 0% 57%, rgba(255,205,130,.55), rgba(255,205,130,0)); }
+  #edgeGlow .R { right: 0; background: radial-gradient(ellipse 100% 45% at 100% 57%, rgba(255,205,130,.55), rgba(255,205,130,0)); }
+  body[data-scene="tutor"] #pl-core { opacity: 0; }   /* 練習では、光のまんなかに星の子がいる */
+  #edgeGlow i.on { opacity: 1; animation: edgePulse 1.6s ease-in-out infinite; }
+  @keyframes edgePulse { 50% { opacity: .35; } }
+  #tapHint, #swipeHint { position: fixed; left: 50%; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 110px); z-index: 5; font-size: 44px; line-height: 1;
+    pointer-events: none; display: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+  body[data-scene="tutor"] #tapHint.on, body[data-scene="tutor"] #swipeHint.on { display: block; }
+  #tapHint { animation: tapPress 1.3s ease-in-out infinite; }
+  #tapHint .ring { position: absolute; left: 6px; top: -4px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,230,180,.9); animation: tapRing 1.3s ease-out infinite; }
+  @keyframes tapPress { 0%, 100% { transform: translateX(-50%) translateY(0); } 35% { transform: translateX(-50%) translateY(8px) scale(.9); } }
+  @keyframes tapRing { 0%, 30% { transform: scale(.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+  #swipeHint { animation: swipe 2s ease-in-out infinite; }
+  @keyframes swipe { 0%, 100% { transform: translateX(calc(-50% - 50px)) rotate(-8deg); } 50% { transform: translateX(calc(-50% + 50px)) rotate(8deg); } }
+  #tutorSkip { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; z-index: 6; display: none; opacity: .7; }
+  body[data-scene="tutor"] #tutorSkip { display: block; }
+  body[data-scene="tutor"] #findBack, body[data-scene="tutor"] #findBgmBtn, body[data-scene="tutor"] #simBox { display: none !important; }
+  .voiceDot { position: fixed; z-index: 5; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
+    background: #fff4da; box-shadow: 0 0 12px 5px rgba(255,220,150,.8); }
+  /* ハグ：星の子は、動物の腕の中へ */
+  .hugStar { position: absolute; width: calc(84px * var(--stage, 1)); height: calc(84px * var(--stage, 1)); margin: calc(-118px * var(--stage, 1)) 0 0 calc(-8px * var(--stage, 1)); opacity: 0; pointer-events: none; }
+  #scene-hug.withStar .hugOrb.you { display: none; }
+  #scene-hug.withStar.play .hugStar { animation: hugStar 3.4s ease-in-out forwards; }
+  @keyframes hugStar { 0% { transform: translate(120px, -40px); opacity: 0; } 22% { transform: translate(6px, 0); opacity: 1; } 32% { transform: translate(4px, 2px) scale(1.15, .85); } 40% { transform: translate(6px, 0) scale(1); }
+    55% { transform: translate(6px, 0) rotate(-6deg); } 70% { transform: translate(6px, 0) rotate(6deg); } 82% { transform: translate(6px, 0); opacity: 1; } 100% { transform: translate(40px, -260px); opacity: 0; } }
 
   /* ===== 招待URLのポップアップ ===== */
   #inviteModal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px;
@@ -682,6 +719,12 @@
     <button id="hugBtn" disabled>ハグ</button>
   </div>
 </section>
+<!-- はじめての練習：星の子（言葉なし） -->
+<div id="starKid"><div class="skSprite"></div></div>
+<div id="edgeGlow"><i class="L"></i><i class="R"></i></div>
+<div id="tapHint" aria-hidden="true"><span class="ring"></span>👆</div>
+<div id="swipeHint" aria-hidden="true">👆</div>
+<button class="icon" id="tutorSkip" title="とばす">⏭</button>
 <div id="partnerLight" class="hidden">
   <div class="ripple"></div><div class="ripple r2"></div><div class="ripple r3"></div>
   <div id="pl-halo"></div>
@@ -709,6 +752,7 @@
     <div class="spot" style="left:50%; top:84%;">
       <div class="hugOrb me"><div class="hugSprite" id="hugMe"></div></div>
       <div class="hugOrb you"><div class="hugFlip"><div class="hugSprite" id="hugYou"></div></div></div>
+      <div class="hugStar"><div class="skSprite"></div></div>
     </div>
   </div>
 </section>
@@ -788,7 +832,8 @@
     </details>
     <button class="quiet" id="acctClose">閉じる</button>
     <button class="quiet" id="acctLang">🌐 <span class="langNow"></span></button>
-    <button class="quiet" id="storyAgain">📖 はじまりの絵本をもう一度見る</button>
+    <button class="quiet" id="tutorAgain">🌠 星の子と練習する</button>
+    <button class="quiet" id="storyAgain">📖 使い方</button>
     <p class="credit">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
     <details id="acctDanger">
       <summary>アカウントを消したいとき</summary>
@@ -1279,20 +1324,20 @@
 
   // ===== 場面の切り替え =====
   function go(name) {
-    const meadow = n => n === 'outside' || n === 'find' || n === 'travel';
+    const meadow = n => n === 'outside' || n === 'find' || n === 'travel' || n === 'tutor';
     const sceneChanged = scene !== name && !(meadow(scene) && meadow(name));   // 草原の中で場面が変わっても、音楽のパネルは閉じない
     scene = name;
     if (typeof bgmSync === 'function') setTimeout(bgmSync, 0);   // 場面に合わせて曲を切りかえる
     const bp = document.getElementById('bgmPanel'); if (bp && sceneChanged) bp.classList.add('hidden');
     document.body.dataset.scene = name;
-    const view = (name === 'outside' || name === 'travel') ? 'find' : name;   // 外で待つ・相手を探す・世界を向く、は同じ360度の丘
+    const view = (name === 'outside' || name === 'travel' || name === 'tutor') ? 'find' : name;   // 外で待つ・相手を探す・世界を向く、は同じ360度の丘
     if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
     document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === 'scene-' + view));
     if (name !== 'outside') $('inviteOpen').classList.add('hidden');
     if (name !== 'outside') note('outsideNote', '');
-    $('partnerLight').classList.toggle('hidden', name !== 'find' && name !== 'travel');
+    $('partnerLight').classList.toggle('hidden', name !== 'find' && name !== 'travel' && name !== 'tutor');
     if (name !== 'travel') { $('travelInfo').classList.add('hidden'); $('antipodeGlow').style.opacity = 0; pl.classList.remove('gold'); travel = null; }
-    if (name === 'travel' || name === 'find') { pl.classList.remove('connected', 'wants', 'leaving'); }
+    if (name === 'travel' || name === 'find' || name === 'tutor') { pl.classList.remove('connected', 'wants', 'leaving', 'hugring', 'hugready'); }
     if (name !== 'find') $('partnerLight').classList.remove('leaving');
     setWorldState();
     renderRoom();
@@ -1321,7 +1366,7 @@
   // その場面で流す曲（家族の部屋では流さない）
   //  ドアの外（外で待つ・相手を探す）は「夜明けを待つ星」。ハグの間は、それまでの曲をそのまま流す
   const bgmFor = () => scene === 'room' ? 'room' : (scene === 'coffee' && hall !== 'family') ? 'coffee'
-    : (scene === 'outside' || scene === 'find') ? 'outside' : scene === 'hug' ? bgmNow : null;
+    : (scene === 'outside' || scene === 'find' || scene === 'tutor') ? 'outside' : scene === 'hug' ? bgmNow : null;
   function bgmLoad(k) {
     const T = BGM[k];
     if (T.loading) return T.loading;
@@ -1544,8 +1589,9 @@
   const pl = $('partnerLight'), plCore = $('pl-core'), progressArc = $('progress').querySelector('circle');
   function tick() {
     const now = performance.now();
-    if (scene === 'find' || scene === 'outside' || scene === 'travel') turnPano();
+    if (scene === 'find' || scene === 'outside' || scene === 'travel' || scene === 'tutor') turnPano();
     if (scene === 'travel') { tickTravel(now); return; }
+    if (scene === 'tutor') { tickTutor(now); return; }
     if (scene !== 'find' || leaving) return;
     const mine = me();
     const p = partner && partner.lat != null ? partner : null;
@@ -1689,8 +1735,9 @@
     showHug(partner && partner.animal, 'find');
   }
   // ハグの場面を見せる（back：終わったら戻る場面）
-  function showHug(otherAnimal, back) {
+  function showHug(otherAnimal, back, withStar = false) {
     const sc = $('scene-hug');
+    sc.classList.toggle('withStar', withStar);   // はじめての練習：相手は星の子
     // 自分は左から、相手は右から（相手の絵は左右反転）
     const hm = $('hugMe'), hy = $('hugYou');
     hm.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(myAnimal)));
@@ -1705,6 +1752,7 @@
       else if (t >= 0.3 && t < 0.82) c = Math.floor((t - 0.3) * HUG_MS / 380) % 2 === 0 ? 3 : 2;
       else if (t >= 0.82 && t < 0.9) c = 1;
       hm.style.setProperty('--c', c); hy.style.setProperty('--c', c);
+      if (withStar) sc.querySelector('.hugStar .skSprite').style.setProperty('--f', c >= 2 ? 4 : t > 0.9 ? 3 : 0);   // ぎゅっとされて ^ ^ → うれしい
       if (t >= 1) clearInterval(hugFrameTimer);
     }, 40);
     sc.classList.remove('play'); void sc.offsetWidth;
@@ -1714,6 +1762,7 @@
     setTimeout(() => {
       sc.classList.remove('play');
       if (scene === 'hug') { go(back); if (back === 'coffee') { clearTimeout(coffeeWalk); coffeeWalk = setTimeout(myCoffeeLife, 1500); } }
+      if (withStar) { sc.classList.remove('withStar'); tutEnd(); }
     }, HUG_MS);
   }
 
@@ -1721,6 +1770,7 @@
   let lastChirp = 0;
   $('scene-find').addEventListener('pointerdown', e => {
     if (e.target.closest('button, input')) return;
+    if (scene === 'tutor' && (!tut || tut.stage === 'intro' || tut.stage === 'seek' || tut.stage === 'picon')) return;   // 練習：トンの合図が出るまでは、声を出さない
     const now = performance.now();
     if (now - lastChirp < 500) return;
     lastChirp = now;
@@ -1729,6 +1779,7 @@
     document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
     animalVoice(myAnimal);
     if (joined && channel) channel.send({ type: 'broadcast', event: 'chirp', payload: { id: myId, pitch: MY_PITCH, animal: myAnimal } });
+    if (scene === 'tutor') tutTapped(e);
   });
   // 相手の鳴き声：向き合うほどはっきり、相手のいる方向から聞こえる
   function hearPartner(animal) {
@@ -1743,6 +1794,165 @@
     animalVoice(animal || (partner && partner.animal), vol, pan, partner ? partner.id : 'x');
     pl.classList.remove('chirp'); void pl.offsetWidth; pl.classList.add('chirp');
   }
+
+  // ===== はじめての練習：星の子と（言葉はつかわない） =====
+  // 原っぱ → 流れ星 → 今の向きから100°ずれたところに光 → 見つめるとピコン → トンで声が届く → 星の子が鳴き返す → 見つめ続けてハグ → 部屋へ
+  // サーバーは使わず、この端末の中だけで動く。記録（向き合えた回数など）にも数えない
+  let tut = null;
+  const TUT_SEEK_MS = 1400;   // 光を見つめて、ピコンまで
+  const skSprite = $('starKid').querySelector('.skSprite');
+  const skFrame = f => skSprite.style.setProperty('--f', f);
+  function startTutor() {
+    tut = { stage: 'intro', target: null, since: null, hugSince: null, virtual: false, next: 0, blink: 0 };
+    go('tutor');
+    pl.classList.remove('connected', 'wants', 'hugring', 'hugready', 'chirp', 'gold');
+    pl.style.opacity = 0; $('progress').style.opacity = 0;
+    $('starKid').style.opacity = 0; skFrame(0);
+    $('tapHint').classList.remove('on'); $('swipeHint').classList.remove('on');
+    // コンパスがない端末（PCなど）：指で左右になぞって向きを変える
+    setTimeout(() => { if (tut && !gotEvent) { tut.virtual = true; if (heading === null) heading = 0; } }, 2000);
+    setTimeout(tutFall, 2200);   // 少し静かな間をおいて、流れ星
+  }
+  // 流れ星：向いている方から右か左へ100°ずれたところに落ちる
+  function tutFall() {
+    if (!tut) return;
+    const side = Math.random() < 0.5 ? 1 : -1;
+    tut.target = (((heading || 0) + side * 100) % 360 + 360) % 360;
+    const pm = panoMetrics(), toY = pm.top + pm.h * 0.57;
+    const toX = side > 0 ? innerWidth + 30 : -30, fromX = innerWidth / 2 - side * 60, fromY = Math.max(20, toY - 380);
+    const st = $('shootingStar');
+    st.style.setProperty('--tail', (Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI) + 'deg');
+    st.animate([
+      { left: fromX + 'px', top: fromY + 'px', opacity: 0 },
+      { opacity: 1, offset: .15 },
+      { left: toX + 'px', top: toY + 'px', opacity: 1 },
+    ], { duration: 1600, easing: 'ease-in' });
+    starTick();
+    setTimeout(() => { if (!tut) return; tut.stage = 'seek'; if (tut.virtual) $('swipeHint').classList.add('on'); }, 1500);
+  }
+  function tickTutor(now) {
+    if (tut && tut.virtual && gotEvent) { tut.virtual = false; $('swipeHint').classList.remove('on'); }   // あとから本物のコンパスが来た
+    if (!tut || tut.stage === 'intro' || tut.stage === 'done' || heading === null || tut.target === null) {
+      pl.style.opacity = 0; $('starKid').style.opacity = 0; $('edgeGlow').querySelectorAll('i').forEach(i => i.classList.remove('on')); return;
+    }
+    const diff = ((tut.target - heading + 540) % 360) - 180, ad = Math.abs(diff);
+    const pm = panoMetrics();
+    const x = Math.max(-20, Math.min(innerWidth + 20, innerWidth / 2 + diff / 360 * pm.w)), y = pm.top + pm.h * 0.57;
+    pl.style.left = x + 'px'; pl.style.top = y + 'px';
+    const k = Math.max(0, 1 - ad / 90);
+    pl.style.opacity = (0.25 + 0.75 * k).toFixed(3);
+    plCore.style.transform = `scale(${(0.6 + k * k * 1.8).toFixed(3)})`;
+    // 星の子：近づくほど、光の中から姿が見えてくる（少し上に浮かぶ）
+    const kid = $('starKid');
+    kid.style.left = x + 'px'; kid.style.top = y + 'px';
+    kid.style.transform = `scale(${(0.55 + k * 0.65).toFixed(3)})`;
+    kid.style.opacity = tut.stage === 'seek' ? (0.35 + 0.65 * k).toFixed(2) : 1;
+    // 光が画面の外：そっちの側のはしが、ぼんやり光る
+    const off = Math.abs(diff / 360 * pm.w) > innerWidth / 2 - 30;
+    $('edgeGlow').querySelector('.R').classList.toggle('on', off && diff > 0);
+    $('edgeGlow').querySelector('.L').classList.toggle('on', off && diff < 0);
+    // まばたき（ときどき）
+    if (tut.stage !== 'done' && now > tut.blink && !kid.classList.contains('puff')) {
+      if (!tut.happy) { skFrame(1); setTimeout(() => { if (tut && !tut.happy) skFrame(0); }, 160); }
+      tut.blink = now + 2500 + Math.random() * 2500;
+    }
+    let prog = 0;
+    if (tut.stage === 'seek') {
+      // キラキラの音：光のある方から聞こえて、近いほど大きい
+      if (now > tut.next) { tut.next = now + 1700; twinkle(diff, 0.25 + 0.75 * k); }
+      if (ad <= RANGE) {
+        if (tut.since === null) tut.since = now;
+        prog = Math.min(1, (now - tut.since) / TUT_SEEK_MS);
+        if (prog >= 1) tutPicon();
+      } else tut.since = null;
+    } else if (tut.stage === 'hug') {
+      if (ad <= RANGE_OUT) {
+        if (tut.hugSince === null) tut.hugSince = now;
+        prog = Math.min(1, (now - tut.hugSince) / HUG_HOLD_MS);
+        if (prog >= 1) { tut.stage = 'done'; showHug(null, 'room', true); }
+      } else tut.hugSince = null;
+      pl.classList.toggle('hugring', prog > 0);
+    }
+    pl.classList.toggle('connected', tut.stage !== 'seek');
+    $('progress').style.opacity = prog > 0 ? 1 : 0;
+    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+  }
+  // キラキラ（星の子の気配）。左右と大きさで、光のある方を知らせる
+  function twinkle(diff, vol) {
+    if (!audio) return; wakeAudio();
+    const t = audio.currentTime + 0.02, pan = Math.max(-1, Math.min(1, diff / 90));
+    [2093, 2637.02, 3135.96].forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.05 * vol, t + i * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.6);
+      let n = o.connect(g);
+      if (audio.createStereoPanner) { const p = audio.createStereoPanner(); p.pan.value = pan; n = n.connect(p); }
+      n.connect(audio.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.7);
+    });
+  }
+  // 星の子の声：ふわっと上がる鈴の音
+  function starVoice(diff) {
+    if (!audio) return; wakeAudio();
+    const t = audio.currentTime + 0.02, pan = Math.max(-1, Math.min(1, diff / 90));
+    [1046.5, 1318.51, 1567.98, 2093].forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, t + i * 0.08); o.frequency.exponentialRampToValueAtTime(f * 1.04, t + i * 0.08 + 0.2);
+      g.gain.setValueAtTime(0.0001, t + i * 0.08); g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.08 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.08 + 0.5);
+      let n = o.connect(g);
+      if (audio.createStereoPanner) { const p = audio.createStereoPanner(); p.pan.value = pan; n = n.connect(p); }
+      n.connect(audio.destination); n.connect(getReverb()); o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.6);
+    });
+  }
+  function kidPuff() { const k = $('starKid'); k.classList.remove('puff'); void k.offsetWidth; k.classList.add('puff'); setTimeout(() => k.classList.remove('puff'), 620); }
+  // ピコン：星の子がこっちを見て、まばたき
+  function tutPicon() {
+    tut.stage = 'picon';
+    $('swipeHint').classList.remove('on');
+    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    chime();
+    if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
+    skFrame(1); setTimeout(() => skFrame(0), 200); setTimeout(() => skFrame(1), 420); setTimeout(() => skFrame(0), 560);
+    setTimeout(() => { if (tut && tut.stage === 'picon') { tut.stage = 'tap'; $('tapHint').classList.add('on'); } }, 1300);
+  }
+  // トン：自分の声が、光へ向かって飛んでいく → 星の子が、光の方から鳴き返す
+  function tutTapped(e) {
+    if (!tut || tut.stage !== 'tap') return;
+    tut.stage = 'reply';
+    $('tapHint').classList.remove('on');
+    const d = document.createElement('div'); d.className = 'voiceDot'; document.body.appendChild(d);
+    const r = pl.getBoundingClientRect();
+    d.animate([{ left: e.clientX + 'px', top: e.clientY + 'px', opacity: 1 }, { left: (r.left + r.width / 2) + 'px', top: (r.top + r.height / 2) + 'px', opacity: 0.2, transform: 'scale(.5)' }],
+      { duration: 800, easing: 'ease-in' }).onfinish = () => d.remove();
+    setTimeout(() => { if (!tut) return; tut.happy = true; skFrame(3); kidPuff(); pl.classList.remove('chirp'); void pl.offsetWidth; pl.classList.add('chirp'); }, 800);
+    setTimeout(() => {
+      if (!tut) return;
+      const diff = ((tut.target - (heading || 0) + 540) % 360) - 180;
+      starVoice(diff); kidPuff();
+    }, 1700);
+    setTimeout(() => { if (!tut) return; tut.happy = false; skFrame(0); tut.stage = 'hug'; tut.hugSince = null; }, 2900);
+  }
+  function tutEnd() {
+    if (!tut) return;
+    const wasVirtual = tut.virtual;
+    tut = null;
+    if (wasVirtual && !gotEvent) heading = +$('sim').value || 0;   // コンパスのない端末は、テスト用のスライダーの向きに戻す
+    try { localStorage.setItem('antipode-tutor-done', '1'); } catch (_) {}
+    $('tapHint').classList.remove('on'); $('swipeHint').classList.remove('on');
+    $('starKid').style.opacity = 0; pl.classList.remove('hugring', 'connected');
+    $('edgeGlow').querySelectorAll('i').forEach(i => i.classList.remove('on'));
+    if (scene !== 'room') go('room');
+  }
+  $('tutorSkip').addEventListener('click', e => { e.stopPropagation(); tutEnd(); });
+  $('tutorSkip').addEventListener('pointerdown', e => e.stopPropagation());
+  // コンパスのない端末：左右になぞって向きを変える
+  let swipeX = null;
+  $('scene-find').addEventListener('pointerdown', e => { if (tut && tut.virtual) swipeX = e.clientX; });
+  addEventListener('pointermove', e => {
+    if (!tut || !tut.virtual || swipeX === null) return;
+    heading = ((heading - (e.clientX - swipeX) * 0.35) % 360 + 360) % 360; swipeX = e.clientX;
+    $('swipeHint').classList.remove('on');
+  });
+  addEventListener('pointerup', () => { swipeX = null; });
 
   // ===== 今日のカウンター（自分のスマホの中にだけ記録する） =====
   // 国はタイムゾーンから決める（位置情報を外に送らずに済む）。タイムゾーン→国の対応表は IANA tz データベース由来
@@ -3074,6 +3284,7 @@
     try { localStorage.setItem('antipode-animal', myAnimal); } catch (_) {}
     remote('set_animal', { a: myAnimal });
     setSprite($('roomMe'), myAnimal, 'front');
+    if (tutPending) { tutPending = false; startTutor(); return; }   // はじめての人は、まず星の子と練習
     go('room');
   });
   $('animalBtn').addEventListener('click', () => go('select'));
@@ -3338,7 +3549,7 @@
   function showWelcome() {
     if (localStorage.getItem('antipode-secret-shown')) return;   // ほかのアカウントに入ったときは出さない
     if (firstOpen() || !$('famJoin').classList.contains('hidden')) { welcomeTimer = setTimeout(showWelcome, 1500); return; }   // ほかの確認が出ているあいだは待つ
-    if (scene === 'start' || scene === 'select' || (typeof storyOpen === 'function' && storyOpen())) { welcomeTimer = setTimeout(showWelcome, 1500); return; }
+    if (scene === 'start' || scene === 'select' || scene === 'tutor' || scene === 'hug' || (typeof storyOpen === 'function' && storyOpen())) { welcomeTimer = setTimeout(showWelcome, 1500); return; }
     openAcct(true);
     try { localStorage.setItem('antipode-secret-shown', '1'); } catch (_) {}
   }
@@ -3564,7 +3775,7 @@
     $('startBtn').classList.add('quiet');
     $('startBackNote').classList.remove('hidden');
   }
-  let starting = false;
+  let starting = false, tutPending = false;
   async function startApp(kind) {
     if (starting) return; starting = true;
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); unlockAudio(); } catch (_) {}
@@ -3574,7 +3785,7 @@
     afterStart();
     go(myAnimal ? 'room' : 'select');
     if (!SPLIT_START) return;
-    if (kind === 'new') { firstDone(); openStory(); }   // 絵本 → 動物をえらぶ → アカウントができました
+    if (kind === 'new') { firstDone(); tutPending = true; }   // 動物をえらぶ → 星の子と練習 → 部屋（アカウントができました）
     else {   // おかえり：ユーザーIDとあいことばを入れる画面へ
       $('firstErr').textContent = acctReady ? '' : 'いまはサーバーにつながっていません。電波を確認してね';
       $('firstLink').classList.remove('hidden');
@@ -3674,6 +3885,11 @@
   });
   $('nickAskInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('nickAskGo').click(); } });
   $('nickAskLater').addEventListener('click', () => $('nickAsk').classList.add('hidden'));
+  $('tutorAgain').addEventListener('click', () => {
+    $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked');
+    if (compassDenied) { toast('コンパスを使えるようにすると、外に出られます'); return; }
+    startTutor();
+  });
   $('storyAgain').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); openStory(); });
   $('firstOld').addEventListener('click', () => {
     $('firstAsk').classList.add('hidden');
