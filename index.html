@@ -2735,6 +2735,17 @@
     joinCoffee();
     coffeeWalk = setTimeout(myCoffeeLife, 2500);
   }
+  // 調べもの用：URLに ?debug=1 をつけたときだけ、談話室の通信のようすを左下に出す（ユーザーIDは出さない）
+  const DEBUG = /[?&]debug=1/.test(location.search), BUILD = 'step1-b';
+  function dbgShow(ch, name, people) {
+    if (!DEBUG) return;
+    let el = $('dbgBox');
+    if (!el) { el = document.createElement('pre'); el.id = 'dbgBox'; el.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;margin:0;padding:6px 8px;max-width:92vw;font:11px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.78);border-radius:6px;pointer-events:none;white-space:pre-wrap'; document.body.appendChild(el); }
+    ch.syncs = (ch.syncs || 0) + 1;
+    const myTw = tag(myId, name), t = new Date().toTimeString().slice(0, 8);
+    const rows = people.map(p => `${p.id === myKey ? '★' : ' '}${String(p.id).slice(0, 4)} n=${(ch.presenceState()[p.id] || []).length} x=${p.x} tw=${p.tw === myTw ? 'SAME' : p.tw ? 'diff' : 'none'} dev=${p.dev === deviceId ? 'SAME' : 'diff'}`);
+    el.textContent = `${BUILD} ${t} ${name} sync#${ch.syncs}\n${rows.join('\n')}\n見えている子: ${[...actors.keys()].map(k => k === myKey ? '★' + k.slice(0, 4) : k.slice(0, 4)).join(' ')}`;
+  }
   function coffeeName() { return hall === 'family' ? 'family:' + famRoom.id : 'coffee:' + coffeeNo; }
   function joinCoffee() {
     const name = coffeeName();
@@ -2770,6 +2781,7 @@
       });
       actors.forEach((_, id) => { if (!here.has(id)) removeActor(id); });
       $('coffeeCount').textContent = actors.size;
+      dbgShow(ch, name, people);
       // 自分が入ったときは、もういた子たちが自分にあいさつ。あとから来た子には、みんなであいさつ
       if (people.some(p => p.id === myKey)) {
         if (!ch.greeted) { ch.greeted = true; if (actors.size > 1) greetAll([actors.get(myKey)]); }
