@@ -1,5 +1,8 @@
 /* Antipode のことば：pt（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"新しいユーザーIDをつくりますか？": "Criar um novo ID de usuário?",
+"ほかの端末やブラウザで使っていた人は、「おかえり」から入ると、前の動物と記録のままつづきから使えます。": "Se você já usou o Antipode em outro aparelho ou navegador, escolha “Bem-vindo de volta” para continuar com seu animal e seus registros.",
+"このアカウントは消されていました。新しくはじめるか、ユーザーIDで入ってね": "Esta conta foi excluída. Comece de novo ou entre com seu ID de usuário.",
 "世界の端っこで、誰かとギュっ": "No fim do mundo, um abraço apertado com alguém",
 "あたらしくはじめる": "Começar do zero",
 "おかえり": "Bem-vindo de volta",
