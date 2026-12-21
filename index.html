@@ -50,13 +50,17 @@
   #scene-start h1 { font-family: Georgia, 'Times New Roman', 'Hiragino Mincho ProN', serif; font-size: clamp(40px, 12vw, 64px); font-weight: 700;
     letter-spacing: .03em; color: #f6e7c8; text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 18px rgba(255,220,160,.25); }
   #startSub { font-size: 15px; letter-spacing: .12em; color: #f3e6cf; opacity: 1; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-  #startBtn { margin-top: auto; min-width: 150px; }
+  #startBtns { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #startBtns button { min-width: 190px; }
+  /* 横に広い画面：ボタンは空のところ（タイトルのすぐ下）に置いて、動物の顔にかぶらないように */
+  @media (min-aspect-ratio: 1/1) { #startBtns { margin-top: 2vh; } }
+  #startBackNote { font-size: 11px; line-height: 1.6; opacity: .85; text-shadow: 0 1px 4px rgba(0,0,0,.8); margin-top: -2px; }
   #startNote { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   /* 縦長の画面（スマホ）：絵を下にしいて、上は星空をのばした縦長の版を使う */
   @media (max-aspect-ratio: 1/1) {
     #scene-start { background-image: url(title_bg_tall.webp); background-position: 50% 100%; padding-top: max(14vh, calc(env(safe-area-inset-top) + 48px)); }
     #scene-start::before { background: linear-gradient(to bottom, rgba(8,16,38,.35) 0%, rgba(8,16,38,0) 30%); }
-    #startBtn { margin-bottom: 30vh; }
+    #startBtns { margin-bottom: 30vh; }
   }
 
   /* ===== 動物 =====
@@ -572,8 +576,12 @@
 <section id="scene-start" class="scene active">
   <h1>Antipode</h1>
   <p class="sub" id="startSub">世界の端っこで、誰かとギュっ</p>
-  <button id="startBtn">おかえり</button>
-  <p class="sub" id="startNote"></p>
+  <div id="startBtns">
+    <button id="newBtn" class="hidden">あたらしくはじめる</button>
+    <button id="startBtn">おかえり</button>
+    <p class="sub hidden" id="startBackNote">ほかの端末・ブラウザで使っていた人は<br>「おかえり」から、つづきを使えます</p>
+    <p class="sub" id="startNote"></p>
+  </div>
 </section>
 
 <!-- ===== 動物をえらぶ ===== -->
@@ -3442,15 +3450,31 @@
     if (TEST_MODE) $('testToggle').classList.remove('hidden');
     if (invitedRoom) $('roomDoor').classList.add('letter');
   }
-  $('startBtn').addEventListener('click', async () => {
+  // はじめての端末（このブラウザで、まだ使ったことがない）：「あたらしくはじめる」と「おかえり」の2つに分ける
+  const SPLIT_START = (() => { try { return FRESH_DEVICE && !pendingLink && !localStorage.getItem('antipode-first-done'); } catch (_) { return false; } })();
+  if (SPLIT_START) {
+    $('newBtn').classList.remove('hidden');
+    $('startBtn').classList.add('quiet');
+    $('startBackNote').classList.remove('hidden');
+  }
+  let starting = false;
+  async function startApp(kind) {
+    if (starting) return; starting = true;
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); unlockAudio(); } catch (_) {}
     const ask = askCompass();
     await ask;
     await Promise.race([accountP, new Promise(r => setTimeout(r, 4000))]);   // ユーザーIDが決まってから、みんなの前に出る
     afterStart();
     go(myAnimal ? 'room' : 'select');
-    if (FRESH_DEVICE && !pendingLink && !localStorage.getItem('antipode-first-done')) $('firstAsk').classList.remove('hidden');
-  });
+    if (!SPLIT_START) return;
+    if (kind === 'new') { firstDone(); openStory(); }   // 絵本 → 動物をえらぶ → アカウントができました
+    else {   // おかえり：ユーザーIDとあいことばを入れる画面へ
+      $('firstErr').textContent = acctReady ? '' : 'いまはサーバーにつながっていません。電波を確認してね';
+      $('firstLink').classList.remove('hidden');
+    }
+  }
+  $('startBtn').addEventListener('click', () => startApp('back'));
+  $('newBtn').addEventListener('click', () => startApp('new'));
 
   // ----- はじめて？／つづきから -----
   const firstOpen = () => !$('firstAsk').classList.contains('hidden') || !$('firstLink').classList.contains('hidden');
