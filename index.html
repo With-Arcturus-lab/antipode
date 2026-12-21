@@ -2972,7 +2972,20 @@
     if (perch !== 'bed') { moveTo(SEATS.bed[0], SEATS.bed[1], fallAsleep, 'bed'); roomMode = 'falling'; return; }
     roomMode = 'falling'; flip.classList.remove('left'); spot.classList.add('still');
     // うとうと → とろける → その場で寝返り
-    const sleep = () => { roomMode = 'sleeping'; zzz.classList.add('on'); playFrames(rmCols('sleeproll'), RM.sleeproll.ms, true, null, 'rm'); };
+    // 眠ったら、ほとんど動かない。15〜30秒に1回だけ、ごろんと寝返り
+    const sleep = () => {
+      roomMode = 'sleeping'; zzz.classList.add('on'); stopFrames();
+      const poses = [...new Set(rmCols('sleeproll'))];
+      const me = roomEls().me;
+      let i = 0;
+      const hold = () => {
+        if (roomMode !== 'sleeping') return;
+        frame(me, myAnimal, 'rm', poses[i]);
+        i = (i + 1) % poses.length;
+        wanderTimer = setTimeout(hold, 15000 + Math.random() * 15000);
+      };
+      hold();
+    };
     const melt = () => playFrames(rmCols('melt'), RM.melt.ms, false, sleep, 'rm');
     const doze = rmCols('doze');
     if (doze) playFrames(doze, RM.doze.ms, false, melt, 'rm'); else melt();
