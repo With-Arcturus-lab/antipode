@@ -3129,7 +3129,7 @@
     wanderTimer = setTimeout(() => { spot.classList.remove('hopping', 'walking'); flip.classList.remove('left'); then(); }, 620);
   }
   // 床・家具のあいだを移動する。ベッドに乗る・おりるところだけジャンプ
-  function moveTo(nx, ny, then, toSeat = null) {
+  function roomMoveTo(nx, ny, then, toSeat = null) {   // 自分の部屋で歩く（談話室の moveTo とは別）
     const from = perch;
     perch = null;
     const fromBed = from && ON_BED[from], toBed = toSeat && ON_BED[toSeat];
@@ -3164,7 +3164,7 @@
     if (r < 0.45) {
       // 歩く：とことこ4コマ。左へ行くときは絵を反転（ベッドの上からなら、まずぴょんとおりる）
       const nx = 22 + Math.random() * 56, ny = 80 + Math.random() * 10;
-      moveTo(nx, ny, () => { idleFront(); wanderTimer = setTimeout(wander, 1500 + Math.random() * 2500); });
+      roomMoveTo(nx, ny, () => { idleFront(); wanderTimer = setTimeout(wander, 1500 + Math.random() * 2500); });
     } else if (r < 0.56) {
       roomMode = 'back'; flip.classList.remove('left');
       const w = rmCols('window');           // 窓の外をながめる（ときどき横を向く）
@@ -3188,10 +3188,10 @@
         let seat = SEATED[name].seat;
         if (seat === 'armchair') seat = document.body.classList.contains('wide') ? 'chair' : 'bed';
         if (perch === seat) doIt();
-        else { const [sx, sy] = SEATS[seat]; moveTo(sx, sy, doIt, seat); }
+        else { const [sx, sy] = SEATS[seat]; roomMoveTo(sx, sy, doIt, seat); }
       } else if (perch) {
         // 家具の上では、床でする動きはしない。床へおりてから
-        moveTo(22 + Math.random() * 56, 80 + Math.random() * 10, doIt);
+        roomMoveTo(22 + Math.random() * 56, 80 + Math.random() * 10, doIt);
       } else doIt();
     } else {
       idleFront();                        // ぼんやり
@@ -3203,7 +3203,7 @@
     clearTimeout(wanderTimer);
     if (roomMode === 'walk') standStill();   // 歩いている途中なら、まずその場で止まる
     // ベッドまで歩いていって、そこで眠る（眠ったあとは、その場から動かない）
-    if (perch !== 'bed') { moveTo(SEATS.bed[0], SEATS.bed[1], fallAsleep, 'bed'); roomMode = 'falling'; return; }
+    if (perch !== 'bed') { roomMoveTo(SEATS.bed[0], SEATS.bed[1], fallAsleep, 'bed'); roomMode = 'falling'; return; }
     roomMode = 'falling'; flip.classList.remove('left'); spot.classList.add('still');
     // うとうと → とろける → その場で寝返り
     // 眠ったら、ほとんど動かない。15〜30秒に1回だけ、ごろんと寝返り
