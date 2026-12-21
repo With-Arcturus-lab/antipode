@@ -526,10 +526,10 @@
   .nickNote { font-size: 11px; line-height: 1.5; opacity: .8; text-align: center; }
 
   /* ===== はじめて開いた端末 ===== */
-  #firstAsk, #firstLink { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
+  #firstAsk, #firstLink, #newAsk { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-  #firstAsk .asheet { gap: 12px; }
-  #firstAsk button { font-size: 16px; padding: 14px; }
+  #firstAsk .asheet, #newAsk .asheet { gap: 12px; }
+  #firstAsk button, #newAsk button { font-size: 16px; padding: 14px; }
   #firstLinkForm { display: flex; flex-direction: column; gap: 8px; }
   #firstLinkForm input { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(243,230,207,.2); background: rgba(0,0,0,.25); color: #f3e6cf; }
 
@@ -935,6 +935,14 @@
     <button id="firstNew">はじめて使う</button>
     <button class="quiet" id="firstOld">ほかの端末・ブラウザで使っていた</button>
     <p class="sub">同じスマホでも、ちがうブラウザやホーム画面のアイコンから開くと、ここに来ます。<br>使っていた人は、ユーザーIDとあいことばで、前の動物と記録のままつづきから使えます。</p>
+  </div>
+</div>
+<div id="newAsk" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">新しいユーザーIDをつくりますか？</p>
+    <p class="sub">ほかの端末やブラウザで使っていた人は、「おかえり」から入ると、前の動物と記録のままつづきから使えます。</p>
+    <button id="newAskGo">つくる</button>
+    <button class="quiet" id="newAskBack">もどる</button>
   </div>
 </div>
 <div id="firstLink" class="hidden">
@@ -3526,7 +3534,13 @@
     ['antipode-account', 'antipode-history', 'antipode-stamps', 'antipode-imported', 'antipode-secret-shown', 'antipode-id', 'antipode-stats', 'antipode-nick', 'antipode-nick-asked']
       .forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
   }
-  async function initAccount(retried) {
+  async function goneRestart() {
+    await sb.auth.signOut().catch(() => {});
+    clearLocalAccount();
+    try { localStorage.removeItem('antipode-first-done'); sessionStorage.setItem('antipode-gone', '1'); } catch (_) {}
+    location.replace(location.pathname + location.search);
+  }
+  async function initAccount() {
     try {
       const { data } = await sb.auth.getSession();
       if (!data || !data.session) {
@@ -3537,19 +3551,14 @@
       try { info = await rpc('ensure_account'); }
       catch (e) {
         // ほかの端末でアカウントが消された：まっさらから、もう一度
-        if (!retried && /user gone/.test(e.message || '')) {
-          await sb.auth.signOut().catch(() => {});
-          clearLocalAccount(); renderCounter(false);
-          toast('このアカウントは消されたので、新しくはじめます', 4000);
-          return initAccount(true);
-        }
+        if (/user gone/.test(e.message || '')) { await goneRestart(); return false; }
         throw e;
       }
       const prev = loadCred();
-      // 前のアカウントがなくなって、新しくできたとき：前の記録をこの端末から持ちこまない
+      // 前のアカウントがなくなっていて、サーバーが新しく作ってしまったとき：たずねずに作ったものなので、すぐ消してやり直す
       if (info.created && prev && prev.userId && prev.userId !== info.user_id) {
-        clearLocalAccount(); renderCounter(false);
-        toast('前のアカウントは消されていたので、新しくはじめます', 4000);
+        await rpc('delete_my_account').catch(() => {});
+        await goneRestart(); return false;
       }
       let cred = loadCred();
       if (!cred || cred.userId !== info.user_id) cred = { userId: info.user_id, pass: null };
@@ -3715,8 +3724,10 @@
     const uid = normId(u), pass = normPass(p);
     if (!/^[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(uid)) return 'ユーザーIDは「K7Q2-M9XD」のような8文字です';
     if (pass.split('・').length !== 6) return 'あいことばは6つのことばです';
-    if (!acctReady) return 'いまはサーバーにつながっていません';
+    const wasNo = noAcct && !acctReady;
+    if (!acctReady && !wasNo) return 'いまはサーバーにつながっていません';
     try {
+      if (wasNo) await ensureSession();
       const r = await rpc('link_device', { u: uid, p: pass });
       if (!r.ok) return r.reason === 'locked' ? 'まちがいが続いたので、10分ほどおいてからためしてね' : 'ユーザーIDか、あいことばがちがうようです';
       saveCred({ userId: r.user_id, pass });
@@ -3727,6 +3738,7 @@
       if (scene === 'select' && myAnimal) { setSprite($('roomMe'), myAnimal, 'front'); go('room'); }   // 新しい端末：アカウントの動物で、そのまま部屋へ
       useAccountId(r.user_id);
       await pullRecords();
+      if (wasNo) { noAcct = false; accountP = initAccount(); await accountP; }   // この端末の準備（家族の部屋の招待なども、ここで）
       renderAcct();
       toast(tr('ユーザーID {0} に入りました', r.user_id), 3500);
       return '';
@@ -3765,9 +3777,19 @@
     $('linkAskErr').textContent = err;
     if (!err) { pendingLink = null; $('linkAsk').classList.add('hidden'); }
   });
-  $('linkAskNo').addEventListener('click', () => { pendingLink = null; $('linkAsk').classList.add('hidden'); });
+  $('linkAskNo').addEventListener('click', () => { pendingLink = null; $('linkAsk').classList.add('hidden'); if (noAcct) $('firstAsk').classList.remove('hidden'); });
 
-  const accountP = initAccount();
+  // この端末にアカウントがまだないときは、勝手に作らない。「つくる」を押すか、ユーザーIDで入るまで待つ
+  let noAcct = !loadCred();
+  let accountP = noAcct ? Promise.resolve(false) : initAccount();
+  if (noAcct && pendingLink) askLinkWhenReady();   // QRコードから：入るかどうかを聞くだけ（アカウントは作らない）
+  function createAccount() { noAcct = false; accountP = initAccount(); return accountP; }
+  async function ensureSession() {   // ユーザーIDで入るときに必要な、匿名のログインだけをする
+    const { data } = await sb.auth.getSession();
+    if (!data || !data.session) { const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error; }
+  }
+  // アカウントが消されていた：まっさらなタイトル画面からやり直す（新しいアカウントは勝手に作らない）
+  try { if (sessionStorage.getItem('antipode-gone')) { sessionStorage.removeItem('antipode-gone'); setTimeout(() => toast('このアカウントは消されていました。新しくはじめるか、ユーザーIDで入ってね', 5000), 600); } } catch (_) {}
 
   // ===== はじめる =====
   if (invitedRoom) $('startSub').innerHTML = '招待が届いています<br>部屋のドアから外に出ると、相手に会えます';
@@ -3806,7 +3828,7 @@
     if (invitedRoom) $('roomDoor').classList.add('letter');
   }
   // はじめての端末（このブラウザで、まだ使ったことがない）：「あたらしくはじめる」と「おかえり」の2つに分ける
-  const SPLIT_START = (() => { try { return FRESH_DEVICE && !pendingLink && !localStorage.getItem('antipode-first-done'); } catch (_) { return false; } })();
+  const SPLIT_START = noAcct && !pendingLink;   // この端末にアカウントがないとき
   if (SPLIT_START) {
     $('newBtn').classList.remove('hidden');
     $('startBtn').classList.add('quiet');
@@ -3824,17 +3846,26 @@
     if (!SPLIT_START) return;
     if (kind === 'new') { firstDone(); tutPending = true; }   // 動物をえらぶ → 星の子と練習 → 部屋（アカウントができました）
     else {   // おかえり：ユーザーIDとあいことばを入れる画面へ
-      $('firstErr').textContent = acctReady ? '' : 'いまはサーバーにつながっていません。電波を確認してね';
+      $('firstErr').textContent = (acctReady || noAcct) ? '' : 'いまはサーバーにつながっていません。電波を確認してね';
       $('firstLink').classList.remove('hidden');
     }
   }
   $('startBtn').addEventListener('click', () => startApp('back'));
-  $('newBtn').addEventListener('click', () => startApp('new'));
+  // 新しいユーザーIDは、たずねてから作る
+  let newAskFrom = null;
+  function askNew(from) { newAskFrom = from; $('newAsk').classList.remove('hidden'); }
+  $('newBtn').addEventListener('click', () => askNew('title'));
+  $('newAskGo').addEventListener('click', () => {
+    $('newAsk').classList.add('hidden'); createAccount();
+    if (newAskFrom === 'title') startApp('new');
+    else { firstDone(); openStory(); }   // 「はじめて使う」から：絵本 → 動物をえらぶ
+  });
+  $('newAskBack').addEventListener('click', () => { $('newAsk').classList.add('hidden'); if (newAskFrom !== 'title') $('firstAsk').classList.remove('hidden'); });
 
   // ----- はじめて？／つづきから -----
-  const firstOpen = () => !$('firstAsk').classList.contains('hidden') || !$('firstLink').classList.contains('hidden');
+  const firstOpen = () => !$('firstAsk').classList.contains('hidden') || !$('firstLink').classList.contains('hidden') || !$('newAsk').classList.contains('hidden');
   function firstDone() { try { localStorage.setItem('antipode-first-done', '1'); } catch (_) {} }
-  $('firstNew').addEventListener('click', () => { firstDone(); $('firstAsk').classList.add('hidden'); openStory(); });   // 絵本 → 動物をえらぶ → アカウントができました
+  $('firstNew').addEventListener('click', () => { $('firstAsk').classList.add('hidden'); if (noAcct) { askNew('first'); return; } firstDone(); openStory(); });   // 絵本 → 動物をえらぶ → アカウントができました
 
   // ----- はじまりの絵本：このアプリの世界を、3枚で -----
   const STORY = [
@@ -3930,7 +3961,7 @@
   $('storyAgain').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); openStory(); });
   $('firstOld').addEventListener('click', () => {
     $('firstAsk').classList.add('hidden');
-    $('firstErr').textContent = acctReady ? '' : 'いまはサーバーにつながっていません。電波を確認してね';
+    $('firstErr').textContent = (acctReady || noAcct) ? '' : 'いまはサーバーにつながっていません。電波を確認してね';
     $('firstLink').classList.remove('hidden');
   });
   $('firstBack').addEventListener('click', () => { $('firstLink').classList.add('hidden'); $('firstAsk').classList.remove('hidden'); });
