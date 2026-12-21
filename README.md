@@ -124,7 +124,7 @@ Antipode は、**地球のどこかにいる誰かと、言葉を使わずに「
 | ブラウザの機能 | DeviceOrientation（コンパス）、Geolocation、Web Audio API、Canvas、Vibration |
 | ライブラリ | supabase-js、gifuct-js（GIFのコマ送り）、qrcode-generator（QRコード） |
 | データ | BIP-39 単語リスト（あいことば。日本語＋8言語）、IANAタイムゾーン（国の判定） |
-| 絵・音 | オリジナルのドット絵、音はすべてWeb Audio APIでその場で合成 |
+| 絵・音 | AI生成ドット絵、音はすべてWeb Audio APIでその場で合成 |
 | 開発の進め方 | AI（Claude）と対話しながら設計・実装 |
 
 ---
