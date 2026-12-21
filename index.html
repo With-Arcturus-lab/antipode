@@ -1124,11 +1124,17 @@
     const a = new Uint8Array(n); crypto.getRandomValues(a);
     return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
   }
-  // myId：みんなから見た「わたし」。アカウントができたら、ユーザーID（K7Q2-M9XD など）になる
+  // myId：わたしのユーザーID（K7Q2-M9XD など）。ログインの鍵の半分なので、通信には決して乗せない
   let myId = (() => {
     try { let id = localStorage.getItem('antipode-id'); if (!id) { id = randomId(10); localStorage.setItem('antipode-id', id); } return id; }
     catch (_) { return randomId(10); }
   })();
+  // myKey：みんなから見た「わたし」。開くたびに変わる使い捨ての番号で、ユーザーIDとは関係がない
+  const myKey = randomId(12);
+  // tag：ユーザーIDから作る短い目じるし。同じ目じるしになるIDが無数にあるので、ここからIDは割り出せない
+  //   who：「同じ相手は1人と数える」「その子の声の高さ」に使う　tw：同じアカウントの別の端末を見分ける
+  function tag(...parts) { return Math.floor(hash(parts.join('|')) * 4294967295).toString(36); }
+  const myWho = () => tag(myId, 'face');
   // この端末だけの番号（同じユーザーIDで、どの端末が後から来たかを見分ける）
   const deviceId = (() => {
     try { let id = localStorage.getItem('antipode-device'); if (!id) { id = randomId(12); localStorage.setItem('antipode-device', id); } return id; }
@@ -1550,7 +1556,7 @@
   const VOICE_GAIN = { tanuki: 0.8, shimaenaga: 1.6, momonga: 1.15, yamane: 1.9, usagi: 1.2 };
 
   // 動物の声を鳴らす　vol：大きさ（0〜1）　pan：聞こえる向き（-1 左 〜 1 右）
-  function animalVoice(kind, vol = 1, pan = 0, who = myId) {
+  function animalVoice(kind, vol = 1, pan = 0, who = myWho()) {
     if (!audio) return; wakeAudio();
     if (!ANIMAL_VOICE[kind]) kind = 'tanuki';
     const t = audio.currentTime + 0.02;
@@ -1731,7 +1737,7 @@
     try { localStorage.setItem('antipode-guided', '1'); } catch (_) {}   // 一度ハグできたら、外での一言はもう出さない
     setGuide('');
     addStat('hug');
-    if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myId } });
+    if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myKey } });
     showHug(partner && partner.animal, 'find');
   }
   // ハグの場面を見せる（back：終わったら戻る場面）
@@ -1778,7 +1784,7 @@
     g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
     document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
     animalVoice(myAnimal);
-    if (joined && channel) channel.send({ type: 'broadcast', event: 'chirp', payload: { id: myId, pitch: MY_PITCH, animal: myAnimal } });
+    if (joined && channel) channel.send({ type: 'broadcast', event: 'chirp', payload: { id: myKey, pitch: MY_PITCH, animal: myAnimal } });
     if (scene === 'tutor') tutTapped(e);
   });
   // 相手の鳴き声：向き合うほどはっきり、相手のいる方向から聞こえる
@@ -1791,7 +1797,7 @@
       vol = 0.2 + 0.8 * Math.max(0, 1 - Math.abs(diff) / 120);
       pan = Math.max(-1, Math.min(1, diff / 90));
     }
-    animalVoice(animal || (partner && partner.animal), vol, pan, partner ? partner.id : 'x');
+    animalVoice(animal || (partner && partner.animal), vol, pan, partner ? (partner.who || partner.id) : 'x');
     pl.classList.remove('chirp'); void pl.offsetWidth; pl.classList.add('chirp');
   }
 
@@ -2001,7 +2007,7 @@
   }
   function addStat(kind, who = partner) {
     if (!who) return;
-    const partner = who;
+    const partner = { ...who, id: who.who || who.id };   // 記録には、その場かぎりの番号ではなく目じるしを使う
     const st = loadStats();
     if (kind === 'face') {
       st.times++;
@@ -2228,7 +2234,7 @@
   // --- 世界全体：今どこに何人いるか（部屋の窓の星に使う） ---
   let world = null, worldJoined = false, worldState = null, knownStars = new Set(), firstStars = true;
   function joinWorld() {
-    world = sb.channel('world', { config: { presence: { key: myId } } });
+    world = sb.channel('world', { config: { presence: { key: myKey } } });
     world.on('presence', { event: 'sync' }, () => { renderRoom(); scheduleMatch(); });
     world.subscribe(async st => { if (st === 'SUBSCRIBED') { worldJoined = true; worldState = null; setWorldState(); } });
   }
@@ -2247,11 +2253,13 @@
     const st = currentWorldState();
     if (st === worldState) return;
     worldState = st; myStateAt = Date.now();
-    world.track({ state: st, at: myStateAt });
+    world.track({ state: st, at: myStateAt, tw: tag(myId, 'world') });
   }
   function worldPeople() {
     if (!world) return [];
-    return Object.entries(world.presenceState()).map(([key, arr]) => ({ id: key, ...arr[arr.length - 1] }));
+    const tw = tag(myId, 'world');   // 同じアカウントの別の端末は、ほかの人として数えない
+    return Object.entries(world.presenceState()).map(([key, arr]) => ({ id: key, ...arr[arr.length - 1] }))
+      .filter(x => x.id === myKey || x.tw !== tw);
   }
 
   // 部屋の窓：外で待っている人は明るい星、向き合っている二人は並んだ暗い星
@@ -2259,7 +2267,7 @@
   function renderRoom() {
     if (!world) return;
     const sky = $('windowSky');
-    const people = worldPeople().filter(x => x.id !== myId);
+    const people = worldPeople().filter(x => x.id !== myKey);
     const waiting = people.filter(x => x.state === 'waiting').slice(0, MAX_STARS);
     const facing = people.filter(x => x.state === 'facing' || x.state === 'matched').sort((a, b) => a.id < b.id ? -1 : 1).slice(0, MAX_STARS);
     const html = [];
@@ -2292,31 +2300,32 @@
     const f = roomFine ? 100 : 10;
     return { lat: Math.round(m.lat * f) / f, lon: Math.round(m.lon * f) / f };
   }
-  function presencePayload() { const l = sharedLoc(); return { lat: l.lat, lon: l.lon, at: Date.now(), dev: deviceId, since: roomSince }; }
-  // 同じユーザーIDで、あとから別の端末が入ってきたら、こっちは身を引く
-  function newerTwin(state, since) {
-    return (state[myId] || []).some(m => m.dev && m.dev !== deviceId && (m.since || 0) > since);
+  function presencePayload() { const l = sharedLoc(); return { lat: l.lat, lon: l.lon, at: Date.now(), dev: deviceId, since: roomSince, tw: tag(myId, 'room:' + roomId) }; }
+  // 同じユーザーIDで、あとから別の端末が入ってきたら、こっちは身を引く（tw：部屋ごとの目じるし）
+  function newerTwin(state, since, tw) {
+    return Object.values(state).some(arr => arr.some(m => m.tw === tw && m.dev && m.dev !== deviceId && (m.since || 0) > since));
   }
   function joinRoom(id, fine) {
     roomFine = !!fine;
     if (channel) return;
     roomId = id; full = false; partner = null; joined = false; roomSince = Date.now();
-    channel = sb.channel('room:' + id, { config: { presence: { key: myId }, broadcast: { self: false } } });
+    channel = sb.channel('room:' + id, { config: { presence: { key: myKey }, broadcast: { self: false } } });
 
     channel.on('presence', { event: 'sync' }, () => {
       if (!channel) return;
-      if (newerTwin(channel.presenceState(), roomSince)) { toast('ほかの端末で入ったので、こちらは部屋に戻りました', 3500); backToRoom(); return; }
+      if (newerTwin(channel.presenceState(), roomSince, tag(myId, 'room:' + roomId))) { toast('ほかの端末で入ったので、こちらは部屋に戻りました', 3500); backToRoom(); return; }
       const people = Object.entries(channel.presenceState())
         .map(([key, arr]) => ({ id: key, ...arr[arr.length - 1] }))
+        .filter(x => x.id === myKey || x.tw !== tag(myId, 'room:' + roomId))   // 自分の別の端末は数えない
         .sort((a, b) => a.at - b.at);
-      const myIndex = people.findIndex(x => x.id === myId);
+      const myIndex = people.findIndex(x => x.id === myKey);
       if (myIndex >= 2) {
         full = true;
         note('outsideNote', 'この招待は、もう二人がつながっています');
         leaveRoom(false);
         return;
       }
-      const other = people.slice(0, 2).find(x => x.id !== myId);
+      const other = people.slice(0, 2).find(x => x.id !== myKey);
       if (!other) { if (partner) partnerLeft(); return; }
       const prev = partner && partner.id === other.id ? partner : null;
       partner = {
@@ -2334,6 +2343,7 @@
       partner.h = typeof payload.h === 'number' ? payload.h : null;
       partner.facing = !!payload.facing; partner.want = !!payload.want; partner.place = payload.place; partner.country = payload.country || partner.country; partner.animal = payload.animal || partner.animal;
       if (payload.lat != null) { partner.lat = payload.lat; partner.lon = payload.lon; }
+      if (typeof payload.who === 'string') partner.who = payload.who.slice(0, 12);
       partner.seen = Date.now();
     });
     channel.on('broadcast', { event: 'hug' }, ({ payload }) => { if (partner && payload.id === partner.id) playHug(false); });
@@ -2349,7 +2359,7 @@
   }
   function leaveRoom(sayBye) {
     if (!channel) return;
-    if (sayBye && joined) channel.send({ type: 'broadcast', event: 'bye', payload: { id: myId } });
+    if (sayBye && joined) channel.send({ type: 'broadcast', event: 'bye', payload: { id: myKey } });
     const ch = channel; channel = null; joined = false; partner = null;
     setTimeout(() => ch.unsubscribe(), 300);
     fired = false; connected = false; mutualSince = null; myWant = false;
@@ -2359,7 +2369,7 @@
     if (!joined || full || !channel) return;
     const l = sharedLoc();
     channel.send({ type: 'broadcast', event: 'pose', payload: {
-      id: myId, facing: meFacing, want: myWant, place: placeKey, country: myCountry(), animal: myAnimal, lat: l.lat, lon: l.lon,
+      id: myKey, who: myWho(), facing: meFacing, want: myWant, place: placeKey, country: myCountry(), animal: myAnimal, lat: l.lat, lon: l.lon,
       h: heading === null ? null : Math.round(heading),   // いま向いている方角（近くの人と向かい合うときに使う）
     } });
   }
@@ -2375,12 +2385,12 @@
   function tryMatch() {
     if (scene !== 'outside' || isHost || invitedRoom || channel || worldState !== 'waiting') return;
     const people = worldPeople().filter(x => x.state === 'waiting');
-    if (!people.some(x => x.id === myId)) people.push({ id: myId, state: 'waiting', at: myStateAt });
+    if (!people.some(x => x.id === myKey)) people.push({ id: myKey, state: 'waiting', at: myStateAt });
     people.sort((a, b) => (a.at - b.at) || (a.id < b.id ? -1 : 1));
-    const i = people.findIndex(x => x.id === myId);
+    const i = people.findIndex(x => x.id === myKey);
     const other = people[i % 2 === 0 ? i + 1 : i - 1];
     if (!other) return;   // まだ相手がいない
-    const roomName = 'm-' + [myId, other.id].sort().join('-') + '-' + Math.min(myStateAt, Number(other.at) || myStateAt);
+    const roomName = 'm-' + [myKey, other.id].sort().join('-') + '-' + Math.min(myStateAt, Number(other.at) || myStateAt);
     joinRoom(roomName, false);   // ランダムで会う相手
     setWorldState();
     // 相手が来なかったら（行き違いなど）、あきらめてまた待つ
@@ -2623,7 +2633,7 @@
     const n = document.createElement('div'); n.className = 'cNote'; n.textContent = '♪';
     a.el.appendChild(n); setTimeout(() => n.remove(), 1400);
     // 自分の声ははっきり、ほかの子の声は少し小さく、いる場所の方から聞こえる
-    animalVoice(a.animal, a.mine ? 1 : 0.7, a.mine ? 0 : Math.max(-1, Math.min(1, (a.x - 50) / 40)), a.id);
+    animalVoice(a.animal, a.mine ? 1 : 0.7, a.mine ? 0 : Math.max(-1, Math.min(1, (a.x - 50) / 40)), a.mine ? myWho() : (a.who || a.id));
   }
   function removeActor(id) {
     const a = actors.get(id); if (!a) return;
@@ -2635,7 +2645,7 @@
   function myCoffeeLife() {
     clearTimeout(coffeeWalk);
     if (scene !== 'coffee') return;
-    const a = actors.get(myId); if (!a) return;
+    const a = actors.get(myKey); if (!a) return;
     let wait = rand(3500, 8000), go = null;
     const near = (x0, x1, y0, y1) => a.x >= x0 && a.x <= x1 && a.y >= y0 && a.y <= y1;
     switch (a.mode) {
@@ -2651,8 +2661,8 @@
     coffeeWalk = setTimeout(myCoffeeLife, wait);
   }
   function coffeePayload() {
-    const a = actors.get(myId);
-    const p = { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId };
+    const a = actors.get(myKey);
+    const p = { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId, who: myWho(), tw: tag(myId, coffeeName()) };
     const n = hall === 'family' ? famMyNick() : myNick;
     if (n) p.nick = n;
     return p;
@@ -2668,7 +2678,7 @@
   }
   // 自分のニックネームが変わったら：談話室の自分の名札と、みんなへのお知らせ
   function refreshMyNick() {
-    if (scene === 'coffee' && hall !== 'family') { const a = actors.get(myId); if (a) setActorName(a, myNick); coffeeTrack(); }
+    if (scene === 'coffee' && hall !== 'family') { const a = actors.get(myKey); if (a) setActorName(a, myNick); coffeeTrack(); }
     const inp = $('acctNick'); if (inp && document.activeElement !== inp) inp.value = myNick;
   }
   // 🎵：押すと、ON/OFFと音量の小さなパネルが開く
@@ -2717,7 +2727,7 @@
     setTimeout(bgmSync, 0);
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
-    makeActor(myId, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
+    makeActor(myKey, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
     renderModeBar();
     note('coffeeNote', '');
     go('coffee');
@@ -2725,31 +2735,34 @@
     joinCoffee();
     coffeeWalk = setTimeout(myCoffeeLife, 2500);
   }
+  function coffeeName() { return hall === 'family' ? 'family:' + famRoom.id : 'coffee:' + coffeeNo; }
   function joinCoffee() {
-    const name = hall === 'family' ? 'family:' + famRoom.id : 'coffee:' + coffeeNo;
-    const ch = sb.channel(name, { config: { presence: { key: myId }, broadcast: { self: false } } });
+    const name = coffeeName();
+    const ch = sb.channel(name, { config: { presence: { key: myKey }, broadcast: { self: false } } });
     coffeeCh = ch; ch.joined = false; ch.checked = false;
     ch.on('presence', { event: 'sync' }, () => {
       if (coffeeCh !== ch) return;
-      if (newerTwin(ch.presenceState(), coffeeSince)) { leaveCoffee(); go('room'); toast(hall === 'family' ? 'ほかの端末で家族の部屋に入ったので、こちらは部屋に戻りました' : 'ほかの端末で談話室に入ったので、こちらは部屋に戻りました', 3500); return; }
+      if (newerTwin(ch.presenceState(), coffeeSince, tag(myId, name))) { leaveCoffee(); go('room'); toast(hall === 'family' ? 'ほかの端末で家族の部屋に入ったので、こちらは部屋に戻りました' : 'ほかの端末で談話室に入ったので、こちらは部屋に戻りました', 3500); return; }
       const people = Object.entries(ch.presenceState()).map(([id, arr]) => ({ id, ...arr[arr.length - 1] }));
       // 満員なら、となりの部屋へ（先に来た人から順に、8人まで）
-      if (hall === 'coffee' && !ch.checked && people.some(p => p.id === myId)) {
+      if (hall === 'coffee' && !ch.checked && people.some(p => p.id === myKey)) {
         ch.checked = true;
         const order = people.slice().sort((p, q) => (p.since - q.since) || (p.id < q.id ? -1 : 1));
-        if (order.findIndex(p => p.id === myId) >= COFFEE_MAX && coffeeNo < 30) {
+        if (order.findIndex(p => p.id === myKey) >= COFFEE_MAX && coffeeNo < 30) {
           coffeeCh = null; ch.untrack(); sb.removeChannel(ch);
-          coffeeNo++; actors.forEach((_, id) => { if (id !== myId) removeActor(id); });
+          coffeeNo++; actors.forEach((_, id) => { if (id !== myKey) removeActor(id); });
           joinCoffee(); return;
         }
       }
-      const here = new Set([myId]), fresh = [];
+      const here = new Set([myKey]), fresh = [];
       people.forEach(p => {
-        if (p.id === myId || p.x == null) return;
+        if (p.id === myKey || p.x == null || p.tw === tag(myId, name)) return;   // 自分の別の端末は出さない
         here.add(p.id);
         const a = actors.get(p.id);
-        if (!a) fresh.push(makeActor(p.id, p.animal, p.x, p.y, false, p.mode, (hall === 'family' ? (p.nick || famNickOf(p.id)) : (typeof p.nick === 'string' ? p.nick.slice(0, 10) : '')) || null));
+        const pw = typeof p.who === 'string' ? p.who.slice(0, 12) : null;
+        if (!a) { const b = makeActor(p.id, p.animal, p.x, p.y, false, p.mode, (hall === 'family' ? (p.nick || famNickOf(pw)) : (typeof p.nick === 'string' ? p.nick.slice(0, 10) : '')) || null); b.who = pw; fresh.push(b); }
         else {
+          if (pw) a.who = pw;
           if (hall !== 'family') setActorName(a, typeof p.nick === 'string' ? p.nick.slice(0, 10) : '');   // ニックネームを変えたら、すぐ反映
           if (p.mode && p.mode !== a.mode) setActorMode(a, p.mode, true);
           if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) moveTo(a, p.x, p.y);
@@ -2758,8 +2771,8 @@
       actors.forEach((_, id) => { if (!here.has(id)) removeActor(id); });
       $('coffeeCount').textContent = actors.size;
       // 自分が入ったときは、もういた子たちが自分にあいさつ。あとから来た子には、みんなであいさつ
-      if (people.some(p => p.id === myId)) {
-        if (!ch.greeted) { ch.greeted = true; if (actors.size > 1) greetAll([actors.get(myId)]); }
+      if (people.some(p => p.id === myKey)) {
+        if (!ch.greeted) { ch.greeted = true; if (actors.size > 1) greetAll([actors.get(myKey)]); }
         else if (fresh.length) greetAll(fresh);
       }
     });
@@ -2805,7 +2818,7 @@
     myMode = k;
     try { localStorage.setItem('antipode-mode', k); } catch (_) {}
     $('modeBar').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-    const a = actors.get(myId); if (!a) return;
+    const a = actors.get(myKey); if (!a) return;
     setActorMode(a, k, true);
     starTick();
     coffeeTrack();
@@ -2820,7 +2833,7 @@
     if (e.target.closest('button, #coffeeChip, #modeBar')) return;
     if (hall === 'family') {
       const hit = e.target.closest('.cActor');
-      if (hit && hit.dataset.id !== myId && actors.has(hit.dataset.id)) { famTapOther(actors.get(hit.dataset.id)); return; }
+      if (hit && hit.dataset.id !== myKey && actors.has(hit.dataset.id)) { famTapOther(actors.get(hit.dataset.id)); return; }
     }
     const now = Date.now();
     if (now - lastCoffeeChirp < 600) return;
@@ -2828,9 +2841,9 @@
     const g = document.createElement('div'); g.className = 'tapGlow';
     g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
     document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
-    const a = actors.get(myId); if (!a) return;
+    const a = actors.get(myKey); if (!a) return;
     actorChirp(a);
-    if (coffeeCh && coffeeCh.joined) coffeeCh.send({ type: 'broadcast', event: 'chirp', payload: { id: myId } });
+    if (coffeeCh && coffeeCh.joined) coffeeCh.send({ type: 'broadcast', event: 'chirp', payload: { id: myKey } });
     // 鳴いたあとは、少しその場にいてから、また歩きだす
     clearTimeout(coffeeWalk); coffeeWalk = setTimeout(myCoffeeLife, 3000);
   });
@@ -2839,7 +2852,7 @@
   // 決まった人とだけ会える部屋。招待URLは期限なし（作り直すと古いURLは使えなくなる）
   let famRooms = [], famOpenCard = null, famOpenWhat = null;
   const famMyNick = () => { const m = famRoom && famRoom.members.find(x => x.me); return m ? m.nickname : ''; };
-  const famNickOf = id => { const m = famRoom && famRoom.members.find(x => x.user_id === id); return m ? m.nickname : ''; };
+  const famNickOf = who => { const m = who && famRoom && famRoom.members.find(x => tag(x.user_id, 'face') === who); return m ? m.nickname : ''; };
   const famUrl = code => location.origin + location.pathname + '?family=' + code;
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   async function famLoad() { famRooms = await rpc('my_families'); return famRooms; }
@@ -2980,39 +2993,39 @@
     const now = Date.now();
     if (famAsked.has(other.id) && now - famAsked.get(other.id) < HUG_ASK_MS) {   // 相手が先に♡をくれていた → ハグ
       famAsked.delete(other.id);
-      coffeeCh && coffeeCh.send({ type: 'broadcast', event: 'hughug', payload: { a: myId, b: other.id } });
+      coffeeCh && coffeeCh.send({ type: 'broadcast', event: 'hughug', payload: { a: myKey, b: other.id } });
       famDoHug(other);
       return;
     }
     famAskTo = other.id; famAskAt = now;
-    const me = actors.get(myId); famHeart(me, true); actorGreet(me, other);
-    coffeeCh && coffeeCh.send({ type: 'broadcast', event: 'hugask', payload: { from: myId, to: other.id } });
-    setTimeout(() => { if (famAskTo === other.id && Date.now() - famAskAt >= HUG_ASK_MS - 50) { famAskTo = null; famHeart(actors.get(myId), false); } }, HUG_ASK_MS);
+    const me = actors.get(myKey); famHeart(me, true); actorGreet(me, other);
+    coffeeCh && coffeeCh.send({ type: 'broadcast', event: 'hugask', payload: { from: myKey, to: other.id } });
+    setTimeout(() => { if (famAskTo === other.id && Date.now() - famAskAt >= HUG_ASK_MS - 50) { famAskTo = null; famHeart(actors.get(myKey), false); } }, HUG_ASK_MS);
   }
   function famGotAsk({ from, to }) {
     const a = actors.get(from); if (!a) return;
-    if (to !== myId) return;
+    if (to !== myKey) return;
     famAsked.set(from, Date.now());
     famHeart(a, true); starTick();
     if (famAskTo === from) {   // おたがいに同時にタップしていた
       famAsked.delete(from);
-      coffeeCh && coffeeCh.send({ type: 'broadcast', event: 'hughug', payload: { a: myId, b: from } });
+      coffeeCh && coffeeCh.send({ type: 'broadcast', event: 'hughug', payload: { a: myKey, b: from } });
       famDoHug(a);
       return;
     }
     setTimeout(() => { if (famAsked.has(from) && Date.now() - famAsked.get(from) >= HUG_ASK_MS - 50) { famAsked.delete(from); famHeart(actors.get(from), false); } }, HUG_ASK_MS);
   }
   function famGotHug({ a, b }) {
-    if (b === myId && actors.get(a)) { famDoHug(actors.get(a)); return; }
-    if (a === myId) return;
+    if (b === myKey && actors.get(a)) { famDoHug(actors.get(a)); return; }
+    if (a === myKey) return;
     // ほかの二人のハグ：♡をふわっと
     [a, b].forEach(id => { const x = actors.get(id); if (!x) return; famHeart(x, true); setTimeout(() => famHeart(x, false), 2500); });
   }
   function famDoHug(other) {
     if (performance.now() < hugUntil || scene !== 'coffee') return;
     hugUntil = performance.now() + HUG_MS;
-    famAskTo = null; famHeart(actors.get(myId), false); famHeart(other, false);
-    addStat('hug', { id: other.id, country: null });
+    famAskTo = null; famHeart(actors.get(myKey), false); famHeart(other, false);
+    addStat('hug', { id: other.id, who: other.who, country: null });
     showHug(other.animal, 'coffee');
   }
 
@@ -3483,9 +3496,10 @@
   // ユーザーIDが決まったら、みんなから見た「わたし」をそれにする
   function useAccountId(uid) {
     if (!uid || uid === myId) return;
-    myId = uid;
+    myId = uid;   // 通信に使う番号（myKey）は別なので、つなぎ直さなくてよい
     try { localStorage.setItem('antipode-id', uid); } catch (_) {}
-    if (world) { try { sb.removeChannel(world); } catch (_) {} world = null; worldJoined = false; worldState = null; joinWorld(); }
+    if (joined) channel.track(presencePayload());
+    coffeeTrack();
   }
   function adoptAnimal(a) {
     if (a && ANIMALS.includes(a) && a !== myAnimal) {
