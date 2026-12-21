@@ -149,7 +149,8 @@ begin
   if target.locked_until is not null and target.locked_until > now() then
     return json_build_object('ok', false, 'reason', 'locked', 'until', target.locked_until);
   end if;
-  if crypt(p, target.secret_hash) <> target.secret_hash then
+  -- 一致したときだけ通す。空（NULL）や空文字は、まちがいとして数える
+  if p is null or length(p) = 0 or crypt(p, target.secret_hash) is distinct from target.secret_hash then
     update public.accounts set failed_tries = case when failed_tries + 1 >= 5 then 0 else failed_tries + 1 end,
       locked_until = case when failed_tries + 1 >= 5 then now() + interval '10 minutes' else locked_until end
      where id = target.id;
