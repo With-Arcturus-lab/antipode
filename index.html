@@ -1890,17 +1890,28 @@
       n.connect(audio.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.7);
     });
   }
-  // 星の子の声：ふわっと上がる鈴の音
+  // 星の子の声：ファ・ド・ラのあたたかい和音が、少し下から「ぽわん」と持ち上がって、ゆっくり消えていく
   function starVoice(diff) {
     if (!audio) return; wakeAudio();
     const t = audio.currentTime + 0.02, pan = Math.max(-1, Math.min(1, diff / 90));
-    [1046.5, 1318.51, 1567.98, 2093].forEach((f, i) => {
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(f, t + i * 0.08); o.frequency.exponentialRampToValueAtTime(f * 1.04, t + i * 0.08 + 0.2);
-      g.gain.setValueAtTime(0.0001, t + i * 0.08); g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.08 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.08 + 0.5);
-      let n = o.connect(g);
-      if (audio.createStereoPanner) { const p = audio.createStereoPanner(); p.pan.value = pan; n = n.connect(p); }
-      n.connect(audio.destination); n.connect(getReverb()); o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.6);
+    const out = audio.createGain(); out.gain.value = 0.9;
+    const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 0.5;
+    out.connect(lp);
+    let dry = lp;
+    if (audio.createStereoPanner) { const p = audio.createStereoPanner(); p.pan.value = pan; lp.connect(p); dry = p; }
+    dry.connect(audio.destination);
+    const send = audio.createGain(); send.gain.value = 1.2; dry.connect(send).connect(getReverb());   // 余韻を長めに
+    [[349.23, 0, 1], [523.25, 0.08, 0.7], [880, 0.16, 0.4]].forEach(([f, dl, a]) => {
+      const t0 = t + dl;
+      [[1, 1], [1.004, 0.45], [2, 0.12]].forEach(([m, b]) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f * m * 0.92, t0); o.frequency.setTargetAtTime(f * m, t0, 0.09);   // ぽわん
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.07 * a * b, t0 + 0.5);            // ふわっと上がって
+        g.gain.setTargetAtTime(0.0001, t0 + 0.5, 1.1);                     // ゆっくり消える
+        o.connect(g).connect(out); o.start(t0); o.stop(t0 + 5);
+      });
     });
   }
   function kidPuff() { const k = $('starKid'); k.classList.remove('puff'); void k.offsetWidth; k.classList.add('puff'); setTimeout(() => k.classList.remove('puff'), 620); }
