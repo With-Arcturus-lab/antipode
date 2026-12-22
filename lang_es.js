@@ -1,5 +1,11 @@
 /* Antipode のことば：es（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"外では、スマホの向き（コンパス）も使います。": "Afuera también usamos hacia dónde apunta tu teléfono (brújula).",
+"位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。": "Tu ubicación se difumina a unos 1 km en cuanto la recibimos. La app no guarda nada más preciso.",
+"知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、外で会うための通信に乗せて送ります。": "Para encontrarse afuera, se envía por la conexión una ubicación difuminada a unos 10 km (unos 1 km con alguien que invitaste).",
+"位置は、アプリのデータベースには保存しません。記録に残るのは、会った国と回数だけです。": "Tu ubicación no se guarda en la base de datos de la app. En tus registros solo quedan los países y cuántas veces se encontraron.",
+"通信は暗号化されていますが、今はまだ、部屋の名前を知っている人なら受け取れる作りです。向き合う相手だけに届くようにする改善を進めています。": "La conexión está cifrada, pero por ahora alguien que conozca el nombre del cuarto podría recibirla. Estamos trabajando para que llegue solo a la persona de enfrente.",
+"位置がわかりませんでした。電波のよいところで、もう一度ドアから出てね": "No pudimos encontrar tu ubicación. Vuelve a salir por la puerta donde haya mejor señal.",
 "談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。": "En la sala, con alguien lejano,\ncada quien a su ritmo.\nSin hablar, no estás solo.",
 "家族の部屋は、大切な人とだけ。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。": "El cuarto familiar, para los tuyos.\nSin motivo para llamar,\npasa a verlos un ratito.",
 "📖 どんなところ？": "📖 ¿Qué es esto?",
