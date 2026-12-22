@@ -86,6 +86,8 @@
   #startBtns button { min-width: 190px; }
   /* 横に広い画面：ボタンは空のところ（タイトルのすぐ下）に置いて、動物の顔にかぶらないように */
   @media (min-aspect-ratio: 1/1) { #startBtns { margin-top: 2vh; } }
+  #startBtns button.aboutLink { min-width: 0; padding: 6px 10px; margin-top: -2px; background: none; border: none; box-shadow: none; color: #f3e6cf; font-size: 13px; opacity: .9;
+    text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
   #startBackNote { font-size: 11px; line-height: 1.6; opacity: .85; text-shadow: 0 1px 4px rgba(0,0,0,.8); margin-top: -2px; }
   #startNote { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   /* 縦長の画面（スマホ）：絵を下にしいて、上は星空をのばした縦長の版を使う */
@@ -104,6 +106,9 @@
     #scene-start.withDesc #startBackNote br { display: none; }
     html:not(:lang(ja)):not(:lang(zh)) #scene-start.withDesc #startBackNote br + span::before { content: ' '; }   /* 1行にしたとき、2つの文のあいだに空白 */
     #scene-start.withDesc #startBtns { margin-top: 1vh; gap: 9px; }
+    /* 「どんなところ？」は左上へ（右上の言語ボタンと左右でそろえる。動物の顔にかからないように） */
+    #scene-start.withDesc #startBtns button.aboutLink { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 16px; margin: 0; padding: 7px 14px; border-radius: 999px;
+      background: rgba(10,18,40,.55); border: 1px solid rgba(243,230,207,.2); text-decoration: none; font-size: 12px; }
   }
   /* 背の低いスマホで説明があるとき：行の間をつめて、絵にかからないように */
   @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
@@ -478,7 +483,29 @@
   .storyDots { position: relative; display: flex; gap: 8px; }
   .storyDots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(243,230,207,.25); transition: background .3s; }
   .storyDots i.on { background: #f2b765; }
-  #storyNext { position: relative; min-width: 180px; }
+  #storyNext { position: relative; min-width: 150px; }
+  html:not(:lang(ja)):not(:lang(zh)):not(:lang(ko)) #storyText { letter-spacing: .01em; }
+  /* 背の低い画面：絵を少し小さくして、文とボタンが×にかからないように */
+  @media (max-height: 640px) { #story { gap: 14px; } .storyArt { transform: scale(.84); margin: -20px 0; } #storyText { font-size: 15px; line-height: 1.7; } }
+  .storyBtns { position: relative; display: flex; gap: 10px; justify-content: center; }
+  #storyBack { min-width: 96px; }
+  #storyBack.gone { display: none; }
+  #story > button.xClose { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; padding: 0; min-width: 0;
+    display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(243,230,207,.1); color: #f3e6cf; box-shadow: none; }
+  #story > button.xClose svg { width: 15px; height: 15px; }
+  /* 4・5枚め：談話室と家族の部屋（アプリの背景と動物を、そのまま小さく） */
+  .scenePic .pic { position: absolute; inset: 0 0 6px; border-radius: 18px; background: #2a1a0e url(coffee.gif) no-repeat; background-size: 260px auto; background-position: 50% 74%;
+    image-rendering: pixelated; box-shadow: 0 0 0 2px rgba(243,230,207,.12), 0 10px 30px rgba(0,0,0,.45); }
+  .sp5 .pic { background-image: url(room.gif); background-position: 50% 78%; }
+  .scenePic .who { position: absolute; }
+  .scenePic .who i { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-style: normal; font-size: 13px; line-height: 1; padding: 3px 5px; border-radius: 9px; background: rgba(20,12,6,.7); }
+  .chara.cmc { --s: .42; --cw: 134px; --ch: 160px; --sw: 2680px; --sh: 800px; background-image: url(coffee_moves.webp); position: relative; animation: bob 3.2s ease-in-out infinite; }
+  .sp4 .w1 { left: 22px; top: 118px; } .sp4 .w1 .chara { --c: 16; animation-delay: -.4s; }
+  .sp4 .w2 { left: 102px; top: 126px; } .sp4 .w2 .chara { --c: 0; animation-delay: -1.6s; }
+  .sp4 .w3 { left: 180px; top: 116px; } .sp4 .w3 .chara { --c: 4; animation-delay: -2.4s; }
+  .sp5 .w1 { left: 54px; top: 122px; } .sp5 .w1 .chara { --c: 4; }
+  .sp5 .w2 { left: 140px; top: 122px; transform: scaleX(-1); } .sp5 .w2 .chara { --c: 4; animation-delay: -1.5s; }
+  .sp5 .heart { position: absolute; left: 50%; top: 96px; margin-left: -8px; font-size: 20px; color: #ffb3c1; text-shadow: 0 0 10px rgba(255,150,170,.8); animation: hUp 2.6s ease-out infinite; }
   /* 1枚め：小さな地球の、上と下（ちょうど反対側）に、ひとりずつ */
   .planet { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; overflow: hidden;
     background: radial-gradient(circle at 34% 28%, #86b6ea 0%, #4776bd 45%, #22407e 100%); box-shadow: 0 0 46px rgba(134,182,234,.35); }
@@ -511,7 +538,7 @@
   .sp3 .heart { position: absolute; left: 50%; top: 28px; margin-left: -10px; font-size: 22px; color: #ffb3c1; text-shadow: 0 0 10px rgba(255,150,170,.8); animation: hUp 2.4s ease-out infinite; }
   .sp3 .heart + .heart { margin-left: 18px; font-size: 15px; animation-delay: 1.2s; }
   @keyframes hUp { from { transform: translateY(14px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .planet::before, .sp2 .glow, .sp2 .glow i, .sp3 .heart, #story .stars { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .planet::before, .sp2 .glow, .sp2 .glow i, .sp3 .heart, .sp5 .heart, .chara.cmc, #story .stars { animation: none; } }
 
   /* ===== 部屋の中の、小さな木の札（はじめのうちだけ。一度さわったら消える） ===== */
   .sign { position: absolute; left: 50%; bottom: calc(100% + 26px); transform: translateX(-50%); z-index: 2; pointer-events: none;
@@ -695,6 +722,7 @@
     <button id="newBtn" class="hidden">あたらしくはじめる</button>
     <button id="startBtn">おかえり</button>
     <p class="sub hidden" id="startBackNote"><span>ほかの端末・ブラウザで使っていた人は</span><br><span>「おかえり」から、つづきを使えます</span></p>
+    <button class="aboutLink hidden" id="aboutBtn">📖 どんなところ？</button>
     <p class="sub" id="startNote"></p>
   </div>
 </section>
@@ -960,15 +988,17 @@
 <!-- はじまりの絵本 -->
 <div id="story" class="hidden" role="dialog" aria-label="はじまりの絵本">
   <div class="stars"></div>
-  <button class="quiet" id="storySkip">とばす</button>
+  <button class="xClose" id="storySkip" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z"/></svg></button>
   <div class="storyArt">
     <div class="sp1"><div class="planet"></div><div class="chara top"></div><div class="chara bot"></div></div>
     <div class="sp2"><div class="far"></div><div class="glow"><i></i><i></i></div><div class="hill"></div><div class="ray"></div><div class="chara back"></div></div>
     <div class="sp3"><div class="hugSprite h1"></div><div class="hugSprite h2"></div><span class="heart">♡</span><span class="heart">♡</span></div>
+    <div class="sp4 scenePic"><div class="pic"></div><div class="who w1"><i>📖</i><div class="chara cmc"></div></div><div class="who w2"><i>✏️</i><div class="chara cmc"></div></div><div class="who w3"><i>☕</i><div class="chara cmc"></div></div></div>
+    <div class="sp5 scenePic"><div class="pic"></div><div class="who w1"><div class="chara cmc"></div></div><div class="who w2"><div class="chara cmc"></div></div><span class="heart">♡</span></div>
   </div>
   <p id="storyText"></p>
-  <div class="storyDots"><i></i><i></i><i></i></div>
-  <button id="storyNext">つぎへ</button>
+  <div class="storyDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="storyBtns"><button class="quiet" id="storyBack">もどる</button><button id="storyNext">つぎへ</button></div>
 </div>
 
 <!-- はじめて開いた端末：はじめてか、ほかの端末で使っていたかを聞く -->
@@ -3940,7 +3970,7 @@
   // はじめての端末（このブラウザで、まだ使ったことがない）：「あたらしくはじめる」と「おかえり」の2つに分ける
   const SPLIT_START = noAcct && !pendingLink;   // この端末にアカウントがないとき
   if (SPLIT_START) {
-    $('startDesc').classList.remove('hidden'); $('scene-start').classList.add('withDesc');
+    $('startDesc').classList.remove('hidden'); $('scene-start').classList.add('withDesc'); $('aboutBtn').classList.remove('hidden');
     $('newBtn').classList.remove('hidden');
     $('startBtn').classList.add('quiet');
     $('startBackNote').classList.remove('hidden');
@@ -3963,7 +3993,11 @@
   // 新しいユーザーIDは、たずねてから作る
   let newAskFrom = null;
   function askNew(from) { newAskFrom = from; $('newAsk').classList.remove('hidden'); }
-  $('newBtn').addEventListener('click', () => askNew('title'));
+  $('aboutBtn').addEventListener('click', () => openStory('title'));   // アカウントを作る前でも、どんな場所かを見られる（通信も許可もなし）
+  $('newBtn').addEventListener('click', () => {
+    let seen = false; try { seen = !!localStorage.getItem('antipode-story'); } catch (_) {}
+    if (seen) askNew('title'); else openStory('new');   // はじめての人には、まずどんな場所かを絵本で
+  });
   let creating = false;
   $('newAskGo').addEventListener('click', async () => {
     if (creating) return;   // 連打しても、作るのは1回だけ
@@ -3998,6 +4032,8 @@
     '地球の、ちょうど反対側にも\n今日をすごしている誰かがいる。',
     'スマホを、その人のいる方へ向けると\n遠くに、ぽっと光が見える。\nことばは、いらない。',
     'おたがいが向き合えたら、ピコン。\nそのまま見つめ合えば、ギュっ。',
+    '談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。',
+    '家族の部屋は、大切な人とだけ。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。',
   ];
   let storyPage = 0;
   const storyOpen = () => !$('story').classList.contains('hidden');
@@ -4009,10 +4045,14 @@
     const t = $('storyText');
     t.classList.add('fade');
     setTimeout(() => { t.textContent = STORY[i]; t.classList.remove('fade'); }, i === 0 ? 0 : 300);
-    $('storyNext').textContent = i === STORY.length - 1 ? 'はじめる' : 'つぎへ';
+    $('storyNext').textContent = i < STORY.length - 1 ? 'つぎへ' : storyFrom === 'new' ? 'はじめる' : storyFrom === 'title' ? 'あたらしくはじめる' : '閉じる';
+    $('storyBack').classList.toggle('gone', i === 0);
     if (i === 2) tone([784, 1047], 0.09, 0.05, 0.25);   // ピコン
   }
-  function openStory() {
+  // 絵本をどこから開いたか：'new'（あたらしくはじめる）'title'（どんなところ？）ほか（🔑の使い方など）
+  let storyFrom = null;
+  function openStory(from = null) {
+    storyFrom = from;
     // 絵の動物：自分の動物（まだなら、たぬき）と、反対側にはちがう動物
     const mine = Math.max(0, ANIMALS.indexOf(myAnimal));
     const other = (mine + 2) % ANIMALS.length;
@@ -4022,15 +4062,22 @@
     st.querySelector('.sp2 .back').style.setProperty('--r', mine);
     st.querySelector('.sp3 .h1').style.setProperty('--r', mine);
     st.querySelector('.sp3 .h2').style.setProperty('--r', other);
+    const rows = [mine, other, (mine + 1) % ANIMALS.length];
+    st.querySelectorAll('.sp4 .chara').forEach((c, k) => c.style.setProperty('--r', rows[k]));
+    st.querySelectorAll('.sp5 .chara').forEach((c, k) => c.style.setProperty('--r', [mine, (mine + 3) % ANIMALS.length][k]));
     st.classList.remove('hidden');
     showStoryPage(0);
   }
-  function closeStory() {
+  function closeStory(finished) {
     $('story').classList.add('hidden');
     try { localStorage.setItem('antipode-story', '1'); } catch (_) {}
+    const from = storyFrom; storyFrom = null;
+    if (from === 'new') askNew('title');                    // あたらしくはじめる：絵本のあとで、部屋をつくる確認へ（×で閉じても同じ）
+    else if (from === 'title' && finished) askNew('title'); // どんなところ？：最後まで見て「あたらしくはじめる」を押したときだけ
   }
-  $('storyNext').addEventListener('click', () => { if (storyPage < STORY.length - 1) showStoryPage(storyPage + 1); else closeStory(); });
-  $('storySkip').addEventListener('click', closeStory);
+  $('storyNext').addEventListener('click', () => { if (storyPage < STORY.length - 1) showStoryPage(storyPage + 1); else closeStory(true); });
+  $('storyBack').addEventListener('click', () => { if (storyPage > 0) showStoryPage(storyPage - 1); });
+  $('storySkip').addEventListener('click', () => closeStory(false));
   // ----- ことばを選ぶ（選んだら、その言語で開き直す） -----
   const LANG_NAMES = { ja: '日本語', en: 'English', ko: '한국어', fr: 'Français', 'zh-hans': '简体中文', 'zh-hant': '繁體中文', it: 'Italiano', es: 'Español', pt: 'Português' };
   $('langName').textContent = LANG_NAMES[LANG];
