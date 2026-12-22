@@ -328,6 +328,13 @@
     55% { transform: translate(6px, 0) rotate(-6deg); } 70% { transform: translate(6px, 0) rotate(6deg); } 82% { transform: translate(6px, 0); opacity: 1; } 100% { transform: translate(40px, -260px); opacity: 0; } }
 
   /* ===== 招待URLのポップアップ ===== */
+  /* モーダルの閉じるボタン：右上の小さな×（読み進めても、上に残る） */
+  .sheet { position: relative; }
+  .sheet button.xClose { position: sticky; top: 0; z-index: 2; align-self: flex-end; flex: none; width: 40px; height: 40px; min-width: 0; padding: 0; margin: -12px -6px -28px auto;
+    display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(243,230,207,.08); color: #f3e6cf; box-shadow: none; opacity: .85; cursor: pointer; }
+  .sheet button.xClose:hover, .sheet button.xClose:focus-visible { background: rgba(243,230,207,.18); opacity: 1; }
+  .sheet button.xClose svg { width: 14px; height: 14px; image-rendering: pixelated; }
+  .sheet:has(> .xClose) > .sheetTitle { padding: 0 34px; }
   #inviteModal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px;
     background: rgba(5,8,20,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #inviteModal .sheet { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 28px 20px 20px; border-radius: 20px; text-align: center;
@@ -799,6 +806,7 @@
 <!-- 招待URLのポップアップ -->
 <div id="inviteModal" class="hidden">
   <div class="sheet">
+    <button class="xClose" id="closeInvite" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z"/></svg></button>
     <p class="sheetTitle">この URL を相手に送ってね</p>
     <p id="inviteUrl"></p>
     <div class="row">
@@ -806,13 +814,13 @@
       <button class="quiet" id="copyBtn">コピー</button>
     </div>
     <p class="sub">送ったら、ドアの外で相手を待ちます<br>この招待は24時間使えます</p>
-    <button class="quiet" id="closeInvite">閉じる</button>
   </div>
 </div>
 
 <!-- アカウント：ユーザーIDとあいことば -->
 <div id="acctModal" class="hidden">
   <div class="sheet asheet">
+    <button class="xClose" id="acctClose" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z"/></svg></button>
     <p class="sheetTitle" id="acctTitle">アカウント</p>
     <p class="sub" id="acctLead"></p>
     <div id="acctBody">
@@ -866,7 +874,6 @@
         <button type="submit" id="linkGo">入る</button>
       </form>
     </details>
-    <button class="quiet" id="acctClose">閉じる</button>
     <button class="quiet" id="acctLang">🌐 <span class="langNow"></span></button>
     <button class="quiet" id="tutorAgain">🌠 星の子と練習する</button>
     <button class="quiet" id="storyAgain">📖 使い方</button>
@@ -896,6 +903,7 @@
 <!-- 家族の部屋の一覧 -->
 <div id="famModal" class="hidden">
   <div class="sheet asheet">
+    <button class="xClose" id="famClose" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z"/></svg></button>
     <p class="sheetTitle">家族の部屋</p>
     <p class="sub">決まった人とだけ会える部屋です。6人まで入れます。<br>今ひらいている人だけが、部屋にいます。</p>
     <div id="famList"></div>
@@ -905,7 +913,6 @@
       <p class="aErr" id="famNewErr" aria-live="polite"></p>
       <button id="famCreate">つくる</button>
     </div>
-    <button class="quiet" id="famClose">閉じる</button>
   </div>
 </div>
 
@@ -1033,6 +1040,7 @@
 <!-- 記録のカレンダー -->
 <div id="recordModal" class="hidden">
   <div class="sheet rec">
+    <button class="xClose" id="closeRecord" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z"/></svg></button>
     <p class="sheetTitle">これまでの記録</p>
     <div class="tot">
       <div><span class="ci">✦</span><b id="totFaced">0</b><small>人と向き合えた</small></div>
@@ -1052,7 +1060,6 @@
       <div class="pie" id="dayPie"></div>
     </div>
     <p class="sub" style="font-size:11px" id="recWhere">記録はこのスマホの中にだけ残ります</p>
-    <button class="quiet" id="closeRecord">閉じる</button>
   </div>
 </div>
 
@@ -1061,6 +1068,7 @@
 <!-- ===== 世界を向く：場所をえらぶ ===== -->
 <div id="travelModal" class="hidden">
   <div class="sheet tsheet">
+    <button class="xClose" id="closeTravel" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z"/></svg></button>
     <p class="sheetTitle">どこを向く？</p>
     <input id="travelSearch" type="search" placeholder="都市や国の名前でさがす" autocomplete="off">
     <div class="row">
@@ -1068,17 +1076,16 @@
       <button class="quiet" id="openStamps">📒 スタンプ帳 <span id="stampCount"></span></button>
     </div>
     <div id="travelList"></div>
-    <button class="quiet" id="closeTravel">閉じる</button>
   </div>
 </div>
 
 <!-- ===== スタンプ帳 ===== -->
 <div id="stampModal" class="hidden">
   <div class="sheet tsheet">
+    <button class="xClose" id="closeStamps" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z"/></svg></button>
     <p class="sheetTitle">スタンプ帳</p>
     <p class="sub" id="stampSummary"></p>
     <div id="stampGrid"></div>
-    <button class="quiet" id="closeStamps">閉じる</button>
   </div>
 </div>
 
