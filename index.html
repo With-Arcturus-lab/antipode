@@ -75,6 +75,13 @@
   #scene-start h1 { font-family: Georgia, 'Times New Roman', 'Hiragino Mincho ProN', serif; font-size: clamp(40px, 12vw, 64px); font-weight: 700;
     letter-spacing: .03em; color: #f6e7c8; text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 18px rgba(255,220,160,.25); }
   #startSub { font-size: 15px; letter-spacing: .12em; color: #f3e6cf; opacity: 1; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  /* タイトルの説明（アカウントのない端末だけ）。ことばのまとまりの途中では折り返さない */
+  #startDesc { font-size: 13px; line-height: 1.95; letter-spacing: .08em; color: #f3e6cf; opacity: .92; text-shadow: 0 1px 4px rgba(0,0,0,.75); margin-top: 2px; }
+  #startDesc span { display: inline-block; }
+  #startDesc .gap { display: block; height: .6em; }
+  /* アルファベットの言語は、字の間をつめる（日本語・中国語・韓国語用の広い間だと、1行が長くなりすぎる） */
+  html:not(:lang(ja)):not(:lang(zh)):not(:lang(ko)) #startSub { letter-spacing: .03em; }
+  html:not(:lang(ja)):not(:lang(zh)):not(:lang(ko)) #startDesc { letter-spacing: .01em; }
   #startBtns { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   #startBtns button { min-width: 190px; }
   /* 横に広い画面：ボタンは空のところ（タイトルのすぐ下）に置いて、動物の顔にかぶらないように */
@@ -86,6 +93,24 @@
     #scene-start { background-image: url(title_bg_tall.webp); background-position: 50% 100%; padding-top: max(14vh, calc(env(safe-area-inset-top) + 48px)); }
     #scene-start::before { background: linear-gradient(to bottom, rgba(8,16,38,.35) 0%, rgba(8,16,38,0) 30%); }
     #startBtns { margin-bottom: 30vh; }
+  }
+  /* 横に広い画面（PC）で説明があるとき：全体を上に寄せて、注意書きは1行に（動物の顔にかからないように） */
+  @media (min-aspect-ratio: 1/1) {
+    #scene-start.withDesc { padding-top: max(3vh, 16px); gap: 5px; }
+    #scene-start.withDesc h1 { font-size: clamp(40px, 5.2vw, 60px); }
+    #scene-start.withDesc #startDesc { font-size: 12px; line-height: 1.7; }
+    #scene-start.withDesc #startDesc .gap { height: .35em; }
+    #scene-start.withDesc #startBackNote { white-space: nowrap; }
+    #scene-start.withDesc #startBackNote br { display: none; }
+    html:not(:lang(ja)):not(:lang(zh)) #scene-start.withDesc #startBackNote br + span::before { content: ' '; }   /* 1行にしたとき、2つの文のあいだに空白 */
+    #scene-start.withDesc #startBtns { margin-top: 1vh; gap: 9px; }
+  }
+  /* 背の低いスマホで説明があるとき：行の間をつめて、絵にかからないように */
+  @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+    #scene-start.withDesc { padding-top: max(7vh, calc(env(safe-area-inset-top) + 26px)); gap: 8px; }
+    #scene-start.withDesc #startDesc { font-size: 12px; line-height: 1.7; }
+    #scene-start.withDesc #startDesc .gap { height: .35em; }
+    #scene-start.withDesc #startBtns { gap: 9px; margin-bottom: 34vh; }
   }
 
   /* ===== 動物 =====
@@ -526,10 +551,20 @@
   .nickNote { font-size: 11px; line-height: 1.5; opacity: .8; text-align: center; }
 
   /* ===== はじめて開いた端末 ===== */
-  #firstAsk, #firstLink, #newAsk { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
+  #firstAsk, #firstLink, #newAsk, #locAsk { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #firstAsk .asheet, #newAsk .asheet { gap: 12px; }
   #firstAsk button, #newAsk button { font-size: 16px; padding: 14px; }
+  #locAsk .asheet { gap: 10px; }
+  #locAsk button { font-size: 16px; padding: 13px; }
+  #locInfo { font-size: 13px; line-height: 1.7; color: #f3e6cf; opacity: .9; }
+  #locInfo summary { cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+  #locInfo ul { margin: 6px 0 2px; padding-left: 1.2em; }
+  #locInfo li { margin: 3px 0; }
+  .newAskList { margin: 0 0 2px; padding: 0 0 0 1.2em; font-size: 13px; line-height: 1.75; color: #f3e6cf; opacity: .9; text-align: left; }
+  .newAskList li { margin: 2px 0; }
+  #newAsk button.textLink { background: none; border: none; box-shadow: none; padding: 6px; font-size: 13px; color: #f3e6cf; opacity: .8; text-decoration: underline; text-underline-offset: 3px; }
+  #newAsk button:disabled { opacity: .6; }
   #firstLinkForm { display: flex; flex-direction: column; gap: 8px; }
   #firstLinkForm input { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(243,230,207,.2); background: rgba(0,0,0,.25); color: #f3e6cf; }
 
@@ -648,10 +683,11 @@
   <button class="langBtn" id="langBtn" title="Language">🌐 <span id="langName">日本語</span></button>
   <h1>Antipode</h1>
   <p class="sub" id="startSub">世界の端っこで、誰かとギュっ</p>
+  <p id="startDesc" class="hidden"><span>地球の反対側の誰かとも、</span><br><span>離れて暮らす家族とも。</span><i class="gap"></i><span>話さなくても、</span><br><span>いっしょにいられる場所。</span></p>
   <div id="startBtns">
     <button id="newBtn" class="hidden">あたらしくはじめる</button>
     <button id="startBtn">おかえり</button>
-    <p class="sub hidden" id="startBackNote">ほかの端末・ブラウザで使っていた人は<br>「おかえり」から、つづきを使えます</p>
+    <p class="sub hidden" id="startBackNote"><span>ほかの端末・ブラウザで使っていた人は</span><br><span>「おかえり」から、つづきを使えます</span></p>
     <p class="sub" id="startNote"></p>
   </div>
 </section>
@@ -939,10 +975,34 @@
 </div>
 <div id="newAsk" class="hidden">
   <div class="sheet asheet">
-    <p class="sheetTitle">新しいユーザーIDをつくりますか？</p>
-    <p class="sub">ほかの端末やブラウザで使っていた人は、「おかえり」から入ると、前の動物と記録のままつづきから使えます。</p>
-    <button id="newAskGo">つくる</button>
+    <p class="sheetTitle">あなたの部屋をつくりますか？</p>
+    <ul class="newAskList">
+      <li>動物と記録を残すための、あなた専用のユーザーIDをつくります。</li>
+      <li>メールアドレスも本名も、いりません。</li>
+      <li>あいことば（6つのことば）も自動でつくります。機種変更のときに使います。</li>
+    </ul>
+    <p class="aErr" id="newAskErr" aria-live="polite"></p>
+    <button id="newAskGo">部屋をつくる</button>
     <button class="quiet" id="newAskBack">もどる</button>
+    <button class="textLink" id="newAskHave">ユーザーIDを持っている人は、こちら</button>
+  </div>
+</div>
+<div id="locAsk" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">どうして位置情報が必要なの？</p>
+    <p class="sub">遠くにいる相手が、あなたから見てどちらの方角にいるかを調べるために使います。</p>
+    <p class="sub">位置情報を使わなくても、部屋・談話室・家族の部屋で過ごせます。</p>
+    <details id="locInfo">
+      <summary>相手に伝わること</summary>
+      <ul>
+        <li>位置は、受けとった瞬間に約1kmの細かさにぼかします。それより細かい位置は、どこにも残しません。</li>
+        <li>知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、向き合う相手との通信で送ります。</li>
+        <li>いっしょに送るのは、国・向いている方角・動物です。ユーザーIDやニックネームは送りません。</li>
+        <li>位置はサーバーに保存しません。記録に残るのは、会った国と回数だけです。</li>
+      </ul>
+    </details>
+    <button id="locAskGo">位置情報を使う</button>
+    <button class="quiet" id="locAskNo">今は使わない</button>
   </div>
 </div>
 <div id="firstLink" class="hidden">
@@ -2153,7 +2213,7 @@
     $('travelList').querySelectorAll('.trow').forEach(b => b.addEventListener('click', () => startTravel(CITIES.find(c => c.id === b.dataset.id))));
   }
   $('travelSearch').addEventListener('input', e => renderTravelList(e.target.value));
-  $('globe').addEventListener('click', () => { lastTouch = Date.now(); openTravel(); });
+  $('globe').addEventListener('click', async () => { lastTouch = Date.now(); if (!await needWorld()) return; openTravel(); });
   $('closeTravel').addEventListener('click', () => $('travelModal').classList.add('hidden'));
   $('travelModal').addEventListener('click', e => { if (e.target.id === 'travelModal') $('travelModal').classList.add('hidden'); });
   $('pickAntipode').addEventListener('click', () => startTravel({ antipode: true }));
@@ -2177,9 +2237,10 @@
   // 丘に出て、その場所を向く
   async function startTravel(place) {
     $('travelModal').classList.add('hidden');
-    if (!compassAsked) await askCompass();
+    await askCompass();
     if (compassDenied) { goOutside(); return; }
-    const mine = me();
+    let mine = me();
+    if (!mine && locP) { await Promise.race([locP, new Promise(r => setTimeout(r, 8000))]); mine = me(); }   // 位置がまだ届いていなければ、少し待つ
     if (!mine) { toast('位置情報がわからないので、方角が計算できません。位置情報の設定を確認してね'); return; }
     if (place.antipode) {
       // 地球の裏側＝自分の真下を、地球をつきぬけた先
@@ -3328,7 +3389,7 @@
     try { localStorage.setItem('antipode-animal', myAnimal); } catch (_) {}
     remote('set_animal', { a: myAnimal });
     setSprite($('roomMe'), myAnimal, 'front');
-    if (tutPending) { tutPending = false; startTutor(); return; }   // はじめての人は、まず星の子と練習
+    if (tutPending) { tutPending = false; askCompass(); startTutor(); return; }   // はじめての人は、まず星の子と練習（コンパスはここで聞く）
     go('room');
   });
   $('animalBtn').addEventListener('click', () => go('select'));
@@ -3345,7 +3406,7 @@
     if (invitedRoom) { joinRoom(invitedRoom, true); note('outsideNote', ''); }   // 招待してくれた相手
     else { note('outsideNote', ''); scheduleMatch(); }
   }
-  $('roomDoor').addEventListener('click', async () => { if (!compassAsked) await askCompass(); goOutside(); });
+  $('roomDoor').addEventListener('click', async () => { if (!await needWorld()) return; goOutside(); });
 
   // ===== 押せる場所の目印 =====
   // はじめは矢印、一度押したら小さなきらめきだけにする
@@ -3390,7 +3451,7 @@
     return u.toString();
   }
   $('inviteBtn').addEventListener('click', async () => {
-    if (!compassAsked) await askCompass();
+    if (!await needWorld()) return;
     if (compassDenied) { goOutside(); return; }
     const id = randomId(12);
     isHost = true; inviteMadeAt = Date.now();
@@ -3434,15 +3495,37 @@
   });
 
   // ===== 位置情報（10kmくらいに丸めて使う） =====
+  // 位置情報は、外に出るとき（ドア・地球儀・招待）にはじめて聞く。何度呼んでも、聞くのは1回だけ
+  let locP = null;
   function getLocation() {
-    if (!('geolocation' in navigator)) return;
-    navigator.geolocation.getCurrentPosition(pos => {
-      // 位置は、受けとった時点で0.01度（約1km）にぼかす。これより細かい位置は、どこにも持たない
-      realHere = { lat: Math.round(pos.coords.latitude * 100) / 100, lon: Math.round(pos.coords.longitude * 100) / 100 };
-      if (joined) channel.track(presencePayload());
-    }, err => {
-      if (err.code === 1) note('roomNote', '位置情報が許可されていません。設定アプリの位置情報サービスと、Safariの「ぁあ」→「Webサイトの設定」→「位置情報」を確認してください（⚙ のテスト用の場所でも試せます）');
-    }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
+    if (locP) return locP;
+    locP = new Promise(done => {
+      if (!('geolocation' in navigator)) { done(false); return; }
+      navigator.geolocation.getCurrentPosition(pos => {
+        // 位置は、受けとった時点で0.01度（約1km）にぼかす。これより細かい位置は、どこにも持たない
+        realHere = { lat: Math.round(pos.coords.latitude * 100) / 100, lon: Math.round(pos.coords.longitude * 100) / 100 };
+        if (joined) channel.track(presencePayload());
+        done(true);
+      }, err => {
+        if (err.code === 1) note(scene === 'outside' ? 'outsideNote' : 'roomNote', locHelp());
+        done(false);
+      }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
+    });
+    return locP;
+  }
+  // 断られたときの直し方は、機種とブラウザで出し分ける（Chromeの人にSafariの手順を出さない）
+  function devKind() {
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) return /CriOS|FxiOS|EdgiOS/.test(ua) ? 'ios-other' : 'ios-safari';
+    return /Android/.test(ua) ? 'android' : 'pc';
+  }
+  function locHelp() {
+    const k = devKind();
+    if (k === 'ios-safari') return '位置情報が許可されていません。設定アプリ →「プライバシーとセキュリティ」→「位置情報サービス」→「Safari Webサイト」を「使用中のみ」にして、ページを開き直してね';
+    if (k === 'ios-other') return '位置情報が許可されていません。設定アプリで、このブラウザの「位置情報」を許可して、ページを開き直してね';
+    if (k === 'android') return '位置情報が許可されていません。アドレスバーの左のアイコン →「権限」から位置情報を許可して、ページを開き直してね';
+    return '位置情報が許可されていません。アドレスバーの左のアイコンから位置情報を許可して、ページを開き直してね';
   }
 
   // ===== アカウント（名前もメールも持たない：匿名ログイン＋ユーザーID＋あいことば） =====
@@ -3783,6 +3866,26 @@
   let noAcct = !loadCred();
   let accountP = noAcct ? Promise.resolve(false) : initAccount();
   if (noAcct && pendingLink) askLinkWhenReady();   // QRコードから：入るかどうかを聞くだけ（アカウントは作らない）
+  // ===== 外に出る前に：はじめての1回だけ、位置情報のわけを説明する =====
+  // 前の版から使っている端末は、はじめるときに許可をもう聞いているので、説明は出さない
+  try { if (!localStorage.getItem('antipode-r1')) { if (loadCred()) localStorage.setItem('antipode-loc-ok', '1'); localStorage.setItem('antipode-r1', '1'); } } catch (_) {}
+  let locResolve = null;
+  function askPermsNow() { getLocation(); return askCompass(); }   // ボタンを押した処理の中で、すぐに呼ぶ（iPhoneの決まり）
+  function needWorld() {   // 外に出てよければ true
+    let ok = false; try { ok = !!localStorage.getItem('antipode-loc-ok'); } catch (_) {}
+    if (ok) return askPermsNow().then(() => true);
+    $('locInfo').open = false;
+    $('locAsk').classList.remove('hidden');
+    return new Promise(r => { locResolve = r; });
+  }
+  function closeLocAsk(ok) { $('locAsk').classList.add('hidden'); const r = locResolve; locResolve = null; if (r) r(ok); }
+  $('locAskGo').addEventListener('click', () => {
+    try { localStorage.setItem('antipode-loc-ok', '1'); } catch (_) {}
+    const p = askPermsNow();
+    $('locAsk').classList.add('hidden');
+    p.then(() => closeLocAsk(true));
+  });
+  $('locAskNo').addEventListener('click', () => { closeLocAsk(false); note('roomNote', '位置情報を使わなくても、談話室や家族の部屋で過ごせます'); });
   function createAccount() { noAcct = false; accountP = initAccount(); return accountP; }
   async function ensureSession() {   // ユーザーIDで入るときに必要な、匿名のログインだけをする
     const { data } = await sb.auth.getSession();
@@ -3798,11 +3901,11 @@
     history.replaceState(null, '', location.pathname);   // 期限切れのURLは、アドレスバーから消す
   }
   // コンパスと位置情報：画面にふれたときにしか許可を聞けないので、必要になったときに聞く
-  let compassAsked = false;
-  async function askCompass() {
-    if (compassAsked) return;
+  // コンパスの許可（iPhoneだけ必要）。押した操作の中で呼ぶこと。何度呼んでも、聞くのは1回だけ
+  let compassAsked = false, compassP = null;
+  function askCompass() { if (!compassP) compassP = askCompassOnce(); return compassP; }
+  async function askCompassOnce() {
     compassAsked = true;
-    getLocation();
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       let denied;
       try { denied = (await DeviceOrientationEvent.requestPermission()) !== 'granted'; }
@@ -3811,7 +3914,7 @@
       compassDenied = denied && matchMedia('(pointer: coarse)').matches;
     }
     if (!compassDenied) window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
-    if (compassDenied) note('roomNote', 'コンパスが許可されていないので、部屋の中だけで過ごせます。設定アプリ → Safari →「モーションと画面の向きへのアクセス」をオンにすると外に出られます');
+    if (compassDenied) note('roomNote', 'コンパスが許可されていないので、部屋の中で過ごせます。ブラウザを一度閉じて開き直し、もう一度ドアを押して「許可」を選ぶと、外に出られます');
     // コンパスがない（パソコンなど）ときは、方角を探す画面でスライダーを使えるようにする
     setTimeout(() => {
       if (gotEvent || compassDenied) return;
@@ -3830,6 +3933,7 @@
   // はじめての端末（このブラウザで、まだ使ったことがない）：「あたらしくはじめる」と「おかえり」の2つに分ける
   const SPLIT_START = noAcct && !pendingLink;   // この端末にアカウントがないとき
   if (SPLIT_START) {
+    $('startDesc').classList.remove('hidden'); $('scene-start').classList.add('withDesc');
     $('newBtn').classList.remove('hidden');
     $('startBtn').classList.add('quiet');
     $('startBackNote').classList.remove('hidden');
@@ -3838,8 +3942,6 @@
   async function startApp(kind) {
     if (starting) return; starting = true;
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); unlockAudio(); } catch (_) {}
-    const ask = askCompass();
-    await ask;
     await Promise.race([accountP, new Promise(r => setTimeout(r, 4000))]);   // ユーザーIDが決まってから、みんなの前に出る
     afterStart();
     go(myAnimal ? 'room' : 'select');
@@ -3855,12 +3957,29 @@
   let newAskFrom = null;
   function askNew(from) { newAskFrom = from; $('newAsk').classList.remove('hidden'); }
   $('newBtn').addEventListener('click', () => askNew('title'));
-  $('newAskGo').addEventListener('click', () => {
-    $('newAsk').classList.add('hidden'); createAccount();
+  let creating = false;
+  $('newAskGo').addEventListener('click', async () => {
+    if (creating) return;   // 連打しても、作るのは1回だけ
+    creating = true; $('newAskGo').disabled = true; $('newAskBack').disabled = true; $('newAskHave').disabled = true;
+    $('newAskErr').textContent = '…';
+    const ok = await createAccount();
+    creating = false; $('newAskGo').disabled = false; $('newAskBack').disabled = false; $('newAskHave').disabled = false;
+    if (!ok) {   // 作れなかった：成功したように見せず、この画面に残って、もう一度押せるように
+      noAcct = true;
+      $('newAskErr').textContent = 'つくれませんでした。電波を確認して、もう一度ためしてね';
+      return;
+    }
+    $('newAskErr').textContent = '';
+    $('newAsk').classList.add('hidden');
     if (newAskFrom === 'title') startApp('new');
     else { firstDone(); openStory(); }   // 「はじめて使う」から：絵本 → 動物をえらぶ
   });
-  $('newAskBack').addEventListener('click', () => { $('newAsk').classList.add('hidden'); if (newAskFrom !== 'title') $('firstAsk').classList.remove('hidden'); });
+  $('newAskHave').addEventListener('click', () => {   // ユーザーIDを持っている：おかえりの入力へ
+    $('newAsk').classList.add('hidden'); $('newAskErr').textContent = '';
+    if (newAskFrom === 'title') startApp('back');
+    else { $('firstErr').textContent = ''; $('firstLink').classList.remove('hidden'); }
+  });
+  $('newAskBack').addEventListener('click', () => { $('newAsk').classList.add('hidden'); $('newAskErr').textContent = ''; if (newAskFrom !== 'title') $('firstAsk').classList.remove('hidden'); });
 
   // ----- はじめて？／つづきから -----
   const firstOpen = () => !$('firstAsk').classList.contains('hidden') || !$('firstLink').classList.contains('hidden') || !$('newAsk').classList.contains('hidden');
@@ -3955,8 +4074,7 @@
   $('nickAskLater').addEventListener('click', () => $('nickAsk').classList.add('hidden'));
   $('tutorAgain').addEventListener('click', () => {
     $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked');
-    if (compassDenied) { toast('コンパスを使えるようにすると、外に出られます'); return; }
-    startTutor();
+    askCompass().then(() => { if (compassDenied) toast('コンパスを使えるようにすると、外に出られます'); else startTutor(); });
   });
   $('storyAgain').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); openStory(); });
   $('firstOld').addEventListener('click', () => {
