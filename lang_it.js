@@ -1,5 +1,8 @@
 /* Antipode のことば：it（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。": "Nel salotto, con qualcuno lontano,\nognuno con il suo tempo.\nSenza parlare, non sei solo.",
+"家族の部屋は、大切な人とだけ。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。": "La stanza di famiglia, per i tuoi cari.\nAnche senza un motivo per chiamare,\npassa a salutarli.",
+"📖 どんなところ？": "📖 Che posto è?",
 "地球の反対側の誰かとも、": "Con qualcuno dall’altra parte del mondo,",
 "離れて暮らす家族とも。": "o con i tuoi cari lontani.",
 "話さなくても、": "Senza parole,",

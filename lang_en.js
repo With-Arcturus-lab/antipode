@@ -1,5 +1,8 @@
 /* Antipode のことば：en（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。": "In the lounge, with someone,\neach in your own time.\nNo words, yet not alone.",
+"家族の部屋は、大切な人とだけ。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。": "The family room is just for\nthe people you love.\nNo reason to call — just drop by.",
+"📖 どんなところ？": "📖 What is it?",
 "地球の反対側の誰かとも、": "With someone on the other side of the world,",
 "離れて暮らす家族とも。": "or family far away.",
 "話さなくても、": "No words needed —",
