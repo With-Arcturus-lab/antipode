@@ -1,9 +1,9 @@
 /* Antipode のことば：it（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
-"地球の反対側の誰かとも、": "Con qualcuno dall’altra parte della Terra,",
-"離れて暮らす家族とも。": "o con la famiglia che vive lontano.",
-"話さなくても、": "Senza dire una parola,",
-"いっしょにいられる場所。": "un posto dove stare insieme.",
+"地球の反対側の誰かとも、": "Con qualcuno dall’altra parte del mondo,",
+"離れて暮らす家族とも。": "o con i tuoi cari lontani.",
+"話さなくても、": "Senza parole,",
+"いっしょにいられる場所。": "un posto per stare insieme.",
 "あなたの部屋をつくりますか？": "Creare la tua stanza?",
 "動物と記録を残すための、あなた専用のユーザーIDをつくります。": "Creiamo un ID utente solo per te, per conservare il tuo animale e i tuoi ricordi.",
 "メールアドレスも本名も、いりません。": "Niente e-mail né nome vero.",
