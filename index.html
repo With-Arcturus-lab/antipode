@@ -1028,14 +1028,17 @@
   <div class="sheet asheet">
     <p class="sheetTitle">どうして位置情報が必要なの？</p>
     <p class="sub">遠くにいる相手が、あなたから見てどちらの方角にいるかを調べるために使います。</p>
+    <p class="sub">外では、スマホの向き（コンパス）も使います。</p>
     <p class="sub">位置情報を使わなくても、部屋・談話室・家族の部屋で過ごせます。</p>
+    <p class="aErr hidden" id="locDeniedNote" aria-live="polite"></p>
     <details id="locInfo">
       <summary>相手に伝わること</summary>
       <ul>
-        <li>位置は、受けとった瞬間に約1kmの細かさにぼかします。それより細かい位置は、どこにも残しません。</li>
-        <li>知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、向き合う相手との通信で送ります。</li>
+        <li>位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。</li>
+        <li>知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、外で会うための通信に乗せて送ります。</li>
         <li>いっしょに送るのは、国・向いている方角・動物です。ユーザーIDやニックネームは送りません。</li>
-        <li>位置はサーバーに保存しません。記録に残るのは、会った国と回数だけです。</li>
+        <li>位置は、アプリのデータベースには保存しません。記録に残るのは、会った国と回数だけです。</li>
+        <li>通信は暗号化されていますが、今はまだ、部屋の名前を知っている人なら受け取れる作りです。向き合う相手だけに届くようにする改善を進めています。</li>
       </ul>
     </details>
     <button id="locAskGo">位置情報を使う</button>
@@ -3426,7 +3429,7 @@
     try { localStorage.setItem('antipode-animal', myAnimal); } catch (_) {}
     remote('set_animal', { a: myAnimal });
     setSprite($('roomMe'), myAnimal, 'front');
-    if (tutPending) { tutPending = false; askCompass(); startTutor(); return; }   // はじめての人は、まず星の子と練習（コンパスはここで聞く）
+    if (tutPending) { tutPending = false; if (!compassNeedsAsk()) askCompass(); startTutor(); return; }   // はじめての人は、まず星の子と練習（確認の出ない端末だけ、本物のコンパスで）
     go('room');
   });
   $('animalBtn').addEventListener('click', () => go('select'));
@@ -3533,18 +3536,25 @@
 
   // ===== 位置情報（10kmくらいに丸めて使う） =====
   // 位置情報は、外に出るとき（ドア・地球儀・招待）にはじめて聞く。何度呼んでも、聞くのは1回だけ
-  let locP = null;
+  // 取りに行っているあいだは、同じ約束を返す（同時に何度も聞かない）。終わったら手放して、次は取り直せるようにする
+  // 断られた（コード1）ときだけは覚えておいて、もう許可を求めない
+  let locP = null, locDenied = false, locRetry = 0;
   function getLocation() {
     if (locP) return locP;
+    if (locDenied || !('geolocation' in navigator)) return Promise.resolve(false);
     locP = new Promise(done => {
-      if (!('geolocation' in navigator)) { done(false); return; }
       navigator.geolocation.getCurrentPosition(pos => {
-        // 位置は、受けとった時点で0.01度（約1km）にぼかす。これより細かい位置は、どこにも持たない
+        // 位置は、受けとった時点で0.01度（約1km）にぼかす。これより細かい位置は、アプリは持たない
         realHere = { lat: Math.round(pos.coords.latitude * 100) / 100, lon: Math.round(pos.coords.longitude * 100) / 100 };
         if (joined) channel.track(presencePayload());
-        done(true);
+        locP = null; locRetry = 0; done(true);
       }, err => {
-        if (err.code === 1) note(scene === 'outside' ? 'outsideNote' : 'roomNote', locHelp());
+        locP = null;
+        if (err.code === 1) { locDenied = true; note(scene === 'outside' ? 'outsideNote' : 'roomNote', locHelp()); }
+        else if (scene === 'outside' && !realHere) {   // 時間切れ・電波が弱いなど：外で待っているあいだは、少しおいて取り直す（3回まで）
+          if (locRetry < 3) { locRetry++; setTimeout(() => { if (scene === 'outside' && !realHere) getLocation(); }, 5000); }
+          else note('outsideNote', '位置がわかりませんでした。電波のよいところで、もう一度ドアから出てね');
+        }
         done(false);
       }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
     });
@@ -3905,19 +3915,27 @@
   if (noAcct && pendingLink) askLinkWhenReady();   // QRコードから：入るかどうかを聞くだけ（アカウントは作らない）
   // ===== 外に出る前に：はじめての1回だけ、位置情報のわけを説明する =====
   // 前の版から使っている端末は、はじめるときに許可をもう聞いているので、説明は出さない
-  try { if (!localStorage.getItem('antipode-r1')) { if (loadCred()) localStorage.setItem('antipode-loc-ok', '1'); localStorage.setItem('antipode-r1', '1'); } } catch (_) {}
+  // ・アプリの説明を読んで「使う」を選んだか　→ localStorage の antipode-loc-seen（アプリが覚える）
+  // ・ブラウザが位置情報を許可しているか　　　→ geoState（ブラウザに聞く。開いたときに調べておく）
+  // この2つは別のもの。アカウントがあるかどうかとも関係ない
+  let geoState = 'unknown';
+  try { if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(st => { geoState = st.state; st.onchange = () => { geoState = st.state; }; }).catch(() => {}); } catch (_) {}
   let locResolve = null;
   function askPermsNow() { getLocation(); return askCompass(); }   // ボタンを押した処理の中で、すぐに呼ぶ（iPhoneの決まり）
   function needWorld() {   // 外に出てよければ true
-    let ok = false; try { ok = !!localStorage.getItem('antipode-loc-ok'); } catch (_) {}
-    if (ok) return askPermsNow().then(() => true);
+    let seen = false; try { seen = !!localStorage.getItem('antipode-loc-seen'); } catch (_) {}
+    if (seen) return askPermsNow().then(() => true);
+    const denied = geoState === 'denied';   // ブラウザで断られている：許可は求めず、直し方を出す
+    $('locDeniedNote').textContent = denied ? locHelp() : '';
+    $('locDeniedNote').classList.toggle('hidden', !denied);
     $('locInfo').open = false;
     $('locAsk').classList.remove('hidden');
     return new Promise(r => { locResolve = r; });
   }
   function closeLocAsk(ok) { $('locAsk').classList.add('hidden'); const r = locResolve; locResolve = null; if (r) r(ok); }
   $('locAskGo').addEventListener('click', () => {
-    try { localStorage.setItem('antipode-loc-ok', '1'); } catch (_) {}
+    try { localStorage.setItem('antipode-loc-seen', '1'); } catch (_) {}
+    if (geoState === 'denied') { closeLocAsk(false); note('roomNote', locHelp()); return; }   // 断られている端末では、何度も許可を求めない
     const p = askPermsNow();
     $('locAsk').classList.add('hidden');
     p.then(() => closeLocAsk(true));
@@ -3940,6 +3958,8 @@
   // コンパスと位置情報：画面にふれたときにしか許可を聞けないので、必要になったときに聞く
   // コンパスの許可（iPhoneだけ必要）。押した操作の中で呼ぶこと。何度呼んでも、聞くのは1回だけ
   let compassAsked = false, compassP = null;
+  // コンパスに許可の確認が出る端末（iPhone・iPad）か。確認が出ない端末では、聞かずに使い始めてよい
+  const compassNeedsAsk = () => typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
   function askCompass() { if (!compassP) compassP = askCompassOnce(); return compassP; }
   async function askCompassOnce() {
     compassAsked = true;
@@ -4035,7 +4055,7 @@
     '談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。',
     '家族の部屋は、大切な人とだけ。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。',
   ];
-  let storyPage = 0;
+  let storyPage = 0, storyTimer = null, storyMax = 0;
   const storyOpen = () => !$('story').classList.contains('hidden');
   function showStoryPage(i) {
     storyPage = i;
@@ -4044,7 +4064,9 @@
     $('story').querySelectorAll('.storyDots i').forEach((d, k) => d.classList.toggle('on', k === i));
     const t = $('storyText');
     t.classList.add('fade');
-    setTimeout(() => { t.textContent = STORY[i]; t.classList.remove('fade'); }, i === 0 ? 0 : 300);
+    clearTimeout(storyTimer);   // 前のページの文が、あとから上書きしないように
+    storyMax = Math.max(storyMax, i);
+    storyTimer = setTimeout(() => { storyTimer = null; if (storyPage !== i) return; t.textContent = STORY[i]; t.classList.remove('fade'); }, i === 0 ? 0 : 300);
     $('storyNext').textContent = i < STORY.length - 1 ? 'つぎへ' : storyFrom === 'new' ? 'はじめる' : storyFrom === 'title' ? 'あたらしくはじめる' : '閉じる';
     $('storyBack').classList.toggle('gone', i === 0);
     if (i === 2) tone([784, 1047], 0.09, 0.05, 0.25);   // ピコン
@@ -4052,7 +4074,7 @@
   // 絵本をどこから開いたか：'new'（あたらしくはじめる）'title'（どんなところ？）ほか（🔑の使い方など）
   let storyFrom = null;
   function openStory(from = null) {
-    storyFrom = from;
+    storyFrom = from; storyMax = 0; clearTimeout(storyTimer); storyTimer = null;
     // 絵の動物：自分の動物（まだなら、たぬき）と、反対側にはちがう動物
     const mine = Math.max(0, ANIMALS.indexOf(myAnimal));
     const other = (mine + 2) % ANIMALS.length;
@@ -4070,8 +4092,11 @@
   }
   function closeStory(finished) {
     $('story').classList.add('hidden');
-    try { localStorage.setItem('antipode-story', '1'); } catch (_) {}
+    clearTimeout(storyTimer); storyTimer = null;
     const from = storyFrom; storyFrom = null;
+    // 既読：「あたらしくはじめる」の流れで一度出したとき、または最後のページまで見たとき。
+    // 「どんなところ？」で少し見ただけなら、あとの「あたらしくはじめる」でもう一度出す
+    if (from === 'new' || finished || storyMax >= STORY.length - 1) { try { localStorage.setItem('antipode-story', '1'); } catch (_) {} }
     if (from === 'new') askNew('title');                    // あたらしくはじめる：絵本のあとで、部屋をつくる確認へ（×で閉じても同じ）
     else if (from === 'title' && finished) askNew('title'); // どんなところ？：最後まで見て「あたらしくはじめる」を押したときだけ
   }
@@ -4128,7 +4153,8 @@
   $('nickAskLater').addEventListener('click', () => $('nickAsk').classList.add('hidden'));
   $('tutorAgain').addEventListener('click', () => {
     $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked');
-    askCompass().then(() => { if (compassDenied) toast('コンパスを使えるようにすると、外に出られます'); else startTutor(); });
+    if (!compassNeedsAsk()) askCompass();   // iPhoneは、まだ許可していなければ指でなぞって練習（コンパスは外に出るときに聞く）
+    startTutor();
   });
   $('storyAgain').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); openStory(); });
   $('firstOld').addEventListener('click', () => {
