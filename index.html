@@ -1251,7 +1251,7 @@
   let scene = 'start';
   // この端末ではじめて開いたか（動物をまだ選んでいなくて、「はじめて？」にも答えていない）
   const FRESH_DEVICE = (() => { try { return !localStorage.getItem('antipode-animal') && !localStorage.getItem('antipode-first-done'); } catch (_) { return false; } })();
-  let realHere = null, placeKey = 'here';
+  let realHere = null, realHereAt = 0, placeKey = 'here';   // realHereAt：その位置を受けとった時刻（古い位置を使わないため）
   let heading = null, sx = 0, sy = 0, gotEvent = false, compassDenied = false;
   let meFacing = false, partner = null;
   let mutualSince = null, fired = false, lostSince = null, connected = false;
@@ -3538,21 +3538,30 @@
   // 位置情報は、外に出るとき（ドア・地球儀・招待）にはじめて聞く。何度呼んでも、聞くのは1回だけ
   // 取りに行っているあいだは、同じ約束を返す（同時に何度も聞かない）。終わったら手放して、次は取り直せるようにする
   // 断られた（コード1）ときだけは覚えておいて、もう許可を求めない
-  let locP = null, locDenied = false, locRetry = 0;
+  let locP = null, locDenied = false, locRetry = 0, outingId = 0;
+  const LOC_FRESH_MS = 10 * 60 * 1000;   // これより古い位置は、外出のはじまりに捨てる
+  function forgetHere() {   // 前の位置を忘れる。部屋の通信にも、位置なしで送り直す
+    realHere = null; realHereAt = 0;
+    if (joined && channel) channel.track(presencePayload());
+  }
   function getLocation() {
     if (locP) return locP;
     if (locDenied || !('geolocation' in navigator)) return Promise.resolve(false);
     locP = new Promise(done => {
       navigator.geolocation.getCurrentPosition(pos => {
         // 位置は、受けとった時点で0.01度（約1km）にぼかす。これより細かい位置は、アプリは持たない
+        locP = null;
+        if (locBlocked()) { done(false); return; }   // 待っているあいだに拒否へ変わった：受けとった位置も使わない
         realHere = { lat: Math.round(pos.coords.latitude * 100) / 100, lon: Math.round(pos.coords.longitude * 100) / 100 };
+        realHereAt = Date.now();
         if (joined) channel.track(presencePayload());
-        locP = null; locRetry = 0; done(true);
+        locRetry = 0; done(true);
       }, err => {
         locP = null;
-        if (err.code === 1) { locDenied = true; note(scene === 'outside' ? 'outsideNote' : 'roomNote', locHelp()); }
-        else if (scene === 'outside' && !realHere) {   // 時間切れ・電波が弱いなど：外で待っているあいだは、少しおいて取り直す（3回まで）
-          if (locRetry < 3) { locRetry++; setTimeout(() => { if (scene === 'outside' && !realHere) getLocation(); }, 5000); }
+        if (err.code === 1) { locDenied = true; forgetHere(); note(scene === 'outside' ? 'outsideNote' : 'roomNote', locHelp()); }
+        else if (scene === 'outside' && !realHere) {   // 時間切れ・電波が弱いなど：外で待っているあいだは、少しおいて取り直す（その外出で3回まで）
+          const my = outingId;   // 次の外出がはじまったら、このタイマーは何もしない
+          if (locRetry < 3) { locRetry++; setTimeout(() => { if (my === outingId && scene === 'outside' && !realHere) getLocation(); }, 5000); }
           else note('outsideNote', '位置がわかりませんでした。電波のよいところで、もう一度ドアから出てね');
         }
         done(false);
@@ -3560,6 +3569,7 @@
     });
     return locP;
   }
+  setInterval(() => { if (scene === 'outside' && placeKey === 'here' && !locBlocked() && realHereAt && Date.now() - realHereAt > 5 * 60 * 1000) getLocation(); }, 60 * 1000);
   // 断られたときの直し方は、機種とブラウザで出し分ける（Chromeの人にSafariの手順を出さない）
   function devKind() {
     const ua = navigator.userAgent;
@@ -3919,13 +3929,31 @@
   // ・ブラウザが位置情報を許可しているか　　　→ geoState（ブラウザに聞く。開いたときに調べておく）
   // この2つは別のもの。アカウントがあるかどうかとも関係ない
   let geoState = 'unknown';
-  try { if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(st => { geoState = st.state; st.onchange = () => { geoState = st.state; }; }).catch(() => {}); } catch (_) {}
+  try { if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(st => { applyGeo(st.state); st.onchange = () => applyGeo(st.state); }).catch(() => {}); } catch (_) {}
+  // ブラウザの許可が変わったとき（再読み込みなしでも）：
+  //   拒否になった → もう求めない・前の位置も使わない（通信からも消す）
+  //   許可・確認待ちに戻った → また取りに行ける
+  function applyGeo(state) {
+    geoState = state;
+    if (state === 'denied') { locDenied = true; forgetHere(); }
+    else if (state === 'granted' || state === 'prompt') locDenied = false;
+  }
+  // 位置が使えない（拒否・Permissions API で拒否と分かっている、または、この画面で断られた）
+  const locBlocked = () => geoState === 'denied' || (geoState !== 'granted' && locDenied);
   let locResolve = null;
-  function askPermsNow() { getLocation(); return askCompass(); }   // ボタンを押した処理の中で、すぐに呼ぶ（iPhoneの決まり）
+  // 外出のはじまり：10分より古い位置は捨てて、新しく取りに行く。再試行の回数とタイマーも、外出ごとに数え直す
+  function askPermsNow() {
+    outingId++; locRetry = 0;
+    if (realHereAt && Date.now() - realHereAt > LOC_FRESH_MS) forgetHere();
+    getLocation(); return askCompass();   // ボタンを押した処理の中で、すぐに呼ぶ（iPhoneの決まり）
+  }
   function needWorld() {   // 外に出てよければ true
     let seen = false; try { seen = !!localStorage.getItem('antipode-loc-seen'); } catch (_) {}
-    if (seen) return askPermsNow().then(() => true);
-    const denied = geoState === 'denied';   // ブラウザで断られている：許可は求めず、直し方を出す
+    if (seen) {
+      if (locBlocked()) { note('roomNote', locHelp()); return Promise.resolve(false); }   // 拒否されている：許可を求めず、外にも出ない
+      return askPermsNow().then(() => true);
+    }
+    const denied = locBlocked();   // ブラウザで断られている：許可は求めず、直し方を出す
     $('locDeniedNote').textContent = denied ? locHelp() : '';
     $('locDeniedNote').classList.toggle('hidden', !denied);
     $('locInfo').open = false;
@@ -3935,7 +3963,7 @@
   function closeLocAsk(ok) { $('locAsk').classList.add('hidden'); const r = locResolve; locResolve = null; if (r) r(ok); }
   $('locAskGo').addEventListener('click', () => {
     try { localStorage.setItem('antipode-loc-seen', '1'); } catch (_) {}
-    if (geoState === 'denied') { closeLocAsk(false); note('roomNote', locHelp()); return; }   // 断られている端末では、何度も許可を求めない
+    if (locBlocked()) { closeLocAsk(false); note('roomNote', locHelp()); return; }   // 断られている端末では、何度も許可を求めない
     const p = askPermsNow();
     $('locAsk').classList.add('hidden');
     p.then(() => closeLocAsk(true));
@@ -4053,7 +4081,7 @@
     'スマホを、その人のいる方へ向けると\n遠くに、ぽっと光が見える。\nことばは、いらない。',
     'おたがいが向き合えたら、ピコン。\nそのまま見つめ合えば、ギュっ。',
     '談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。',
-    '家族の部屋は、大切な人とだけ。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。',
+    '家族の部屋には、大切な人を招待して。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。',
   ];
   let storyPage = 0, storyTimer = null, storyMax = 0;
   const storyOpen = () => !$('story').classList.contains('hidden');
