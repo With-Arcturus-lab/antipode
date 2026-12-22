@@ -1,5 +1,6 @@
 /* Antipode のことば：pt（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"家族の部屋には、大切な人を招待して。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。": "Convide os seus para o quarto da família.\nMesmo sem motivo para ligar,\npasse para dar um oi.",
 "外では、スマホの向き（コンパス）も使います。": "Lá fora, também usamos a direção do celular (bússola).",
 "位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。": "Sua localização é desfocada para cerca de 1 km assim que a recebemos. O app não guarda nada mais preciso.",
 "知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、外で会うための通信に乗せて送ります。": "Para se encontrar lá fora, enviamos pela conexão uma localização desfocada para cerca de 10 km (cerca de 1 km com quem você convidou).",

@@ -1,5 +1,6 @@
 /* Antipode のことば：es（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"家族の部屋には、大切な人を招待して。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。": "Invita a los tuyos al cuarto familiar.\nSin motivo para llamar,\npasa a verlos un ratito.",
 "外では、スマホの向き（コンパス）も使います。": "Afuera también usamos hacia dónde apunta tu teléfono (brújula).",
 "位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。": "Tu ubicación se difumina a unos 1 km en cuanto la recibimos. La app no guarda nada más preciso.",
 "知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、外で会うための通信に乗せて送ります。": "Para encontrarse afuera, se envía por la conexión una ubicación difuminada a unos 10 km (unos 1 km con alguien que invitaste).",
