@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Antipode リリースノート</title>
+<meta name="claude:search" content="Antipodeというアプリのリリースノート（更新履歴、changelog）を読むためのページ。夜の丘の空に、バージョンが星座としてならび、星を選ぶとその版の変更点が開く。変更を言葉や種類（新機能・改善・修正・安全性）でさがせる。ドット絵の動物が版ごとに変わる。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon_tanuki.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+:root{color-scheme:dark;--night:#0b1d3c;--deep:#081630;--line:#2b4673;--cream:#f7ebd6;--soft:#b9c6de;--lamp:#ffc46b;--dot:"DotGothic16","Hiragino Kaku Gothic ProN",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--cream);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;line-break:strict}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h2{font:400 clamp(26px,4vw,36px)/1.35 var(--dot);text-wrap:balance;word-break:auto-phrase}
+a{color:var(--lamp);text-underline-offset:4px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.btn{min-height:44px;padding:8px 18px;border:2px solid var(--line);background:var(--deep);border-radius:6px}
+.btn:hover{border-color:var(--lamp)}.btn:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sky{position:relative;height:clamp(460px,68vh,620px);background:#0d2c5e url(pano.webp) 34% 100%/cover;overflow:hidden}
+.sky::after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(transparent,var(--night));pointer-events:none}
+.sky header{position:absolute;z-index:2;top:18px;left:max(5vw,16px);right:max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font:700 26px/1.2 Georgia,"Times New Roman",serif}h1 span{display:block;font:400 15px/1.5 var(--dot)}
+#stars{position:absolute;top:92px;left:max(3vw,6px);right:max(3vw,6px);height:min(38%,210px)}
+#stars svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#stars path{fill:none;stroke:#a9c2ee;stroke-width:1.5;stroke-dasharray:2 5;opacity:.65;vector-effect:non-scaling-stroke}
+.star{position:absolute;width:44px;height:52px;margin:-20px 0 0 -22px;padding:0;border:0;background:none;font:400 14px/1 var(--dot);text-shadow:0 0 4px #04102a,0 0 4px #04102a}
+.star i{display:block;width:20px;height:20px;margin:8px auto 5px;background:#dce8ff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 3.4s ease-in-out infinite;animation-delay:calc(var(--n)*-.7s)}
+.star:hover i{background:var(--lamp)}
+.star[aria-current] i{width:36px;height:36px;margin:0 auto 5px;background:var(--lamp);animation:none}
+.star[aria-current]{color:var(--lamp)}
+.star.fresh::after{content:"NEW";position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-size:13px;color:var(--lamp)}
+@keyframes tw{50%{opacity:.7}}
+#friend{position:absolute;left:62%;bottom:34px;width:clamp(210px,30vw,290px);aspect-ratio:27/17;margin-left:calc(clamp(210px,30vw,290px)/-2);background:url(friends.webp) 0 calc(var(--r)*100%/9)/400% 1000%;image-rendering:pixelated;animation:fr 2.4s steps(1) infinite}
+#friend.hop{animation:fr 2.4s steps(1) infinite,hop .45s ease-out}
+@keyframes fr{0%{background-position-x:0}25%{background-position-x:33.333%}50%{background-position-x:66.667%}75%{background-position-x:100%}}
+@keyframes hop{40%{transform:translateY(-16px)}}
+@media(max-width:600px){#friend{left:66%}}
+</style>
+<section class="sky" aria-label="バージョンをえらぶ">
+  <header><h1>Antipode<span>リリースノート</span></h1><a class="btn" style="color:inherit;text-decoration:none" href="https://with-arcturus-lab.github.io/antipode/">アプリを開く</a></header>
+  <nav id="stars" aria-label="バージョン"></nav>
+  <div id="friend" aria-hidden="true"></div>
+</section>
+<style>
+#note .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,5vw,72px);align-items:start}
+#note{padding-top:20px}
+#ver{font:400 clamp(52px,8vw,84px)/1 var(--dot);color:var(--lamp)}
+#date{color:var(--soft);margin:8px 0 14px}#lead{margin:14px 0 24px}
+.move{display:flex;gap:10px;flex-wrap:wrap}
+h3{font:400 20px/1.4 var(--dot);padding-bottom:8px;border-bottom:2px solid var(--line)}
+#groups section+section{margin-top:32px}
+.items li{padding:12px 0 12px 26px;position:relative;border-bottom:1px solid #1c3560}
+.items li::before{content:"";position:absolute;left:3px;top:21px;width:10px;height:10px;background:var(--lamp);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+@media(max-width:760px){#note .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section id="note" class="band"><div class="in">
+  <div aria-live="polite"><p id="ver"></p><p id="date"></p><h2 id="title"></h2><p id="lead"></p>
+    <div class="move"><button class="btn" id="older">← 前の版</button><button class="btn" id="newer">次の版 →</button></div></div>
+  <div id="groups"></div>
+</div></section>
+<style>
+#find{background:var(--deep)}
+#tools{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 12px}
+#q{flex:1 1 240px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:6px;background:var(--night)}#q::placeholder{color:var(--soft);opacity:1}
+#kinds{display:flex;flex-wrap:wrap;gap:8px}
+#kinds .btn{padding-inline:14px;background:none}#kinds [aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:#1c1430}
+#count{color:var(--soft);font-size:15px}
+.row{border-top:1px solid var(--line);padding:6px 0}
+.row button{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:baseline;width:100%;min-height:48px;padding:8px 0;border:0;background:none;text-align:left}
+.row button b{font:400 20px/1.4 var(--dot);color:var(--lamp)}.row button:hover span{text-decoration:underline;text-underline-offset:4px}.row small{font-size:14px;color:var(--soft)}
+.row ul{padding:0 0 12px 76px}.row li{padding:5px 0}.row em{font-style:normal;font-size:14px;color:var(--lamp);margin-right:10px}
+mark{background:var(--lamp);color:#1c1430}
+@media(max-width:600px){.row button{grid-template-columns:52px minmax(0,1fr) auto}.row ul{padding-left:0}}
+</style>
+<section id="find" class="band"><div class="in">
+  <h2>変更をさがす</h2>
+  <div id="tools"><input id="q" type="search" placeholder="ハグ、位置情報、BGM など" aria-label="変更をさがす言葉"><div id="kinds"></div></div>
+  <p id="count" role="status"></p><div id="rows"></div>
+</div></section>
+<section id="next" class="band" hidden><div class="in"><h2>これからの予定</h2><ul class="items" id="nextList" style="margin-top:16px"></ul></div></section>
+</main>
+<footer class="band" style="background:var(--deep);padding-block:28px"><div class="in" style="display:flex;flex-wrap:wrap;gap:8px 24px"><a href="https://with-arcturus-lab.github.io/antipode/">Antipodeを開く</a><a href="https://github.com/With-Arcturus-lab/antipode">GitHub</a></div></footer>
+<script src="releases.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const R = window.NOTES.releases;                 // 新しい順
+  const KIND = { new: '新機能', better: '改善', fix: '修正', safe: '安全性' };
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const slug = r => 'v' + r.v.replace(/\./g, '-');
+  const day = d => { const [y, m, n] = d.split('-').map(Number); return `${y}年${m}月${n}日`; };
+  let cur = 0, kind = '', seen = null;
+  try { seen = JSON.parse(localStorage.getItem('antipode-notes-seen')); } catch (_) {}
+  const first = !Array.isArray(seen);              // はじめての人には NEW を出さない
+  if (first) seen = R.map(r => r.v);
+
+  // 星座：左が最初の版、右が最新
+  const Y = [78, 28, 50, 18, 58, 12, 62, 26, 66, 14], N = R.length;
+  const pos = i => { const k = N - 1 - i; return [N < 2 ? 50 : 5 + k * 90 / (N - 1), Y[k % Y.length]]; };
+  $('stars').innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M' +
+    R.map((_, i) => pos(i).join(' ')).join('L') + '"/></svg>' +
+    R.map((r, i) => i).reverse().map(i => `<button class="star" data-i="${i}" style="left:${pos(i)[0]}%;top:${pos(i)[1]}%;--n:${i}" aria-label="バージョン${esc(R[i].v)} ${esc(R[i].title)}"><i></i>${esc(R[i].v)}</button>`).join('');
+
+  function show(i) {
+    cur = i; const r = R[i];
+    $('ver').textContent = 'v' + r.v; $('date').textContent = day(r.date) + (i === 0 ? '・最新版' : '');
+    $('title').textContent = r.title; $('lead').textContent = r.lead;
+    $('groups').innerHTML = ['new', 'safe', 'better', 'fix'].map(k => {
+      const L = r.items.filter(x => x[0] === k);
+      return L.length ? `<section><h3>${KIND[k]}</h3><ul class="items">${L.map(x => `<li>${esc(x[1])}</li>`).join('')}</ul></section>` : '';
+    }).join('');
+    $('older').disabled = i === N - 1; $('newer').disabled = i === 0;
+    const f = $('friend'); f.style.setProperty('--r', r.friend % 10); f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop');
+    if (!seen.includes(r.v)) seen.push(r.v);
+    try { localStorage.setItem('antipode-notes-seen', JSON.stringify(seen)); } catch (_) {}
+    document.querySelectorAll('.star').forEach(s => {
+      const n = +s.dataset.i; n === i ? s.setAttribute('aria-current', 'true') : s.removeAttribute('aria-current');
+      s.classList.toggle('fresh', !seen.includes(R[n].v));
+    });
+  }
+  const route = () => show(Math.max(0, R.findIndex(r => '#' + slug(r) === location.hash)));
+  const open = i => { if (i < 0 || i >= N) return; location.hash = slug(R[i]); show(i); };
+  addEventListener('hashchange', route);
+  $('stars').addEventListener('click', e => { const b = e.target.closest('.star'); if (b) open(+b.dataset.i); });
+  $('older').addEventListener('click', () => open(cur + 1));
+  $('newer').addEventListener('click', () => open(cur - 1));
+  addEventListener('keydown', e => {
+    if (e.target.matches('input') || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key === 'ArrowLeft') open(cur + 1); if (e.key === 'ArrowRight') open(cur - 1);
+  });
+
+  // さがす
+  const hit = (s, q) => { if (!q) return esc(s); const i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
+  function find() {
+    const q = $('q').value.trim().toLowerCase(), on = q || kind; let n = 0;
+    $('rows').innerHTML = R.map((r, i) => {
+      const L = on ? r.items.filter(x => (!kind || x[0] === kind) && (!q || x[1].toLowerCase().includes(q))) : [];
+      if (on && !L.length) return ''; n += L.length;
+      return `<div class="row"><button data-i="${i}"><b>v${esc(r.v)}</b><span>${esc(r.title)}</span><small>${+r.date.slice(5, 7)}/${+r.date.slice(8)}</small></button>${L.length ? `<ul>${L.map(x => `<li><em>${KIND[x[0]]}</em>${hit(x[1], q)}</li>`).join('')}</ul>` : ''}</div>`;
+    }).join('');
+    $('count').textContent = !on ? `${N}のバージョン、${R.reduce((s, r) => s + r.items.length, 0)}件の変更` : n ? `${n}件見つかりました` : '見つかりませんでした。別の言葉でさがしてみてください';
+  }
+  $('kinds').innerHTML = [['', 'すべて'], ...Object.entries(KIND)].map(([k, t]) => `<button class="btn" data-k="${k}" aria-pressed="${!k}">${t}</button>`).join('');
+  $('kinds').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.k; document.querySelectorAll('#kinds button').forEach(x => x.setAttribute('aria-pressed', x === b)); find(); });
+  $('q').addEventListener('input', find);
+  $('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { open(+b.dataset.i); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } });
+
+  const nx = window.NOTES.next || [];
+  $('next').hidden = !nx.length; $('nextList').innerHTML = nx.map(t => `<li>${esc(t)}</li>`).join('');
+  route(); find();
+}
+</script>
+</body>
+</html>
