@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=2"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=3"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -1013,16 +1013,16 @@
 </div>
 <div id="newAsk" class="hidden">
   <div class="sheet asheet">
-    <p class="sheetTitle">あなたの部屋をつくりますか？</p>
+    <p class="sheetTitle">ここでの暮らしをはじめましょう</p>
     <ul class="newAskList">
-      <li>動物と記録を残すための、あなた専用のユーザーIDをつくります。</li>
-      <li>メールアドレスも本名も、いりません。</li>
-      <li>あいことば（6つのことば）も自動でつくります。機種変更のときに使います。</li>
+      <li>あなたの動物や、誰かと過ごした時間を覚えておくために、アカウントをつくります。</li>
+      <li>メールアドレスや本名はいりません。</li>
+      <li>別の端末でログインするときに使う「あいことば」は、自動でつくられます。</li>
     </ul>
     <p class="aErr" id="newAskErr" aria-live="polite"></p>
-    <button id="newAskGo">部屋をつくる</button>
+    <button id="newAskGo">ここで過ごしはじめる</button>
     <button class="quiet" id="newAskBack">もどる</button>
-    <button class="textLink" id="newAskHave">ユーザーIDを持っている人は、こちら</button>
+    <button class="textLink" id="newAskHave">すでにアカウントをお持ちの方はこちら</button>
   </div>
 </div>
 <div id="locAsk" class="hidden">
@@ -4173,7 +4173,7 @@
     // 既読：「あたらしくはじめる」の流れで一度出したとき、または最後のページまで見たとき。
     // 「どんなところ？」で少し見ただけなら、あとの「あたらしくはじめる」でもう一度出す
     if (from === 'new' || finished || storyMax >= STORY.length - 1) { try { localStorage.setItem('antipode-story', '1'); } catch (_) {} }
-    if (from === 'new') askNew('title');                    // あたらしくはじめる：絵本のあとで、部屋をつくる確認へ（×で閉じても同じ）
+    if (from === 'new') askNew('title');                    // あたらしくはじめる：絵本のあとで、アカウントをつくる確認へ（×で閉じても同じ）
     else if (from === 'title' && finished) askNew('title'); // どんなところ？：最後まで見て「あたらしくはじめる」を押したときだけ
   }
   $('storyNext').addEventListener('click', () => { if (storyPage < STORY.length - 1) showStoryPage(storyPage + 1); else closeStory(true); });
