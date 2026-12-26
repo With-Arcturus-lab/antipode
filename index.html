@@ -2397,13 +2397,16 @@
     return 'room';
   }
   let myStateAt = Date.now();
+  let worldWith = null, worldPt = 0;   // 知らない人と組んだ相手（使い捨ての番号）と、部屋の名前に使う時刻。相手が同じ部屋に来られるように一覧に載せる
   function setWorldState() {
     if (!worldJoined) return;
     const st = currentWorldState();
     if (st === worldState) return;
     worldState = st; myStateAt = Date.now();
     if (st === 'waiting') tlog('start'); tlog('状態 ' + st);
-    world.track({ state: st, at: myStateAt, tw: tag(myId, 'world') });
+    const pair = (st === 'matched' || st === 'facing') && worldWith ? { with: worldWith, pt: worldPt } : {};
+    if (st === 'waiting' || st === 'room' || st === 'coffee' || st === 'family' || st === 'inviting') { worldWith = null; worldPt = 0; }
+    world.track(Object.assign({ state: st, at: myStateAt, tw: tag(myId, 'world') }, pair));
   }
   function worldPeople() {
     if (!world) return [];
@@ -2577,6 +2580,9 @@
   }
   function tryMatch() {
     if (scene !== 'outside' || isHost || invitedRoom || channel || worldState !== 'waiting') return;
+    // 先に誰かが自分と組んで部屋に入っていたら、その部屋へ行く（一覧の更新が行き違っても、待ちぼうけにしない）
+    const asked = worldPeople().find(x => x.id !== myKey && (x.state === 'matched' || x.state === 'facing') && x.with === myKey && Number(x.pt) > 0);
+    if (asked) { tlog('組まれていた'); return pairWith(asked.id, Number(asked.pt)); }
     const people = worldPeople().filter(x => x.state === 'waiting');
     tlog('組み合わせ判定 待っている人' + people.length);
     if (!people.some(x => x.id === myKey)) people.push({ id: myKey, state: 'waiting', at: myStateAt });
@@ -2584,7 +2590,11 @@
     const i = people.findIndex(x => x.id === myKey);
     const other = people[i % 2 === 0 ? i + 1 : i - 1];
     if (!other) return;   // まだ相手がいない
-    const roomName = 'm-' + [myKey, other.id].sort().join('-') + '-' + Math.min(myStateAt, Number(other.at) || myStateAt);
+    pairWith(other.id, Math.min(myStateAt, Number(other.at) || myStateAt));
+  }
+  function pairWith(otherId, pt) {
+    const roomName = 'm-' + [myKey, otherId].sort().join('-') + '-' + pt;
+    worldWith = otherId; worldPt = pt;
     joinRoom(roomName, false);   // ランダムで会う相手
     setWorldState();
     // 相手が来なかったら（行き違いなど）、あきらめてまた待つ
