@@ -2988,7 +2988,7 @@
     ch.on('broadcast', { event: 'chirp' }, ({ payload }) => { const a = actors.get(payload.id); if (a && scene === 'coffee') actorChirp(a); });
     ch.on('broadcast', { event: 'hugask' }, ({ payload }) => famGotAsk(payload));
     ch.on('broadcast', { event: 'hughug' }, ({ payload }) => famGotHug(payload));
-    ch.on('broadcast', { event: 'moved' }, () => { if (hall === 'family') { famCheckedAt = 0; setTimeout(() => famRecheck(), 800); } });   // 家族の部屋の鍵が変わった：確かめ直す
+    ch.on('broadcast', { event: 'moved' }, () => { if (hall === 'family') famMovedSignal(); });   // 誰かが抜ける：すぐ送るのをやめて、鍵が変わるまで何度か確かめる
     rtAuth().then(() => {
       if (coffeeCh !== ch) return;
       ch.subscribe(async st => {
@@ -3095,11 +3095,16 @@
   // 確かめる時刻を過ぎていたら、姿を消す（タイマーが遅れても、送るときには famLeaseOK で止まる）
   setInterval(() => { if (hall === 'family' && scene === 'coffee' && !famLeaseOK()) famPause(); }, 10000);
   // 画面が前に戻った・通信が戻った：確かめ終わるまで送らない
+  // 「引っ越すよ」を受けたら：確かめ終わるまで送らない。抜ける処理が終わるのを待ちながら、何度か確かめる
+  function famMovedSignal() {
+    famCheckedAt = 0;
+    [1500, 4000, 8000, 15000].forEach(ms => setTimeout(() => famRecheck(), ms));
+  }
   function famWake() { if (hall === 'family' && scene === 'coffee') { famCheckedAt = 0; famRecheck(); } }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) famWake(); });
   window.addEventListener('online', famWake);
-  // 部屋から抜ける・アカウントを消すとき：先にその部屋のチャンネルに入っておき、終わったら「引っ越したよ」を送る
-  // （残った人がすぐ新しい鍵へ移れるように。合図には鍵を入れない）
+  // 部屋から抜ける・アカウントを消すとき：先にその部屋のチャンネルに入り、まだメンバーのうちに「引っ越すよ」を送ってから抜ける
+  // （抜けたあとの送信は届かないことがあるため。受けた人は、送るのをやめて何度か確かめ、新しい鍵へ移る。合図には鍵を入れない）
   async function famWithNotice(rooms, action) {
     const chs = [];
     try {
@@ -3110,6 +3115,7 @@
         ch.subscribe(st => { if (st === 'SUBSCRIBED') { chs.push(ch); clearTimeout(t); res(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(t); res(); } });
       })));
     } catch (_) {}
+    await Promise.all(chs.map(ch => ch.send({ type: 'broadcast', event: 'moved', payload: {} }).catch(() => {})));
     try { return await action(); }
     finally {
       chs.forEach(ch => { try { ch.send({ type: 'broadcast', event: 'moved', payload: {} }); } catch (_) {} setTimeout(() => sb.removeChannel(ch), 1500); });
