@@ -5,7 +5,7 @@ window.I18N = {
 "位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。": "La posizione viene sfocata a circa 1 km appena la riceviamo. L’app non conserva niente di più preciso.",
 "知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、外で会うための通信に乗せて送ります。": "Per incontrarsi fuori, inviamo tramite la connessione una posizione sfocata a circa 10 km (circa 1 km con chi hai invitato).",
 "位置は、アプリのデータベースには保存しません。記録に残るのは、会った国と回数だけです。": "La posizione non viene salvata nel database dell’app. Nei ricordi restano solo i paesi e quante volte vi siete incontrati.",
-"通信は暗号化されていますが、今はまだ、部屋の名前を知っている人なら受け取れる作りです。向き合う相手だけに届くようにする改善を進めています。": "La connessione è cifrata, ma per ora chi conosce il nome della stanza potrebbe riceverla. Stiamo lavorando perché arrivi solo a chi hai di fronte.",
+"通信は暗号化されています。外で会うための部屋に入れるのは2人までで、入れるかどうかはサーバーが確かめます。招待の部屋には、招待URLを受け取った人が入れます。": "La connessione è cifrata. In una stanza per incontrarsi fuori possono entrare solo due persone, e il server controlla chi può entrare. In una stanza d’invito può entrare chi ha ricevuto il link d’invito.",
 "位置がわかりませんでした。電波のよいところで、もう一度ドアから出てね": "Non siamo riusciti a trovare la posizione. Riprova a uscire dalla porta dove il segnale è migliore.",
 "談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。": "Nel salotto, con qualcuno lontano,\nognuno con il suo tempo.\nSenza parlare, non sei solo.",
 "家族の部屋は、大切な人とだけ。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。": "La stanza di famiglia, per i tuoi cari.\nAnche senza un motivo per chiamare,\npassa a salutarli.",

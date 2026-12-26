@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=3"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=4"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -1039,7 +1039,7 @@
         <li>知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、外で会うための通信に乗せて送ります。</li>
         <li>いっしょに送るのは、国・向いている方角・動物です。ユーザーIDやニックネームは送りません。</li>
         <li>位置は、アプリのデータベースには保存しません。記録に残るのは、会った国と回数だけです。</li>
-        <li>通信は暗号化されていますが、今はまだ、部屋の名前を知っている人なら受け取れる作りです。向き合う相手だけに届くようにする改善を進めています。</li>
+        <li>通信は暗号化されています。外で会うための部屋に入れるのは2人までで、入れるかどうかはサーバーが確かめます。招待の部屋には、招待URLを受け取った人が入れます。</li>
       </ul>
     </details>
     <button id="locAskGo">位置情報を使う</button>

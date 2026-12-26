@@ -5,7 +5,7 @@ window.I18N = {
 "位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。": "Your location is blurred to about 1 km the moment we get it. The app never holds anything more precise.",
 "知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、外で会うための通信に乗せて送ります。": "To meet outside, a location blurred to about 10 km (about 1 km with someone you invited) is sent over the connection.",
 "位置は、アプリのデータベースには保存しません。記録に残るのは、会った国と回数だけです。": "Your location is not saved in the app’s database. Your records keep only the countries and how many times you met.",
-"通信は暗号化されていますが、今はまだ、部屋の名前を知っている人なら受け取れる作りです。向き合う相手だけに届くようにする改善を進めています。": "The connection is encrypted, but for now anyone who knows the room’s name could receive it. We’re working on making it reach only the person you face.",
+"通信は暗号化されています。外で会うための部屋に入れるのは2人までで、入れるかどうかはサーバーが確かめます。招待の部屋には、招待URLを受け取った人が入れます。": "The connection is encrypted. Only two people can enter a room for meeting outside, and the server checks who may enter. An invitation room can be entered by whoever received the invitation link.",
 "位置がわかりませんでした。電波のよいところで、もう一度ドアから出てね": "We couldn’t find your location. Try going out the door again somewhere with a better signal.",
 "談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。": "In the lounge, with someone,\neach in your own time.\nNo words, yet not alone.",
 "家族の部屋は、大切な人とだけ。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。": "The family room is just for\nthe people you love.\nNo reason to call — just drop by.",

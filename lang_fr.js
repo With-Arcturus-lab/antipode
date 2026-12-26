@@ -5,7 +5,7 @@ window.I18N = {
 "位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。": "Ta position est floutée à environ 1 km dès sa réception. L’app ne garde rien de plus précis.",
 "知らない人と会うときは約10km、招待した相手と会うときは約1kmにぼかした位置を、外で会うための通信に乗せて送ります。": "Pour se retrouver dehors, une position floutée à environ 10 km (environ 1 km avec une personne que tu as invitée) passe par la connexion.",
 "位置は、アプリのデータベースには保存しません。記録に残るのは、会った国と回数だけです。": "Ta position n’est pas enregistrée dans la base de données de l’app. Tes souvenirs ne gardent que les pays et le nombre de rencontres.",
-"通信は暗号化されていますが、今はまだ、部屋の名前を知っている人なら受け取れる作りです。向き合う相手だけに届くようにする改善を進めています。": "La connexion est chiffrée, mais pour l’instant, quelqu’un qui connaît le nom de la pièce pourrait la recevoir. Nous travaillons pour qu’elle n’arrive qu’à la personne en face.",
+"通信は暗号化されています。外で会うための部屋に入れるのは2人までで、入れるかどうかはサーバーが確かめます。招待の部屋には、招待URLを受け取った人が入れます。": "La connexion est chiffrée. Seules deux personnes peuvent entrer dans une salle pour se retrouver dehors, et le serveur vérifie qui peut y entrer. Une salle d’invitation est accessible à la personne qui a reçu le lien d’invitation.",
 "位置がわかりませんでした。電波のよいところで、もう一度ドアから出てね": "Impossible de trouver ta position. Ressors par la porte là où le signal est meilleur.",
 "談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。": "Au salon, avec quelqu’un d’ailleurs,\nchacun à son rythme.\nSans parler, tu n’es pas seul·e.",
 "家族の部屋は、大切な人とだけ。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。": "La chambre familiale, pour les tiens.\nPas besoin de raison d’appeler :\npasse juste les voir.",
