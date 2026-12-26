@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<script src="config.js?v=1"></script>   <!-- 接続先などの設定。本番とテストでこのファイルだけが違う -->
 <script>
 /* ことば（多言語）：保存した言語 → 端末の言語 の順に決めて、日本語以外なら辞書（lang_xx.js）を先に読みこむ */
 (function () {
@@ -1188,9 +1189,18 @@
     })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
   }
 
-  // ===== Supabase（公開してよい鍵だけを書く。secret の鍵は絶対に書かない） =====
-  const SUPABASE_URL = 'https://lpnbepjviuozdfauwlnf.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_vI0LgVZecpZsVFCrvCLvcA_Yb0nzwxK';
+  // ===== Supabase：接続先は config.js にだけ書く（本番とテストで config.js だけが違う） =====
+  // 置き場所と config.js が合っていなければ、つながずに止まる（取り違えて本番にテストの設定が入るのを防ぐ）
+  const ENV = window.ANTIPODE_ENV;
+  (function checkEnv() {
+    const local = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    const okPlace = ENV && (local || ENV.places.some(pl => location.hostname === pl.host && location.pathname.startsWith(pl.path)));
+    if (ENV && okPlace && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(ENV.supabaseUrl) && /^sb_publishable_/.test(ENV.supabaseKey)) return;
+    document.body.innerHTML = '<p style="color:#fff;font:16px sans-serif;padding:40px;text-align:center">設定ファイルが、この場所のものではありません（' + (ENV ? ENV.name : 'config.js なし') + '）。<br>管理者に知らせてください。</p>';
+    throw new Error('ANTIPODE_ENV mismatch');
+  })();
+  const SUPABASE_URL = ENV.supabaseUrl;
+  const SUPABASE_KEY = ENV.supabaseKey;   // 公開してよい鍵だけ。secret の鍵は絶対に書かない
 
   // ===== 設定（試作で調整する値） =====
   const RANGE = 25;          // 向いているとみなす幅（±度）
@@ -1199,7 +1209,10 @@
   const HOLD_MS = 1000;      // 二人がこの時間向き合い続けたらピコン
   const SMOOTH = 0.12;       // 方角のなめらかさ
   const DECLINATION = -8;    // 磁北と真北のずれ（日本付近）
-  const SEND_MS = 250;       // 自分の向きを相手に送る間隔
+  const SEND_MS = 250;       // 自分の向きを送るかどうかを確かめる間隔（変化があれば、最大でこの間隔で送る）
+  const POSE_KEEP_MS = 1000; // 変化がなくても、この間隔では送る（相手は STALE_MS 届かないと「向いていない」とみなす）
+  const POSE_TURN = 3;       // 向きがこれだけ（度）変わったら送る
+  const POSE_FULL_MS = 5000; // 変わらない項目（位置・国・動物・名前）も、この間隔で送り直す（あとから入った相手や取りこぼしのため）
   const NEAR_KM = 2;         // これより近い相手は、位置ではなく「おたがいの向き」で向かい合う
   // 相手のいる方角。とても近い人は位置からは方角が出せないので、
   // 「相手が向いている方角の、ちょうど反対」を相手の方角とみなす（向かい合うと、二人のスマホは反対を向くから）
@@ -2440,8 +2453,9 @@
       const prev = partner && partner.id === other.id ? partner : null;
       partner = {
         id: other.id,
-        lat: prev && prev.lat != null ? prev.lat : other.lat,
-        lon: prev && prev.lon != null ? prev.lon : other.lon,
+        // 相手の Presence に位置がない（null）＝相手が位置を消した → こちらも消す。位置があるときは、向きの通信で届いた値を優先する
+        lat: other.lat == null ? null : prev && prev.lat != null ? prev.lat : other.lat,
+        lon: other.lat == null ? null : prev && prev.lon != null ? prev.lon : other.lon,
         place: prev ? prev.place : null, country: prev ? prev.country : null, animal: prev ? prev.animal : null, facing: prev ? prev.facing : false,
         want: prev ? prev.want : false, seen: prev ? prev.seen : Date.now(),
       };
@@ -2452,7 +2466,8 @@
       if (!partner || payload.id !== partner.id) return;
       partner.h = typeof payload.h === 'number' ? payload.h : null;
       partner.facing = !!payload.facing; partner.want = !!payload.want; partner.place = payload.place; partner.country = payload.country || partner.country; partner.animal = payload.animal || partner.animal;
-      if (payload.lat != null) { partner.lat = payload.lat; partner.lon = payload.lon; }
+      // 位置の項目がない＝前の値のまま（変わらない項目は省いて送るため）。項目があって null ＝相手が位置を消した → 消す
+      if ('lat' in payload) { partner.lat = payload.lat == null ? null : payload.lat; partner.lon = payload.lat == null ? null : payload.lon; }
       if (typeof payload.who === 'string') partner.who = payload.who.slice(0, 12);
       partner.seen = Date.now();
     });
@@ -2470,19 +2485,37 @@
   function leaveRoom(sayBye) {
     if (!channel) return;
     if (sayBye && joined) channel.send({ type: 'broadcast', event: 'bye', payload: { id: myKey } });
-    const ch = channel; channel = null; joined = false; partner = null;
+    const ch = channel; channel = null; joined = false; partner = null; lastPoseTo = null;
     setTimeout(() => ch.unsubscribe(), 300);
     fired = false; connected = false; mutualSince = null; myWant = false;
   }
-  setInterval(sendPose, SEND_MS);
-  function sendPose() {
-    if (!joined || full || !channel) return;
+  // 自分の向きを相手に送る。通信を減らすため、次のときだけ送る（見え方は変えない）
+  //  ・相手がいるときだけ（招待して1人で待っている間は送らない）
+  //  ・画面が表に出ているときだけ（裏に回ったら送らない。相手からは4秒で「向いていない」に見える）
+  //  ・向き・向いているか・ハグしたいか・場所が変わったとき。変化がなくても1秒に1回
+  //  ・位置・国・動物・名前は、変わったときと5秒に1回だけ載せる（受け取る側は、載っていなければ前の値を使う）
+  let lastPose = null, lastPoseAt = 0, lastFullAt = 0, lastFull = '', lastPoseTo = null;
+  setInterval(() => sendPose(false), SEND_MS);
+  function sendPose(force = true) {
+    if (!joined || full || !channel || !partner) return;
+    if (document.hidden && !force) return;
+    const now = Date.now();
+    if (partner.id !== lastPoseTo) { lastPose = null; lastFull = ''; lastPoseTo = partner.id; force = true; }   // 新しい相手には、すぐに全部送る
+    const h = heading === null ? null : Math.round(heading);   // いま向いている方角（近くの人と向かい合うときに使う）
+    const turned = h === null || !lastPose || lastPose.h === null ? h !== (lastPose && lastPose.h) : Math.abs(((h - lastPose.h + 540) % 360) - 180) >= POSE_TURN;
+    const changed = !lastPose || turned || lastPose.facing !== meFacing || lastPose.want !== myWant || lastPose.place !== placeKey;
+    if (!force && !changed && now - lastPoseAt < POSE_KEEP_MS) return;
     const l = sharedLoc();
-    channel.send({ type: 'broadcast', event: 'pose', payload: {
-      id: myKey, who: myWho(), facing: meFacing, want: myWant, place: placeKey, country: myCountry(), animal: myAnimal, lat: l.lat, lon: l.lon,
-      h: heading === null ? null : Math.round(heading),   // いま向いている方角（近くの人と向かい合うときに使う）
-    } });
+    const fixed = { who: myWho(), country: myCountry(), animal: myAnimal, lat: l.lat, lon: l.lon };
+    const fixedJson = JSON.stringify(fixed);
+    const withFixed = fixedJson !== lastFull || now - lastFullAt >= POSE_FULL_MS;
+    const payload = { id: myKey, facing: meFacing, want: myWant, place: placeKey, h };
+    if (withFixed) { Object.assign(payload, fixed); lastFull = fixedJson; lastFullAt = now; }
+    channel.send({ type: 'broadcast', event: 'pose', payload });
+    lastPose = { h, facing: meFacing, want: myWant, place: placeKey }; lastPoseAt = now;
   }
+  // 表に戻ったら、待たずにすぐ送る
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sendPose(true); });
 
   // ===== 知らない人と出会う（ステップ7） =====
   // 外で待っている人を、待ち始めた順に並べて、1番と2番、3番と4番…をペアにする。
