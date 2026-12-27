@@ -859,7 +859,7 @@
 <!-- ===== 自分の部屋 ===== -->
 <section id="scene-room" class="scene" data-anchor="1">
   <div class="stage">
-    <img class="bg" src="room.gif" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
+    <img class="bg" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
     <div id="roomStar" class="spot tap" title="星の子" style="left:30%; top:25.5%; width:10%; height:6.5%;"><span class="kidStar">✦</span><span class="sign below starSay">星の声が聞こえる。
 待ってるみたい…</span></div>
@@ -924,7 +924,7 @@
 <!-- ===== 談話室：みんなで、話さずに、それぞれ過ごす ===== -->
 <section id="scene-coffee" class="scene" data-anchor="0.5">
   <div class="stage">
-    <img class="bg" src="coffee.gif" alt=""><canvas class="bg" data-gif="coffee" width="540" height="960"></canvas>
+    <img class="bg" alt=""><canvas class="bg" data-gif="coffee" width="540" height="960"></canvas>
     <img class="bg" id="famBg" alt="">
     <div id="coffeeFloor"></div>
   </div>
@@ -938,7 +938,7 @@
 <!-- ===== ハグ ===== -->
 <section id="scene-hug" class="scene" data-anchor="0.5">
   <div class="stage">
-    <img class="bg" src="hug.gif" alt=""><canvas class="bg" data-gif="hug" width="540" height="960"></canvas>
+    <img class="bg" alt=""><canvas class="bg" data-gif="hug" width="540" height="960"></canvas>
     <div class="spot" style="left:50%; top:84%;">
       <div class="hugOrb me"><div class="hugSprite" id="hugMe"></div></div>
       <div class="hugOrb you"><div class="hugFlip"><div class="hugSprite" id="hugYou"></div></div></div>
@@ -1590,12 +1590,21 @@
   // （スマホのブラウザによってはGIFが止まって見えることがあるので、自分でコマを切り替える）
   const gifs = {};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SEASON_GIFS = { room: 'room_' };   // 季節で絵が変わる背景（room_winter.gif など）
+  function gifFile(name) { return SEASON_GIFS[name] ? SEASON_GIFS[name] + famSeason() + '.gif?v=1' : name + '.gif'; }
+  function stillFile(name) { return (SEASON_GIFS[name] ? SEASON_GIFS[name] + famSeason() : name) + '.webp?v=1'; }   // GIFの最初の1コマの静止画
+  function bgImgs() {   // コードでコマを描けるまで（と、失敗したとき）に見せる絵。動きを減らす設定の人には、動かない絵
+    for (const cv of document.querySelectorAll('canvas[data-gif]')) {
+      const img = cv.previousElementSibling;
+      if (img && img.tagName === 'IMG') img.setAttribute('src', reduceMotion ? stillFile(cv.dataset.gif) : gifFile(cv.dataset.gif));
+    }
+  }
   async function loadGifs() {
-    if (reduceMotion || !window.gifuct) return;   // 動きを減らす設定の人には、動かさない
+    if (!window.gifuct) return;
     for (const cv of document.querySelectorAll('canvas[data-gif]')) {
       const name = cv.dataset.gif;
       try {
-        const buf = await (await fetch(name + '.gif')).arrayBuffer();
+        const buf = await (await fetch(gifFile(name))).arrayBuffer();
         const gif = gifuct.parseGIF(buf);
         const tmp = document.createElement('canvas');
         gifs[name] = { name, gif, frames: gif.frames.filter(f => f.image), cv, ctx: cv.getContext('2d', { willReadFrequently: true }), tmp, tctx: tmp.getContext('2d'), i: 0, next: 0 };
@@ -1614,10 +1623,11 @@
     g.next = performance.now() + (f.delay || 200);
     g.i = (g.i + 1) % g.frames.length;
     if (!g.cv.classList.contains('ready')) g.cv.classList.add('ready');
+    g.drawn = true;
   }
   setInterval(() => {
     const g = gifs[scene];
-    if (g && performance.now() >= g.next) drawGifFrame(g);
+    if (g && performance.now() >= g.next && !(reduceMotion && g.drawn)) drawGifFrame(g);   // 動きを減らす設定の人には、最初の1コマ（と月）だけ
   }, 40);
 
 
@@ -1715,6 +1725,7 @@
     for (const n in gifs) { const g = gifs[n]; if (g.cv.classList.contains('ready')) try { moonDraw(g.ctx, MOON_SPOTS[n]); } catch (_) {} }
   }
   setTimeout(moonRefresh, 300); setInterval(moonRefresh, 3600000);
+  bgImgs();   // 背景の絵は、開いてすぐ読み始める（季節と、動きを減らす設定で選ぶ）
 
   function stageRect(name) { return $('scene-' + name).querySelector('.stage').getBoundingClientRect(); }
 
