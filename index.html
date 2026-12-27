@@ -747,6 +747,9 @@
     animation: heartPulse 1s ease-in-out infinite; text-shadow: 0 0 8px rgba(255,150,150,.8); }
   @keyframes heartPulse { 0%,100% { transform: translateX(-50%) scale(.85); } 50% { transform: translateX(-50%) scale(1.15); } }
   body[data-hall="family"] #coffeeTimeBox { display: none; }
+  /* 家族の部屋だけ、季節の背景（談話室の絵の上に重ねる） */
+  #famBg { display: none; }
+  body[data-hall="family"] #famBg[src] { display: block; }
 
   /* ===== 押せる場所の目印 ===== */
   .tap { cursor: pointer; }
@@ -922,6 +925,7 @@
 <section id="scene-coffee" class="scene" data-anchor="0.5">
   <div class="stage">
     <img class="bg" src="coffee.gif" alt=""><canvas class="bg" data-gif="coffee" width="540" height="960"></canvas>
+    <img class="bg" id="famBg" alt="">
     <div id="coffeeFloor"></div>
   </div>
   <button class="icon corner tl" id="coffeeBack" title="部屋に戻る"><img class="pixIcon" src="img_home.png?v=1" alt=""></button>
@@ -3143,7 +3147,8 @@
     switch (a.mode) {
       case 'break': if (Math.random() < 0.55) go = [rand(FLOOR.x0, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)]; break;      // のんびり歩きまわる
       case 'work':  if (Math.random() < 0.1) go = [Math.min(FLOOR.x1, Math.max(FLOOR.x0, a.x + rand(-8, 8))), a.y]; wait += 6000; break;   // ほとんど動かない
-      case 'meal':  if (!near(36, 62, 66, 71)) go = [rand(38, 60), rand(67, 70)]; break;     // テーブルのそば
+      case 'meal':  if (hall === 'family') { if (!near(19, 34, 62.5, 66.5)) go = [rand(20, 33), rand(63, 66)]; break; }   // 家族の部屋：ソファの左の小さなテーブルのそば
+                    if (!near(36, 62, 66, 71)) go = [rand(38, 60), rand(67, 70)]; break;     // テーブルのそば
       case 'read':  if (!near(22, 32, 68, 78)) go = [rand(23, 30), rand(70, 76)]; break;     // ひじかけ椅子のそば
       case 'gaze':  if (a.y > 70) go = [Math.min(FLOOR.x1, Math.max(FLOOR.x0, a.x)), rand(67, 69)]; break;   // 窓の近くへ
       case 'nap':   if (!onSofaY(a.y)) go = sofaSeat(); break;                                // ソファでうたたね
@@ -3215,6 +3220,7 @@
     hall = kind === 'family' ? 'family' : 'coffee'; famRoom = room || null;
     famPaused = false; famCheckedAt = hall === 'family' ? famLoadedAt : 0; clearTimeout(famCheckTimer);
     document.body.dataset.hall = hall;
+    if (hall === 'family') famBgSet();
     $('coffeeHallIcon').textContent = hall === 'family' ? '🏡' : '🐾';
     bgmIcons();
     setTimeout(bgmSync, 0);
@@ -3238,6 +3244,21 @@
     const myTw = tag(myId, name), t = new Date().toTimeString().slice(0, 8);
     const rows = people.map(p => `${p.id === myKey ? '★' : ' '}${String(p.id).slice(0, 4)} n=${(ch.presenceState()[p.id] || []).length} x=${p.x} tw=${p.tw === myTw ? 'SAME' : p.tw ? 'diff' : 'none'} dev=${p.dev === deviceId ? 'SAME' : 'diff'}`);
     el.textContent = `${BUILD} ${t} ${name} sync#${ch.syncs}\n${rows.join('\n')}\n見えている子: ${[...actors.keys()].map(k => k === myKey ? '★' + k.slice(0, 4) : k.slice(0, 4)).join(' ')}`;
+  }
+  // 家族の部屋の季節：端末の日付で決める（3〜5月：春、6〜8月：夏、9〜11月：秋、12〜2月：冬。南半球は半年ずらす）
+  // 試すとき：?debug=1&season=spring（summer／autumn／winter）
+  function famSeason() {
+    try {
+      const q = new URLSearchParams(location.search), d = q.get('season');
+      if (q.get('debug') === '1' && /^(spring|summer|autumn|winter)$/.test(d || '')) return d;
+    } catch (_) {}
+    let m = new Date().getMonth();   // 0＝1月
+    if (typeof moonSouth !== 'undefined' && moonSouth) m = (m + 6) % 12;
+    return m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter';
+  }
+  function famBgSet() {
+    const src = 'fam_' + famSeason() + '.webp?v=1', el = $('famBg');
+    if (el.getAttribute('src') !== src) el.setAttribute('src', src);
   }
   function coffeeName() { return hall === 'family' ? 'family:' + famRoom.key : 'coffee:' + coffeeNo; }
   function joinCoffee() {
