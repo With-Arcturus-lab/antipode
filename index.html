@@ -3862,7 +3862,7 @@
     if (compassDenied) {
       const d = $('roomDoor'); d.classList.remove('locked'); void d.offsetWidth; d.classList.add('locked');
       showFace(MV.pout, 1500);   // むっ
-      note('roomNote', 'コンパスを使えるようにすると、外に出られます');
+      note('roomNote', compassHelp());
       return;
     }
     note('roomNote', '');
@@ -4089,6 +4089,13 @@
     const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     if (ios) return /CriOS|FxiOS|EdgiOS/.test(ua) ? 'ios-other' : 'ios-safari';
     return /Android/.test(ua) ? 'android' : 'pc';
+  }
+  function compassHelp() {
+    const k = devKind();
+    if (k === 'ios-safari') return 'コンパスが許可されていません。Safariを完全に終了して（画面の下から上にスワイプして止め、Safariを上にはらう）開き直し、もう一度ドアを押して「許可」を選んでね';
+    if (k === 'ios-other') return 'コンパスが許可されていません。このブラウザを完全に終了して開き直し、もう一度ドアを押して「許可」を選んでね';
+    if (k === 'android') return 'コンパスが使えません。ブラウザの設定 →「サイトの設定」→「モーションセンサー」を許可して、ページを開き直してね（Chromeは右上の︙から）';
+    return 'コンパスが使えません。ブラウザの設定で、このサイトのモーションセンサーを許可して、ページを開き直してね';
   }
   function locHelp() {
     const k = devKind();
@@ -4629,10 +4636,12 @@
       compassDenied = denied && matchMedia('(pointer: coarse)').matches;
     }
     if (!compassDenied) window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
-    if (compassDenied) note('roomNote', 'コンパスが許可されていないので、部屋の中で過ごせます。ブラウザを一度閉じて開き直し、もう一度ドアを押して「許可」を選ぶと、外に出られます');
+    if (compassDenied) note('roomNote', compassHelp());
     // コンパスがない（パソコンなど）ときは、方角を探す画面でスライダーを使えるようにする
     setTimeout(() => {
       if (gotEvent || compassDenied) return;
+      // Androidなど：許可の画面は出ないが、ブラウザの設定でモーションセンサーが止められていると、向きが届かない
+      if (devKind() === 'android') note(scene === 'outside' ? 'outsideNote' : 'roomNote', compassHelp());
       $('simBox').classList.remove('hidden');
       const sim = $('sim');
       const setSim = () => { heading = Number(sim.value); };

@@ -1,5 +1,9 @@
 /* Antipode のことば：pt（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"コンパスが許可されていません。Safariを完全に終了して（画面の下から上にスワイプして止め、Safariを上にはらう）開き直し、もう一度ドアを押して「許可」を選んでね": "A bússola não está permitida. Feche o Safari por completo (deslize de baixo para cima e pause, depois deslize o Safari para cima), abra de novo, toque na porta outra vez e escolha «Permitir».",
+"コンパスが許可されていません。このブラウザを完全に終了して開き直し、もう一度ドアを押して「許可」を選んでね": "A bússola não está permitida. Feche este navegador por completo, abra de novo, toque na porta outra vez e escolha «Permitir».",
+"コンパスが使えません。ブラウザの設定 →「サイトの設定」→「モーションセンサー」を許可して、ページを開き直してね（Chromeは右上の︙から）": "A bússola não está disponível. Nas configurações do navegador, vá em «Configurações do site» → «Sensores de movimento», permita e recarregue a página (no Chrome, pelo menu ⋮ no canto superior direito).",
+"コンパスが使えません。ブラウザの設定で、このサイトのモーションセンサーを許可して、ページを開き直してね": "A bússola não está disponível. Permita os sensores de movimento para este site nas configurações do navegador e recarregue a página.",
 "ドアの外に出てみよう": "Experimente sair pela porta",
 "ここでは、同じ時間に\n同じ空の下にいる誰かと出会えます。\n名前も顔も分かりません。": "Aqui você pode encontrar alguém que está sob o mesmo céu, no mesmo momento.\nVocê não saberá o nome nem o rosto.",
 "誰かいるようです。\n左右になぞって、探してみよう": "Parece que há alguém lá fora.\nDeslize para os lados para procurar",
