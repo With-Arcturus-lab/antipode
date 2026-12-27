@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=6"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=7"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -635,16 +635,18 @@
   .nickNote { font-size: 11px; line-height: 1.5; opacity: .8; text-align: center; }
 
   /* ===== はじめて開いた端末 ===== */
-  #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
+  #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #firstAsk .asheet, #newAsk .asheet { gap: 12px; }
   #tutAsk .asheet > div { display: flex; flex-direction: column; gap: 12px; }
-  #tutAsk button.textLink { background: none; border: none; box-shadow: none; padding: 6px; font-size: 13px; color: #f3e6cf; opacity: .8; text-decoration: underline; text-underline-offset: 3px; }
+  #passRemind .asheet { gap: 12px; }
+  #passRemind button.textLink, #acctModal button.textLink, #tutAsk button.textLink { background: none; border: none; box-shadow: none; padding: 6px; font-size: 13px; color: #f3e6cf; opacity: .8; text-decoration: underline; text-underline-offset: 3px; }
   /* スマホ：上の時計・切り欠き、下のバーにかからないように。画面の高さは、ツールバーを除いた高さ（dvh）で測る */
-  #acctModal, #linkAsk, #famModal, #famJoin, #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #nickAsk, #inviteModal, #recordModal {
+  #acctModal, #linkAsk, #famModal, #famJoin, #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind, #nickAsk, #inviteModal, #recordModal {
     padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
   .asheet, #recordModal .sheet { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
   .asheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .asheet > *:last-child { margin-bottom: 4px; }
   #firstAsk button, #newAsk button { font-size: 16px; padding: 14px; }
   #locAsk .asheet { gap: 10px; }
   #locAsk button { font-size: 16px; padding: 13px; }
@@ -664,6 +666,30 @@
   #famModal, #famJoin { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.65); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #famList { display: flex; flex-direction: column; gap: 10px; }
+  .famItem { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 13px 14px; border-radius: 12px; background: rgba(255,220,160,.07); color: #f3e6cf; font-size: 14px; cursor: pointer; text-align: left; }
+  .famItem .grow { flex: 1; }
+  .famItem .val { opacity: .7; font-size: 13px; }
+  .famItem::after { content: '›'; opacity: .55; font-size: 18px; }
+  .pixIcon { width: 30px; height: 30px; display: block; margin: auto; pointer-events: none; -webkit-user-drag: none; }
+  #acctBtn { position: relative; }
+  #acctBtn .dot { position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #ff8a6a; box-shadow: 0 0 0 2px rgba(15,22,48,.9); }
+  .inviteQr { background: #fff; border-radius: 12px; padding: 8px; width: 168px; min-height: 168px; margin: 2px auto 0; }
+  .inviteQr svg { display: block; width: 100%; height: auto; }
+  .sub.small { font-size: 12px; opacity: .75; margin: 0; }
+  .menuSec { margin: 8px 2px -4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #f2c98a; text-align: left; }
+  .menuList { display: flex; flex-direction: column; gap: 6px; }
+  #acctBody { display: flex; flex-direction: column; gap: 10px; }
+  #acctLogin { display: flex; flex-direction: column; gap: 10px; }
+  #acctLogin.hidden { display: none; }
+  #acctModal.loginView .menuHide { display: none !important; }
+  #acctLoginOpen .dot { position: static; width: 9px; height: 9px; border-radius: 50%; background: #ff8a6a; }
+  #acctLoginOpen .dot.hidden { display: none; }
+  .passTools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: -4px; }
+  .passTools .passHint { font-size: 11.5px; opacity: .72; text-align: left; line-height: 1.5; flex: 1; }
+  .passTools button { font-size: 12px; padding: 5px 10px; flex: none; }
+  .passChips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
+  .passChips button { font-size: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(242,183,101,.18); color: #ffe7b0; box-shadow: none; font-weight: 400; }
+  .menuList button { text-align: left; padding-left: 16px; }
   .famCard { background: rgba(255,220,160,.07); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
   .famNames { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
   .famNames span { font-size: 13px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.07); color: #fff1d6; }
@@ -814,11 +840,11 @@
       <div class="zzz" id="zzz"><span>z</span><span>z</span><span>Z</span></div>
     </div>
   </div>
-  <button class="icon corner tr" id="inviteBtn" title="招待" data-hint="invite" data-cap="外で待ち合わせ">✉</button>
+  <button class="icon corner tr" id="inviteBtn" title="外で待ち合わせ" data-hint="invite" data-cap="外で待ち合わせ"><img class="pixIcon" src="img_invite.png?v=1" alt=""></button>
   <button class="icon corner tr3 bgmIcon" id="roomBgmBtn" title="音楽">🎵</button>
-  <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋" data-desc="家族や友だちを招いて">🏡</button>
+  <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋" data-desc="家族や友だちを招いて"><img class="pixIcon" src="img_family.png?v=1" alt=""></button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
-  <button class="icon" id="acctBtn" title="アカウント" data-hint="acct" data-cap="アカウント" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));">🔑</button>
+  <button class="icon" id="acctBtn" title="メニュー" data-hint="acct" data-cap="メニュー" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));"><img class="pixIcon" src="img_menu.png?v=1" alt=""><span class="dot hidden" id="acctDot"></span></button>
   <div id="counter" class="corner tl" title="今日のきろく">
     <div><span class="ci">✦</span><b id="cFaced">0</b><span class="cl">人と向き合えた</span></div>
     <div><span class="ci">↻</span><b id="cTimes">0</b><span class="cl">回向き合えた</span></div>
@@ -829,7 +855,7 @@
 </section>
 
 <!-- ===== ドアの外（360度の丘）：相手を待つ／相手の方角を探す ===== -->
-<button class="icon corner tr hidden" id="inviteOpen" title="招待URL">✉</button>
+<button class="icon corner tr hidden" id="inviteOpen" title="外で待ち合わせ"><img class="pixIcon" src="img_invite.png?v=1" alt=""></button>
 <div class="note" id="outsideNote"></div>
 <div class="note" id="guide"></div>
 
@@ -837,7 +863,7 @@
 <section id="scene-find" class="scene" data-anchor="0.5">
   <div class="stage"></div>
   <div id="pano"></div>
-  <button class="icon corner tl" id="findBack" title="部屋に戻る">⌂</button>
+  <button class="icon corner tl" id="findBack" title="部屋に戻る"><img class="pixIcon" src="img_home.png?v=1" alt=""></button>
   <button class="icon corner tl2 bgmIcon" id="findBgmBtn" title="音楽">🎵</button>
   <div id="findUi">
     <div id="simBox" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:4px">
@@ -868,7 +894,7 @@
     <img class="bg" src="coffee.gif" alt=""><canvas class="bg" data-gif="coffee" width="540" height="960"></canvas>
     <div id="coffeeFloor"></div>
   </div>
-  <button class="icon corner tl" id="coffeeBack" title="部屋に戻る">⌂</button>
+  <button class="icon corner tl" id="coffeeBack" title="部屋に戻る"><img class="pixIcon" src="img_home.png?v=1" alt=""></button>
   <button class="icon corner tl2 bgmIcon" id="bgmBtn" title="音楽">🎵</button>
   <div id="coffeeChip" class="corner tr"><span id="coffeeHallIcon">🐾</span><b id="coffeeCount">1</b><span id="coffeeTimeBox">☕ <b id="coffeeTime">0:00</b></span></div>
   <div class="note" id="coffeeNote"></div>
@@ -904,18 +930,40 @@
   </div>
 </div>
 
+<!-- あいことばを残しておこう（一度だけ） -->
+<div id="passRemind" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">あいことばを残しておこう</p>
+    <p class="sub">機種変更や、ほかの端末で入るときに使います。メモやスクショ、パスワードの保存で残しておいてね。</p>
+    <button id="passRemindGo">あいことばを見る</button>
+    <button class="textLink" id="passRemindLater">あとで</button>
+  </div>
+</div>
 <!-- アカウント：ユーザーIDとあいことば -->
 <div id="acctModal" class="hidden">
   <div class="sheet asheet">
     <button class="xClose" id="acctClose" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z"/></svg></button>
-    <p class="sheetTitle" id="acctTitle">アカウント</p>
+    <p class="sheetTitle" id="acctTitle">メニュー</p>
     <p class="sub" id="acctLead"></p>
+    <p class="menuSec menuHide">過ごし方</p>
+    <div class="menuList menuHide">
+      <button class="quiet" id="tutorAgain">🌠 星の子と練習する</button>
+      <button class="quiet" id="storyAgain">📖 使い方</button>
+      <button class="quiet" id="acctLang">🌐 <span class="langNow"></span></button>
+    </div>
+    <p class="menuSec menuHide">アカウント</p>
+    <button class="textLink hidden" id="acctLoginBack">‹ メニューにもどる</button>
     <div id="acctBody">
-      <div class="aBox">
+      <div class="aBox menuHide">
         <small>ニックネーム</small>
         <div class="nickRow"><input type="text" id="acctNick" maxlength="10" placeholder="まだありません" autocomplete="off"><button class="quiet tiny" id="acctNickSave">保存</button></div>
         <p class="nickNote">⚠ 本名や、本名が分かる名前は使わないでね。談話室で、ほかの人にも見えます。</p>
       </div>
+      <button class="famItem menuHide" id="acctLoginOpen"><span class="grow">📱 ほかの端末で入るとき</span><span class="dot hidden" id="acctLoginDot"></span></button>
+      <div id="acctLogin" class="hidden">
+      <p class="sub">新しい端末のカメラで、このQRコードを読みとると入れます。人には見せないでね。</p>
+      <div id="acctQr"><div id="acctQrImg" class="inviteQr"></div></div>
+      <p class="menuSec">カメラが使えないとき</p>
       <div class="aBox">
         <small>ユーザーID</small>
         <b id="acctId">----</b>
@@ -928,7 +976,7 @@
       <p class="aWarn">📸 スクショかメモに残してね。<br>機種変更や、ほかの端末から入るときに使います。<br>人には見せないでね。</p>
       <div class="row">
         <button class="quiet" id="acctCopy">コピー</button>
-        <button class="quiet" id="acctQrBtn">QRコード</button>
+        <button class="quiet hidden" id="acctQrBtn">QRコード</button>
       </div>
       <div id="pwWrap"></div>
       <iframe name="pwSink" id="pwSink" title="" tabindex="-1" aria-hidden="true"></iframe>
@@ -945,27 +993,23 @@
         </ol>
         <p class="sub">次からは、ほかの端末でログインするときに自動で入力されます。</p>
       </details>
-      <div id="acctQr" class="hidden">
-        <div id="acctQrImg"></div>
-        <p class="sub">新しい端末のカメラで読みとると、このアカウントに入れます。<br>人に見せないでね。</p>
       </div>
     </div>
     <p class="sub hidden" id="acctOffline">いまはサーバーにつながっていないので、記録はこの端末の中にだけ保存されています。</p>
-    <details id="acctLinkBox">
+    <details id="acctLinkBox" class="menuHide">
       <summary>ほかの端末のアカウントに入る</summary>
       <form id="linkForm" autocomplete="on">
         <input type="text" id="linkUser" name="username" autocomplete="username" placeholder="ユーザーID（例：K7Q2-M9XD）" autocapitalize="characters" spellcheck="false">
         <input type="password" id="linkPass" name="password" autocomplete="current-password" placeholder="あいことば（6つのことば）">
+        <div class="passTools"><span class="passHint jaOnly">ローマ字（例：aisatsu）でも入れられます。打ちはじめると候補が出ます。</span><button type="button" class="quiet tiny" data-show="linkPass">表示する</button></div>
+        <div class="passChips" data-chips="linkPass"></div>
         <p class="sub">この端末の記録は、入ったアカウントに足し合わされます。</p>
         <p class="aErr" id="linkErr" aria-live="polite"></p>
         <button type="submit" id="linkGo">入る</button>
       </form>
     </details>
-    <button class="quiet" id="acctLang">🌐 <span class="langNow"></span></button>
-    <button class="quiet" id="tutorAgain">🌠 星の子と練習する</button>
-    <button class="quiet" id="storyAgain">📖 使い方</button>
-    <p class="credit">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
-    <details id="acctDanger">
+    <p class="credit menuHide">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
+    <details id="acctDanger" class="menuHide">
       <summary>アカウントを消したいとき</summary>
       <p class="sub">ユーザーIDと記録を、すべて消します。元には戻せません。</p>
       <button class="danger" id="acctDelete">アカウントを消す</button>
@@ -1040,7 +1084,7 @@
     <input type="text" id="nickAskInput" maxlength="10" placeholder="例：ねこ好き、ぽんた" autocomplete="off">
     <p class="sub" id="nickAskErr"></p>
     <button id="nickAskGo">これにする</button>
-    <button class="quiet" id="nickAskLater">あとで（🔑 からつけられます）</button>
+    <button class="quiet" id="nickAskLater">あとで（⚙ からつけられます）</button>
   </div>
 </div>
 
@@ -1135,10 +1179,12 @@
 <div id="firstLink" class="hidden">
   <div class="sheet asheet">
     <p class="sheetTitle">つづきから使う</p>
-    <p class="sub">前の端末の 🔑 で見られる、ユーザーIDとあいことばを入れてね。<br>前の端末で「QRコード」を出して、この端末のカメラで読みとっても入れます。</p>
+    <p class="sub">前の端末の ⚙ で見られる、ユーザーIDとあいことばを入れてね。<br>前の端末の ⚙ →「ほかの端末で入るとき」のQRコードを、この端末のカメラで読みとっても入れます。</p>
     <form id="firstLinkForm" autocomplete="on">
       <input type="text" id="firstUser" name="username" autocomplete="username" placeholder="ユーザーID（例：K7Q2-M9XD）" autocapitalize="characters" spellcheck="false">
       <input type="password" id="firstPass" name="password" autocomplete="current-password" placeholder="あいことば（6つのことば）">
+        <div class="passTools"><span class="passHint jaOnly">ローマ字（例：aisatsu）でも入れられます。打ちはじめると候補が出ます。</span><button type="button" class="quiet tiny" data-show="firstPass">表示する</button></div>
+        <div class="passChips" data-chips="firstPass"></div>
       <p class="aErr" id="firstErr" aria-live="polite"></p>
       <button type="submit">入る</button>
     </form>
@@ -1951,7 +1997,8 @@
   // ハグの場面を見せる（back：終わったら戻る場面）
   function showHug(otherAnimal, back, withStar = false) {
     const sc = $('scene-hug');
-    sc.classList.toggle('withStar', withStar);   // はじめての練習：相手は星の子
+    sc.classList.toggle('withStar', withStar);
+    if (!withStar && typeof passRemindMaybe === 'function') setTimeout(() => passRemindMaybe('hug'), 4000);   // はじめて誰かとハグできた：あいことばの案内（一度だけ）   // はじめての練習：相手は星の子
     // 自分は左から、相手は右から（相手の絵は左右反転）
     const hm = $('hugMe'), hy = $('hugYou');
     hm.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(myAnimal)));
@@ -3363,7 +3410,7 @@
     try {
       const p = await rpc('peek_family', { code: pendingFamily });
       if (!p.ok) { pendingFamily = null; toast('この家族の部屋の招待URLは、もう使えません', 4000); return; }
-      if (p.member) { pendingFamily = null; toast('この家族の部屋に、もう入っています。🏡 から入れます', 3500); return; }
+      if (p.member) { pendingFamily = null; toast('この家族の部屋に、もう入っています。部屋の右上の扉から入れます', 3500); return; }
       $('famJoinNames').innerHTML = p.names.map(n => `<span>${esc(n)}</span>`).join('');
       $('famJoinErr').textContent = p.count >= 6 ? 'この部屋は6人で満員です' : '';
       $('famJoinGo').disabled = p.count >= 6;
@@ -3765,7 +3812,7 @@
     starTimer = setTimeout(function tryStar() {
       if (tutorDone()) { starOff(); return; }
       const busy = scene !== 'room' || !$('acctModal').classList.contains('hidden') || !$('famJoin').classList.contains('hidden') || pendingFamily
-        || ['newAsk', 'tutAsk', 'tutDone', 'nickAsk', 'firstLink', 'locAsk', 'famModal'].some(id => $(id) && !$(id).classList.contains('hidden')) || (typeof storyOpen === 'function' && storyOpen())
+        || ['newAsk', 'tutAsk', 'tutDone', 'passRemind', 'nickAsk', 'firstLink', 'locAsk', 'famModal'].some(id => $(id) && !$(id).classList.contains('hidden')) || (typeof storyOpen === 'function' && storyOpen())
         || (acctReady && !localStorage.getItem('antipode-secret-shown'))   // 「アカウントができました」が先
         || (acctReady && !myNick && !localStorage.getItem('antipode-nick-asked'));   // ニックネームの案内が先
       if (busy) { starTimer = setTimeout(tryStar, 1500); return; }
@@ -3855,6 +3902,11 @@
     note('outsideNote', '');
     joinRoom(id, true);   // 自分で招待した相手
   });
+  async function drawQr(box, url) {   // QRコード（読みこめなければ、QRの枠と、その下の一言を隠す）
+    const hint = box.nextElementSibling && box.nextElementSibling.classList.contains('qrHint') ? box.nextElementSibling : null;
+    try { const qrcode = await loadQrLib(); const g = qrcode(0, 'M'); g.addData(url); g.make(); box.innerHTML = g.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); box.classList.remove('hidden'); if (hint) hint.classList.remove('hidden'); }
+    catch (_) { box.classList.add('hidden'); if (hint) hint.classList.add('hidden'); }
+  }
   function openInvite() { $('copyBtn').textContent = 'コピー'; $('inviteModal').classList.remove('hidden'); $('inviteOpen').classList.add('hidden'); }
   function closeInvite(silent) {
     $('inviteModal').classList.add('hidden');
@@ -3966,11 +4018,88 @@
     return Array.from(a, n => PASS_WORDS[n % 2048]).join(PASS_SEP);
   }
   // 入力のゆれ（空白・読点・全角半角・大文字小文字・アクセント記号）をそろえる。サーバーには、この形で送る
+  // ----- あいことばをローマ字でも入れられるように（日本語の言葉は決まった2048語なので、ローマ字から言葉を引ける） -----
+  const kanaToRomaji = (() => {
+    const B = {あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'wo',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'ji',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ぁ:'a',ぃ:'i',ぅ:'u',ぇ:'e',ぉ:'o'};
+    const Y = {ゃ:'a',ゅ:'u',ょ:'o'};
+    return w => {
+      let out = '';
+      for (let i = 0; i < w.length; i++) {
+        const c = w[i], n = w[i + 1];
+        if (c === 'っ') { const r = B[w[i + 1]] || ''; out += r ? (r[0] === 'c' ? 't' : r[0]) : ''; continue; }
+        if (n && Y[n] && B[c]) { let b = B[c]; b = /^(shi|chi|ji)$/.test(b) ? b.slice(0, -1) : b.slice(0, -1) + 'y'; out += b + Y[n]; i++; continue; }
+        out += B[c] != null ? B[c] : c;
+      }
+      return out;
+    };
+  })();
+  // ローマ字のゆれ（訓令式・ワープロ式）をヘボン式にそろえる。loose は「ん」の書き方（n・nn・n'）も気にしない
+  const romajiCanon = (r, loose) => {
+    let x = r.toLowerCase().replace(/[^a-z']/g, '');
+    x = x.replace(/n'/g, loose ? 'n' : 'nn').replace(/m(?=[bmp])/g, 'n')
+      .replace(/sy(?=[auo])/g, 'sh').replace(/si/g, 'shi').replace(/shhi/g, 'shi')
+      .replace(/(?:ty|cy)(?=[auo])/g, 'ch').replace(/ti/g, 'chi').replace(/chhi/g, 'chi')
+      .replace(/(?:zy|jy|dy)(?=[auo])/g, 'j').replace(/zi|di/g, 'ji')
+      .replace(/tu/g, 'tsu').replace(/tssu/g, 'tsu').replace(/du/g, 'zu').replace(/hu/g, 'fu').replace(/tch/g, 'cch').replace(/'/g, '');
+    return loose ? x.replace(/nn/g, 'n') : x;
+  };
+  let romajiIndex = null;   // 使うときに一度だけ作る
+  function romajiMaps() {
+    if (romajiIndex) return romajiIndex;
+    const exact = new Map(), loose = new Map();
+    for (const w of WORDS) {
+      const r = kanaToRomaji(w), e = romajiCanon(r, false), l = romajiCanon(r, true);
+      if (!exact.has(e)) exact.set(e, w);
+      if (!loose.has(l)) loose.set(l, w);
+    }
+    return (romajiIndex = { exact, loose, list: WORDS.map(w => [w, romajiCanon(kanaToRomaji(w), true)]) });
+  }
+  // ローマ字の1語を、ひらがなの言葉にする（英語の言葉の一覧にあれば、そのまま）
+  function romajiToWord(tok) {
+    const t = tok.toLowerCase();
+    if (Array.isArray(window.I18N_WORDS) && window.I18N_WORDS.includes(t)) return t;
+    const m = romajiMaps();
+    return m.exact.get(romajiCanon(t, false)) || m.loose.get(romajiCanon(t, true)) || null;
+  }
+  // 打ちかけの1語から、候補の言葉を出す（ひらがなでも、ローマ字でも）
+  function passCandidates(tok) {
+    if (!tok) return [];
+    if (PASS_WORDS !== WORDS) return PASS_WORDS.filter(w => w.startsWith(tok.toLowerCase())).slice(0, 6);
+    if (/^[ぁ-ゖー]+$/.test(tok)) return WORDS.filter(w => w.startsWith(tok)).slice(0, 6);
+    if (!/^[a-z']+$/i.test(tok) || tok.length < 2) return [];
+    const p = romajiCanon(tok, true);
+    return romajiMaps().list.filter(([, r]) => r.startsWith(p)).slice(0, 6).map(([w]) => w);
+  }
   const normPass = p => {
     let w = String(p || '').normalize('NFKC').trim().split(/[\s・、,，\-ー_]+/).filter(Boolean);
     if (w.length === 1 && /^[\u4e00-\u9fff]{6}$/.test(w[0])) w = [...w[0]];   // 中国語：6文字を続けて入れたとき
-    return w.map(x => /[A-Za-z\u00C0-\u024F]/.test(x) ? x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : x).join('・');
+    return w.map(x => {
+      if (!/[A-Za-z\u00C0-\u024F]/.test(x)) return x;
+      const plain = x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return /^[a-z']+$/.test(plain) ? (romajiToWord(plain) || plain) : plain;   // ローマ字で打った日本語の言葉は、ひらがなに
+    }).join('・');
   };
+  // あいことばの入力欄：候補をタップで選べる・表示できる
+  document.querySelectorAll('[data-chips]').forEach(box => {
+    const inp = $(box.dataset.chips);
+    const render = () => {
+      const v = inp.value, tok = (v.match(/[^\s・、,，]*$/) || [''])[0];
+      const words = passCandidates(tok);
+      box.innerHTML = '';
+      words.forEach(w => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = w;
+        b.onclick = () => { inp.value = v.slice(0, v.length - tok.length) + w + ' '; inp.focus(); render(); };
+        box.appendChild(b);
+      });
+    };
+    inp.addEventListener('input', render);
+    inp.addEventListener('focus', render);
+  });
+  document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => {
+    const inp = $(b.dataset.show), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password'; b.textContent = show ? 'かくす' : '表示する';
+  }));
+  if (PASS_WORDS !== WORDS) document.querySelectorAll('.passHint.jaOnly').forEach(e => e.classList.add('hidden'));
   const normId = u => String(u || '').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^(.{4})(.{4})$/, '$1-$2');
 
   async function rpc(fn, args) {
@@ -4103,8 +4232,25 @@
     if (localStorage.getItem('antipode-secret-shown')) return;   // ほかのアカウントに入ったときは出さない
     if (firstOpen() || !$('famJoin').classList.contains('hidden')) { welcomeTimer = setTimeout(showWelcome, 1500); return; }   // ほかの確認が出ているあいだは待つ
     if (scene === 'start' || scene === 'select' || scene === 'tutor' || scene === 'hug' || (typeof storyOpen === 'function' && storyOpen())) { welcomeTimer = setTimeout(showWelcome, 1500); return; }
-    openAcct(true);
-    try { localStorage.setItem('antipode-secret-shown', '1'); } catch (_) {}
+    try { localStorage.setItem('antipode-secret-shown', '1'); } catch (_) {}   // 大きな「アカウントができました」は出さない。呼び名だけ聞く（あいことばは、あとで⚙から）
+    passDotSync();
+  }
+  // あいことばを、まだ見ていない人：⚙ に点をつける。はじめてハグしたあとか、3日目に一度だけ「あいことばを残しておこう」と知らせる
+  const passViewed = () => { try { return !!localStorage.getItem('antipode-pass-viewed'); } catch (_) { return true; } };
+  function passDotSync() { const c = loadCred(), on = !!(acctReady && c && c.pass && !passViewed()); $('acctDot').classList.toggle('hidden', !on); $('acctLoginDot').classList.toggle('hidden', !on); }
+  function passSeen() { try { localStorage.setItem('antipode-pass-viewed', '1'); } catch (_) {} passDotSync(); }
+  function passRemindMaybe(why) {
+    try {
+      if (passViewed() || localStorage.getItem('antipode-pass-reminded')) return;
+      const c = loadCred(); if (!acctReady || !c || !c.pass) return;
+      if (why === 'day') {
+        let since = +localStorage.getItem('antipode-acct-since') || 0;
+        if (!since) { localStorage.setItem('antipode-acct-since', String(Date.now())); return; }
+        if (Date.now() - since < 2 * 86400000) return;   // 3日目から
+      }
+      localStorage.setItem('antipode-pass-reminded', '1');
+    } catch (_) { return; }
+    setTimeout(() => { $('passRemind').classList.remove('hidden'); }, why === 'hug' ? 1500 : 800);
   }
 
   // ----- アカウントの画面 -----
@@ -4128,24 +4274,44 @@
   }
   function openAcct(welcome) {
     renderAcct();
-    $('acctTitle').textContent = welcome ? 'あなたのアカウントができました' : 'アカウント';
-    $('acctLead').textContent = welcome ? '本名もメールも使いません。このユーザーIDとあいことばが、あなたの記録の鍵です。' : '';
-    $('acctWords').classList.toggle('masked', !welcome);
-    $('acctReveal').textContent = welcome ? 'かくす' : '見る';
-    $('acctQr').classList.add('hidden');
+    $('acctTitle').textContent = 'メニュー';
+    $('acctLead').textContent = '';
+    $('acctWords').classList.add('masked');
+    $('acctReveal').textContent = '見る';
+    acctLoginView(false);
     $('acctDanger').open = false;
     $('linkErr').textContent = '';
     $('acctModal').classList.remove('hidden');
   }
   $('acctBtn').addEventListener('click', () => openAcct(false));
+  // 「ほかの端末で入るとき」：QRコードをいちばん上に。ユーザーIDとあいことばは、カメラが使えないとき用
+  function acctLoginView(on) {
+    $('acctModal').classList.toggle('loginView', on);
+    $('acctLogin').classList.toggle('hidden', !on);
+    $('acctLoginBack').classList.toggle('hidden', !on);
+    $('acctTitle').textContent = on ? 'ほかの端末で入るとき' : 'メニュー';
+    if (!on) { $('acctWords').classList.add('masked'); $('acctReveal').textContent = '見る'; return; }
+    const c = loadCred();
+    if (c && c.pass) drawQr($('acctQrImg'), location.origin + location.pathname + '#link=' + encodeURIComponent(c.userId + '~' + c.pass));   // # のうしろはサーバーに送られない
+    $('acctModal').querySelector('.sheet').scrollTop = 0;
+  }
+  $('acctLoginOpen').addEventListener('click', () => acctLoginView(true));
+  $('acctLoginBack').addEventListener('click', () => acctLoginView(false));
+  $('passRemindGo').addEventListener('click', () => {
+    $('passRemind').classList.add('hidden'); openAcct(false); acctLoginView(true);
+    $('acctWords').classList.remove('masked'); $('acctReveal').textContent = 'かくす'; passSeen();
+    setTimeout(() => $('acctWords').scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
+  });
+  $('passRemindLater').addEventListener('click', () => $('passRemind').classList.add('hidden'));
   $('acctClose').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); });
   $('acctReveal').addEventListener('click', () => {
     const m = $('acctWords').classList.toggle('masked');
     $('acctReveal').textContent = m ? '見る' : 'かくす';
+    if (!m) passSeen();
   });
   $('acctCopy').addEventListener('click', async () => {
     const c = loadCred(); if (!c || !c.pass) return;
-    try { await navigator.clipboard.writeText(tr('Antipode\nユーザーID：{0}\nあいことば：{1}', c.userId, c.pass)); toast('コピーしました。メモに貼っておいてね'); }
+    try { await navigator.clipboard.writeText(tr('Antipode\nユーザーID：{0}\nあいことば：{1}', c.userId, c.pass)); toast('コピーしました。メモに貼っておいてね'); passSeen(); }
     catch (_) { toast('コピーできませんでした。スクショで残してね'); }
   });
   // パスワード管理（iPhoneの「パスワード」やGoogleパスワードマネージャー）に保存してもらう
@@ -4159,6 +4325,7 @@
     if (!c.pass) return;
     $('pwUser').value = c.userId; $('pwPass').value = c.pass;
     $('pwForm').addEventListener('submit', async e => {
+      passSeen();
       if (window.PasswordCredential && navigator.credentials) {   // Android（Chrome）など
         e.preventDefault();
         try { await navigator.credentials.store(new PasswordCredential({ id: c.userId, password: c.pass, name: 'Antipode' })); toast('保存の確認が出たら「保存」を押してね'); return; }
@@ -4239,7 +4406,7 @@
       const r = await rpc('link_device', { u: uid, p: pass });
       if (!r.ok) return r.reason === 'locked' ? 'まちがいが続いたので、10分ほどおいてからためしてね' : 'ユーザーIDか、あいことばがちがうようです';
       saveCred({ userId: r.user_id, pass });
-      try { localStorage.setItem('antipode-imported', r.user_id); localStorage.setItem('antipode-secret-shown', '1'); localStorage.setItem('antipode-first-done', '1'); } catch (_) {}
+      try { localStorage.setItem('antipode-imported', r.user_id); localStorage.setItem('antipode-secret-shown', '1'); localStorage.setItem('antipode-pass-viewed', '1'); localStorage.setItem('antipode-first-done', '1'); } catch (_) {}
       clearTimeout(welcomeTimer);
       adoptAnimal(r.animal);
       keepNick(r.nickname || '');
@@ -4384,6 +4551,7 @@
     if (TEST_MODE) $('testToggle').classList.remove('hidden');
     if (invitedRoom) $('roomDoor').classList.add('letter');
     if (!tutorDone() && myAnimal) starCallSoon();   // 練習しないまま、また開いた人にも、窓の星はまたたく
+    setTimeout(() => { passDotSync(); passRemindMaybe('day'); }, 4000);
   }
   // はじめての端末（このブラウザで、まだ使ったことがない）：「あたらしくはじめる」と「おかえり」の2つに分ける
   const SPLIT_START = noAcct && !pendingLink;   // この端末にアカウントがないとき
