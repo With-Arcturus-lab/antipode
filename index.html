@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=8"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=9"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -2196,7 +2196,7 @@
   const skSprite = $('starKid').querySelector('.skSprite');
   const skFrame = f => skSprite.style.setProperty('--f', f);
   // 練習中の、いまやることの一言（その場で必要な操作だけ）
-  function tutSay(t, long) { const g = $('tutGuide'); t = t ? tr(t) : ''; if (g.textContent !== t) g.textContent = t; g.classList.toggle('on', !!t); g.classList.toggle('long', !!long); }
+  function tutSay(t, long) { const g = $('tutGuide'); t = t ? tr(t) : ''; if (g.textContent !== t) g.textContent = t; g.classList.toggle('on', !!t); g.classList.toggle('long', !!long || t.includes('\n')); }
   // first：はじめての人が「ドアの外に出てみよう」から来た（外の説明をしてから、星の子と出会う。終わったら締めのひとこと）
   function startTutor(first = false) {
     tut = { stage: 'intro', target: null, since: null, hugSince: null, virtual: false, next: 0, blink: 0, first };
@@ -2213,7 +2213,7 @@
   }
   const seekSay = () => tut && tut.first
     ? (tut.virtual ? '誰かいるようです。\n左右になぞって、探してみよう' : '誰かいるようです。\nスマホを回して、探してみよう')
-    : (tut && tut.virtual ? '左右になぞって、星の子の光を画面のまんなかへ' : 'スマホを向けて、星の子の光を画面のまんなかへ');
+    : (tut && tut.virtual ? '左右になぞって、\n星の子の光をまんなかへ' : 'スマホを向けて、\n星の子の光をまんなかへ');   // 操作と目印を1行ずつ
   // 流れ星：向いている方から右か左へ100°ずれたところに落ちる
   function tutFall() {
     if (!tut) return;

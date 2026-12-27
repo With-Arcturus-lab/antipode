@@ -1,5 +1,7 @@
 /* Antipode のことば：en（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"左右になぞって、\n星の子の光をまんなかへ": "Swipe left and right,\ncentre the star child's light",
+"スマホを向けて、\n星の子の光をまんなかへ": "Point your phone,\ncentre the star child's light",
 "左右になぞって、星の子の光を画面のまんなかへ": "Swipe to bring the star child's light to the centre",
 "スマホを向けて、星の子の光を画面のまんなかへ": "Point your phone to bring the star child's light to the centre",
 "スマホを向けて、星の子の光を探します": "Point your phone and look for the star child's light",

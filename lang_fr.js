@@ -1,5 +1,7 @@
 /* Antipode のことば：fr（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"左右になぞって、\n星の子の光をまんなかへ": "Glisse à gauche et à droite,\ncentre la lumière\nde l’enfant des étoiles",
+"スマホを向けて、\n星の子の光をまんなかへ": "Oriente ton téléphone,\ncentre la lumière\nde l’enfant des étoiles",
 "左右になぞって、星の子の光を画面のまんなかへ": "Glisse pour amener la lumière de l’enfant des étoiles au centre",
 "スマホを向けて、星の子の光を画面のまんなかへ": "Oriente ton téléphone pour amener la lumière de l’enfant des étoiles au centre",
 "スマホを向けて、星の子の光を探します": "Oriente ton téléphone et cherche la lumière de l’enfant des étoiles",
