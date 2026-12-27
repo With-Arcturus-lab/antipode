@@ -1,5 +1,8 @@
 /* Antipode のことば：it（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"左右になぞって、星の子の光を画面のまんなかへ": "Scorri per portare la luce del bambino delle stelle al centro",
+"スマホを向けて、星の子の光を画面のまんなかへ": "Punta il telefono per portare la luce del bambino delle stelle al centro",
+"スマホを向けて、星の子の光を探します": "Punta il telefono e cerca la luce del bambino delle stelle",
 "コンパスが許可されていません。Safariを完全に終了して（画面の下から上にスワイプして止め、Safariを上にはらう）開き直し、もう一度ドアを押して「許可」を選んでね": "La bussola non è consentita. Chiudi completamente Safari (scorri dal basso verso l'alto e fermati, poi scorri via Safari), riaprilo, tocca di nuovo la porta e scegli «Consenti».",
 "コンパスが許可されていません。このブラウザを完全に終了して開き直し、もう一度ドアを押して「許可」を選んでね": "La bussola non è consentita. Chiudi completamente questo browser, riaprilo, tocca di nuovo la porta e scegli «Consenti».",
 "コンパスが使えません。ブラウザの設定 →「サイトの設定」→「モーションセンサー」を許可して、ページを開き直してね（Chromeは右上の︙から）": "La bussola non è disponibile. Nelle impostazioni del browser vai su «Impostazioni sito» → «Sensori di movimento», consentili e ricarica la pagina (in Chrome, dal menu ⋮ in alto a destra).",

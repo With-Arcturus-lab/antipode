@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=7"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=8"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -1168,7 +1168,7 @@
       <button class="textLink" id="tutAskBack">部屋にもどる</button>
     </div>
     <div id="tutAskUse" class="hidden">
-      <p class="sheetTitle">スマホを向けて、光を探します</p>
+      <p class="sheetTitle">スマホを向けて、星の子の光を探します</p>
       <p class="sub">向きを知るために、スマホのコンパスを使います。位置情報は使いません。</p>
       <p class="sub">コンパスがない端末では、指で左右になぞって探します。</p>
       <button id="tutAskStart">はじめる</button>
@@ -1594,7 +1594,7 @@
         const buf = await (await fetch(name + '.gif')).arrayBuffer();
         const gif = gifuct.parseGIF(buf);
         const tmp = document.createElement('canvas');
-        gifs[name] = { gif, frames: gif.frames.filter(f => f.image), cv, ctx: cv.getContext('2d'), tmp, tctx: tmp.getContext('2d'), i: 0, next: 0 };
+        gifs[name] = { name, gif, frames: gif.frames.filter(f => f.image), cv, ctx: cv.getContext('2d', { willReadFrequently: true }), tmp, tctx: tmp.getContext('2d'), i: 0, next: 0 };
         if (name === scene) drawGifFrame(gifs[name]);
       } catch (_) { /* 失敗したら、ふつうのGIFのまま */ }
     }
@@ -1606,6 +1606,7 @@
     g.tctx.putImageData(new ImageData(f.patch, width, height), 0, 0);
     if (g.i === 0) g.ctx.clearRect(0, 0, g.cv.width, g.cv.height);
     g.ctx.drawImage(g.tmp, left, top);
+    moonPaint(g.name, g.ctx, g.i === 0);
     g.next = performance.now() + (f.delay || 200);
     g.i = (g.i + 1) % g.frames.length;
     if (!g.cv.classList.contains('ready')) g.cv.classList.add('ready');
@@ -1614,6 +1615,102 @@
     const g = gifs[scene];
     if (g && performance.now() >= g.next) drawGifFrame(g);
   }, 40);
+
+
+  // ===== 本物の月の満ち欠け =====
+  // 背景の絵に描かれた三日月を、まわりの空の色で消して、今日の月の形のドット絵を描く。
+  // 月齢は端末の日付から計算する（通信も記録も使わない）。南半球では、光る側が左右逆になる。
+  // 試すとき：?debug=1&moon=0.25（0＝新月、0.25＝上弦、0.5＝満月、0.75＝下弦）
+  const MOON_SPOTS = {   // 背景の絵（540×960、外は2160×960）の中の、三日月のある場所
+    room:   { box: [165, 291, 24, 27], d: 26, block: 1 },
+    coffee: { box: [416, 122, 28, 30], d: 29, block: 1 },
+    hug:    { box: [433, 131, 31, 36], d: 33, block: 3 },
+    pano:   { box: [1514, 138, 37, 33], d: 33, block: 1 },
+  };
+  const MOON_DEBUG = (() => {   // ?debug=1（ちょうど1）があって、moon= の値の全体が0〜1の数のときだけ、その形にする。それ以外は null
+    let q; try { q = new URLSearchParams(location.search); } catch (_) { return null; }
+    if (q.get('debug') !== '1') return null;
+    const raw = q.get('moon'); if (raw === null || !/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)) return null;
+    const v = Number(raw); return Number.isFinite(v) && v >= 0 && v <= 1 ? v : null;
+  })();
+  function moonPhase() {   // 0＝新月 → 0.5＝満月 → 1＝次の新月
+    if (MOON_DEBUG !== null) return MOON_DEBUG % 1;
+    const days = Date.now() / 86400000 + 2440587.5 - 2451550.259;   // 2000年1月6日の新月からの日数
+    return ((days / 29.530588853) % 1 + 1) % 1;
+  }
+  const moonSouth = (() => {   // 南半球の地域設定なら、満ち欠けの向きを逆に
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      return /^(Australia|Antarctica)\/|^Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Efate|Tahiti|Rarotonga|Port_Moresby)|^America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Punta_Arenas|Montevideo|Asuncion|Lima|La_Paz|Campo_Grande|Cuiaba|Porto_Velho|Recife|Bahia|Fortaleza|Belem|Maceio|Araguaina|Rio_Branco|Noronha|Manaus)|^Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Blantyre|Lubumbashi|Luanda|Dar_es_Salaam|Kigali|Bujumbura)|^Indian\/(Mauritius|Reunion|Antananarivo|Mayotte|Comoro)/.test(tz);
+    } catch (_) { return false; }
+  })();
+  const moonCache = {};
+  let moonKey = '';
+  function moonSprite(d, block) {
+    let phase = moonPhase(); if (moonSouth) phase = 1 - phase;
+    const key = d + ':' + block + ':' + phase.toFixed(3);
+    if (moonCache[key]) return moonCache[key];
+    const pad = 9, S = d + pad * 2, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const g = cv.getContext('2d'), R = d / 2, c = S / 2, k = Math.cos(2 * Math.PI * phase), minw = 0.18;
+    const lit = (1 - k) / 2;   // 光っている割合（0＝新月、1＝満月）
+    if (lit > 0.03) {   // まわりのやわらかい光（満月ほど強く）
+      const gl = g.createRadialGradient(c, c, R * 0.6, c, c, R + pad);
+      gl.addColorStop(0, `rgba(255,214,150,${0.12 + 0.3 * lit})`); gl.addColorStop(1, 'rgba(255,214,150,0)');
+      g.fillStyle = gl; g.fillRect(0, 0, S, S);
+    }
+    for (let y = 0; y < S; y += block) for (let x = 0; x < S; x += block) {
+      const dx = (x + block / 2 - c) / R, dy = (y + block / 2 - c) / R, r2 = dx * dx + dy * dy;
+      if (r2 > 1) continue;
+      const w = Math.sqrt(1 - dy * dy), t = k * w;
+      let on;
+      if (phase < 0.5) on = dx > (phase < 0.25 ? Math.min(t, w * (1 - 2 * minw)) : t);   // 右から満ちる
+      else on = dx < (phase > 0.75 ? Math.max(-t, -w * (1 - 2 * minw)) : -t);           // 右から欠ける
+      if (lit < 0.03) on = false;   // 新月の日は見えない
+      if (on) {
+        const term = Math.abs(dx - (phase < 0.5 ? t : -t)) / Math.max(w, 1e-3);
+        g.fillStyle = (r2 < 0.55 && term > 0.35) ? '#ffe4a8' : (r2 < 0.85 ? '#eec480' : '#d6a468');
+      } else g.fillStyle = 'rgba(44,58,98,0.24)';   // 欠けている側も、うっすら見える（地球照）
+      g.fillRect(x, y, block, block);
+    }
+    if (Object.keys(moonCache).length > 12) for (const k2 in moonCache) delete moonCache[k2];
+    return (moonCache[key] = cv);
+  }
+  function moonErase(ctx, sp) {   // 三日月とまわりの光を、上と下の空の色をなめらかにつないで消す
+    const [bx, by, bw, bh] = sp.box, m = 11, x = bx - m, y = by - m, w = bw + m * 2, h = bh + m * 2;
+    const top = ctx.getImageData(x, y - 1, w, 1).data, bot = ctx.getImageData(x, y + h, w, 1).data, img = ctx.createImageData(w, h);
+    for (let j = 0; j < h; j++) { const t = (j + 0.5) / h; for (let i = 0; i < w * 4; i++) img.data[j * w * 4 + i] = (i % 4 === 3) ? 255 : top[i] * (1 - t) + bot[i] * t; }
+    sp.patch = img; sp.px = x; sp.py = y;
+  }
+  function moonDraw(ctx, sp) {
+    const [bx, by, bw, bh] = sp.box, spr = moonSprite(sp.d, sp.block);
+    ctx.putImageData(sp.patch, sp.px, sp.py);
+    ctx.drawImage(spr, Math.round(bx + bw / 2 - spr.width / 2), Math.round(by + bh / 2 - spr.height / 2));
+  }
+  function moonPaint(name, ctx, fresh) {
+    const sp = MOON_SPOTS[name]; if (!sp) return;
+    try { if (fresh || !sp.patch) moonErase(ctx, sp); moonDraw(ctx, sp); } catch (_) {}
+  }
+  // 外の景色（1枚の横長の絵）は、月を描き替えた絵を作って、背景にする
+  let panoUrl = '';
+  function moonPano() {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+        const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
+        moonErase(ctx, MOON_SPOTS.pano); moonDraw(ctx, MOON_SPOTS.pano);
+        cv.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b); $('pano').style.backgroundImage = `url(${u})`; if (panoUrl) URL.revokeObjectURL(panoUrl); panoUrl = u; }, 'image/png');
+      } catch (_) {}
+    };
+    img.src = 'pano.webp';
+  }
+  function moonRefresh() {   // 1時間ごとに、月の形が変わっていたら描き直す
+    let p = moonPhase(); const key = (moonSouth ? 's' : 'n') + Math.round(p * 120);
+    if (key === moonKey) return; moonKey = key;
+    moonPano();
+    for (const n in gifs) { const g = gifs[n]; if (g.cv.classList.contains('ready')) try { moonDraw(g.ctx, MOON_SPOTS[n]); } catch (_) {} }
+  }
+  setTimeout(moonRefresh, 300); setInterval(moonRefresh, 3600000);
 
   function stageRect(name) { return $('scene-' + name).querySelector('.stage').getBoundingClientRect(); }
 
@@ -2116,7 +2213,7 @@
   }
   const seekSay = () => tut && tut.first
     ? (tut.virtual ? '誰かいるようです。\n左右になぞって、探してみよう' : '誰かいるようです。\nスマホを回して、探してみよう')
-    : (tut && tut.virtual ? '左右になぞって、光を画面のまんなかへ' : 'スマホを向けて、光を画面のまんなかへ');
+    : (tut && tut.virtual ? '左右になぞって、星の子の光を画面のまんなかへ' : 'スマホを向けて、星の子の光を画面のまんなかへ');
   // 流れ星：向いている方から右か左へ100°ずれたところに落ちる
   function tutFall() {
     if (!tut) return;

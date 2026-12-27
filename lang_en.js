@@ -1,5 +1,8 @@
 /* Antipode のことば：en（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"左右になぞって、星の子の光を画面のまんなかへ": "Swipe to bring the star child's light to the centre",
+"スマホを向けて、星の子の光を画面のまんなかへ": "Point your phone to bring the star child's light to the centre",
+"スマホを向けて、星の子の光を探します": "Point your phone and look for the star child's light",
 "コンパスが許可されていません。Safariを完全に終了して（画面の下から上にスワイプして止め、Safariを上にはらう）開き直し、もう一度ドアを押して「許可」を選んでね": "Compass access isn't allowed. Fully close Safari (swipe up from the bottom and pause, then swipe Safari away), reopen it, tap the door again and choose \"Allow\".",
 "コンパスが許可されていません。このブラウザを完全に終了して開き直し、もう一度ドアを押して「許可」を選んでね": "Compass access isn't allowed. Fully close this browser, reopen it, tap the door again and choose \"Allow\".",
 "コンパスが使えません。ブラウザの設定 →「サイトの設定」→「モーションセンサー」を許可して、ページを開き直してね（Chromeは右上の︙から）": "The compass isn't available. In your browser settings, go to \"Site settings\" → \"Motion sensors\" and allow it, then reload the page (in Chrome, from the ⋮ menu at the top right).",
