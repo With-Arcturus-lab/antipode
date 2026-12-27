@@ -28,7 +28,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .sky::after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(transparent,var(--night));pointer-events:none}
 .sky header{position:absolute;z-index:2;top:18px;left:max(5vw,16px);right:max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font:700 26px/1.2 Georgia,"Times New Roman",serif}h1 span{display:block;font:400 15px/1.5 var(--dot)}
-#stars{position:absolute;top:92px;left:max(3vw,6px);right:max(3vw,6px);height:min(38%,210px)}
+/* 星空：版が増えて入りきらなくなったら、横にスクロールする */
+#stars{--l:0px;--r:0px;position:absolute;top:60px;left:0;right:0;height:calc(min(38%,210px) + 76px);padding:32px max(3vw,6px) 44px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}
+#stars::-webkit-scrollbar{display:none}
+#track{position:relative;height:100%;min-width:100%}
 #stars svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #stars path{fill:none;stroke:#a9c2ee;stroke-width:1.5;stroke-dasharray:2 5;opacity:.65;vector-effect:non-scaling-stroke}
 .star{position:absolute;width:44px;height:52px;margin:-20px 0 0 -22px;padding:0;border:0;background:none;font:400 14px/1 var(--dot);text-shadow:0 0 4px #04102a,0 0 4px #04102a}
@@ -107,9 +110,20 @@ mark{background:var(--lamp);color:#1c1430}
   // 星座：左が最初の版、右が最新
   const Y = [78, 28, 50, 18, 58, 12, 62, 26, 66, 14], N = R.length;
   const pos = i => { const k = N - 1 - i; return [N < 2 ? 50 : 5 + k * 90 / (N - 1), Y[k % Y.length]]; };
-  $('stars').innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M' +
+  $('stars').innerHTML = '<div id="track" style="width:' + N * 46 + 'px"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M' +
     R.map((_, i) => pos(i).join(' ')).join('L') + '"/></svg>' +
-    R.map((r, i) => i).reverse().map(i => `<button class="star" data-i="${i}" style="left:${pos(i)[0]}%;top:${pos(i)[1]}%;--n:${i}" aria-label="バージョン${esc(R[i].v)} ${esc(R[i].title)}"><i></i>${esc(R[i].v)}</button>`).join('');
+    R.map((r, i) => i).reverse().map(i => `<button class="star" data-i="${i}" style="left:${pos(i)[0]}%;top:${pos(i)[1]}%;--n:${i}" aria-label="バージョン${esc(R[i].v)} ${esc(R[i].title)}"><i></i>${esc(R[i].v)}</button>`).join('') + '</div>';
+  // 選んだ星がまんなかに来るように動かす。続きがある側の端は、うすくして知らせる
+  const sky = $('stars'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const edges = () => { sky.style.setProperty('--l', sky.scrollLeft > 4 ? '44px' : '0px'); sky.style.setProperty('--r', sky.scrollLeft < sky.scrollWidth - sky.clientWidth - 4 ? '44px' : '0px'); };
+  let moved = false;
+  function center(i) {
+    const b = sky.querySelector(`.star[data-i="${i}"]`);
+    sky.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 + $('track').offsetLeft - sky.clientWidth / 2, behavior: moved && !calm ? 'smooth' : 'auto' });
+    moved = true; edges();
+  }
+  sky.addEventListener('scroll', edges, { passive: true });
+  addEventListener('resize', () => { moved = false; center(cur); });
 
   function show(i) {
     cur = i; const r = R[i];
@@ -127,6 +141,7 @@ mark{background:var(--lamp);color:#1c1430}
       const n = +s.dataset.i; n === i ? s.setAttribute('aria-current', 'true') : s.removeAttribute('aria-current');
       s.classList.toggle('fresh', !seen.includes(R[n].v));
     });
+    center(i);
   }
   const route = () => show(Math.max(0, R.findIndex(r => '#' + slug(r) === location.hash)));
   const open = i => { if (i < 0 || i >= N) return; location.hash = slug(R[i]); show(i); };
