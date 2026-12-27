@@ -1590,7 +1590,7 @@
   // （スマホのブラウザによってはGIFが止まって見えることがあるので、自分でコマを切り替える）
   const gifs = {};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SEASON_GIFS = { room: 'room_' };   // 季節で絵が変わる背景（room_winter.gif など）
+  const SEASON_GIFS = { room: 'room_', coffee: 'lounge_' };   // 季節で絵が変わる背景（room_winter.gif、lounge_winter.gif など）
   function gifFile(name) { return SEASON_GIFS[name] ? SEASON_GIFS[name] + famSeason() + '.gif?v=1' : name + '.gif'; }
   function stillFile(name) { return (SEASON_GIFS[name] ? SEASON_GIFS[name] + famSeason() : name) + '.webp?v=1'; }   // GIFの最初の1コマの静止画
   function bgImgs() {   // コードでコマを描けるまで（と、失敗したとき）に見せる絵。動きを減らす設定の人には、動かない絵
