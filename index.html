@@ -3257,7 +3257,7 @@
     return m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter';
   }
   function famBgSet() {
-    const src = 'fam_' + famSeason() + '.webp?v=1', el = $('famBg');
+    const src = 'fam_' + famSeason() + '.gif?v=1', el = $('famBg');
     if (el.getAttribute('src') !== src) el.setAttribute('src', src);
   }
   function coffeeName() { return hall === 'family' ? 'family:' + famRoom.key : 'coffee:' + coffeeNo; }
