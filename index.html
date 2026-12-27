@@ -236,6 +236,12 @@
   body.wide #scene-room, body.wide #scene-coffee { background: radial-gradient(ellipse at 50% 60%, #2a1a0e 0%, #140c06 60%, #0a0603 100%); }
   body.wide #scene-hug, body.wide #scene-select { background: radial-gradient(ellipse at 50% 60%, #16244a 0%, #0b1230 60%, #060a1c 100%); }
   body.wide .scene .stage { box-shadow: 0 0 60px 30px rgba(0,0,0,.45); }
+  /* 縦に長い画面：上下のすき間を、絵の上のふち・下のふちの色でうめる */
+  body.tall #scene-room { background: linear-gradient(#2e2530 0 50%, #312834 50% 100%); }
+  body.tall #scene-coffee { background: linear-gradient(#1f1928 0 50%, #37232d 50% 100%); }
+  body.tall[data-hall="family"] #scene-coffee { background: linear-gradient(#271116 0 50%, #3d1a1a 50% 100%); }
+  body.tall #scene-hug { background: linear-gradient(#1f3854 0 50%, #1a314d 50% 100%); }
+  body.tall .scene:not(#scene-find) .stage { box-shadow: 0 0 18px 8px rgba(0,0,0,.3); }
   #pano { position: absolute; left: 0; right: 0; background-repeat: repeat-x; image-rendering: pixelated; }
   #partnerLight { position: fixed; z-index: 3; width: 60px; height: 60px; margin: -30px 0 0 -30px; pointer-events: none; display: flex; align-items: center; justify-content: center; }
   #pl-core { width: 60px; height: 60px; border-radius: 50%;
@@ -1553,13 +1559,23 @@
   // 横長の画面（iPadの横向き・PC）では、縦長の絵を上下ぜんぶ見せて、左右は暗い色でふちどる
   const isWide = () => innerWidth / innerHeight > 0.8;
   const stageScale = () => isWide() ? innerHeight / IMG_H : Math.max(innerWidth / IMG_W, innerHeight / IMG_H);
+  // 縦に長いスマホ（Webアプリで開いたときなど）では、左右を切りすぎないように、切る量に上限をつける。
+  // そのぶん上下に少しすき間ができるので、絵のふちの色でうめる。外の景色（横につながる絵）は今までどおり
+  const MAX_SIDE_CROP = 0.06;   // 左右あわせて、絵の幅の6％まで
+  function sceneScale(sc) {
+    const cover = stageScale();
+    if (isWide() || sc.id === 'scene-find') return cover;
+    return Math.min(cover, innerWidth / (IMG_W * (1 - MAX_SIDE_CROP)));
+  }
   function layout() {
     const vw = innerWidth, vh = innerHeight;
     const s = stageScale();
-    const w = IMG_W * s, h = IMG_H * s;
     document.documentElement.style.setProperty('--stage', s.toFixed(4));
     document.body.classList.toggle('wide', isWide());
+    document.body.classList.toggle('tall', !isWide() && innerWidth / (IMG_W * (1 - MAX_SIDE_CROP)) < s);
     document.querySelectorAll('.scene[data-anchor]').forEach(sc => {
+      const s2 = sceneScale(sc), w = IMG_W * s2, h = IMG_H * s2;
+      sc.style.setProperty('--stage', s2.toFixed(4));
       const a = isWide() ? 0.5 : Number(sc.dataset.anchor);
       const st = sc.querySelector('.stage');
       st.style.width = w + 'px'; st.style.height = h + 'px';
