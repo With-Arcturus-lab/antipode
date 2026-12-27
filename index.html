@@ -1650,22 +1650,40 @@
   function bgImgs() {   // コードでコマを描けるまで（と、失敗したとき）に見せる絵。動きを減らす設定の人には、動かない絵
     for (const cv of document.querySelectorAll('canvas[data-gif]')) {
       const img = cv.previousElementSibling;
-      if (img && img.tagName === 'IMG') img.setAttribute('src', reduceMotion ? stillFile(cv.dataset.gif) : gifFile(cv.dataset.gif));
+      const file = reduceMotion ? stillFile(cv.dataset.gif) : gifFile(cv.dataset.gif);
+      if (img && img.tagName === 'IMG' && img.getAttribute('src') !== file) img.setAttribute('src', file);
+    }
+  }
+  let gifsStarted = false;
+  async function loadGif(cv) {
+    const name = cv.dataset.gif, file = gifFile(name);
+    try {
+      const buf = await (await fetch(file)).arrayBuffer();
+      const gif = gifuct.parseGIF(buf);
+      const tmp = document.createElement('canvas');
+      gifs[name] = { name, file, gif, frames: gif.frames.filter(f => f.image), cv, ctx: cv.getContext('2d', { willReadFrequently: true }), tmp, tctx: tmp.getContext('2d'), i: 0, next: 0 };
+      if (name === scene) drawGifFrame(gifs[name]);
+    } catch (_) {   // 失敗したら、今の絵を残す。入れ替えのときは、次の1分チェックでもう一度取りに行く
+      if (gifs[name]) gifs[name].loading = false;
     }
   }
   async function loadGifs() {
     if (!window.gifuct) return;
-    for (const cv of document.querySelectorAll('canvas[data-gif]')) {
-      const name = cv.dataset.gif;
-      try {
-        const buf = await (await fetch(gifFile(name))).arrayBuffer();
-        const gif = gifuct.parseGIF(buf);
-        const tmp = document.createElement('canvas');
-        gifs[name] = { name, gif, frames: gif.frames.filter(f => f.image), cv, ctx: cv.getContext('2d', { willReadFrequently: true }), tmp, tctx: tmp.getContext('2d'), i: 0, next: 0 };
-        if (name === scene) drawGifFrame(gifs[name]);
-      } catch (_) { /* 失敗したら、ふつうのGIFのまま */ }
-    }
+    gifsStarted = true;
+    for (const cv of document.querySelectorAll('canvas[data-gif]')) await loadGif(cv);
   }
+  // 開いたまま日付が変わったら（0時のイベントや、月の変わり目の季節）、背景をその場で入れ替える
+  function bgRefresh() {
+    bgImgs();
+    if (gifsStarted) for (const cv of document.querySelectorAll('canvas[data-gif]')) {
+      const g = gifs[cv.dataset.gif];
+      if (g && !g.loading && g.file !== gifFile(cv.dataset.gif)) { g.loading = true; loadGif(cv); }
+    }
+    if (panoShown !== panoFile() && panoWant !== panoFile()) moonPano();   // 読み込み中なら待つ。失敗していたら、もう一度
+    if (hall === 'family') famBgSet();
+  }
+  setInterval(bgRefresh, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) bgRefresh(); });
   function drawGifFrame(g) {
     const f = gifuct.decompressFrame(g.frames[g.i], g.gif.gct, true);
     const { width, height, top, left } = f.dims;
@@ -1760,18 +1778,25 @@
   }
   // 外の景色（1枚の横長の絵）は、月を描き替えた絵を作って、背景にする。絵は季節で変わる（pano_winter.webp など）
   function panoFile() { return 'pano_' + famSeason() + '.webp?v=1'; }
-  let panoUrl = '';
+  let panoUrl = '', panoShown = '', panoWant = '';   // 表示できた外の絵／いま読み込んでいる外の絵
   function moonPano() {
-    const img = new Image();
+    const img = new Image(), file = panoFile();
+    panoWant = file;
+    const fail = () => { if (panoWant === file) panoWant = ''; };   // 失敗したら、今の絵を残して、次の1分チェックでもう一度
     img.onload = () => {
       try {
         const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
         const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
         moonErase(ctx, MOON_SPOTS.pano); moonDraw(ctx, MOON_SPOTS.pano);
-        cv.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b); $('pano').style.backgroundImage = `url(${u})`; if (panoUrl) URL.revokeObjectURL(panoUrl); panoUrl = u; }, 'image/png');
-      } catch (_) {}
+        cv.toBlob(b => {
+          if (!b) return fail();
+          const u = URL.createObjectURL(b); $('pano').style.backgroundImage = `url(${u})`; if (panoUrl) URL.revokeObjectURL(panoUrl); panoUrl = u;
+          panoShown = file; if (panoWant === file) panoWant = '';   // 表示できてから「切り替え済み」にする
+        }, 'image/png');
+      } catch (_) { fail(); }
     };
-    img.src = panoFile();
+    img.onerror = fail;
+    img.src = file;
   }
   function moonRefresh() {   // 1時間ごとに、月の形が変わっていたら描き直す
     let p = moonPhase(); const key = (moonSouth ? 's' : 'n') + Math.round(p * 120);
