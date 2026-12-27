@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=4"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=6"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -336,7 +336,7 @@
   /* ===== 招待URLのポップアップ ===== */
   /* モーダルの閉じるボタン：右上の小さな×（読み進めても、上に残る） */
   .sheet { position: relative; }
-  .sheet button.xClose { position: sticky; top: 0; z-index: 2; align-self: flex-end; flex: none; width: 40px; height: 40px; min-width: 0; padding: 0; margin: -12px -6px -28px auto;
+  .sheet button.xClose { position: sticky; top: 0; z-index: 2; align-self: flex-end; flex: none; width: 44px; height: 44px; min-width: 0; padding: 0; margin: -12px -8px -32px auto;
     display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(243,230,207,.08); color: #f3e6cf; box-shadow: none; opacity: .85; cursor: pointer; }
   .sheet button.xClose:hover, .sheet button.xClose:focus-visible { background: rgba(243,230,207,.18); opacity: 1; }
   .sheet button.xClose svg { width: 14px; height: 14px; image-rendering: pixelated; }
@@ -549,11 +549,60 @@
   .sign.below { bottom: auto; top: calc(100% + 6px); }
   .sign.toLeft { left: auto; right: 4px; transform: none; }
   .sign.main { font-size: 12px; background: #7d5128; }
+  .sign b { display: block; font-weight: 700; }
+  .sign small { display: none; font-size: 10.5px; font-weight: 400; line-height: 1.35; opacity: .92; margin-top: 1px; white-space: normal; min-width: 8.5em; }
+  .sign:has(small) { width: max-content; max-width: 150px; }
+  #globe .sign { left: auto; right: 10px; transform: none; }   /* 右はしの音楽ボタンにかからないよう、地球儀の右寄りにそろえて左へのばす */
+  @media (max-width: 340px) {   /* 小さいスマホ：札を少し小さくして、重ならないようにする */
+    .sign { font-size: 10px; padding: 3px 6px 4px; } .sign small { font-size: 9.5px; } .sign:has(small) { max-width: 132px; }
+    .icon[data-cap]:not(.seen)::after { font-size: 9px; padding: 3px 5px; }
+  }
+  #roomDoor .sign { left: auto; right: calc(100% - 8px); bottom: auto; top: 40%; transform: none; }   /* ドアの左、取っ手の高さ。上の札（地球儀・窓の星）や談話室の札と重ならない */
+  .sign.main small { font-size: 11px; }
   .seen > .sign, .seen .sign { display: none; }
+  /* 使ったあとも、部屋の何もないところをさわると、場所の名前だけ出る */
+  .stage.reveal .seen > .sign { display: block; animation: signIn .25s ease-out both; }
+  .stage.reveal .seen > .sign small { display: none; }
+  /* ふだんは名前だけ。部屋の何もないところをさわると、まだ使っていない入口には一言も出る */
+  .stage.reveal .spot:not(.seen) > .sign small { display: block; }
+  body.revealCaps .icon[data-desc]:not(.seen)::after { content: attr(data-cap) "\A" attr(data-desc); }
+  body.revealCaps .icon[data-cap].seen::after { content: attr(data-cap); position: absolute; white-space: pre; font-size: 10px; line-height: 1.3; font-weight: 700;
+    color: #ffefc8; background: rgba(15,22,48,.82); border: 1px solid rgba(243,230,207,.25); padding: 4px 6px; border-radius: 6px; pointer-events: none; right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+  /* 窓の星（星の子が呼んでいる）：練習するまで、ときどきまたたく */
+  #roomStar { display: none; z-index: 3; }
+  body.starCall #roomStar { display: block; }
+  #roomStar .kidStar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 22px; color: #fff3c4;
+    text-shadow: 0 0 6px #ffe9a8, 0 0 16px rgba(255,220,140,.9), 0 0 30px rgba(255,210,120,.6); animation: kidStar 2.6s ease-in-out infinite; }
+  #roomStar .starSay { display: none; font-weight: 400; }
+  body.starSay #roomStar .starSay { display: block; }
+  @keyframes kidStar { 0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.8); } 45% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 55% { opacity: .8; transform: translate(-50%, -50%) scale(.95); } }
+  @media (prefers-reduced-motion: reduce) { #roomStar .kidStar { animation: none; opacity: .95; } }
+  /* 練習中の、いまやることの一言 */
+  #tutGuide { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 170px); z-index: 6; display: none;
+    max-width: calc(100vw - 40px); padding: 8px 14px; border-radius: 999px; background: rgba(15,22,48,.78); border: 1px solid rgba(243,230,207,.25);
+    color: #ffefc8; font-size: 14px; line-height: 1.4; text-align: center; white-space: pre-line; pointer-events: none; }
+  body[data-scene="tutor"] #tutGuide.on { display: block; }
+  #tutGuide { width: max-content; }
+  #tutGuide.long { border-radius: 16px; padding: 12px 16px; font-size: 14.5px; line-height: 1.6; max-width: min(340px, calc(100vw - 40px)); }
+  /* はじめての人：部屋の下に「ドアの外に出てみよう」 */
+  #doorCall { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(max(24px, env(safe-area-inset-bottom)) + 14px); z-index: 6; display: none;
+    width: max-content; max-width: calc(100vw - 40px); white-space: nowrap; padding: 14px 24px; border-radius: 999px; background: rgba(15,22,48,.82); border: 1px solid rgba(255,220,150,.45);
+    color: #ffefc8; font-size: 18px; font-weight: 700; line-height: 1.4; text-align: center; cursor: pointer; animation: doorCallIn .5s ease-out both, doorCallGlow 2.6s ease-in-out .5s infinite; }
+  @keyframes doorCallGlow { 0%, 100% { box-shadow: 0 0 0 rgba(255,214,140,0); } 50% { box-shadow: 0 0 18px rgba(255,214,140,.55); } }
+  @media (prefers-reduced-motion: reduce) { #doorCall { animation: doorCallIn .5s ease-out both; } }
+  body[data-scene="room"].doorCall #doorCall { display: block; }
+  /* 部屋の案内文は、左右下のボタンの名前より上に出す */
+  #roomNote { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 70px); }
+  @media (max-width: 360px) { #doorCall { font-size: 15.5px; padding: 11px 16px; } }
+  /* 案内が出ているあいだは、左右下のボタンの名前は出さない（重ならないように） */
+  body.doorCall #animalBtn::after, body.doorCall #acctBtn::after { display: none !important; }
+  @keyframes doorCallIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  #tutDone .asheet { gap: 12px; text-align: center; }
+  #tutDone .lead { font-size: 15px; line-height: 1.8; margin: 4px 0; white-space: pre-line; }
   .roomSpot .sign { bottom: auto; top: calc(157px * -.42 * var(--stage, 1) - 58px); }
   .roomSpot.walking .sign, .roomSpot.sleeping .sign { opacity: .55; }
   @keyframes signIn { from { opacity: 0; } to { opacity: 1; } }
-  .icon[data-cap]:not(.seen)::after { content: attr(data-cap); position: absolute; white-space: nowrap; font-size: 10px; line-height: 1; font-weight: 700;
+  .icon[data-cap]:not(.seen)::after { content: attr(data-cap); position: absolute; white-space: pre; text-align: right; font-size: 10px; line-height: 1.3; font-weight: 700;
     color: #ffefc8; background: rgba(15,22,48,.82); border: 1px solid rgba(243,230,207,.25); padding: 4px 6px; border-radius: 6px; pointer-events: none; }
   .corner.icon[data-cap]:not(.seen)::after { right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
   #animalBtn[data-cap]:not(.seen)::after { left: 0; bottom: calc(100% + 6px); }
@@ -586,9 +635,16 @@
   .nickNote { font-size: 11px; line-height: 1.5; opacity: .8; text-align: center; }
 
   /* ===== はじめて開いた端末 ===== */
-  #firstAsk, #firstLink, #newAsk, #locAsk { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
+  #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #firstAsk .asheet, #newAsk .asheet { gap: 12px; }
+  #tutAsk .asheet > div { display: flex; flex-direction: column; gap: 12px; }
+  #tutAsk button.textLink { background: none; border: none; box-shadow: none; padding: 6px; font-size: 13px; color: #f3e6cf; opacity: .8; text-decoration: underline; text-underline-offset: 3px; }
+  /* スマホ：上の時計・切り欠き、下のバーにかからないように。画面の高さは、ツールバーを除いた高さ（dvh）で測る */
+  #acctModal, #linkAsk, #famModal, #famJoin, #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #nickAsk, #inviteModal, #recordModal {
+    padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .asheet, #recordModal .sheet { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .asheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   #firstAsk button, #newAsk button { font-size: 16px; padding: 14px; }
   #locAsk .asheet { gap: 10px; }
   #locAsk button { font-size: 16px; padding: 13px; }
@@ -746,21 +802,21 @@
   <div class="stage">
     <img class="bg" src="room.gif" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
-    <div id="globe" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below">世界を向く</span></div>
-    <div id="roomMug" class="spot tap" data-hint="coffee" title="談話室" style="left:49%; top:56.5%; width:7.5%; height:4.6%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign">談話室</span></div>
-    <div id="roomDoor" class="spot door tap" data-hint="door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="lockMark">🔒</span><span class="sign main toLeft">ドアの外で
-だれかと向き合える</span></div>
+    <div id="roomStar" class="spot tap" title="星の子" style="left:30%; top:25.5%; width:10%; height:6.5%;"><span class="kidStar">✦</span><span class="sign below starSay">星の声が聞こえる。
+待ってるみたい…</span></div>
+    <div id="globe" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below"><b>世界を向く</b><small>街の方角を向いて、スタンプを集める</small></span></div>
+    <div id="roomMug" class="spot tap" data-hint="coffee" title="談話室" style="left:49%; top:56.5%; width:7.5%; height:4.6%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign"><b>談話室</b><small>誰かと、作業やのんびり</small></span></div>
+    <div id="roomDoor" class="spot door tap" data-hint="door" style="left:87%; top:40.6%; width:13%; height:31.3%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="lockMark">🔒</span><span class="sign main toLeft"><b>外へ</b><small>遠くの誰かと向き合う</small></span></div>
     <div class="roomSpot" id="roomSpot" data-hint="me" style="left:50%; top:84%;">
       <div class="shadow"></div>
       <span class="hint meHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>
-      <span class="sign">さわってみて</span>
       <div class="flip" id="roomFlip"><div class="chara" id="roomMe"></div></div>
       <div class="zzz" id="zzz"><span>z</span><span>z</span><span>Z</span></div>
     </div>
   </div>
-  <button class="icon corner tr" id="inviteBtn" title="招待" data-hint="invite" data-cap="決まった人を招待">✉</button>
+  <button class="icon corner tr" id="inviteBtn" title="招待" data-hint="invite" data-cap="外で待ち合わせ">✉</button>
   <button class="icon corner tr3 bgmIcon" id="roomBgmBtn" title="音楽">🎵</button>
-  <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋">🏡</button>
+  <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋" data-desc="家族や友だちを招いて">🏡</button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <button class="icon" id="acctBtn" title="アカウント" data-hint="acct" data-cap="アカウント" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));">🔑</button>
   <div id="counter" class="corner tl" title="今日のきろく">
@@ -794,6 +850,8 @@
 <!-- はじめての練習：星の子（言葉なし） -->
 <div id="starKid"><div class="skSprite"></div></div>
 <div id="edgeGlow"><i class="L"></i><i class="R"></i></div>
+<div id="tutGuide" aria-live="polite"></div>
+<button id="doorCall" type="button">ドアの外に出てみよう</button>
 <div id="tapHint" aria-hidden="true"><span class="ring"></span>👆</div>
 <div id="swipeHint" aria-hidden="true">👆</div>
 <button class="icon" id="tutorSkip" title="とばす">⏭</button>
@@ -1011,6 +1069,34 @@
     <p class="sub">同じスマホでも、ちがうブラウザやホーム画面のアイコンから開くと、ここに来ます。<br>使っていた人は、ユーザーIDとあいことばで、前の動物と記録のままつづきから使えます。</p>
   </div>
 </div>
+<!-- はじめての人：星の子とハグしたあとの、ひとこと -->
+<div id="tutDone" class="hidden">
+  <div class="sheet asheet">
+    <p class="lead">こんなふうに、誰かと見つめあってハグができる場所です。</p>
+    <p class="sub">さみしいとき、疲れたとき、誰かを励ましたいとき、空の下に出てみてください。</p>
+    <button id="tutDoneOut">このまま外で待ってみる</button>
+    <button class="quiet" id="tutDoneRoom">部屋にもどる</button>
+  </div>
+</div>
+<div id="tutAsk" class="hidden">
+  <div class="sheet asheet">
+    <div id="tutAskPick">
+      <p class="sheetTitle" id="tutAskTitle">星の子が待っています</p>
+      <p class="sub" id="tutAskLead">外では、遠くに見える光を目印に、相手の方を向きます。星の子と、ハグまで練習してみる？</p>
+      <button id="tutAskMeet" class="hidden">外で待ち合わせへ</button>
+      <button id="tutAskGo">星の子と練習する</button>
+      <button class="quiet hidden" id="tutAskOut">練習せずに外へ</button>
+      <button class="textLink" id="tutAskBack">部屋にもどる</button>
+    </div>
+    <div id="tutAskUse" class="hidden">
+      <p class="sheetTitle">スマホを向けて、光を探します</p>
+      <p class="sub">向きを知るために、スマホのコンパスを使います。位置情報は使いません。</p>
+      <p class="sub">コンパスがない端末では、指で左右になぞって探します。</p>
+      <button id="tutAskStart">はじめる</button>
+      <button class="textLink" id="tutAskUseBack">もどる</button>
+    </div>
+  </div>
+</div>
 <div id="newAsk" class="hidden">
   <div class="sheet asheet">
     <p class="sheetTitle">ここでの暮らしをはじめましょう</p>
@@ -1163,7 +1249,7 @@
   const tr = (s, ...a) => { const r = I18N[s] != null ? I18N[s] : s; return a.length ? r.replace(/\{(\d)\}/g, (_, i) => a[+i]) : r; };
   const LOCALE = { ja: 'ja-JP', en: 'en-GB', ko: 'ko-KR', fr: 'fr-FR', 'zh-hans': 'zh-CN', 'zh-hant': 'zh-TW', it: 'it-IT', es: 'es-419', pt: 'pt-BR' }[LANG] || 'ja-JP';
   // 画面の文字（HTMLに書いた文字も、あとからJSが入れた文字も）を、辞書にあれば置きかえる
-  const I18N_ATTRS = ['title', 'placeholder', 'aria-label', 'data-cap'];
+  const I18N_ATTRS = ['title', 'placeholder', 'aria-label', 'data-cap', 'data-desc'];
   function trAttrs(el) {
     for (const a of I18N_ATTRS) {
       const v = el.getAttribute(a); if (!v || I18N[v.trim()] == null) continue;
@@ -1890,7 +1976,7 @@
     setTimeout(() => {
       sc.classList.remove('play');
       if (scene === 'hug') { go(back); if (back === 'coffee') { clearTimeout(coffeeWalk); coffeeWalk = setTimeout(myCoffeeLife, 1500); } }
-      if (withStar) { sc.classList.remove('withStar'); tutEnd(); }
+      if (withStar) { sc.classList.remove('withStar'); tutEnd(true); }
     }, HUG_MS);
   }
 
@@ -1930,8 +2016,12 @@
   const TUT_SEEK_MS = 1400;   // 光を見つめて、ピコンまで
   const skSprite = $('starKid').querySelector('.skSprite');
   const skFrame = f => skSprite.style.setProperty('--f', f);
-  function startTutor() {
-    tut = { stage: 'intro', target: null, since: null, hugSince: null, virtual: false, next: 0, blink: 0 };
+  // 練習中の、いまやることの一言（その場で必要な操作だけ）
+  function tutSay(t, long) { const g = $('tutGuide'); t = t ? tr(t) : ''; if (g.textContent !== t) g.textContent = t; g.classList.toggle('on', !!t); g.classList.toggle('long', !!long); }
+  // first：はじめての人が「ドアの外に出てみよう」から来た（外の説明をしてから、星の子と出会う。終わったら締めのひとこと）
+  function startTutor(first = false) {
+    tut = { stage: 'intro', target: null, since: null, hugSince: null, virtual: false, next: 0, blink: 0, first };
+    tutSay(first ? 'ここでは、同じ時間に\n同じ空の下にいる誰かと出会えます。\n名前も顔も分かりません。' : '', true);
     go('tutor');
     pl.classList.remove('connected', 'wants', 'hugring', 'hugready', 'chirp', 'gold');
     pl.style.opacity = 0; $('progress').style.opacity = 0;
@@ -1939,13 +2029,25 @@
     $('tapHint').classList.remove('on'); $('swipeHint').classList.remove('on');
     // コンパスがない端末（PCなど）：指で左右になぞって向きを変える
     setTimeout(() => { if (tut && !gotEvent) { tut.virtual = true; if (heading === null) heading = 0; } }, 2000);
-    setTimeout(tutFall, 2200);   // 少し静かな間をおいて、流れ星
+    setTimeout(() => { if (tut && tut.stage === 'intro') tutSay(''); }, first ? 5200 : 0);
+    setTimeout(tutFall, first ? 5800 : 2200);   // 少し静かな間をおいて、流れ星（はじめての人は、外の説明を読んでから）
   }
+  const seekSay = () => tut && tut.first
+    ? (tut.virtual ? '誰かいるようです。\n左右になぞって、探してみよう' : '誰かいるようです。\nスマホを回して、探してみよう')
+    : (tut && tut.virtual ? '左右になぞって、光を画面のまんなかへ' : 'スマホを向けて、光を画面のまんなかへ');
   // 流れ星：向いている方から右か左へ100°ずれたところに落ちる
   function tutFall() {
     if (!tut) return;
-    const side = Math.random() < 0.5 ? 1 : -1;
-    tut.target = (((heading || 0) + side * 100) % 360 + 360) % 360;
+    // 本物のコンパスで練習するとき：星の子は北極星の方角（真北）で待っている。指でなぞるときは、今の向きから100°ずれたところ
+    let side;
+    if (!tut.virtual && gotEvent) {
+      tut.target = 0;
+      const d0 = ((0 - (heading || 0) + 540) % 360) - 180;
+      side = d0 >= 0 ? 1 : -1;
+    } else {
+      side = Math.random() < 0.5 ? 1 : -1;
+      tut.target = (((heading || 0) + side * 100) % 360 + 360) % 360;
+    }
     const pm = panoMetrics(), toY = pm.top + pm.h * 0.57;
     const toX = side > 0 ? innerWidth + 30 : -30, fromX = innerWidth / 2 - side * 60, fromY = Math.max(20, toY - 380);
     const st = $('shootingStar');
@@ -1956,10 +2058,10 @@
       { left: toX + 'px', top: toY + 'px', opacity: 1 },
     ], { duration: 1600, easing: 'ease-in' });
     starTick();
-    setTimeout(() => { if (!tut) return; tut.stage = 'seek'; if (tut.virtual) $('swipeHint').classList.add('on'); }, 1500);
+    setTimeout(() => { if (!tut) return; tut.stage = 'seek'; if (tut.virtual) $('swipeHint').classList.add('on'); tutSay(seekSay()); }, 1500);
   }
   function tickTutor(now) {
-    if (tut && tut.virtual && gotEvent) { tut.virtual = false; $('swipeHint').classList.remove('on'); }   // あとから本物のコンパスが来た
+    if (tut && tut.virtual && gotEvent) { tut.virtual = false; $('swipeHint').classList.remove('on'); if (tut.stage === 'seek') tutSay(seekSay()); }   // あとから本物のコンパスが来た
     if (!tut || tut.stage === 'intro' || tut.stage === 'done' || heading === null || tut.target === null) {
       pl.style.opacity = 0; $('starKid').style.opacity = 0; $('edgeGlow').querySelectorAll('i').forEach(i => i.classList.remove('on')); return;
     }
@@ -1997,7 +2099,7 @@
       if (ad <= RANGE_OUT) {
         if (tut.hugSince === null) tut.hugSince = now;
         prog = Math.min(1, (now - tut.hugSince) / HUG_HOLD_MS);
-        if (prog >= 1) { tut.stage = 'done'; showHug(null, 'room', true); }
+        if (prog >= 1) { tut.stage = 'done'; tutSay(''); showHug(null, 'room', true); }
       } else tut.hugSince = null;
       pl.classList.toggle('hugring', prog > 0);
     }
@@ -2051,13 +2153,14 @@
     chime();
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
     skFrame(1); setTimeout(() => skFrame(0), 200); setTimeout(() => skFrame(1), 420); setTimeout(() => skFrame(0), 560);
-    setTimeout(() => { if (tut && tut.stage === 'picon') { tut.stage = 'tap'; $('tapHint').classList.add('on'); } }, 1300);
+    tutSay('');
+    setTimeout(() => { if (tut && tut.stage === 'picon') { tut.stage = 'tap'; $('tapHint').classList.add('on'); tutSay('星の子をタップ'); } }, 1300);
   }
   // トン：自分の声が、光へ向かって飛んでいく → 星の子が、光の方から鳴き返す
   function tutTapped(e) {
     if (!tut || tut.stage !== 'tap') return;
     tut.stage = 'reply';
-    $('tapHint').classList.remove('on');
+    $('tapHint').classList.remove('on'); tutSay('');
     const d = document.createElement('div'); d.className = 'voiceDot'; document.body.appendChild(d);
     const r = pl.getBoundingClientRect();
     d.animate([{ left: e.clientX + 'px', top: e.clientY + 'px', opacity: 1 }, { left: (r.left + r.width / 2) + 'px', top: (r.top + r.height / 2) + 'px', opacity: 0.2, transform: 'scale(.5)' }],
@@ -2068,19 +2171,23 @@
       const diff = ((tut.target - (heading || 0) + 540) % 360) - 180;
       starVoice(diff); kidPuff();
     }, 1700);
-    setTimeout(() => { if (!tut) return; tut.happy = false; skFrame(0); tut.stage = 'hug'; tut.hugSince = null; }, 2900);
+    setTimeout(() => { if (!tut) return; tut.happy = false; skFrame(0); tut.stage = 'hug'; tut.hugSince = null; tutSay('光をまんなかに保つと、ハグ'); }, 2900);
   }
-  function tutEnd() {
+  function tutEnd(hugged) {
     if (!tut) return;
-    const wasVirtual = tut.virtual;
+    const wasVirtual = tut.virtual, first = tut.first;
     tut = null;
     if (wasVirtual && !gotEvent) heading = +$('sim').value || 0;   // コンパスのない端末は、テスト用のスライダーの向きに戻す
-    try { localStorage.setItem('antipode-tutor-done', '1'); } catch (_) {}
-    $('tapHint').classList.remove('on'); $('swipeHint').classList.remove('on');
+    try { localStorage.setItem('antipode-tutor-done', '1'); localStorage.setItem('antipode-door-intro', '1'); } catch (_) {}
+    starOff();
+    $('tapHint').classList.remove('on'); $('swipeHint').classList.remove('on'); tutSay('');
     $('starKid').style.opacity = 0; pl.classList.remove('hugring', 'connected');
     $('edgeGlow').querySelectorAll('i').forEach(i => i.classList.remove('on'));
     if (scene !== 'room') go('room');
+    if (first && hugged === true) $('tutDone').classList.remove('hidden');   // はじめての人：締めのひとこと
   }
+  $('tutDoneOut').addEventListener('click', () => { $('tutDone').classList.add('hidden'); doorOut(); });
+  $('tutDoneRoom').addEventListener('click', () => $('tutDone').classList.add('hidden'));
   $('tutorSkip').addEventListener('click', e => { e.stopPropagation(); tutEnd(); });
   $('tutorSkip').addEventListener('pointerdown', e => e.stopPropagation());
   // コンパスのない端末：左右になぞって向きを変える
@@ -3610,8 +3717,8 @@
     try { localStorage.setItem('antipode-animal', myAnimal); } catch (_) {}
     remote('set_animal', { a: myAnimal });
     setSprite($('roomMe'), myAnimal, 'front');
-    if (tutPending) { tutPending = false; if (!compassNeedsAsk()) askCompass(); startTutor(); return; }   // はじめての人は、まず星の子と練習（確認の出ない端末だけ、本物のコンパスで）
     go('room');
+    if (tutPending) { tutPending = false; starCallSoon(); }   // はじめての人：練習は自動で始めず、部屋の窓の星から誘う
   });
   $('animalBtn').addEventListener('click', () => go('select'));
 
@@ -3627,27 +3734,92 @@
     if (invitedRoom) { joinRoom(invitedRoom, true); note('outsideNote', ''); }   // 招待してくれた相手
     else { note('outsideNote', ''); scheduleMatch(); }
   }
-  $('roomDoor').addEventListener('click', async () => { if (!await needWorld()) return; goOutside(); });
+  async function doorOut() { if (!await needWorld()) return; markSeen('door'); goOutside(); }
+  $('roomDoor').addEventListener('click', () => {
+    if (!tutorDone() && !invitedRoom) { firstOut(); return; }   // はじめての人：外に出て、星の子と出会う
+    doorOut();
+  });
+  // はじめての外：位置情報とコンパスを聞いてから、外の説明 → 流れ星 → 星の子。
+  // 練習のあいだは、本物の人と組む一覧（waiting）には載らない。位置情報やコンパスを断っても、指で練習できる
+  let firstOutGo = false;
+  function firstOut() {
+    if (firstOutGo) return;
+    firstOutGo = true; starOff();
+    let seen = false; try { seen = !!localStorage.getItem('antipode-loc-seen'); } catch (_) {}
+    if (seen) askCompass();   // 説明のシートが出ないとき：押した操作の中でコンパスを聞く（iPhoneの決まり）
+    // 位置情報の許可にも答えてから、外の説明を始める（許可の画面の裏で、説明が流れてしまわないように。答えが遅いときも8秒で始める）
+    needWorld().then(ok => (ok ? Promise.race([getLocation(), new Promise(r => setTimeout(r, 8000))]) : null))
+      .then(() => { firstOutGo = false; markSeen('door'); startTutor(true); });
+  }
+
+  // ===== 星の子の練習へのさそい =====
+  // 練習した人（または「練習せずに外へ」を選んだ人）には、もう出さない。すでに使っている人は練習済みの印があるので出ない
+  const tutorDone = () => { try { return !!localStorage.getItem('antipode-tutor-done'); } catch (_) { return true; } };
+  const doorIntroDone = () => { try { return !!localStorage.getItem('antipode-door-intro'); } catch (_) { return true; } };
+  function needDoorIntro() { return !tutorDone() && !doorIntroDone(); }
+  function setFlag(k) { try { localStorage.setItem(k, '1'); } catch (_) {} }
+  // 窓の星：はじめて部屋に着いたら、ほかの案内が閉じるのを待って、またたき始める（家族の部屋の招待で来た人には出さない）
+  let starTimer = null;
+  function starCallSoon() {
+    clearTimeout(starTimer);
+    starTimer = setTimeout(function tryStar() {
+      if (tutorDone()) { starOff(); return; }
+      const busy = scene !== 'room' || !$('acctModal').classList.contains('hidden') || !$('famJoin').classList.contains('hidden') || pendingFamily
+        || ['newAsk', 'tutAsk', 'tutDone', 'nickAsk', 'firstLink', 'locAsk', 'famModal'].some(id => $(id) && !$(id).classList.contains('hidden')) || (typeof storyOpen === 'function' && storyOpen())
+        || (acctReady && !localStorage.getItem('antipode-secret-shown'))   // 「アカウントができました」が先
+        || (acctReady && !myNick && !localStorage.getItem('antipode-nick-asked'));   // ニックネームの案内が先
+      if (busy) { starTimer = setTimeout(tryStar, 1500); return; }
+      document.body.classList.add('starCall');
+      if (!invitedRoom) document.body.classList.add('doorCall');
+    }, 1200);
+  }
+  function starOff() { clearTimeout(starTimer); document.body.classList.remove('starCall', 'starSay', 'doorCall'); }
+  $('roomStar').addEventListener('click', e => { e.stopPropagation(); firstOut(); });
+  $('doorCall').addEventListener('click', e => { e.stopPropagation(); firstOut(); });
+  // 案内のシート：kind = star（窓の星から）／door（はじめてのドア）／invite（外への招待で来た人のドア）／menu（メニューから）
+  let tutAskKind = null;
+  function openTutAsk(kind) {
+    tutAskKind = kind;
+    const invite = kind === 'invite';
+    $('tutAskTitle').textContent = invite ? '招待が届いています' : '星の子が待っています';
+    $('tutAskLead').textContent = invite ? '待ち合わせの相手が、外であなたを待っています。' : '外では、遠くに見える光を目印に、相手の方を向きます。星の子と、ハグまで練習してみる？';
+    $('tutAskMeet').classList.toggle('hidden', !invite);
+    $('tutAskGo').classList.toggle('quiet', invite);
+    $('tutAskOut').classList.toggle('hidden', kind !== 'door');
+    $('tutAskPick').classList.toggle('hidden', kind === 'menu');
+    $('tutAskUse').classList.toggle('hidden', kind !== 'menu');
+    $('tutAsk').classList.remove('hidden');
+  }
+  function closeTutAsk() { $('tutAsk').classList.add('hidden'); }
+  $('tutAskGo').addEventListener('click', () => { $('tutAskPick').classList.add('hidden'); $('tutAskUse').classList.remove('hidden'); });
+  $('tutAskUseBack').addEventListener('click', () => { if (tutAskKind === 'menu') { closeTutAsk(); return; } $('tutAskUse').classList.add('hidden'); $('tutAskPick').classList.remove('hidden'); });
+  // はじめる：コンパスだけを使う（iPhone は、この押した操作の中で許可を聞く）。位置情報は、外で相手を探すときに聞く
+  $('tutAskStart').addEventListener('click', () => { closeTutAsk(); starOff(); askCompass(); startTutor(); });
+  $('tutAskOut').addEventListener('click', () => { setFlag('antipode-door-intro'); closeTutAsk(); doorOut(); });
+  $('tutAskMeet').addEventListener('click', () => { setFlag('antipode-door-intro'); closeTutAsk(); doorOut(); });
+  $('tutAskBack').addEventListener('click', closeTutAsk);   // もどる：次にドアを押したときも、練習を選べる
 
   // ===== 押せる場所の目印 =====
   // はじめは矢印、一度押したら小さなきらめきだけにする
   function loadSeen() { try { return JSON.parse(localStorage.getItem('antipode-seen')) || {}; } catch (_) { return {}; } }
   function applySeen() { const seen = loadSeen(); document.querySelectorAll('[data-hint]').forEach(el => el.classList.toggle('seen', !!seen[el.dataset.hint])); }
-  document.querySelectorAll('[data-hint]').forEach(el => el.addEventListener('click', () => {
+  // 札は、その入口を一度使うまで出す（ドアは、実際に外へ出たときに「使った」とする）
+  function markSeen(h) {
     const seen = loadSeen();
-    if (seen[el.dataset.hint]) return;
-    seen[el.dataset.hint] = 1;
+    if (seen[h]) return;
+    seen[h] = 1;
     try { localStorage.setItem('antipode-seen', JSON.stringify(seen)); } catch (_) {}
     applySeen();
-  }));
+  }
+  document.querySelectorAll('[data-hint]').forEach(el => el.addEventListener('click', () => { if (el.dataset.hint !== 'door') markSeen(el.dataset.hint); }));
   applySeen();
   // 押せないところを触ったら、押せる場所を光らせて教える
   let revealTimer = null;
   $('scene-room').addEventListener('click', e => {
     if (e.target.closest('[data-hint], button, #counter, .modal, .sheet')) return;
     const st = $('scene-room').querySelector('.stage');
-    st.classList.remove('reveal'); void st.offsetWidth; st.classList.add('reveal');
-    clearTimeout(revealTimer); revealTimer = setTimeout(() => st.classList.remove('reveal'), 1500);
+    st.classList.remove('reveal'); void st.offsetWidth; st.classList.add('reveal'); document.body.classList.add('revealCaps');   // 使った入口も、名前だけ出す
+    clearTimeout(revealTimer); revealTimer = setTimeout(() => { st.classList.remove('reveal'); document.body.classList.remove('revealCaps'); }, 4000);
   });
   $('findBack').addEventListener('click', backToRoom);
 
@@ -4158,13 +4330,14 @@
   }
   function closeLocAsk(ok) { $('locAsk').classList.add('hidden'); const r = locResolve; locResolve = null; if (r) r(ok); }
   $('locAskGo').addEventListener('click', () => {
+    if (firstOutGo) askCompass();
     try { localStorage.setItem('antipode-loc-seen', '1'); } catch (_) {}
     if (locBlocked()) { closeLocAsk(false); note('roomNote', locHelp()); return; }   // 断られている端末では、何度も許可を求めない
     const p = askPermsNow();
     $('locAsk').classList.add('hidden');
     p.then(() => closeLocAsk(true));
   });
-  $('locAskNo').addEventListener('click', () => { closeLocAsk(false); note('roomNote', '位置情報を使わなくても、談話室や家族の部屋で過ごせます'); });
+  $('locAskNo').addEventListener('click', () => { if (firstOutGo) askCompass(); closeLocAsk(false); note('roomNote', '位置情報を使わなくても、談話室や家族の部屋で過ごせます'); });
   function createAccount() { noAcct = false; accountP = initAccount(); return accountP; }
   async function ensureSession() {   // ユーザーIDで入るときに必要な、匿名のログインだけをする
     const { data } = await sb.auth.getSession();
@@ -4210,6 +4383,7 @@
     loadGifs();
     if (TEST_MODE) $('testToggle').classList.remove('hidden');
     if (invitedRoom) $('roomDoor').classList.add('letter');
+    if (!tutorDone() && myAnimal) starCallSoon();   // 練習しないまま、また開いた人にも、窓の星はまたたく
   }
   // はじめての端末（このブラウザで、まだ使ったことがない）：「あたらしくはじめる」と「おかえり」の2つに分ける
   const SPLIT_START = noAcct && !pendingLink;   // この端末にアカウントがないとき
@@ -4377,8 +4551,7 @@
   $('nickAskLater').addEventListener('click', () => $('nickAsk').classList.add('hidden'));
   $('tutorAgain').addEventListener('click', () => {
     $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked');
-    if (!compassNeedsAsk()) askCompass();   // iPhoneは、まだ許可していなければ指でなぞって練習（コンパスは外に出るときに聞く）
-    startTutor();
+    openTutAsk('menu');   // 用途を短く伝えて、コンパスだけを使って練習する
   });
   $('storyAgain').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); openStory(); });
   $('firstOld').addEventListener('click', () => {
