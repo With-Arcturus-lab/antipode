@@ -1591,8 +1591,47 @@
   const gifs = {};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SEASON_GIFS = { room: 'room_', coffee: 'lounge_' };   // 季節で絵が変わる背景（room_winter.gif、lounge_winter.gif など）
-  function gifFile(name) { return SEASON_GIFS[name] ? SEASON_GIFS[name] + famSeason() + '.gif?v=1' : name + '.gif'; }
-  function stillFile(name) { return (SEASON_GIFS[name] ? SEASON_GIFS[name] + famSeason() : name) + '.webp?v=1'; }   // GIFの最初の1コマの静止画
+  // ===== 談話室のイベントの飾り（端末の日付で決める。通信も記録も使わない） =====
+  // 旧正月とイードは、ブラウザに入っている暦（中国暦・イスラム暦）で毎年の日付を出す。表を足す作業は要らない
+  // （暦の計算や、国ごとの月の見え方で1日ずれることがあるので、少し長めに出す）
+  function calDay(cal, t) {   // その日が、その暦で何月何日か。暦が使えないブラウザでは null
+    try {
+      const f = new Intl.DateTimeFormat('en-u-ca-' + cal, { timeZone: 'UTC', month: 'numeric', day: 'numeric' });
+      if (f.resolvedOptions().calendar !== cal) return null;
+      const o = {}; for (const p of f.formatToParts(new Date(t))) o[p.type] = p.value;
+      return [Number(o.month), Number(o.day)];
+    } catch (_) { return null; }
+  }
+  function loungeEvent() {
+    let q = null; try { q = new URLSearchParams(location.search); } catch (_) {}
+    if (q && q.get('debug') === '1' && q.get('event') !== null) {   // 試すとき：?debug=1&event=new_year（none で飾りなし）
+      const e = q.get('event'); return /^(new_year|shogatsu|lunar_new_year|valentine|eid_al_fitr|halloween|holiday)$/.test(e) ? e : null;
+    }
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    const today = Date.UTC(y, m - 1, d, 12), DAY = 86400000;
+    const near = (cal, mm, dd, before, after) => {   // 今日が、その暦の mm月dd日の before日前〜after日後に入るか
+      for (let k = -before; k <= after; k++) { const c = calDay(cal, today - k * DAY); if (c && c[0] === mm && c[1] === dd) return true; }
+      return false;
+    };
+    if (near('islamic-umalqura', 10, 1, 0, 3)) return 'eid_al_fitr';   // イード：シャウワール月1日から4日間
+    if (near('chinese', 1, 1, 1, 3)) return 'lunar_new_year';           // 旧正月：1月1日の前日から5日間
+    if (m === 1 && d <= 3 && !(typeof moonSouth !== 'undefined' && moonSouth)) return 'shogatsu';   // 1/1〜1/3：お正月（鏡もち・しめ飾り。雪の絵なので北半球だけ）
+    if ((m === 12 && d === 31) || (m === 1 && d <= 3)) return 'new_year';   // 12/31：年越し（南半球は1/3まで）
+    if (m === 2 && d >= 10 && d <= 14) return 'valentine';      // 2/10〜2/14
+    if (m === 10 && d >= 25) return 'halloween';                // 10/25〜10/31
+    if (m === 12 && d >= 18 && d <= 25) return 'holiday';       // 12/18〜12/25
+    return null;
+  }
+  function bgBase(name) {   // 背景のファイル名（拡張子の前まで）
+    if (name === 'coffee') {
+      const e = loungeEvent();
+      if (e === 'shogatsu') return 'lounge_shogatsu';
+      if (e) return 'lounge_' + e + '_' + (e === 'eid_al_fitr' ? famSeason() : (typeof moonSouth !== 'undefined' && moonSouth ? 'south' : 'north'));
+    }
+    return SEASON_GIFS[name] ? SEASON_GIFS[name] + famSeason() : name;
+  }
+  function gifFile(name) { return SEASON_GIFS[name] ? bgBase(name) + '.gif?v=1' : name + '.gif'; }
+  function stillFile(name) { return bgBase(name) + '.webp?v=1'; }   // GIFの最初の1コマの静止画
   function bgImgs() {   // コードでコマを描けるまで（と、失敗したとき）に見せる絵。動きを減らす設定の人には、動かない絵
     for (const cv of document.querySelectorAll('canvas[data-gif]')) {
       const img = cv.previousElementSibling;
