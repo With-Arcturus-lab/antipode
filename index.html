@@ -237,7 +237,7 @@
   body.wide #scene-room, body.wide #scene-coffee { background: radial-gradient(ellipse at 50% 60%, #2a1a0e 0%, #140c06 60%, #0a0603 100%); }
   body.wide #scene-hug, body.wide #scene-select { background: radial-gradient(ellipse at 50% 60%, #16244a 0%, #0b1230 60%, #060a1c 100%); }
   body.wide .scene .stage { box-shadow: 0 0 60px 30px rgba(0,0,0,.45); }
-  #pano { position: absolute; left: 0; right: 0; background-image: url(pano.webp); background-repeat: repeat-x; image-rendering: pixelated; }
+  #pano { position: absolute; left: 0; right: 0; background-repeat: repeat-x; image-rendering: pixelated; }
   #partnerLight { position: fixed; z-index: 3; width: 60px; height: 60px; margin: -30px 0 0 -30px; pointer-events: none; display: flex; align-items: center; justify-content: center; }
   #pl-core { width: 60px; height: 60px; border-radius: 50%;
     background: radial-gradient(circle, #f4f7ff 0%, #a9c1f2 35%, rgba(169,193,242,0) 70%);
@@ -1704,7 +1704,8 @@
     const sp = MOON_SPOTS[name]; if (!sp) return;
     try { if (fresh || !sp.patch) moonErase(ctx, sp); moonDraw(ctx, sp); } catch (_) {}
   }
-  // 外の景色（1枚の横長の絵）は、月を描き替えた絵を作って、背景にする
+  // 外の景色（1枚の横長の絵）は、月を描き替えた絵を作って、背景にする。絵は季節で変わる（pano_winter.webp など）
+  function panoFile() { return 'pano_' + famSeason() + '.webp?v=1'; }
   let panoUrl = '';
   function moonPano() {
     const img = new Image();
@@ -1716,7 +1717,7 @@
         cv.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b); $('pano').style.backgroundImage = `url(${u})`; if (panoUrl) URL.revokeObjectURL(panoUrl); panoUrl = u; }, 'image/png');
       } catch (_) {}
     };
-    img.src = 'pano.webp';
+    img.src = panoFile();
   }
   function moonRefresh() {   // 1時間ごとに、月の形が変わっていたら描き直す
     let p = moonPhase(); const key = (moonSouth ? 's' : 'n') + Math.round(p * 120);
@@ -1726,6 +1727,7 @@
   }
   setTimeout(moonRefresh, 300); setInterval(moonRefresh, 3600000);
   bgImgs();   // 背景の絵は、開いてすぐ読み始める（季節と、動きを減らす設定で選ぶ）
+  if (!panoUrl) $('pano').style.backgroundImage = `url(${panoFile()})`;   // 外の景色：月を描き込んだ絵ができるまでの間
 
   function stageRect(name) { return $('scene-' + name).querySelector('.stage').getBoundingClientRect(); }
 
