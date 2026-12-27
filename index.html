@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=10"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=11"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -1048,7 +1048,7 @@
         <button type="submit" id="linkGo">入る</button>
       </form>
     </details>
-    <p class="credit menuHide">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる<br>家族の部屋「秋雨と共に」蒲鉾さちこ（<a href="https://dova-s.jp/" target="_blank" rel="noopener">DOVA-SYNDROME</a>）<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
+    <p class="credit menuHide">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる<br>家族の部屋「秋雨と共に」蒲鉾さちこ<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
     <details id="acctDanger" class="menuHide">
       <summary>アカウントを消したいとき</summary>
       <p class="sub">ユーザーIDと記録を、すべて消します。元には戻せません。</p>
@@ -1817,12 +1817,12 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
 
   // ===== BGM（自分の部屋・談話室・家族の部屋・ドアの外） =====
-  // 自分の部屋：「時計の夢」マニーラ／談話室：「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外：「夜明けを待つ星」のる（ここまで OpenTracks）／家族の部屋：「秋雨と共に」蒲鉾さちこ（DOVA-SYNDROME）。小さめの音で、ループ
+  // 自分の部屋：「時計の夢」マニーラ／談話室：「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外：「夜明けを待つ星」のる／家族の部屋：「秋雨と共に」蒲鉾さちこ（どれも OpenTracks）。小さめの音で、ループ
   // 音源は取り出しにくいように、変換した形（.bin）で置いて、ここで元に戻して使う
   const BGM = {
     room:   { file: 'room_bgm.bin', vol: 0.24, title: '「時計の夢」マニーラ' },
     coffee: { file: 'lounge.bin',   vol: 0.16, title: '「あたたかな灯火の傍で」蒲鉾さちこ' },
-    family: { file: 'family_bgm.bin', vol: 0.075, title: '「秋雨と共に」蒲鉾さちこ', src: 'DOVA-SYNDROME' },   // 元の音が大きめなので、ほかの曲と同じくらいにしぼる
+    family: { file: 'family_bgm.bin', vol: 0.075, title: '「秋雨と共に」蒲鉾さちこ' },   // 元の音が大きめなので、ほかの曲と同じくらいにしぼる
     outside:{ file: 'outside_bgm.bin', vol: 0.043, title: '「夜明けを待つ星」のる' },   // 元の音が大きめなので、小さくしぼる
   };
   let bgmOn = (() => { try { return localStorage.getItem('antipode-bgm') !== 'off'; } catch (_) { return true; } })();
@@ -3262,7 +3262,7 @@
     $('bgmPanel').classList.toggle('mute', !bgmOn);
     $('bgmVol').value = bgmLevel;
     const k = bgmFor();
-    $('bgmNowTitle').textContent = k ? `${BGM[k].title}（${BGM[k].src || 'OpenTracks'}）` : '';
+    $('bgmNowTitle').textContent = k ? `${BGM[k].title}（OpenTracks）` : '';
   }
   document.querySelectorAll('.bgmIcon').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); bgmPanelShow(b); }));
   $('bgmPanel').addEventListener('click', e => e.stopPropagation());

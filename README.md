@@ -132,7 +132,7 @@ Antipode は、**地球のどこかにいる誰かと、言葉を使わずに「
 | ブラウザの機能 | DeviceOrientation（コンパス）、Geolocation、Web Audio API、Canvas、Vibration |
 | ライブラリ | supabase-js、gifuct-js（GIFのコマ送り）、qrcode-generator（QRコード） |
 | データ | BIP-39 単語リスト（あいことば。日本語＋8言語）、IANAタイムゾーン（国の判定） |
-| 絵・音 | オリジナルのドット絵、音はすべてWeb Audio APIでその場で合成 |
+| 絵・音 | オリジナルのドット絵。効果音はWeb Audio APIでその場で合成し、BGMには[OpenTracks](https://opentracks.com/)の音源を使用 |
 | 開発の進め方 | AI（Claude）と対話しながら設計・実装 |
 
 ---
@@ -423,6 +423,5 @@ https://with-arcturus-lab.github.io/antipode/releases/
   - 自分の部屋：「時計の夢」マニーラ
   - 談話室：「あたたかな灯火の傍で」蒲鉾さちこ
   - ドアの外：「夜明けを待つ星」のる
-- 音楽（[DOVA-SYNDROME](https://dova-s.jp/)）
   - 家族の部屋：「秋雨と共に」蒲鉾さちこ
-- 音源は、そのままでは取り出せない形（`room_bgm.bin`・`lounge.bin`・`outside_bgm.bin`・`family_bgm.bin`）に変換して置いています。**このリポジトリやアプリの中の音源を取り出して、ほかで使うことはできません。** 曲を使いたい場合は、OpenTracks・DOVA-SYNDROMEから直接ダウンロードしてください
+- 音源は、そのままでは取り出せない形（`room_bgm.bin`・`lounge.bin`・`outside_bgm.bin`・`family_bgm.bin`）に変換して置いています。**このリポジトリやアプリの中の音源を取り出して、ほかで使うことはできません。** 曲を使いたい場合は、OpenTracksから直接ダウンロードしてください
