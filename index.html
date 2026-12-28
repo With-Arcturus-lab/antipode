@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=11"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=12"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -415,6 +415,7 @@
   .cActor.mine .youHint { top: calc(157px * -.42 * var(--stage, 1) - 58px); }
   #modeBar { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 4px;
     padding: 5px; border-radius: 18px; background: rgba(20,12,6,.6); border: 1px solid rgba(255,220,160,.15); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  #modeBar.many button { width: 40px; }   /* イベントの過ごし方が増えたとき：小さいスマホにも収まるように */
   #modeBar button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px; padding: 6px 0 4px; border-radius: 13px; background: none; box-shadow: none;
     color: #f3e6cf; font-weight: 400; }
   #modeBar button .mi { font-size: 20px; line-height: 1; }
@@ -1678,6 +1679,7 @@
   }
   // 開いたまま日付が変わったら（0時のイベントや、月の変わり目の季節）、背景をその場で入れ替える
   function bgRefresh() {
+    if (typeof evRefresh === 'function') evRefresh();
     bgImgs();
     if (gifsStarted) for (const cv of document.querySelectorAll('canvas[data-gif]')) {
       const g = gifs[cv.dataset.gif];
@@ -3072,7 +3074,7 @@
     { k: 'gaze',  i: '🌙', n: tr('ぼーっと'), c: '#c9a555' },
     { k: 'read',  i: '📖', n: tr('読書'),   c: '#d28fa6' },
   ];
-  const modeOf = k => MODES.find(m => m.k === k) || MODES[1];
+  const modeOf = k => MODES.find(m => m.k === k) || (typeof evMode === 'function' && evMode(k)) || MODES[1];
   // ニックネーム（表示名）：談話室で、ほかの人にも見える
   let myNick = (() => { try { return localStorage.getItem('antipode-nick') || ''; } catch (_) { return ''; } })();
   function keepNick(n) {
@@ -3181,12 +3183,75 @@
     gaze:  { base: 12, loop: [0, 0, 0, 1, 2, 2, 2, 1, 0, 3], ms: 650 },    // ぼけーっと、うとっ
     read:  { base: 16, loop: [0, 0, 0, 1, 0, 0, 0, 2, 3], ms: 560 },       // ページをめくる
   };
+  // ===== 決まった時期だけの過ごし方（イベントの動き） =====
+  // イベントごとに、絵のシート（7匹 × コマ）と過ごし方を書く。期間中だけ、下のボタンに出る。
+  // replaces：その期間だけ、ふだんの過ごし方のボタンと入れ替える（ボタンを増やしすぎないため）
+  // as：記録（円グラフ）で数えるふだんの過ごし方。前の版の人の画面では、待機の姿で見える
+  // 次のイベントを足すときは、ここに1つ書いて、シートを1枚置くだけ
+  const EVENT_MODES = {
+    shogatsu: {   // お正月（1/1〜1/3、南半球も）
+      // 1コマ160×160、16列×8行（7匹＋星の子）。餅つき0-5（右向き、5コマ目で杵がつく）、おもちを食べる6-15（12-15はもぐもぐ）
+      sheet: { url: 'ev_shogatsu.webp', cw: 160, ch: 160, sw: 2560, sh: 1280 },
+      when: (m, d) => m === 1 && d <= 3,
+      replaces: { meal: 'mochi', gaze: 'mochitsuki' },   // ごはん → おもち、ぼーっと → 餅つき
+      modes: [
+        { k: 'mochitsuki', i: '🎍', n: '餅つき', as: 'work', base: 0, loop: [0, 1, 2, 3, 4, 5], ms: 210 },
+        { k: 'mochi',      i: '🍡', n: 'おもち', as: 'meal', base: 6, loop: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 6, 7, 8, 9], ms: 210 },   // のびーる → もぐもぐを2回
+      ],
+    },
+  };
+  function evMode(k) {
+    for (const [e, E] of Object.entries(EVENT_MODES)) { const m = E.modes.find(x => x.k === k); if (m) return { ...m, n: tr(m.n), sheet: 'ev_' + e, event: e }; }
+    return null;
+  }
+  function evNow() {   // 今の期間のイベント（なければ null）。試すとき：?debug=1&event=shogatsu（none でなし）
+    let q = null; try { q = new URLSearchParams(location.search); } catch (_) {}
+    if (q && q.get('debug') === '1' && q.get('event') !== null) return EVENT_MODES[q.get('event')] ? q.get('event') : null;
+    const now = new Date(), m = now.getMonth() + 1, d = now.getDate();
+    return Object.keys(EVENT_MODES).find(e => EVENT_MODES[e].when(m, d)) || null;
+  }
+  let evActive = null;
+  const evModes = () => evActive ? EVENT_MODES[evActive].modes.map(m => evMode(m.k)) : [];
+  // 今いる場所と期間に合わせて、選んでいる過ごし方をそろえる（ボタン・頭上のアイコン・動きを同じにする）
+  //  談話室の期間中：ごはん → おもち、ぼーっと → 餅つき
+  //  期間外や家族の部屋：おもち → ごはん、餅つき → ぼーっと（開き直したときも）
+  function evFix() {
+    const rp = hall === 'coffee' && evActive ? EVENT_MODES[evActive].replaces || {} : {};
+    let want = myMode;
+    if (evMode(myMode)) {
+      if (!Object.values(rp).includes(myMode)) {
+        const back = Object.values(EVENT_MODES).map(E => Object.entries(E.replaces || {}).find(([, v]) => v === myMode)).find(Boolean);
+        want = back ? back[0] : 'break';
+      }
+    } else if (rp[myMode]) want = rp[myMode];
+    if (want !== myMode) setMyMode(want);
+  }
+  function evRefresh() {   // 開いたとき・1分ごと・画面に戻ったとき。期間が変わったら、ボタンと絵を入れ替える
+    const e = evNow();
+    if (e === evActive) { evFix(); return; }
+    evActive = e;
+    if (e && !SHEETS['ev_' + e]) {   // その期間になってはじめて、絵を読みこむ（ふだんは通信しない）
+      SHEETS['ev_' + e] = EVENT_MODES[e].sheet;
+      const img = new Image(); img.src = EVENT_MODES[e].sheet.url;
+      (img.decode ? img.decode() : new Promise((ok, ng) => { img.onload = ok; img.onerror = ng; }))
+        .then(() => { sheetReady['ev_' + e] = true; }, () => { delete SHEETS['ev_' + e]; });   // 読めなかったら、ふだんの近い過ごし方の絵で
+      evImgs.push(img);
+    }
+    evFix();
+    if (scene === 'coffee') renderModeBar();
+  }
+  const evImgs = [];
   function actorIdle(a) { a.flip.classList.remove('left'); actorFrames(a, IDLE_LOOP, 300, true); }
   // 止まっているときの姿は、モードで変わる
   function actorRest(a) {
     a.walking = false;
     if (a.mode === 'nap') { a.flip.classList.remove('left'); actorFrames(a, [MV.sleep[2], MV.sleep[3]], 900, true); }
     else if (CM[a.mode]) { const m = CM[a.mode]; a.flip.classList.remove('left'); actorFrames(a, m.loop.map(c => m.base + c), m.ms, true, null, 'cm'); }
+    else if (evMode(a.mode)) {   // イベントの過ごし方：その絵があれば使う。なければ（期間外の端末など）、ふだんの近い過ごし方で
+      const m = evMode(a.mode); a.flip.classList.remove('left');
+      if (SHEETS[m.sheet]) actorFrames(a, m.loop.map(c => m.base + c), m.ms, true, null, m.sheet);
+      else { const b = CM[m.as]; actorFrames(a, b.loop.map(c => b.base + c), b.ms, true, null, 'cm'); }
+    }
     else actorIdle(a);
   }
   function setActorMode(a, k, pop) {
@@ -3337,6 +3402,7 @@
     setTimeout(bgmSync, 0);
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
+    evFix();   // 談話室か家族の部屋かで、過ごし方をそろえてから入る
     makeActor(myKey, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
     renderModeBar();
     note('coffeeNote', '');
@@ -3446,8 +3512,9 @@
     const add = Math.min(now - coffeeLast, 60000);
     st.coffee = (st.coffee || 0) + add;
     st.coffeeModes = st.coffeeModes || {};
-    st.coffeeModes[myMode] = (st.coffeeModes[myMode] || 0) + add;
-    pendingCoffee[myMode] = (pendingCoffee[myMode] || 0) + add;
+    const mk = (evMode(myMode) || {}).as || myMode;   // イベントの過ごし方は、ふだんの近い過ごし方として数える
+    st.coffeeModes[mk] = (st.coffeeModes[mk] || 0) + add;
+    pendingCoffee[mk] = (pendingCoffee[mk] || 0) + add;
     saveStats(st); coffeeLast = now;
     const sec = Math.floor((now - coffeeEnter) / 1000);
     $('coffeeTime').textContent = sec >= 3600 ? `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
@@ -3456,7 +3523,12 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && scene === 'coffee') coffeeLast = Date.now(); else { tickCoffee(); flushCoffee(); } });
 
   function renderModeBar() {
-    $('modeBar').innerHTML = MODES.map(m => `<button data-k="${m.k}" class="${m.k === myMode ? 'on' : ''}" title="${m.n}"><span class="mi">${m.i}</span><span class="mn">${m.n}</span></button>`).join('');
+    const inLounge = hall === 'coffee' && evActive;   // イベントの過ごし方は、談話室だけ（家族の部屋はいつもの6つ）
+    const rp = inLounge ? EVENT_MODES[evActive].replaces || {} : {};
+    const list = MODES.map(m => rp[m.k] ? evMode(rp[m.k]) : m)   // 入れ替えるボタンは、同じ場所にイベントの過ごし方を出す
+      .concat(inLounge ? evModes().filter(m => !Object.values(rp).includes(m.k)) : []);
+    $('modeBar').classList.toggle('many', list.length > 6);
+    $('modeBar').innerHTML = list.map(m => `<button data-k="${m.k}" class="${m.k === myMode ? 'on' : ''}" title="${m.n}"><span class="mi">${m.i}</span><span class="mn">${m.n}</span></button>`).join('');
     $('modeBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => setMyMode(b.dataset.k)));
   }
   function setMyMode(k) {
@@ -4880,6 +4952,7 @@
   function afterStart() {
     joinWorld();
     loadGifs();
+    evRefresh();   // 決まった時期だけの過ごし方
     if (TEST_MODE) $('testToggle').classList.remove('hidden');
     if (invitedRoom) $('roomDoor').classList.add('letter');
     if (!tutorDone() && myAnimal) starCallSoon();   // 練習しないまま、また開いた人にも、窓の星はまたたく

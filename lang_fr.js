@@ -123,6 +123,8 @@ window.I18N = {
 "音楽（": "Musique (",
 "）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる": ") : ma chambre « 時計の夢 » マニーラ / salon « あたたかな灯火の傍で » 蒲鉾さちこ / dehors « 夜明けを待つ星 » のる",
 "家族の部屋「秋雨と共に」蒲鉾さちこ": "chambre familiale « 秋雨と共に » 蒲鉾さちこ",
+"餅つき": "Pilonner",
+"おもち": "Mochi",
 "アプリの中の音源を取り出して、ほかで使うことはできません。": "Il est interdit d’extraire les sons de l’app pour les utiliser ailleurs.",
 "アカウントを消したいとき": "Pour supprimer ton compte",
 "ユーザーIDと記録を、すべて消します。元には戻せません。": "Supprime ton identifiant et toutes tes données. Impossible d’annuler.",
