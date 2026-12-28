@@ -120,11 +120,11 @@
   }
 
   /* ===== 動物 =====
-     animals.webp：5匹 × 正面・左向き・右向き・後ろ
-     moves.webp  ：5匹 × 歩き・眠り・表情・ぼんやり・まばたき（どちらも1行に1匹） */
-  .chara { --s: .5; --c: 0; --r: 0; --cw: 126px; --ch: 157px; --sw: 504px; --sh: 785px;
+     animals.webp：7匹 × 正面・左向き・右向き・後ろ
+     moves.webp  ：7匹 × 歩き・眠り・表情・ぼんやり・まばたき（どちらも1行に1匹） */
+  .chara { --s: .5; --c: 0; --r: 0; --cw: 126px; --ch: 157px; --sw: 504px; --sh: 1099px;
     width: calc(var(--cw) * var(--s)); height: calc(var(--ch) * var(--s));
-    background: url(animals.webp) no-repeat; image-rendering: pixelated;
+    background: url(animals_v2.webp) no-repeat; image-rendering: pixelated;
     background-size: calc(var(--sw) * var(--s)) calc(var(--sh) * var(--s));
     background-position: calc(var(--cw) * -1 * var(--s) * var(--c)) calc(var(--ch) * -1 * var(--s) * var(--r)); }
   .roomSpot { position: absolute; transition-property: left, top; transition-timing-function: linear; cursor: pointer; }
@@ -156,6 +156,7 @@
     display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
   #animalGrid button.on { background: rgba(242,183,101,.22); border-color: #f2b765; }
   #animalGrid .chara { --s: .6; }
+  #animalGrid button:last-child:nth-child(3n+1) { grid-column: 2; }   /* 7匹目は、まんなかに */
   #animalGrid button:active .chara, #animalGrid button.on .chara { animation: chirp .5s ease-out; }
 
   /* 自分（仮：あとで動物に置き換える） */
@@ -289,12 +290,12 @@
   #sim { width: 70vw; max-width: 300px; }
 
   /* ===== ハグ（仮：あとで動物に置き換える） ===== */
-  /* ハグの絵（hugs.webp：5匹 × 右向きの4コマ。相手は左右反転して使う） */
+  /* ハグの絵（hugs.webp：7匹 × 右向きの4コマ。相手は左右反転して使う） */
   .hugOrb { position: absolute; --s: calc(var(--stage, 1) * .85); margin: calc(-155px * var(--s)) 0 0 calc(-63.5px * var(--s)); opacity: 0; transform-origin: 50% 100%; }
   .hugFlip { transform: scaleX(-1); }
   .hugSprite { --c: 0; --r: 0; width: calc(127px * var(--s)); height: calc(155px * var(--s));
-    background: url(hugs.webp) no-repeat; image-rendering: pixelated;
-    background-size: calc(508px * var(--s)) calc(775px * var(--s));
+    background: url(hugs_v2.webp) no-repeat; image-rendering: pixelated;
+    background-size: calc(508px * var(--s)) calc(1085px * var(--s));
     background-position: calc(-127px * var(--s) * var(--c)) calc(-155px * var(--s) * var(--r)); }
   #scene-hug.play .hugOrb.me  { animation: hugL 3.4s ease-in-out forwards; }
   #scene-hug.play .hugOrb.you { animation: hugR 3.4s ease-in-out forwards; }
@@ -505,7 +506,7 @@
   .sp5 .pic { background-image: url(room.gif); background-position: 50% 78%; }
   .scenePic .who { position: absolute; }
   .scenePic .who i { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-style: normal; font-size: 13px; line-height: 1; padding: 3px 5px; border-radius: 9px; background: rgba(20,12,6,.7); }
-  .chara.cmc { --s: .42; --cw: 134px; --ch: 160px; --sw: 2680px; --sh: 800px; background-image: url(coffee_moves.webp); position: relative; animation: bob 3.2s ease-in-out infinite; }
+  .chara.cmc { --s: .42; --cw: 134px; --ch: 160px; --sw: 2680px; --sh: 1120px; background-image: url(coffee_moves_v2.webp); position: relative; animation: bob 3.2s ease-in-out infinite; }
   .sp4 .w1 { left: 22px; top: 118px; } .sp4 .w1 .chara { --c: 16; animation-delay: -.4s; }
   .sp4 .w2 { left: 102px; top: 126px; } .sp4 .w2 .chara { --c: 0; animation-delay: -1.6s; }
   .sp4 .w3 { left: 180px; top: 116px; } .sp4 .w3 .chara { --c: 4; animation-delay: -2.4s; }
@@ -857,6 +858,8 @@
     <button data-a="momonga"><div class="chara" style="--r:2"></div></button>
     <button data-a="yamane"><div class="chara" style="--r:3"></div></button>
     <button data-a="usagi"><div class="chara" style="--r:4"></div></button>
+    <button data-a="yanbaru"><div class="chara" style="--r:5"></div></button>
+    <button data-a="iriomote"><div class="chara" style="--r:6"></div></button>
   </div>
   <button id="selectDone" disabled style="opacity:.4">これにする</button>
 </section>
@@ -1470,8 +1473,9 @@
   // 一人ひとりの声の高さ（ドレミソラから、端末ごとに自動で決まる）
   const VOICES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
   // 動物（えらんだものを、このスマホに覚えておく）
-  // 日本にだけいる5匹：ホンドタヌキ、シマエナガ、ニホンモモンガ、ヤマネ、ニホンノウサギ
-  const ANIMALS = ['tanuki', 'shimaenaga', 'momonga', 'yamane', 'usagi'];
+  // 日本にだけいる7匹：ホンドタヌキ、シマエナガ、ニホンモモンガ、ヤマネ、ニホンノウサギ、ヤンバルクイナ、イリオモテヤマネコ
+  // （並びは絵の行の順。あとから足す動物は、いちばん下に足す）
+  const ANIMALS = ['tanuki', 'shimaenaga', 'momonga', 'yamane', 'usagi', 'yanbaru', 'iriomote'];
   const OLD_NAMES = { bird: 'shimaenaga', hamster: 'momonga', squirrel: 'yamane', rabbit: 'usagi' };
   const DIRS = { front: 0, left: 1, right: 2, back: 3 };
   let myAnimal = null;
@@ -1489,10 +1493,10 @@
   }
   setIcon(myAnimal);
   const SHEETS = {
-    base: { url: 'animals.webp', cw: 126, ch: 157, sw: 504, sh: 785 },
-    mv:   { url: 'moves.webp',   cw: 134, ch: 160, sw: 2546, sh: 800 },
-    cm:   { url: 'coffee_moves.webp', cw: 134, ch: 160, sw: 2680, sh: 800 },   // 談話室での過ごし方
-    rm:   { url: 'room_moves.webp', cw: 160, ch: 160, sw: 7680, sh: 800 },     // 自分の部屋での過ごし方（12種類×4コマ）
+    base: { url: 'animals_v2.webp', cw: 126, ch: 157, sw: 504, sh: 1099 },   // _v2：7匹にしたときの絵。前の版が使う5匹の絵（animals.webp など）は、そのまま残す
+    mv:   { url: 'moves_v2.webp',   cw: 134, ch: 160, sw: 2546, sh: 1120 },
+    cm:   { url: 'coffee_moves_v2.webp', cw: 134, ch: 160, sw: 2680, sh: 1120 },   // 談話室での過ごし方
+    rm:   { url: 'room_moves_v2.webp', cw: 160, ch: 160, sw: 7680, sh: 1120 },     // 自分の部屋での過ごし方（12種類×4コマ）
   };
   // moves.webp の列：歩き0-3、眠り4-7、うれしい8、手をふる9、しょんぼり10、むっ11、ぼんやり12-15、まばたき16-18
   const MV = { walk: [0, 1, 2, 3], sleep: [4, 5, 6, 7], happy: 8, wave: 9, sad: 10, pout: 11, idle: [12, 13, 14, 15], blink: [16, 17, 18] };
@@ -2034,9 +2038,23 @@
         puff(ac, out, t + dt, 2200, 2, 0.035, 0.04);
       });
     },
+    // ヤンバルクイナ：森にひびく、高くて元気な「キョッ、キョキョキョッ」
+    yanbaru(ac, out, t) {
+      [[0, N.A5, 0.16], [0.24, N.G5, 0.1], [0.34, N.G5, 0.1], [0.44, N.E5, 0.14]].forEach(([dt, f, dur]) => {
+        blip(ac, out, t + dt, { f0: f * 1.25, f1: f, glide: 0.03, dur, peak: 0.2, attack: 0.004 });
+        blip(ac, out, t + dt, { type: 'triangle', f0: f * 2 * 1.25, f1: f * 2, glide: 0.03, dur: dur * 0.6, peak: 0.05, attack: 0.004 });
+        puff(ac, out, t + dt, 3200, 3, 0.025, 0.03);
+      });
+    },
+    // イリオモテヤマネコ：ちいさく甘える「ニャッ…ニャー」
+    iriomote(ac, out, t) {
+      blip(ac, out, t, { f0: N.E5, f1: N.A5, f2: N.G5, glide: 0.05, dur: 0.16, peak: 0.16, attack: 0.01 });
+      blip(ac, out, t + 0.24, { f0: N.G5, f1: N.A5, f2: N.E5, glide: 0.12, dur: 0.5, peak: 0.15, attack: 0.03, vib: [6, 8] });
+      blip(ac, out, t + 0.24, { type: 'triangle', f0: N.G5 * 2, f1: N.A5 * 2, f2: N.E5 * 2, glide: 0.12, dur: 0.35, peak: 0.03, attack: 0.03 });
+    },
   };
   // 声ごとの大きさをそろえる
-  const VOICE_GAIN = { tanuki: 0.8, shimaenaga: 1.6, momonga: 1.15, yamane: 1.9, usagi: 1.2 };
+  const VOICE_GAIN = { tanuki: 0.8, shimaenaga: 1.6, momonga: 1.15, yamane: 1.9, usagi: 1.2, yanbaru: 1.1, iriomote: 1.45 };
 
   // 動物の声を鳴らす　vol：大きさ（0〜1）　pan：聞こえる向き（-1 左 〜 1 右）
   function animalVoice(kind, vol = 1, pan = 0, who = myWho()) {
