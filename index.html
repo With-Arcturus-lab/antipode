@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=12"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=16"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -228,6 +228,22 @@
     box-shadow: 0 0 14px 6px rgba(255,220,150,.9); opacity: 0; pointer-events: none; }
   #shootingStar::after { content: ''; position: absolute; top: 50%; right: 4px; width: 90px; height: 2px; margin-top: -1px; transform-origin: right center;
     background: linear-gradient(to left, rgba(255,230,180,.9), rgba(255,230,180,0)); transform: rotate(var(--tail, 30deg)); }
+
+  /* 夜空のこだま：誰かが残した声が届く合図の、色ちがいの流れ星 */
+  #echoStar { position: fixed; z-index: 6; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #e9e2ff;
+    box-shadow: 0 0 14px 6px rgba(170,150,255,.85); opacity: 0; pointer-events: none; }
+  #echoStar::after { content: ''; position: absolute; top: 50%; right: 4px; width: 110px; height: 2px; margin-top: -1px; transform-origin: right center;
+    background: linear-gradient(to left, rgba(200,185,255,.9), rgba(200,185,255,0)); transform: rotate(var(--tail, 30deg)); }
+
+  /* 夜空のこだま：向き合うまで、その方角に残る紫の光。向き合うと、ふわっと明るくなる */
+  #partnerLight.echo #pl-core { background: radial-gradient(circle, #f6f2ff 0%, #b9a8f5 35%, rgba(170,150,255,0) 70%); }
+  #partnerLight.echo .ripple { border-color: rgba(190,170,255,.75); }
+  #partnerLight.echo.connected #pl-core { animation: none; filter: brightness(1.5); transition: transform .6s ease-out, filter .6s ease-out;
+    background: radial-gradient(circle, #ffffff 0%, #d9cfff 38%, rgba(200,185,255,0) 72%); }
+  #partnerLight.echo.leaving { transition: transform 2.4s ease-in, opacity 2.4s ease-in; transform: translateY(-200px) scale(.5); opacity: 0 !important; }
+  body.echoOn[data-scene="outside"] #edgeGlow { display: block; }
+  body.echoOn #edgeGlow .L { background: radial-gradient(ellipse 100% 45% at 0% 57%, rgba(185,165,255,.5), rgba(185,165,255,0)); }
+  body.echoOn #edgeGlow .R { background: radial-gradient(ellipse 100% 45% at 100% 57%, rgba(185,165,255,.5), rgba(185,165,255,0)); }
 
   /* ===== 相手の方角を探す ===== */
   body[data-scene="outside"] #hugBtn { display: none; }
@@ -642,14 +658,14 @@
   .nickNote { font-size: 11px; line-height: 1.5; opacity: .8; text-align: center; }
 
   /* ===== はじめて開いた端末 ===== */
-  #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
+  #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind, #echoAsk { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #firstAsk .asheet, #newAsk .asheet { gap: 12px; }
   #tutAsk .asheet > div { display: flex; flex-direction: column; gap: 12px; }
-  #passRemind .asheet { gap: 12px; }
-  #passRemind button.textLink, #acctModal button.textLink, #tutAsk button.textLink { background: none; border: none; box-shadow: none; padding: 6px; font-size: 13px; color: #f3e6cf; opacity: .8; text-decoration: underline; text-underline-offset: 3px; }
+  #passRemind .asheet, #echoAsk .asheet { gap: 12px; }
+  #passRemind button.textLink, #acctModal button.textLink, #tutAsk button.textLink, #echoAsk button.textLink { background: none; border: none; box-shadow: none; padding: 6px; font-size: 13px; color: #f3e6cf; opacity: .8; text-decoration: underline; text-underline-offset: 3px; }
   /* スマホ：上の時計・切り欠き、下のバーにかからないように。画面の高さは、ツールバーを除いた高さ（dvh）で測る */
-  #acctModal, #linkAsk, #famModal, #famJoin, #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind, #nickAsk, #inviteModal, #recordModal {
+  #acctModal, #linkAsk, #famModal, #famJoin, #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind, #echoAsk, #nickAsk, #inviteModal, #recordModal {
     padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
   .asheet, #recordModal .sheet { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
   .asheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -957,6 +973,7 @@
 </section>
 
 <div id="shootingStar"></div>
+<div id="echoStar"></div>
 <div id="flash"></div>
 
 <!-- 招待URLのポップアップ -->
@@ -974,6 +991,15 @@
   </div>
 </div>
 
+<!-- 夜空のこだま：外で誰とも会えずに帰るとき、声を置いていくか聞く（本人が選んだときだけ置く） -->
+<div id="echoAsk" class="hidden">
+  <div class="sheet asheet">
+    <p class="sheetTitle">夜空に、声を置いていく？</p>
+    <p class="sub">動物の鳴き声と、おおまかな国・地域が、あとで外にいる誰かに、こだまになって届きます。名前や詳しい位置は伝わりません。</p>
+    <button id="echoLeave">置いていく</button>
+    <button class="textLink" id="echoSkip">やめておく</button>
+  </div>
+</div>
 <!-- あいことばを残しておこう（一度だけ） -->
 <div id="passRemind" class="hidden">
   <div class="sheet asheet">
@@ -1818,6 +1844,7 @@
 
   // ===== 場面の切り替え =====
   function go(name) {
+    if (name !== 'outside' && typeof echoStop === 'function') echoStop();   // 外から離れたら、こだまは鳴らさない
     const meadow = n => n === 'outside' || n === 'find' || n === 'travel' || n === 'tutor';
     const sceneChanged = scene !== name && !(meadow(scene) && meadow(name));   // 草原の中で場面が変わっても、音楽のパネルは閉じない
     scene = name;
@@ -2059,7 +2086,7 @@
   const VOICE_GAIN = { tanuki: 0.8, shimaenaga: 1.6, momonga: 1.15, yamane: 1.9, usagi: 1.2, yanbaru: 1.1, iriomote: 1.45 };
 
   // 動物の声を鳴らす　vol：大きさ（0〜1）　pan：聞こえる向き（-1 左 〜 1 右）
-  function animalVoice(kind, vol = 1, pan = 0, who = myWho()) {
+  function animalVoice(kind, vol = 1, pan = 0, who = myWho(), dest = null) {   // dest：こだまのとき、こだま専用の通り道へ
     if (!audio) return; wakeAudio();
     if (!ANIMAL_VOICE[kind]) kind = 'tanuki';
     const t = audio.currentTime + 0.02;
@@ -2068,9 +2095,12 @@
     out.connect(lp);
     let dry = lp;
     if (audio.createStereoPanner) { const p = audio.createStereoPanner(); p.pan.value = pan; lp.connect(p); dry = p; }
-    dry.connect(audio.destination);
-    const send = audio.createGain(); send.gain.value = 0.9;   // 今までと同じ「部屋の響き」をかける
-    dry.connect(send).connect(getReverb());
+    if (dest) dry.connect(dest);   // こだま：響きは通り道の中でかける
+    else {
+      dry.connect(audio.destination);
+      const send = audio.createGain(); send.gain.value = 0.9;   // 今までと同じ「部屋の響き」をかける
+      dry.connect(send).connect(getReverb());
+    }
     VV = { ...voiceVariant(who), t0: t };
     ANIMAL_VOICE[kind](audio, out, t);
     VV = { step: 0, sp: 1, t0: 0 };
@@ -2101,6 +2131,7 @@
     if (scene === 'find' || scene === 'outside' || scene === 'travel' || scene === 'tutor') turnPano();
     if (scene === 'travel') { tickTravel(now); return; }
     if (scene === 'tutor') { tickTutor(now); return; }
+    if (scene === 'outside' && echoState && echoState.lit) { tickEcho(now); return; }
     if (scene !== 'find' || leaving) return;
     const mine = me();
     const p = partner && partner.lat != null ? partner : null;
@@ -2488,9 +2519,9 @@
   $('tutorSkip').addEventListener('pointerdown', e => e.stopPropagation());
   // コンパスのない端末：左右になぞって向きを変える
   let swipeX = null;
-  $('scene-find').addEventListener('pointerdown', e => { if (tut && tut.virtual) swipeX = e.clientX; });
+  $('scene-find').addEventListener('pointerdown', e => { if ((tut && tut.virtual) || (echoState && echoState.virtual)) swipeX = e.clientX; });
   addEventListener('pointermove', e => {
-    if (!tut || !tut.virtual || swipeX === null) return;
+    if (!((tut && tut.virtual) || (echoState && echoState.virtual)) || swipeX === null) return;
     heading = ((heading - (e.clientX - swipeX) * 0.35) % 360 + 360) % 360; swipeX = e.clientX;
     $('swipeHint').classList.remove('on');
   });
@@ -3011,6 +3042,8 @@
   // 相手が見つかった：流れ星が流れてきて、方角を探す画面へ
   function partnerFound() {
     tlog('相手が見つかった');
+    if (echoOuting) echoOuting.met = true;
+    echoStop();   // こだまは止める（あとから鳴らない）
     closeInvite(true);
     note('outsideNote', '');
     const st = $('shootingStar');
@@ -3034,6 +3067,185 @@
     starTick();
     setTimeout(() => { if (scene === 'outside' && partner) go('find'); }, 1400);
   }
+
+  // ===== 夜空のこだま =====
+  // 外でしばらくひとりのとき、ほかの誰かが前に置いていった動物の声が、その人の国の方角から聞こえてくる。
+  // 声がない・通信できない・相手が見つかった・部屋に戻ったときは、何も鳴らさない（いつもの夜空のまま）
+  // 国の代表地点（首都）。tzdata の zone.tab にある、その国の時間帯の都市から2000km以内かを確かめてある（外れていた13か所は、その都市に置きかえ）
+  const ECHO_CAP = {"AD":[42.5,1.5],"AE":[24.5,54.4],"AF":[34.5,69.2],"AG":[17.1,-61.8],"AI":[18.2,-63.1],"AL":[41.3,19.8],"AM":[40.2,44.5],"AO":[-8.8,13.2],"AQ":[-77.8,166.6],"AR":[-34.6,-58.4],"AS":[-14.3,-170.7],"AT":[48.2,16.4],"AU":[-35.3,149.1],"AW":[12.5,-70.0],"AX":[60.1,19.9],"AZ":[40.4,49.8],"BA":[43.9,18.4],"BB":[13.1,-59.6],"BD":[23.8,90.4],"BE":[50.8,4.4],"BF":[12.4,-1.5],"BG":[42.7,23.3],"BH":[26.2,50.6],"BI":[-3.4,29.4],"BJ":[6.5,2.6],"BL":[17.9,-62.9],"BM":[32.3,-64.8],"BN":[4.9,114.9],"BO":[-19.0,-65.3],"BQ":[12.2,-68.3],"BR":[-15.8,-47.9],"BS":[25.1,-77.3],"BT":[27.5,89.6],"BW":[-24.7,25.9],"BY":[53.9,27.6],"BZ":[17.3,-88.8],"CA":[45.4,-75.7],"CC":[-12.2,96.8],"CD":[-4.3,15.3],"CF":[4.4,18.6],"CG":[-4.3,15.3],"CH":[46.9,7.5],"CI":[6.8,-5.3],"CK":[-21.2,-159.8],"CL":[-33.4,-70.7],"CM":[3.9,11.5],"CN":[39.9,116.4],"CO":[4.6,-74.1],"CR":[9.9,-84.1],"CU":[23.1,-82.4],"CV":[14.9,-23.5],"CW":[12.1,-68.9],"CX":[-10.4,105.7],"CY":[35.2,33.4],"CZ":[50.1,14.4],"DE":[52.5,13.4],"DJ":[11.8,42.8],"DK":[55.7,12.6],"DM":[15.3,-61.4],"DO":[18.5,-69.9],"DZ":[36.8,3.1],"EC":[-0.2,-78.5],"EE":[59.4,24.7],"EG":[30.0,31.2],"EH":[27.2,-13.2],"ER":[15.3,38.9],"ES":[40.4,-3.7],"ET":[9.0,38.8],"FI":[60.2,24.9],"FJ":[-18.1,178.4],"FK":[-51.7,-57.8],"FM":[6.9,158.2],"FO":[62.0,-6.8],"FR":[48.9,2.4],"GA":[0.4,9.5],"GB":[51.5,-0.1],"GD":[12.1,-61.8],"GE":[41.7,44.8],"GF":[4.9,-52.3],"GG":[49.5,-2.5],"GH":[5.6,-0.2],"GI":[36.1,-5.4],"GL":[64.2,-51.7],"GM":[13.4,-16.6],"GN":[9.5,-13.7],"GP":[16.0,-61.7],"GQ":[3.8,8.8],"GR":[38.0,23.7],"GS":[-54.3,-36.5],"GT":[14.6,-90.5],"GU":[13.5,144.8],"GW":[11.9,-15.6],"GY":[6.8,-58.2],"HK":[22.3,114.2],"HN":[14.1,-87.2],"HR":[45.8,16.0],"HT":[18.5,-72.3],"HU":[47.5,19.1],"ID":[-6.2,106.8],"IE":[53.3,-6.3],"IL":[31.8,35.2],"IM":[54.1,-4.5],"IN":[28.6,77.2],"IO":[-7.3,72.5],"IQ":[33.3,44.4],"IR":[35.7,51.4],"IS":[64.1,-21.9],"IT":[41.9,12.5],"JE":[49.2,-2.1],"JM":[18.0,-76.8],"JO":[32.0,35.9],"JP":[35.7,139.8],"KE":[-1.3,36.8],"KG":[42.9,74.6],"KH":[11.6,104.9],"KI":[1.3,173.0],"KM":[-11.7,43.3],"KN":[17.3,-62.7],"KP":[39.0,125.8],"KR":[37.6,127.0],"KW":[29.4,48.0],"KY":[19.3,-81.4],"KZ":[51.1,71.4],"LA":[18.0,102.6],"LB":[33.9,35.5],"LC":[14.0,-61.0],"LI":[47.1,9.5],"LK":[6.9,79.9],"LR":[6.3,-10.8],"LS":[-29.3,27.5],"LT":[54.7,25.3],"LU":[49.8,6.1],"LV":[56.9,24.1],"LY":[32.9,13.2],"MA":[34.0,-6.8],"MC":[43.7,7.4],"MD":[47.0,28.8],"ME":[42.8,19.5],"MF":[18.1,-63.1],"MG":[-18.9,47.5],"MH":[7.1,171.4],"MK":[42.0,21.4],"ML":[12.6,-8.0],"MM":[19.8,96.1],"MN":[47.9,106.9],"MO":[22.2,113.5],"MP":[15.2,145.7],"MQ":[14.6,-61.1],"MR":[18.1,-16.0],"MS":[16.7,-62.2],"MT":[35.9,14.5],"MU":[-20.2,57.5],"MV":[4.2,73.5],"MW":[-14.0,33.8],"MX":[19.4,-99.1],"MY":[3.2,101.7],"MZ":[-26.0,32.6],"NA":[-22.6,17.1],"NC":[-22.3,166.4],"NE":[13.5,2.1],"NF":[-29.1,168.0],"NG":[9.1,7.5],"NI":[12.1,-86.3],"NL":[52.4,4.9],"NO":[59.9,10.7],"NP":[27.7,85.3],"NR":[-0.5,166.9],"NU":[-19.1,-169.9],"NZ":[-41.3,174.8],"OM":[23.6,58.5],"PA":[9.0,-79.5],"PE":[-12.1,-77.0],"PF":[-17.5,-149.6],"PG":[-9.5,147.2],"PH":[14.6,121.0],"PK":[33.7,73.1],"PL":[52.2,21.1],"PM":[47.0,-56.3],"PN":[-25.1,-130.1],"PR":[18.5,-66.1],"PS":[31.8,35.2],"PT":[38.7,-9.1],"PW":[7.5,134.6],"PY":[-25.3,-57.6],"QA":[25.3,51.5],"RE":[-20.9,55.5],"RO":[44.4,26.1],"RS":[44.8,20.5],"RU":[55.8,37.6],"RW":[-1.9,30.1],"SA":[24.6,46.7],"SB":[-9.4,160.0],"SC":[-4.6,55.5],"SD":[15.6,32.5],"SE":[59.3,18.1],"SG":[1.4,103.8],"SH":[-15.9,-5.7],"SI":[46.0,14.5],"SJ":[78.2,15.6],"SK":[48.2,17.1],"SL":[8.5,-13.3],"SM":[43.9,12.4],"SN":[14.7,-17.4],"SO":[2.0,45.3],"SR":[5.8,-55.2],"SS":[4.8,31.6],"ST":[0.3,6.7],"SV":[13.7,-89.2],"SX":[18.0,-63.0],"SY":[33.5,36.3],"SZ":[-26.4,31.2],"TC":[21.5,-71.1],"TD":[12.1,15.1],"TF":[-49.4,70.2],"TG":[6.1,1.2],"TH":[13.8,100.5],"TJ":[38.5,68.8],"TK":[-9.4,-171.3],"TL":[-8.6,125.6],"TM":[37.9,58.4],"TN":[33.8,9.4],"TO":[-21.1,-175.2],"TR":[39.9,32.9],"TT":[10.7,-61.5],"TV":[-8.5,179.1],"TW":[25.0,121.6],"TZ":[-6.3,35.7],"UA":[50.5,30.5],"UG":[0.3,32.6],"UM":[28.2,-177.4],"US":[38.9,-77.0],"UY":[-34.9,-56.2],"UZ":[41.3,69.3],"VA":[41.9,12.5],"VC":[13.2,-61.2],"VE":[10.5,-66.9],"VG":[18.4,-64.6],"VI":[18.4,-64.9],"VN":[21.0,105.9],"VU":[-17.7,168.3],"WF":[-13.3,-176.2],"WS":[-13.8,-171.8],"YE":[15.4,44.2],"YT":[-12.8,45.2],"ZA":[-25.7,28.2],"ZM":[-15.4,28.3],"ZW":[-17.8,31.0]};
+  const ECHO_FAST = /[?&]debug=1/.test(location.search) && /[?&]echo=fast/.test(location.search);   // 試すとき：?debug=1&echo=fast で待ち時間を短く
+  const ECHO_WAIT_MS = ECHO_FAST ? 3000 : 20000;    // ひとりになってから、こだまを探しに行くまで（20秒）
+  const ECHO_GAP_MS = ECHO_FAST ? 2500 : 5200;      // 向き合うまで、どのくらいの間をあけて聞こえるか
+  const ECHO_LIFE_MS = ECHO_FAST ? 30000 : 90000;  // 向き合えないまま、これだけたったら、光は静かに消える
+  const ECHO_ASK_MIN_MS = ECHO_FAST ? 2000 : 20000; // これより短い外出では、声を置くか聞かない
+  var echoTok = 0, echoState = null, echoOuting = null, echoBusNode = null;
+  function echoBus() {   // こだま専用の通り道：声 → 響き → 音量 → スピーカー。止めるときは、この音量を短く下げる
+    if (!audio) return null;
+    if (echoBusNode) return echoBusNode.input;
+    const input = audio.createGain(), out = audio.createGain(), send = audio.createGain(), conv = audio.createConvolver();
+    conv.buffer = getReverb().buffer; send.gain.value = 0.9;
+    input.connect(out); input.connect(send).connect(conv).connect(out); out.connect(audio.destination);
+    echoBusNode = { input, out };
+    return input;
+  }
+  function echoFade() {   // 鳴っている途中の声も、0.25秒でフェードアウトして切る
+    const n = echoBusNode; echoBusNode = null;
+    if (!n || !audio) return;
+    const t = audio.currentTime;
+    try { n.out.gain.cancelScheduledValues(t); n.out.gain.setValueAtTime(n.out.gain.value, t); n.out.gain.linearRampToValueAtTime(0, t + 0.25); } catch (_) {}
+    setTimeout(() => { try { n.out.disconnect(); n.input.disconnect(); } catch (_) {} }, 400);
+  }   // var：画面の切り替え（go）から、ここより前に呼ばれても困らないように
+  const echoAlone = () => scene === 'outside' && !partner && !channel && !invitedRoom && !isHost && !tut;
+  function echoStop() {   // 待っているこだまも、鳴っているこだまも、すべて止める（あとから鳴らない）
+    echoTok++;
+    echoFade();
+    if (echoState && echoState.virtual && !gotEvent && !tut) heading = null;   // なぞって向けた向きは、こだまが終わったら元に戻す
+    echoState = null;   // 案内の文字は、いつもの「探しています…」に戻る
+    try { $('echoStar').getAnimations().forEach(a => a.cancel()); } catch (_) {}
+    echoLightOff();
+  }
+  function echoLightOff() {   // 紫の光と、はしの光を消す（ほかの場面の光には、さわらない）
+    const l = document.getElementById('partnerLight');
+    document.body.classList.remove('echoOn');
+    if (!l || !l.classList.contains('echo')) return;
+    l.classList.remove('echo', 'connected', 'hugring', 'leaving');
+    if (scene === 'outside') { l.classList.add('hidden'); l.style.opacity = 0; }
+    document.getElementById('progress').style.opacity = 0;
+    document.querySelectorAll('#edgeGlow i').forEach(i => i.classList.remove('on'));
+  }
+  function echoArm() {   // 外に出たとき
+    echoStop();
+    echoOuting = { start: Date.now(), met: false };
+    if (invitedRoom || isHost || tut) return;
+    const tok = echoTok;
+    setTimeout(() => echoFetch(tok, 0), ECHO_WAIT_MS);
+  }
+  async function echoFetch(tok, tries) {
+    if (tok !== echoTok || scene !== 'outside' || partner) return;
+    if (!echoAlone()) { if (tries < 4) setTimeout(() => echoFetch(tok, tries + 1), 15000); return; }   // 誰かと組みかけている：少し待つ
+    let d = null;
+    try { d = await rpc('hear_echo'); } catch (_) { return; }   // つながらないときは、何もしない
+    if (tok !== echoTok || !d || !echoAlone() || !ANIMAL_VOICE[d.animal]) return;   // 声がないときも、何もしない
+    echoStart(tok, d);
+  }
+  function echoStart(tok, d) {
+    const rep = ECHO_CAP[d.country], mineCc = myCountry();
+    const m = me() || (mineCc && ECHO_CAP[mineCc] ? { lat: ECHO_CAP[mineCc][0], lon: ECHO_CAP[mineCc][1] } : null);
+    let b = Math.random() * 360, known = false;
+    if (rep && m) { const r = { lat: rep[0], lon: rep[1] }; if (distance(m, r) > 30) { b = bearing(m, r); known = true; } }
+    // 文字には国名を出さない。方角は、声の聞こえる向きだけで伝える
+    const text = tr('どこからか、誰かが残したこだまが聞こえる');
+    echoState = { tok, b, d, text, known, shown: false, n: 0, lit: false, stage: 'seek', since: null, virtual: false };
+    // 色ちがいの流れ星が、こだまの方角の空へ
+    const pm = panoMetrics(), diff = heading === null ? 0 : ((b - heading + 540) % 360) - 180;
+    const toX = Math.max(-30, Math.min(innerWidth + 30, innerWidth / 2 + diff / 360 * pm.w)), toY = pm.top + pm.h * 0.57;
+    const fromX = toX + (toX < innerWidth / 2 ? 160 : -160), fromY = Math.max(20, toY - 360);
+    const st = $('echoStar');
+    st.style.setProperty('--tail', (Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI) + 'deg');
+    st.animate([
+      { left: fromX + 'px', top: fromY + 'px', opacity: 0 },
+      { opacity: .9, offset: .2 },
+      { left: toX + 'px', top: toY + 'px', opacity: .9, offset: .85 },
+      { left: toX + 'px', top: toY + 'px', opacity: 0, transform: 'scale(2.4)' },
+    ], { duration: 1800, easing: 'ease-in' });
+    setTimeout(() => echoLight(tok), 1750);
+  }
+  function echoLight(tok) {   // 流れ星が落ちたところに、紫の光が灯る。向き合うまで、そこに残る
+    if (tok !== echoTok || !echoState) return;
+    if (!echoAlone()) { echoStop(); return; }
+    if (heading === null && !gotEvent) { echoState.virtual = true; heading = 0; }   // コンパスのない端末：左右になぞって向きを変える
+    echoState.lit = true; echoState.litAt = Date.now(); echoState.shown = true;
+    const l = $('partnerLight');
+    l.classList.remove('hidden', 'connected', 'wants', 'leaving', 'hugring', 'hugready', 'gold', 'chirp');
+    l.classList.add('echo'); document.body.classList.add('echoOn');
+    echoPlay(tok);
+  }
+  function echoDiff() { return !echoState || heading === null ? 0 : ((echoState.b - heading + 540) % 360) - 180; }
+  function echoPlay(tok) {
+    if (tok !== echoTok || !echoState || echoState.stage !== 'seek') return;   // 向き合えたあとは、予約されていた声も鳴らさない
+    if (!echoAlone()) { echoStop(); return; }
+    const diff = echoDiff(), r = diff * Math.PI / 180, front = Math.max(0, Math.cos(r));
+    const vol = 0.12 + 0.68 * front * front;   // 向くほど大きく。後ろでも、かすかに聞こえる
+    const pan = Math.max(-1, Math.min(1, Math.sin(r)));   // 右にあれば右から
+    const who = 'echo:' + echoState.d.voice;    // 声の高さと速さ：こだまごとの数で決める
+    animalVoice(echoState.d.animal, vol, pan, who, echoBus());
+    echoState.backT = setTimeout(() => { if (tok === echoTok && echoState && echoState.stage === 'seek' && echoAlone()) animalVoice(echoState.d.animal, vol * 0.35, pan * 0.6, who, echoBus()); }, 450);   // こだまの返り
+    echoState.n++;
+    try { const l = $('partnerLight'); l.classList.remove('chirp'); void l.offsetWidth; l.classList.add('chirp'); } catch (_) {}
+    if (echoState.stage !== 'seek') return;   // 向き合えたあとは、最後のこだま（echoMet）だけ
+    if (Date.now() - echoState.litAt > ECHO_LIFE_MS) { echoFadeOut(tok, 2600); return; }   // 向き合えないまま：静かに消える
+    echoState.nextT = setTimeout(() => echoPlay(tok), ECHO_GAP_MS);
+  }
+  function echoFadeOut(tok, wait) {   // 光が空へふわっと昇って消え、音も止める
+    setTimeout(() => {
+      if (tok !== echoTok || !echoState) return;
+      echoState.stage = 'leaving'; echoState.text = '';
+      $('partnerLight').classList.add('leaving');
+      setTimeout(() => { if (tok === echoTok) echoStop(); }, 2500);
+    }, wait);
+  }
+  // 向き合えた：光がふわっと明るくなって、最後のこだまが正面から聞こえ、そのあと光は消える
+  function echoMet(tok) {
+    echoState.stage = 'met';
+    clearTimeout(echoState.nextT); clearTimeout(echoState.backT);   // 予約されていた次の声と、その返りを取り消す
+    echoFade();   // いま鳴っている声と響きも、0.25秒で消す（最後のこだまは、新しい通り道で鳴らす）
+    $('partnerLight').classList.add('connected');
+    if (navigator.vibrate) navigator.vibrate(60);
+    setTimeout(() => {
+      if (tok !== echoTok || !echoState || !echoAlone()) return;
+      animalVoice(echoState.d.animal, 0.85, 0, 'echo:' + echoState.d.voice, echoBus());
+      setTimeout(() => { if (tok === echoTok && echoState && echoAlone()) animalVoice(echoState.d.animal, 0.3, 0, 'echo:' + echoState.d.voice, echoBus()); }, 450);
+      echoFadeOut(tok, 3400);
+    }, 700);
+  }
+  function tickEcho(now) {   // 光を、景色の中の「こだまの方角」に置く（ハグの相手を探すときと同じ見え方）
+    const st = echoState;
+    if (!echoAlone()) { echoStop(); return; }
+    if (st.virtual && gotEvent) st.virtual = false;   // あとから本物のコンパスが来た
+    const l = $('partnerLight'), core = $('pl-core');
+    const diff = echoDiff(), ad = Math.abs(diff), pm = panoMetrics();
+    const x = Math.max(-20, Math.min(innerWidth + 20, innerWidth / 2 + diff / 360 * pm.w)), y = pm.top + pm.h * 0.57;
+    l.style.left = x + 'px'; l.style.top = y + 'px';
+    const k = st.stage === 'seek' ? Math.max(0, 1 - ad / 90) : 1;
+    if (st.stage !== 'leaving') l.style.opacity = (0.25 + 0.75 * k).toFixed(3);
+    core.style.transform = `scale(${(st.stage === 'seek' ? 0.6 + k * k * 1.8 : 2.8).toFixed(3)})`;
+    const off = st.stage === 'seek' && Math.abs(diff / 360 * pm.w) > innerWidth / 2 - 30;   // 光が画面の外：そっちの側のはしが、ぼんやり光る
+    $('edgeGlow').querySelector('.R').classList.toggle('on', off && diff > 0);
+    $('edgeGlow').querySelector('.L').classList.toggle('on', off && diff < 0);
+    let prog = 0;
+    if (st.stage === 'seek') {
+      if (ad <= RANGE) {
+        if (st.since === null) st.since = now;
+        prog = Math.min(1, (now - st.since) / HOLD_MS);
+        if (prog >= 1) { prog = 0; echoMet(st.tok); }
+      } else st.since = null;
+      const side = diff > 0 ? '光は右のほう。\n体ごと、ゆっくり右へ回ってみて →' : '← 光は左のほう。\n体ごと、ゆっくり左へ回ってみて';
+      st.text = tr('どこからか、誰かが残したこだまが聞こえる') + '\n' + (st.virtual ? tr('左右になぞって、光をまんなかへ') : tr(ad > 45 ? side : '光が正面に来るように、もう少し…'));
+      if (prog > 0) st.text = tr('どこからか、誰かが残したこだまが聞こえる') + '\n' + tr('そのまま…');
+    } else if (st.stage === 'met') st.text = tr('どこからか、誰かが残したこだまが聞こえる');
+    $('progress').style.opacity = prog > 0 ? 1 : 0;
+    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+  }
+  // 帰るとき：誰とも会えなかった外出なら、声を置いていくか聞く（20時間に1回まで。聞いたら、断っても次は20時間あと）
+  function echoShouldAsk() {
+    try {
+      if (scene !== 'outside' || !echoOuting || echoOuting.met || Date.now() - echoOuting.start < ECHO_ASK_MIN_MS) return false;
+      if (invitedRoom || isHost || tut || !acctReady || !myCountry() || !ANIMAL_VOICE[myAnimal]) return false;
+      return Date.now() - (+localStorage.getItem('antipode-echo-asked') || 0) > 20 * 3600000;
+    } catch (_) { return false; }
+  }
+  function echoAsk() {
+    try { localStorage.setItem('antipode-echo-asked', String(Date.now())); } catch (_) {}
+    $('echoAsk').classList.remove('hidden');
+  }
+  $('echoSkip').addEventListener('click', () => $('echoAsk').classList.add('hidden'));
+  $('echoLeave').addEventListener('click', async () => {
+    $('echoAsk').classList.add('hidden');
+    try {
+      const ok = await rpc('leave_echo', { country: myCountry(), animal: myAnimal, voice: Math.floor(Math.random() * 1000) });   // 声の数は、置くたびに変える
+      if (ok) toast(tr('夜空に、声を置いてきました'), 2600);
+    } catch (_) {}
+  });
 
   // 相手がいなくなった：相手の光が空に昇って消え、自分も部屋に戻る
   let sadOnReturn = false;
@@ -4170,6 +4382,7 @@
     go('outside');
     if (invitedRoom) { joinRoom(invitedRoom, true); note('outsideNote', ''); }   // 招待してくれた相手
     else { note('outsideNote', ''); scheduleMatch(); }
+    echoArm();   // しばらくひとりなら、夜空のこだま
   }
   async function doorOut() { if (!await needWorld()) return; markSeen('door'); goOutside(); }
   $('roomDoor').addEventListener('click', () => {
@@ -4258,7 +4471,11 @@
     st.classList.remove('reveal'); void st.offsetWidth; st.classList.add('reveal'); document.body.classList.add('revealCaps');   // 使った入口も、名前だけ出す
     clearTimeout(revealTimer); revealTimer = setTimeout(() => { st.classList.remove('reveal'); document.body.classList.remove('revealCaps'); }, 4000);
   });
-  $('findBack').addEventListener('click', backToRoom);
+  $('findBack').addEventListener('click', () => {
+    const ask = echoShouldAsk();
+    backToRoom();
+    if (ask) setTimeout(echoAsk, 700);
+  });
 
   function note(id, text) { $(id).textContent = text; }
   // ----- 外での、いまやることの一言（はじめてハグできるまで） -----
@@ -4270,6 +4487,7 @@
     if (partner) setGuide('見つかった！');
     else if (invitedRoom) setGuide('招待してくれた人を、待っています…\nその人が外に出てくると、光が灯ります');
     else if (isHost) setGuide('招待した人が来るのを、待っています…\n✉ から、招待URLをもう一度送れます');
+    else if (echoState && echoState.shown && echoState.text) setGuide(echoState.text);   // 夜空のこだま：紫の光が灯っている間は、いつもの案内の代わりに
     else setGuide('いま外にいる、地球のどこかの誰かを探しています…\n見つかったら、その人のいる方角に光が灯ります');
   }, 500);
 
