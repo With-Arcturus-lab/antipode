@@ -31,14 +31,19 @@ h1{font:700 26px/1.2 Georgia,"Times New Roman",serif}h1 span{display:block;font:
 /* 星空：版が増えて入りきらなくなったら、横にスクロールする */
 #stars{--l:0px;--r:0px;position:absolute;top:60px;left:0;right:0;height:calc(min(38%,210px) + 76px);padding:32px max(3vw,6px) 44px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}
 #stars::-webkit-scrollbar{display:none}
+#stars{cursor:grab;user-select:none;-webkit-user-select:none}#stars:active{cursor:grabbing}
 #track{position:relative;height:100%;min-width:100%}
 #stars svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #stars path{fill:none;stroke:#a9c2ee;stroke-width:1.5;stroke-dasharray:2 5;opacity:.65;vector-effect:non-scaling-stroke}
 .star{position:absolute;width:44px;height:52px;margin:-20px 0 0 -22px;padding:0;border:0;background:none;font:400 14px/1 var(--dot);text-shadow:0 0 4px #04102a,0 0 4px #04102a}
 .star i{display:block;width:20px;height:20px;margin:8px auto 5px;background:#dce8ff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 3.4s ease-in-out infinite;animation-delay:calc(var(--n)*-.7s)}
+.star.big{font-size:17px}.star.big i{width:36px;height:36px;margin:0 auto 5px}
+.star.tiny i{width:14px;height:14px;margin:11px auto 5px}
+.dust{position:absolute;width:9px;height:9px;margin:-4.5px;background:#b9cbf0;opacity:.8;pointer-events:none;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+#stars path.tw{stroke-width:1;stroke-dasharray:1 4;opacity:.45}
 .star:hover i{background:var(--lamp)}
 .star[aria-current] i{width:36px;height:36px;margin:0 auto 5px;background:var(--lamp);animation:none}
-.star[aria-current]{color:var(--lamp)}
+.star[aria-current]{color:var(--lamp)}.star.big[aria-current] i{width:42px;height:42px;margin:-3px auto 2px 1px}
 .star.fresh::after{content:"NEW";position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-size:13px;color:var(--lamp)}
 @keyframes tw{50%{opacity:.7}}
 #friend{position:absolute;left:62%;bottom:34px;width:clamp(210px,30vw,290px);aspect-ratio:27/17;margin-left:calc(clamp(210px,30vw,290px)/-2);background:url(friends.webp) 0 calc(var(--r)*100%/9)/400% 1000%;image-rendering:pixelated;animation:fr 2.4s steps(1) infinite}
@@ -108,11 +113,30 @@ mark{background:var(--lamp);color:#1c1430}
   if (first) seen = R.map(r => r.v);
 
   // 星座：左が最初の版、右が最新
-  const Y = [78, 28, 50, 18, 58, 12, 62, 26, 66, 14], N = R.length;
-  const pos = i => { const k = N - 1 - i; return [N < 2 ? 50 : 5 + k * 90 / (N - 1), Y[k % Y.length]]; };
-  $('stars').innerHTML = '<div id="track" style="width:' + N * 46 + 'px"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M' +
-    R.map((_, i) => pos(i).join(' ')).join('L') + '"/></svg>' +
-    R.map((r, i) => i).reverse().map(i => `<button class="star" data-i="${i}" style="left:${pos(i)[0]}%;top:${pos(i)[1]}%;--n:${i}" aria-label="バージョン${esc(R[i].v)} ${esc(R[i].title)}"><i></i>${esc(R[i].v)}</button>`).join('') + '</div>';
+  //   版の番号だけで位置が決まるので、版が増えても、前の星は動かない
+  //   ・一の位が変わる（1.7 → 2.0）：大きく離れた、高くて大きな星。その前で線を切って、別の星座にする
+  //   ・小数点以下（1.6 → 1.7）：ふつうの星。数個ごとに、ゆったり大きく曲がる
+  //   ・さらに細かい（1.0 → 1.0.1）：近くの小さな星
+  const N = R.length, old = R.slice().reverse();
+  const WAVE = [[49, 20, 27, 66, 92, 84, 48, 32, 14], [48, 76, 95, 88, 54, 24, 36, 66, 90, 74, 42, 20], [34, 24, 52, 84, 93, 62, 30, 44, 78, 95, 66, 36]];   // 高さ（%）。0番台、奇数番台、偶数番台
+  const STEP = [58, 76, 48, 66, 84, 50, 62, 74, 54];   // 間隔（px）
+  const TWIG = [[-32, -24], null, [-42, 14, 30, 24], [38, -26], null, [-34, 22], [30, -30], [42, 12]];   // 名前のない小さな星と枝（星からのずれ、px）
+  const P = []; let W = 48, k = 0;
+  old.forEach((r, i) => {
+    const p = r.v.split('.').map(Number), q = i ? old[i - 1].v.split('.').map(Number) : null;
+    const cut = !!q && p[0] !== q[0], big = p[0] > 0 && !p[1] && !p[2], tiny = !!p[2];
+    if (cut) k = 0;
+    if (i) W += cut ? 132 : tiny ? 48 : STEP[i % STEP.length];
+    const w = WAVE[p[0] === 0 ? 0 : p[0] % 2 ? 1 : 2];
+    P.push({ i: N - 1 - i, x: W, y: big ? 6 : w[k++ % w.length], cut, big, tiny, twig: big ? [44, -8, -36, 26] : TWIG[i % TWIG.length] });
+  });
+  W += 60;
+  const seg = (x1, y1, x2, y2, c) => `<path class="${c}" d="M${x1} ${y1}L${x2} ${y2}"/>`;
+  $('stars').innerHTML = `<div id="track" style="width:${W}px"><svg viewBox="0 0 ${W} 100" preserveAspectRatio="none" aria-hidden="true">` +
+    P.map((s, n) => n && !s.cut ? seg(P[n - 1].x, P[n - 1].y, s.x, s.y, '') : '').join('') +
+    P.map(s => { let t = ''; for (let j = 0; s.twig && j < s.twig.length; j += 2) t += seg(s.x, s.y, s.x + s.twig[j], s.y + s.twig[j + 1] / 1.9, 'tw'); return t; }).join('') + '</svg>' +
+    P.map(s => { let t = ''; for (let j = 0; s.twig && j < s.twig.length; j += 2) t += `<i class="dust" style="left:${(s.x + s.twig[j]) / W * 100}%;top:${s.y + s.twig[j + 1] / 1.9}%"></i>`; return t; }).join('') +
+    P.map(s => `<button class="star${s.big ? ' big' : s.tiny ? ' tiny' : ''}" data-i="${s.i}" style="left:${s.x / W * 100}%;top:${s.y}%;--n:${s.i}" aria-label="バージョン${esc(R[s.i].v)} ${esc(R[s.i].title)}"><i></i>${esc(R[s.i].v)}</button>`).join('') + '</div>';
   // 選んだ星がまんなかに来るように動かす。続きがある側の端は、うすくして知らせる
   const sky = $('stars'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const edges = () => { sky.style.setProperty('--l', sky.scrollLeft > 4 ? '44px' : '0px'); sky.style.setProperty('--r', sky.scrollLeft < sky.scrollWidth - sky.clientWidth - 4 ? '44px' : '0px'); };
@@ -123,6 +147,12 @@ mark{background:var(--lamp);color:#1c1430}
     moved = true; edges();
   }
   sky.addEventListener('scroll', edges, { passive: true });
+  // PCでは、マウスで星空をつかんで左右に動かせる（動かしたあとの指離しは、星を選んだことにしない）
+  let grab = null, dragged = false;
+  sky.addEventListener('pointerdown', e => { dragged = false; if (e.pointerType === 'mouse' && e.button === 0) grab = { x: e.clientX, l: sky.scrollLeft }; });
+  addEventListener('pointermove', e => { if (!grab) return; const d = e.clientX - grab.x; if (Math.abs(d) > 5) dragged = true; if (dragged) sky.scrollLeft = grab.l - d; });
+  addEventListener('pointerup', () => { grab = null; });
+  sky.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
   addEventListener('resize', () => { moved = false; center(cur); });
 
   function show(i) {
