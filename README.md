@@ -468,6 +468,28 @@ SQLは、ローカルのPostgreSQLで実際に動かして、他人の記録が�
 このリポジトリのコード・絵・文章の無断での利用、転載、再配布はご遠慮ください。
 クレジットに記載のライブラリ・データ・音楽は、それぞれのライセンスや利用条件に従います。
 
+## 著作権・素材の利用について
+
+Antipodeに使用されているオリジナルのキャラクター、イラスト、背景画像、アニメーション、ロゴ、デザインおよび文章について、権利者は法令上認められる権利を留保します。
+
+権利者の事前の許諾なく、法令上認められる場合を除き、以下の行為を行うことを禁止します。
+
+- 素材の無断転載・複製・再配布
+- 他のアプリ、ゲーム、Webサイト等への転用
+- 素材の加工・改変による二次利用
+- 商品化・販売・広告等での商用利用
+- 自身が制作した素材であるかのような公開
+
+なお、第三者が提供するライブラリ、データ、音楽等については、それぞれのライセンスおよび利用条件に従うものとします。
+
+All rights reserved to the extent permitted by applicable law.
+
+### Copyright & Asset Usage
+
+Unauthorised reproduction, redistribution, modification, commercial use or reuse of Antipode's original characters, illustrations, backgrounds, animations, logos and designs is prohibited, except where permitted by applicable law.
+
+Third-party materials remain subject to their respective licences and terms of use.
+
 ## クレジット
 
 - [gifuct-js](https://github.com/matt-way/gifuct-js)（MIT License）
