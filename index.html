@@ -222,6 +222,9 @@
   .tr { top: max(16px, env(safe-area-inset-top)); right: 16px; }
   .note { position: fixed; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); text-align: center; z-index: 4; padding: 0 20px; pointer-events: none;
     font-size: 13px; opacity: .85; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  /* 画面の下のお知らせ・案内（自室・外・談話室）：文字のぶんだけの、うすい帯をしく。景色の上でも読めるように */
+  .note { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: min(86vw, 520px); padding: 0; }
+  .note:not(:empty) { padding: 5px 14px; border-radius: 14px; background: rgba(20,12,6,.6); opacity: 1; }
 
   /* 流れ星（相手が見つかった合図） */
   #shootingStar { position: fixed; z-index: 6; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff6df;
@@ -433,9 +436,7 @@
   .cMode.show { opacity: 1; }
   .cActor.mine .youHint { top: calc(157px * -.42 * var(--stage, 1) - 58px); }
   /* 談話室・家族の部屋のお知らせ：下のメニュー（高さ約57px）の上に出す。重なると読めないので、うすい帯をしく */
-  #coffeeNote { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: 0;
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 57px + 10px); z-index: 6; opacity: 1; }
-  #coffeeNote:not(:empty) { padding: 5px 14px; border-radius: 14px; background: rgba(20,12,6,.6); }
+  #coffeeNote { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 57px + 10px); z-index: 6; }
   #modeBar { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 4px;
     padding: 5px; border-radius: 18px; background: rgba(20,12,6,.6); border: 1px solid rgba(255,220,160,.15); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #modeBar.many button { width: 40px; }   /* イベントの過ごし方が増えたとき：小さいスマホにも収まるように */
@@ -622,7 +623,9 @@
   @media (prefers-reduced-motion: reduce) { #doorCall { animation: doorCallIn .5s ease-out both; } }
   body[data-scene="room"].doorCall #doorCall { display: block; }
   /* 部屋の案内文は、左右下のボタンの名前より上に出す */
-  #roomNote { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 70px); }
+  /* 自室のお知らせは、左下の🐾と右下のメニューボタンの間に収める（床をなるべく隠さない）。長い文は上に向かって行がふえる */
+  #roomNote { bottom: max(16px, env(safe-area-inset-bottom)); max-width: min(calc(100vw - 148px), 420px); font-size: 12px; line-height: 1.45; }
+  #roomNote:not(:empty) { padding: 5px 12px; }
   @media (max-width: 360px) { #doorCall { font-size: 15.5px; padding: 11px 16px; } }
   /* 案内が出ているあいだは、左右下のボタンの名前は出さない（重ならないように） */
   body.doorCall #animalBtn::after, body.doorCall #acctBtn::after { display: none !important; }
@@ -641,6 +644,9 @@
   /* 外での、いまやること（はじめてハグできるまで） */
   #guide { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 40px); font-size: 14px; line-height: 1.7; opacity: .95; white-space: pre-line; transition: opacity .3s; }
   #guide:empty { opacity: 0; }
+  /* 外の案内は2行。帯の中で1行ずつおさまるように、画面の幅に合わせて文字を少し小さくする */
+  #guide.note { max-width: min(96vw, 580px); font-size: clamp(12px, 3.5vw, 14px); }
+  #guide.note:not(:empty) { padding: 6px 10px; }
   body:has(#simBox:not(.hidden)) #guide { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 96px); }
   #guide { text-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.7); }
 
@@ -5241,6 +5247,15 @@
     $('locAsk').classList.add('hidden');
     p.then(() => closeLocAsk(true));
   });
+  // 外のお知らせ（outsideNote）は、案内（guide）の帯が出ているときは、そのすぐ上に出す
+  function placeOutsideNote() {
+    const g = $('guide'), n = $('outsideNote');
+    if (!g.textContent.trim() || getComputedStyle(g).display === 'none') { n.style.bottom = ''; return; }
+    n.style.bottom = Math.round(innerHeight - g.getBoundingClientRect().top + 8) + 'px';
+  }
+  // 案内の帯は、文字が変わったり、スライダーが出て上に動いたりする。外にいるあいだは、こまめに置き直す
+  setInterval(() => { if ($('outsideNote').textContent.trim()) placeOutsideNote(); }, 400);
+  addEventListener('resize', placeOutsideNote);
   $('locAskNo').addEventListener('click', () => { if (firstOutGo) askCompass(); closeLocAsk(false); note('roomNote', '位置情報を使わなくても、談話室や家族の部屋で過ごせます'); });
   function createAccount() { noAcct = false; accountP = initAccount(); return accountP; }
   async function ensureSession() {   // ユーザーIDで入るときに必要な、匿名のログインだけをする
