@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=16"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=17"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -225,6 +225,9 @@
   /* 画面の下のお知らせ・案内（自室・外・談話室）：文字のぶんだけの、うすい帯をしく。景色の上でも読めるように */
   .note { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: min(86vw, 520px); padding: 0; }
   .note:not(:empty) { padding: 5px 14px; border-radius: 14px; background: rgba(20,12,6,.6); opacity: 1; }
+  /* 帯には1行だけ。くわしい手順は「直し方 ›」を押すと開く */
+  .note.hasHelp { pointer-events: auto; }
+  .note .noteHelp { background: none; border: none; box-shadow: none; padding: 2px 0 2px 10px; margin: 0; font: inherit; font-weight: 700; color: #ffd98a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 0; }
 
   /* 流れ星（相手が見つかった合図） */
   #shootingStar { position: fixed; z-index: 6; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff6df;
@@ -671,14 +674,14 @@
   .nickNote { font-size: 11px; line-height: 1.5; opacity: .8; text-align: center; }
 
   /* ===== はじめて開いた端末 ===== */
-  #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind, #echoAsk { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
+  #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind, #echoAsk, #helpSheet { position: fixed; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center; padding: 14px;
     background: rgba(5,8,20,.7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #firstAsk .asheet, #newAsk .asheet { gap: 12px; }
   #tutAsk .asheet > div { display: flex; flex-direction: column; gap: 12px; }
-  #passRemind .asheet, #echoAsk .asheet { gap: 12px; }
+  #passRemind .asheet, #echoAsk .asheet, #helpSheet .asheet { gap: 12px; }
   #passRemind button.textLink, #acctModal button.textLink, #tutAsk button.textLink, #echoAsk button.textLink { background: none; border: none; box-shadow: none; padding: 6px; font-size: 13px; color: #f3e6cf; opacity: .8; text-decoration: underline; text-underline-offset: 3px; }
   /* スマホ：上の時計・切り欠き、下のバーにかからないように。画面の高さは、ツールバーを除いた高さ（dvh）で測る */
-  #acctModal, #linkAsk, #famModal, #famJoin, #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind, #echoAsk, #nickAsk, #inviteModal, #recordModal {
+  #acctModal, #linkAsk, #famModal, #famJoin, #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #tutDone, #passRemind, #echoAsk, #helpSheet, #nickAsk, #inviteModal, #recordModal {
     padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
   .asheet, #recordModal .sheet { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
   .asheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -1005,6 +1008,13 @@
 </div>
 
 <!-- 夜空のこだま：外で誰とも会えずに帰るとき、声を置いていくか聞く（本人が選んだときだけ置く） -->
+<div id="helpSheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet asheet">
+    <p class="sheetTitle" id="helpTitle">直し方</p>
+    <p class="sub" id="helpBody"></p>
+    <button id="helpClose">閉じる</button>
+  </div>
+</div>
 <div id="echoAsk" class="hidden">
   <div class="sheet asheet">
     <p class="sheetTitle">夜空に、声を置いていく？</p>
@@ -4498,7 +4508,7 @@
     if (compassDenied) {
       const d = $('roomDoor'); d.classList.remove('locked'); void d.offsetWidth; d.classList.add('locked');
       showFace(MV.pout, 1500);   // むっ
-      note('roomNote', compassHelp());
+      helpNote('roomNote', 'compass');
       return;
     }
     note('roomNote', '');
@@ -4600,7 +4610,74 @@
     if (ask) setTimeout(echoAsk, 700);
   });
 
-  function note(id, text) { $(id).textContent = text; }
+  function note(id, text) { const el = $(id); el.textContent = text; el.classList.remove('hasHelp'); el._help = null; if (id === 'roomNote') placeRoomNote(); }
+  // 位置情報・コンパスのお知らせ：帯には1行だけ出して、端末ごとの手順は「直し方 ›」で開く
+  function helpNote(id, kind) {
+    const el = $(id), short = kind === 'loc' ? '位置情報がオフです' : 'コンパスが使えません';
+    el.textContent = '';
+    const sp = document.createElement('span'); sp.textContent = short;
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'noteHelp'; bt.textContent = '直し方 ›';
+    el.append(sp, bt); el.classList.add('hasHelp'); el._help = kind;
+    if (id === 'roomNote') placeRoomNote();
+  }
+  let helpOpener = null;   // 手順を開いた「直し方 ›」（閉じたら、そこへフォーカスを戻す）
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.noteHelp'); if (!b) return;
+    const el = b.closest('.note'); if (!el || !el._help) return;
+    helpOpener = b;
+    $('helpBody').textContent = el._help === 'loc' ? locHelp() : compassHelp();
+    $('helpSheet').classList.remove('hidden'); $('helpClose').focus();
+  });
+  function closeHelp() {
+    if ($('helpSheet').classList.contains('hidden')) return;
+    $('helpSheet').classList.add('hidden');
+    const o = helpOpener; helpOpener = null;
+    if (o && o.isConnected) o.focus();   // お知らせが消えていたら、戻さない
+  }
+  $('helpClose').addEventListener('click', closeHelp);
+  // 手順を開いているあいだ：Esc で閉じる。Tab / Shift+Tab は手順の画面の中だけを回る
+  document.addEventListener('keydown', e => {
+    const sh = $('helpSheet'); if (sh.classList.contains('hidden')) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeHelp(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...sh.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) { e.preventDefault(); return; }
+    const i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }, true);
+  // 自室のお知らせ：左下の🐾と右下のメニューボタン、その上に出る名札（使い始めのころの「動物をかえる」「メニュー」）の内側に収める
+  //  名札の長さは言語で変わるので、画面の上で測る
+  function placeRoomNote() {
+    const n = $('roomNote');
+    if (!n.textContent.trim()) { n.style.left = n.style.right = n.style.maxWidth = n.style.width = n.style.transform = n.style.bottom = ''; return; }
+    let top = Infinity;   // ボタンと名札のいちばん上（せまい画面で、帯をこれより上に出すため）
+    const edge = (id, side) => {
+      const b = $(id), r = b.getBoundingClientRect();
+      let v = side === 'L' ? r.right : r.left;
+      top = Math.min(top, r.top);
+      const c = getComputedStyle(b, '::after');
+      if (!b.classList.contains('seen') && c.display !== 'none' && c.content && c.content !== 'none') {
+        const w = (parseFloat(c.width) || 0) + 14;   // 名札の文字の幅＋左右の余白とふち
+        const h = (parseFloat(c.height) || 0) + 10;  // 名札の高さ＋上下の余白とふち
+        v = side === 'L' ? Math.max(v, r.left + w) : Math.min(v, r.right - w);
+        top = Math.min(top, r.top - 6 - h);   // 名札はボタンの6px上
+      }
+      return v;
+    };
+    const L = edge('animalBtn', 'L') + 8, R = edge('acctBtn', 'R') - 8;
+    n.style.bottom = '';
+    if (R - L < 160) {   // ボタンと名札のあいだが160pxより狭い：帯は画面のまんなかに、ボタンと名札より上に出す
+      n.style.left = n.style.right = n.style.width = n.style.transform = '';
+      n.style.maxWidth = 'min(88vw, 420px)';   // ボタンより上なので、左右いっぱいまで使える
+      n.style.bottom = Math.round(innerHeight - top + 8) + 'px';
+      return;
+    }
+    n.style.transform = 'none'; n.style.left = L + 'px'; n.style.right = 'auto'; n.style.width = 'max-content'; n.style.maxWidth = (R - L) + 'px';
+    n.style.left = Math.round(L + (R - L - n.getBoundingClientRect().width) / 2) + 'px';   // 名札とボタンのあいだの、まんなかに
+  }
+  addEventListener('resize', placeRoomNote);
+  setInterval(() => { if (scene === 'room' && $('roomNote').textContent.trim()) placeRoomNote(); }, 600);   // ボタンを使って名札が消えたら、広げ直す
   // ----- 外での、いまやることの一言（はじめてハグできるまで） -----
   const guided = () => { try { return !!localStorage.getItem('antipode-guided'); } catch (_) { return true; } };
   let guideRaw = '';
@@ -4708,7 +4785,7 @@
         done(true);
       }, err => {
         if (locReq === req) locReq = null;
-        if (err.code === 1) { locDenied = true; forgetHere(); if (req.outing === outingId) note(scene === 'outside' ? 'outsideNote' : 'roomNote', locHelp()); done(false); return; }
+        if (err.code === 1) { locDenied = true; forgetHere(); if (req.outing === outingId) helpNote(scene === 'outside' ? 'outsideNote' : 'roomNote', 'loc'); done(false); return; }
         if (req.outing !== outingId) { done(false); return; }   // 前の外出の失敗：今の外出には数えない
         if (scene === 'outside' && !me()) {   // 時間切れ・電波が弱いなど：外で待っているあいだは、少しおいて取り直す（その外出で3回まで）
           const my = outingId;
@@ -5228,7 +5305,7 @@
   function needWorld() {   // 外に出てよければ true
     let seen = false; try { seen = !!localStorage.getItem('antipode-loc-seen'); } catch (_) {}
     if (seen) {
-      if (locBlocked()) { note('roomNote', locHelp()); return Promise.resolve(false); }   // 拒否されている：許可を求めず、外にも出ない
+      if (locBlocked()) { helpNote('roomNote', 'loc'); return Promise.resolve(false); }   // 拒否されている：許可を求めず、外にも出ない
       return askPermsNow().then(() => true);
     }
     const denied = locBlocked();   // ブラウザで断られている：許可は求めず、直し方を出す
@@ -5242,7 +5319,7 @@
   $('locAskGo').addEventListener('click', () => {
     if (firstOutGo) askCompass();
     try { localStorage.setItem('antipode-loc-seen', '1'); } catch (_) {}
-    if (locBlocked()) { closeLocAsk(false); note('roomNote', locHelp()); return; }   // 断られている端末では、何度も許可を求めない
+    if (locBlocked()) { closeLocAsk(false); helpNote('roomNote', 'loc'); return; }   // 断られている端末では、何度も許可を求めない
     const p = askPermsNow();
     $('locAsk').classList.add('hidden');
     p.then(() => closeLocAsk(true));
@@ -5287,12 +5364,12 @@
       compassDenied = denied && matchMedia('(pointer: coarse)').matches;
     }
     if (!compassDenied) window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
-    if (compassDenied) note('roomNote', compassHelp());
+    if (compassDenied) helpNote('roomNote', 'compass');
     // コンパスがない（パソコンなど）ときは、方角を探す画面でスライダーを使えるようにする
     setTimeout(() => {
       if (gotEvent || compassDenied) return;
       // Androidなど：許可の画面は出ないが、ブラウザの設定でモーションセンサーが止められていると、向きが届かない
-      if (devKind() === 'android') note(scene === 'outside' ? 'outsideNote' : 'roomNote', compassHelp());
+      if (devKind() === 'android') helpNote(scene === 'outside' ? 'outsideNote' : 'roomNote', 'compass');
       $('simBox').classList.remove('hidden');
       const sim = $('sim');
       const setSim = () => { heading = Number(sim.value); };
