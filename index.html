@@ -428,7 +428,14 @@
   .cMode { position: absolute; left: 0; top: calc(157px * -.42 * var(--stage, 1) - 30px); transform: translateX(-50%); pointer-events: none;
     font-size: calc(13px * var(--stage, 1) + 4px); line-height: 1; padding: 3px 5px; border-radius: 10px; background: rgba(20,12,6,.6); border: 1px solid rgba(255,220,160,.2); }
   .cMode.pop { animation: chirp .45s ease-out; }
+  /* 頭の上のアイコンは、過ごし方を変えたとき（と入ってきたとき）だけ3秒出して、ふわっと消す。何をしているかは動きで分かる */
+  .cMode { opacity: 0; transition: opacity .6s ease; }
+  .cMode.show { opacity: 1; }
   .cActor.mine .youHint { top: calc(157px * -.42 * var(--stage, 1) - 58px); }
+  /* 談話室・家族の部屋のお知らせ：下のメニュー（高さ約57px）の上に出す。重なると読めないので、うすい帯をしく */
+  #coffeeNote { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: 0;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 57px + 10px); z-index: 6; opacity: 1; }
+  #coffeeNote:not(:empty) { padding: 5px 14px; border-radius: 14px; background: rgba(20,12,6,.6); }
   #modeBar { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 4px;
     padding: 5px; border-radius: 18px; background: rgba(20,12,6,.6); border: 1px solid rgba(255,220,160,.15); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #modeBar.many button { width: 40px; }   /* イベントの過ごし方が増えたとき：小さいスマホにも収まるように */
@@ -3361,6 +3368,7 @@
     if (!onSofaY(ny)) a.el.classList.remove('onSofa');
     a.el.classList.remove('hopping'); void a.el.offsetWidth; a.el.classList.add('hopping');
     placeActor(a, nx, ny, 0.6);
+    if (a.mine) coffeeTrack();   // 飛び乗った先（ソファ）も、みんなに知らせる（知らせないと、ほかの人の画面ではテーブルの横に止まったままに見える）
     a.wt = setTimeout(() => { a.el.classList.remove('hopping'); a.el.classList.toggle('onSofa', onSofaY(ny)); actorRest(a); }, 600);
     return 0.6;
   }
@@ -3374,7 +3382,7 @@
     }
     actorHop(a, SOFA_STEP.x, SOFA_STEP.y);
     const hopEnd = a.wt;   // 飛びおりる動きは最後まで見せてから、歩きだす
-    setTimeout(() => { if (a.wt === hopEnd) actorWalk(a, nx, ny); }, 650);
+    setTimeout(() => { if (a.wt === hopEnd) { actorWalk(a, nx, ny); if (a.mine) coffeeTrack(); } }, 650);   // 降りたあと、歩いて止まる先もみんなに知らせる
     return 0.65 + Math.max(1.2, Math.hypot(nx - SOFA_STEP.x, (ny - SOFA_STEP.y) * 1.8) / 7);
   }
   function actorFrames(a, cols, ms, loop, done, sheet = 'mv') {
@@ -3470,6 +3478,7 @@
     a.mode = k;
     const b = a.el.querySelector('.cMode'); b.textContent = modeOf(k).i;
     if (pop) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    if (pop || !a.iconShown) { a.iconShown = true; b.classList.add('show'); clearTimeout(a.iconT); a.iconT = setTimeout(() => b.classList.remove('show'), 3000); }
     if (!a.walking) actorRest(a);
   }
   function actorWalk(a, nx, ny) {
@@ -3525,29 +3534,136 @@
     a.el.classList.add('gone'); setTimeout(() => a.el.remove(), 900);
   }
 
+  // ===== 止まる場所えらび：メニューにかぶらない・ほかの子と半分以上かさならない =====
+  // すれちがうのはOK。止まる場所を選ぶときだけ、ほかの子の「いる場所・向かっている場所」と比べる
+  // 画面の上での大きさで比べる（スマホの大きさで、メニューと床の重なり方が変わるため）
+  const SPOT_OVERLAP = 0.34;   // 体の箱が、これより多くかさなる場所には止まらない（箱には透明なふちがあるので、見た目では体の大部分が見えている）
+  function actorBoxes(a) {   // 足もと（el の位置）から見た、体・頭のアイコン・名札の位置（px）
+    const p = a.el.getBoundingClientRect(), rel = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left - p.left, t: r.top - p.top, r: r.right - p.left, b: r.bottom - p.top } : null; };
+    return { body: rel(a.ch), icon: rel(a.el.querySelector('.cMode')), name: rel(a.el.querySelector('.cName')) };
+  }
+  function spotPx(x, y) { const fl = $('coffeeFloor').getBoundingClientRect(); return { x: fl.left + x / 100 * fl.width, y: fl.top + y / 100 * fl.height }; }
+  const boxAt = (b, q) => b && { l: q.x + b.l, t: q.y + b.t, r: q.x + b.r, b: q.y + b.b };
+  const boxHit = (a, b) => a && b ? Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)) : 0;
+  const boxArea = b => b ? (b.r - b.l) * (b.b - b.t) : 0;
+  function menuBoxes() {   // かぶってはいけない、画面のボタンやメニュー（少し余白をとる）
+    const els = ['modeBar', 'coffeeChip', 'coffeeBack', 'bgmBtn'].map(id => $(id));
+    if ($('coffeeNote').textContent.trim()) els.push($('coffeeNote'));   // お知らせの文字は、出ているときだけ
+    return els.filter(e => e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden').map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 }));
+  }
+  // その場所に止まったときの「困りぐあい」：メニューにかぶる 1000、ほかの子と3分の1以上かさなる 100＋、名札同士がかさなる・名札が体にかくれる 50
+  function spotCost(a, x, y, ctx) {
+    const q = spotPx(x, y), mb = ctx.mine;
+    const body = boxAt(mb.body, q), parts = [body, boxAt(mb.name, q)];   // 頭の上のアイコンは3秒で消えるので、場所えらびでは気にしない
+    let c = 0;
+    if (parts.some(p => p && ctx.menus.some(m => boxHit(p, m) > 0))) c += 1000;
+    const fl = $('coffeeFloor').getBoundingClientRect();
+    if (q.x < Math.max(0, fl.left) + 4 || q.x > Math.min(innerWidth, fl.right) - 4) c += 1000;   // 画面のはしで切れない
+    ctx.others.forEach(o => {
+      const ob = boxAt(o.box.body, o.q), ov = boxHit(body, ob) / Math.max(1, Math.min(boxArea(body), boxArea(ob)));
+      if (ov > SPOT_OVERLAP) c += 100 + ov * 100; else c += ov * 4;   // 少しのかさなりも、なるべくさける
+      if (boxHit(boxAt(mb.name, q), boxAt(o.box.name, o.q)) > 0) c += 50;   // 名札同士（読めなくなるので、空いていれば少し離れた場所をえらぶ）
+      if (boxHit(boxAt(mb.name, q), ob) > 0 || boxHit(body, boxAt(o.box.name, o.q)) > 0) c += 50;   // 名札がかくれると誰か分からない   // 名札が、ほかの子の体にかくれない
+    });
+    return c;
+  }
+  function spotCtx(a) {
+    const others = [];
+    actors.forEach(o => { if (o !== a && o.el.isConnected && !o.el.classList.contains('gone')) others.push({ box: actorBoxes(o), q: spotPx(o.x, o.y) }); });   // o.x / o.y は、向かっている先
+    return { mine: actorBoxes(a), menus: menuBoxes(), others };
+  }
+  // gen：その過ごし方で行きたい場所を1つ出す関数。混んでいるときは、少し広い範囲からも探す
+  function pickSpot(a, gen, wide) {
+    const ctx = spotCtx(a);
+    let best = null;
+    const tryOne = (xy, extra, tier) => { if (!xy) return; const c = spotCost(a, xy[0], xy[1], ctx) + extra; if (!best || c < best.c) best = { xy, c, tier }; };
+    for (let i = 0; i < 24; i++) tryOne(gen(), 0, 0);
+    if (best && best.c >= 50 && wide) for (let i = 0; i < 24; i++) tryOne(wide(), 2, 1);   // いつもの場所では、かさなるか名札が読めない
+    if (best && best.c >= 50) for (let i = 0; i < 32; i++) tryOne([rand(FLOOR.x0, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)], 4, 2);   // 近くもいっぱいなら、床のどこか（名札が読める場所）
+    return best || { xy: gen(), c: 0, tier: 0 };
+  }
+  // 今いる場所がメニューにかぶっている・ほかの子と半分以上かさなっているか
+  //  かさなっているときは、IDの順で後ろの子だけが動く（両方が動いて、行ったり来たりしないように）
+  function spotBad(a) {
+    const ctx = spotCtx(a), q = spotPx(a.x, a.y), body = boxAt(ctx.mine.body, q);
+    if ([body, boxAt(ctx.mine.name, q)].some(p => p && ctx.menus.some(m => boxHit(p, m) > 0))) return true;
+    let bad = false;
+    actors.forEach(o => {
+      if (o === a || bad || o.walking || !o.el.isConnected) return;
+      const obx = actorBoxes(o), oq = spotPx(o.x, o.y), ob = boxAt(obx.body, oq);
+      const heavy = boxHit(body, ob) / Math.max(1, Math.min(boxArea(body), boxArea(ob))) > SPOT_OVERLAP;
+      const names = boxHit(boxAt(ctx.mine.name, q), boxAt(obx.name, oq)) > 0;   // 名札同士がかさなって読めない
+      if ((heavy || names) && String(a.id) > String(o.id)) bad = true;
+    });
+    return bad;
+  }
+  // ほかの人の子：その人の画面では大丈夫でも、自分の画面ではメニューにかかることがある（画面の縦横が違うとき）。見えるところまで上げて表示する
+  function viewY(a, y) {
+    if (onSofaY(y)) return y;
+    const m = $('modeBar').getBoundingClientRect(); if (!m.height) return y;
+    const b = actorBoxes(a), low = Math.max(b.body ? b.body.b : 0, b.name ? b.name.b : 0) + 6;
+    const fl = $('coffeeFloor').getBoundingClientRect(); if (!fl.height) return y;
+    const maxY = (m.top - low - fl.top) / fl.height * 100;
+    if (y <= maxY) return y;   // 見えている：そのまま（相手と同じ場所）
+    return Math.max(FLOOR.y0 - 10, maxY);   // メニューにかかるときだけ、上げて表示する
+  }
+
+  // 画面の大きさが変わったとき（Safariのバーが出たり消えたり、向きを変えたとき）：
+  //  ほかの人の子は、見える高さで表示し直す。自分の子がメニューにかかったら、すぐ場所を選び直す
+  let spotResizeT = null;
+  function onSpotResize() {
+    clearTimeout(spotResizeT);
+    spotResizeT = setTimeout(() => {
+      if (scene !== 'coffee') return;
+      actors.forEach(a => {
+        if (a.mine || a.walking || a.ry === undefined) return;
+        const vy = viewY(a, a.ry);
+        if (Math.abs(vy - a.y) > 0.3) placeActor(a, a.rx, vy, 0.4);
+      });
+      const me = actors.get(myKey);
+      if (me && !me.walking && spotBad(me)) myCoffeeLife();
+    }, 350);
+  }
+  addEventListener('resize', onSpotResize);
+  if (window.visualViewport) visualViewport.addEventListener('resize', onSpotResize);
+
   // 自分の動物は、自分のスマホが動かす。歩くたびに、行き先をみんなに知らせる
   function myCoffeeLife() {
     clearTimeout(coffeeWalk);
     if (scene !== 'coffee') return;
     const a = actors.get(myKey); if (!a) return;
-    let wait = rand(3500, 8000), go = null;
+    let wait = rand(3500, 8000), gen = null, wide = null;
     const near = (x0, x1, y0, y1) => a.x >= x0 && a.x <= x1 && a.y >= y0 && a.y <= y1;
+    const cx = v => Math.min(FLOOR.x1, Math.max(FLOOR.x0, v));
+    const floorAny = () => [rand(FLOOR.x0, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)];
+    const crowded = spotBad(a);   // 今の場所がかさなっている（あとから来た子のほうが、場所をゆずる）
     switch (a.mode) {
-      case 'break': if (Math.random() < 0.55) go = [rand(FLOOR.x0, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)]; break;      // のんびり歩きまわる
-      case 'work':  if (Math.random() < 0.1) go = [Math.min(FLOOR.x1, Math.max(FLOOR.x0, a.x + rand(-8, 8))), a.y]; wait += 6000; break;   // ほとんど動かない
-      case 'meal':  if (hall === 'family') { if (!near(19, 34, 62.5, 66.5)) go = [rand(20, 33), rand(63, 66)]; break; }   // 家族の部屋：ソファの左の小さなテーブルのそば
-                    if (!near(36, 62, 66, 71)) go = [rand(38, 60), rand(67, 70)]; break;     // テーブルのそば
-      case 'read':  if (!near(22, 32, 68, 78)) go = [rand(23, 30), rand(70, 76)]; break;     // ひじかけ椅子のそば
-      case 'gaze':  if (a.y > 70) go = [Math.min(FLOOR.x1, Math.max(FLOOR.x0, a.x)), rand(67, 69)]; break;   // 窓の近くへ
-      case 'nap':   if (!onSofaY(a.y)) go = sofaSeat(); break;                                // ソファでうたたね
+      case 'break': if (Math.random() < 0.55 || crowded) gen = floorAny; break;      // のんびり歩きまわる
+      case 'work':  if (Math.random() < 0.1 || crowded) { gen = () => [cx(a.x + rand(-8, 8)), crowded ? rand(FLOOR.y0, FLOOR.y1) : a.y]; wide = () => [cx(a.x + rand(-20, 20)), rand(FLOOR.y0, FLOOR.y1)]; } wait += crowded ? 0 : 6000; break;   // ほとんど動かない
+      case 'meal':  if (hall === 'family') { if (!near(19, 34, 62.5, 66.5) || crowded) { gen = () => [rand(20, 33), rand(63, 66)]; wide = () => [rand(17, 42), rand(62, 72)]; } break; }   // 家族の部屋：ソファの左の小さなテーブルのそば
+                    if (!near(36, 62, 66, 71) || crowded) { gen = () => [rand(38, 60), rand(67, 70)]; wide = () => [rand(30, 68), rand(66, 76)]; } break;     // テーブルのそば
+      case 'read':  if (!near(22, 32, 68, 78) || crowded) { gen = () => [rand(23, 30), rand(70, 76)]; wide = () => [rand(22, 40), rand(68, 84)]; } break;     // ひじかけ椅子のそば
+      case 'gaze':  if (a.y > 70 || crowded) { gen = () => [cx(a.x + rand(-6, 6)), rand(67, 69)]; wide = () => [rand(FLOOR.x0, FLOOR.x1), rand(67, 71)]; } break;   // 窓の近くへ
+      case 'nap':   if (!onSofaY(a.y) || crowded) { gen = sofaSeat; wide = () => [rand(FLOOR.x0, FLOOR.x1), rand(67, 70)]; } break;   // ソファでうたたね（ソファがいっぱいなら、ソファの前の床）
+      default:      if (crowded) gen = floorAny;   // イベントの過ごし方など
     }
-    if (a.mode !== 'nap' && onSofaY(a.y)) go = [rand(FLOOR.x0 + 30, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)];   // 起きたらソファからおりる
-    if (go) { wait += moveTo(a, go[0], go[1]) * 1000; coffeeTrack(); }
+    if (a.mode !== 'nap' && onSofaY(a.y)) { gen = () => [rand(FLOOR.x0 + 30, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)]; wide = null; }   // 起きたらソファからおりる
+    if (gen) {
+      const best = pickSpot(a, gen, wide || floorAny), go = best.xy;
+      // いつもの場所が混んでいて、近くに止まっている：いつもの場所が空くまでは、そこで待つ（行ったり来たりしない）
+      let parked = a.parked === a.mode && !crowded && best.tier > 0;
+      if (crowded && best.c >= spotCost(a, a.x, a.y, spotCtx(a)) - 1) parked = true;   // もっと良い場所がないときは、動かない（混んでいる部屋で、行ったり来たりしない）
+      if (!parked && (Math.abs(go[0] - a.x) > 0.3 || Math.abs(go[1] - a.y) > 0.3)) {
+        a.parked = best.tier > 0 ? a.mode : null;
+        wait += moveTo(a, go[0], go[1]) * 1000; coffeeTrack();
+      }
+    } else a.parked = null;
     coffeeWalk = setTimeout(myCoffeeLife, wait);
   }
+  const COFFEE_VER = 'r25c';   // 談話室の動きの版（?debug=1 の表で、ほかの端末が新しい版か確かめる）
   function coffeePayload() {
     const a = actors.get(myKey);
-    const p = { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId, who: myWho(), tw: tag(myId, coffeeName()) };
+    const p = { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId, who: myWho(), tw: tag(myId, coffeeName()), v: COFFEE_VER };
     const n = hall === 'family' ? famMyNick() : myNick;
     if (n) p.nick = n;
     return p;
@@ -3615,8 +3731,9 @@
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
     evFix();   // 談話室か家族の部屋かで、過ごし方をそろえてから入る
-    makeActor(myKey, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
+    const me0 = makeActor(myKey, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
     renderModeBar();
+    { const xy = pickSpot(me0, () => [rand(30, 70), rand(FLOOR.y0 + 2, FLOOR.y1 - 2)]).xy; placeActor(me0, xy[0], xy[1], 0); }   // メニューにかぶらない場所から入る
     note('coffeeNote', '');
     go('coffee');
     coffeeEnter = coffeeLast = Date.now(); tickCoffee();
@@ -3631,7 +3748,7 @@
     if (!el) { el = document.createElement('pre'); el.id = 'dbgBox'; el.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;margin:0;padding:6px 8px;max-width:92vw;font:11px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.78);border-radius:6px;pointer-events:none;white-space:pre-wrap'; document.body.appendChild(el); }
     ch.syncs = (ch.syncs || 0) + 1;
     const myTw = tag(myId, name), t = new Date().toTimeString().slice(0, 8);
-    const rows = people.map(p => `${p.id === myKey ? '★' : ' '}${String(p.id).slice(0, 4)} n=${(ch.presenceState()[p.id] || []).length} x=${p.x} tw=${p.tw === myTw ? 'SAME' : p.tw ? 'diff' : 'none'} dev=${p.dev === deviceId ? 'SAME' : 'diff'}`);
+    const rows = people.map(p => `${p.id === myKey ? '★' : ' '}${String(p.id).slice(0, 4)} n=${(ch.presenceState()[p.id] || []).length} x=${p.x} y=${p.y} v=${p.v || '古い版'} tw=${p.tw === myTw ? 'SAME' : p.tw ? 'diff' : 'none'} dev=${p.dev === deviceId ? 'SAME' : 'diff'}`);
     el.textContent = `${BUILD} ${t} ${name} sync#${ch.syncs}\n${rows.join('\n')}\n見えている子: ${[...actors.keys()].map(k => k === myKey ? '★' + k.slice(0, 4) : k.slice(0, 4)).join(' ')}`;
   }
   // 家族の部屋の季節：端末の日付で決める（3〜5月：春、6〜8月：夏、9〜11月：秋、12〜2月：冬。南半球は半年ずらす）
@@ -3674,12 +3791,12 @@
         here.add(p.id);
         const a = actors.get(p.id);
         const pw = typeof p.who === 'string' ? p.who.slice(0, 12) : null;
-        if (!a) { const b = makeActor(p.id, p.animal, p.x, p.y, false, p.mode, (hall === 'family' ? (p.nick || famNickOf(pw)) : (typeof p.nick === 'string' ? p.nick.slice(0, 10) : '')) || null); b.who = pw; fresh.push(b); }
+        if (!a) { const b = makeActor(p.id, p.animal, p.x, p.y, false, p.mode, (hall === 'family' ? (p.nick || famNickOf(pw)) : (typeof p.nick === 'string' ? p.nick.slice(0, 10) : '')) || null); b.who = pw; b.rx = p.x; b.ry = p.y; const vy = viewY(b, p.y); if (vy !== p.y) placeActor(b, p.x, vy, 0); fresh.push(b); }
         else {
           if (pw) a.who = pw;
           if (hall !== 'family') setActorName(a, typeof p.nick === 'string' ? p.nick.slice(0, 10) : '');   // ニックネームを変えたら、すぐ反映
           if (p.mode && p.mode !== a.mode) setActorMode(a, p.mode, true);
-          if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) moveTo(a, p.x, p.y);
+          if (Math.abs((a.rx ?? a.x) - p.x) > 0.5 || Math.abs((a.ry ?? a.y) - p.y) > 0.5) { a.rx = p.x; a.ry = p.y; moveTo(a, p.x, viewY(a, p.y)); }
         }
       });
       actors.forEach((_, id) => { if (!here.has(id)) removeActor(id); });
