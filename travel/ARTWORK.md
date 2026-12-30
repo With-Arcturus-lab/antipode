@@ -977,6 +977,7 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 - [絵はがき](illustrations/dakar.png)（146,212 バイト）　原画 1835 × 857 px。ダカールの夕暮れ。波打ち際のシマエナガが桃色の貝がらをのぞき込み、水平線には小さな漁船が浮かんでいる。
 - [切手](stamps/dakar-stamp.webp)（105,858 バイト）　原画 1254 × 1254 px。夕日と遠くの漁船を背景に、砂浜でシマエナガが貝がらを見つけるダカール切手。
 - 旅先の出典　[Valérie Dubois／Hans Lucas「ダカールの漁の帰り」](https://hanslucas.com/vdubois/photo/12721)
+- 出典の再確認（2026-12-31）　[セネガル政府観光振興庁](https://www.visitezlesenegal.com/)などの公開案内を調べたが、ヨフ・トンゴール浜という場所と、漁の舟が夕方に戻る時間帯の両方を確認できる公的な案内は見つからなかった。両方を明記している Valérie Dubois の現地取材記事を引き続き出典とする。
 - [利用条件の確認先](https://www.wipo.int/wipolex/fr/legislation/details/5764)　セネガルの著作権法（2008-09号、156・157条）の民間伝承とその翻案に関する規定を考慮。船体の伝統文様・彩色は描かず、舟は遠景の無地の影に限った。
 - 目視比較　夕日と漁船は共通。浜に置かれた舟や水平線の船を大きく写した例と異なり、浜辺の貝がらと小鳥を中心にした。
 
@@ -1358,8 +1359,9 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 - 場所ID　CL-サンティアゴ　イリオモテヤマネコ　切手表記 SANTIAGO
 - [絵はがき](illustrations/santiago.png)（166,871 バイト）　原画 1838 × 856 px。窓辺のイリオモテヤマネコが、朝日に染まる街と雪のアンデスを眺める。
 - [切手](stamps/santiago-stamp.webp)（117,806 バイト）　原画 1254 × 1254 px。曇った窓をイリオモテヤマネコが丸くぬぐい、雪山がのぞくサンティアゴの切手。
-- 旅先の出典　[チリ観光局「サンティアゴから見るアンデス」](https://chile.travel/en/blog/vozinha-arrives-in-chile-the-landscapes-awaiting-the-world-cup-star-goalkeeper/)
-- 制作時の確認　街の先にアンデスが見える景観が手掛かり。観光局の素材バンクには用途や流通の条件がある。山並みと架空の街路に限定し、高層ビルや彫像、撮影地点の構図を再現しない。　[チリ観光案内の街と山の解説](https://chile.travel/en/blog/vozinha-arrives-in-chile-the-landscapes-awaiting-the-world-cup-star-goalkeeper/) ・ [SERNATURの素材条件](https://bancoaudiovisual.sernatur.cl/permisos-y-terminos-de-uso-del-material/)
+- 旅先の出典　[チリ観光局「サンティアゴから見るアンデス」](https://chile.travel/en/blog/why-the-andes-mountains-make-chile-a-one-of-a-kind-refuge/)
+- 出典の更新（2026-12-31）　Chile Travel のアンデス山脈の案内に合わせ、日英の「小さな発見」から季節と通りの位置に関する限定を外した。絵はがきは冬の朝の場面を描いたまま。
+- 制作時の確認　街のあちこちからアンデスが見える景観が手掛かり。観光局の素材バンクには用途や流通の条件がある。山並みと架空の街路に限定し、高層ビルや彫像、撮影地点の構図を再現しない。　[チリ観光案内の街と山の解説](https://chile.travel/en/blog/why-the-andes-mountains-make-chile-a-one-of-a-kind-refuge/) ・ [SERNATURの素材条件](https://bancoaudiovisual.sernatur.cl/permisos-y-terminos-de-uso-del-material/)
 - 修正内容　絵はがきは左右の窓に結露を描き、切手には曇りを残した。
 
 ### ドーハ
