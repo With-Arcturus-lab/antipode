@@ -137,7 +137,7 @@ Antipode は、**地球のどこかにいる誰かと、言葉を使わずに「
 
 | カテゴリ | 技術 |
 |---|---|
-| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面と場面ごとの動きは `index.html`、動物のコマ再生は `animals.js`、季節・月・行事の判定は `calendar.js`、コンパスと位置情報の取得は `sensors.js`、共通のスタイルは `app.css`、旅先の紹介は `travel/guide.css`、音声は `audio.js`、方角と距離の計算は `geo.js`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
+| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面の切り替えは `scenes.js`、各画面の初期化は `index.html`、スタンプ帳の表示と同期は `travel/album.js`、動物のコマ再生は `animals.js`、季節・月・行事の判定は `calendar.js`、コンパスと位置情報の取得は `sensors.js`、共通のスタイルは `app.css`、旅先の紹介は `travel/guide.css`、音声は `audio.js`、方角と距離の計算は `geo.js`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
 | ホスティング | GitHub Pages |
 | リアルタイム通信 | Supabase Realtime（Presence・Broadcast、非公開チャンネル） |
 | 認証 | Supabase Auth（匿名ログイン） |
@@ -179,6 +179,25 @@ Realtime のチャンネルは非公開にして、ログインしている人�
 
 ---
 
+## 画面を切り替えるとき
+
+`index.html` の `go(name)` が [scenes.js](scenes.js) に今の画面と移動先を渡します。前の画面で予約した演出を取り消し、`leave` で後片付けをしてから `activate` で画面名・センサー・音を切り替えます。背景を描き直し、表示する画面だけを操作可能にしてから `enter` で案内や動物を更新します。画面を離れたら不要になるタイマーには `scenes.after` を使います。ボタンの操作は初期化時に一度だけ登録します。
+
+| 画面 | 分離した処理 | アプリ本体に残した処理と理由 |
+| --- | --- | --- |
+| スタンプ帳 | [travel/album.js](travel/album.js) が一覧、集計表示、同期中の開き直し、再試行、フォーカスの復元を担当。[travel/guide.js](travel/guide.js) は切手の絵と詳細画面を担当 | 取得日と場所IDの保存は旅先の一覧と共有します。サーバーからの取得も記録カレンダーと共通の `pullRecords` を使います。 |
+| 自室 | 画面切り替え時の歩行停止と再開の順序を整理。コマ再生は `animals.js` | 歩く位置、眠り、タップへの反応は自室の家具や動物の状態と連動します。 |
+| 談話室・とっておきの部屋 | ハグ中のコマ送りの休止と復帰を画面切り替えに集約 | 入退室、滞在時間、相手との同期は `enterCoffee` と `leaveCoffee` に残します。ハグの間も在室を保つためです。 |
+| 屋外・世界を向く | 丘を共有する画面の表示、流れ星と退場の予約を管理。方位と測位は `sensors.js` | 相手の決定と通信、向き合いの成立判定は、参加中の部屋と相手の最新状態を使います。 |
+| 夜空のこだま | 外を離れたら待機と再生の予約を取り消し、`echoStop` で終了 | こだまは屋外に重なる演出です。相手が見つかった場合も止めるため、通信結果の確認と声の終了判断を屋外の処理に残します。 |
+| 初回体験 | 星の子の練習を離れたときに前回の流れ星や返事の予約を取り消す | 絵本、許可の説明、練習の進行と完了記録はアカウントの有無やスキップ操作で順序が変わります。 |
+
+スタンプ帳は端末の記録を先に表示します。同期中に閉じて開いても同じ取得を使い、失敗時は次に開くまで再試行しません。切手を見ている間に同期が完了したら、一覧に戻ったときに反映します。表示名を変えても、取得日は翻訳前の場所IDで参照します。一覧から外れた場所と「地球の裏側」は通常の場所数に含めません。
+
+`node --test tests/scenes.test.cjs tests/stamp-sync.test.cjs` で画面の往復と応答順を確認できます。
+
+---
+
 ## 季節・月・行事を確認するとき
 
 `calendar.js` が現地の日付から季節と談話室の行事を、日時の経過から月の形を決めます。`index.html` はその結果を使って背景画像を選び、月を描き、しぐさのボタンを切り替えます。
@@ -202,6 +221,8 @@ AntipodeCalendar.at(new Date('2027-01-01T09:00:00'), { south: true })
 flowchart LR
   subgraph phone["スマホ / PC のブラウザ"]
     app["index.html<br/>（画面）"]
+    scenes["scenes.js<br/>（画面の切り替え）"]
+    album["travel/album.js<br/>（スタンプ帳）"]
     sensors["sensors.js<br/>（コンパス・位置情報の取得）"]
     calendar["calendar.js<br/>（季節・月・行事の判定）"]
     animals["animals.js<br/>（動物のコマ再生）"]
@@ -221,6 +242,8 @@ flowchart LR
   app --> sound
   app --> animals
   app --> calendar
+  app --> scenes
+  app --> album
   app --> sensors
   sensors --> geo
   app --> geo

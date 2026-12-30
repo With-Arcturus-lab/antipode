@@ -576,8 +576,10 @@ window.JAPANESE_ONLY = true;
 <script src="animals.js?v=1"></script>
 <script src="calendar.js?v=1"></script>
 <script src="sensors.js?v=1"></script>
+<script src="scenes.js?v=1"></script>
+<script src="travel/album.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
-<script src="travel/guide.js?v=6"></script>
+<script src="travel/guide.js?v=7"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* gifuct-js 2.1.2 — GIFを1コマずつ取り出すための小さな部品
@@ -594,7 +596,9 @@ window.JAPANESE_ONLY = true;
     : !window.createAntipodeAudio ? '音の再生'
     : !window.createAnimalAnimations ? '動物の表示'
     : !window.AntipodeCalendar ? '季節と月の表示'
-    : !window.createAntipodeSensors ? 'コンパスと位置情報の取得' : null;
+    : !window.createAntipodeSensors ? 'コンパスと位置情報の取得'
+    : !window.createAntipodeScenes ? '画面の切り替え'
+    : !window.createStampAlbum ? 'スタンプ帳の表示' : null;
   if (part) {
     // 共通CSSがないと非表示の画面も並んでしまうため、案内だけを残す。
     const target = styleReady ? document.getElementById('startBtns') : document.body;
@@ -972,52 +976,64 @@ window.JAPANESE_ONLY = true;
   function stageRect(name) { return $('scene-' + name).querySelector('.stage').getBoundingClientRect(); }
 
   // ===== 場面の切り替え =====
-  function go(name) {
-    if (name !== 'outside' && typeof echoStop === 'function') echoStop();   // 外から離れたら、こだまは鳴らさない
-    const meadow = n => n === 'outside' || n === 'find' || n === 'travel' || n === 'tutor';
-    const sceneChanged = scene !== name && !(meadow(scene) && meadow(name));   // 草原の中で場面が変わっても、音楽のパネルは閉じない
-    if (scene === 'room') stopRoomAnimation();
-    if (scene === 'hug' && name !== 'hug') {
-      clearTimeout(hugEndTimer);
-      animations.stopHug();
-      $('scene-hug').classList.remove('play', 'withStar');
+  function go(name) { scenes.show(scene, name); }
+  const scenes = window.createAntipodeScenes({
+    $,
+    leave(previous, next) {
+      if (previous === 'outside' && next !== 'outside') echoStop();
+      if (previous === 'find') leaving = false;
+      if (previous === 'tutor') $('starKid').classList.remove('puff');
+      if ((previous === 'outside' && next !== 'find') || previous === 'tutor') {
+        $('shootingStar').getAnimations?.().forEach(a => a.cancel());
+      }
+      if (previous === 'room') stopRoomAnimation();
+      if (previous === 'hug' && next !== 'hug') {
+        clearTimeout(hugEndTimer);
+        animations.stopHug();
+        $('scene-hug').classList.remove('play', 'withStar');
+      }
+      // 家族とのハグ中も在室・移動先の同期は続け、コマ送りだけを休む。
+      if (previous === 'coffee' && next === 'hug') {
+        clearTimeout(coffeeWalk);
+        actors.forEach(a => animations.stop(a.ch));
+      }
+    },
+    activate(name, previous) {
+      scene = name;
+      syncSensors();
+      if (previous === 'hug' && name === 'coffee') actors.forEach(a => {
+        if (!a.walking) actorRest(a);
+        else if (!a.el.classList.contains('hopping')) actorFrames(a, MV.walk, 150, true);
+      });
+      sound.setScene(name, name === 'coffee' ? hall : null);
+    },
+    resetBackground(view) {
+      if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
+    },
+    enter(name) {
+      syncTurnControl();
+      if (name !== 'outside') {
+        $('inviteOpen').classList.add('hidden');
+        note('outsideNote', '');
+      }
+      const showLight = name === 'find' || name === 'travel' || name === 'tutor';
+      pl.classList.toggle('hidden', !showLight);
+      if (name !== 'travel') {
+        $('travelInfo').classList.add('hidden');
+        $('antipodeGlow').style.opacity = 0;
+        pl.classList.remove('gold');
+        travel = null;
+      }
+      if (showLight) pl.classList.remove('connected', 'wants', 'leaving', 'hugring', 'hugready');
+      if (name !== 'find') pl.classList.remove('leaving');
+      setWorldState();
+      renderRoom();
+      if (name === 'room') {
+        renderCounter(false); lastTouch = Date.now(); $('zzz').classList.remove('on');
+        if (sadOnReturn) { sadOnReturn = false; showFace(MV.sad, 3000); } else { idleFront(); wander(); }
+      }
     }
-    // 家族とのハグ中も在室・移動先の同期は続け、裏側のコマ送りだけを休む。
-    if (scene === 'coffee' && name === 'hug') {
-      clearTimeout(coffeeWalk);
-      actors.forEach(a => animations.stop(a.ch));
-    }
-    const resumeCoffee = scene === 'hug' && name === 'coffee';
-    scene = name;
-    syncSensors();
-    if (resumeCoffee) actors.forEach(a => {
-      if (!a.walking) actorRest(a);
-      else if (!a.el.classList.contains('hopping')) actorFrames(a, MV.walk, 150, true);
-    });
-    sound.setScene(name, name === 'coffee' ? hall : null);
-    const bp = document.getElementById('bgmPanel'); if (bp && sceneChanged) bp.classList.add('hidden');
-    document.body.dataset.scene = name;
-    const view = (name === 'outside' || name === 'travel' || name === 'tutor') ? 'find' : name;   // 外で待つ・相手を探す・世界を向く、は同じ360度の丘
-    if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
-    document.querySelectorAll('.scene').forEach(s => {
-      const active = s.id === 'scene-' + view;
-      s.classList.toggle('active', active);
-      s.inert = !active;   // Tabで、重なっている別の場面のボタンに移らないようにする
-    });
-    syncTurnControl();
-    if (name !== 'outside') $('inviteOpen').classList.add('hidden');
-    if (name !== 'outside') note('outsideNote', '');
-    $('partnerLight').classList.toggle('hidden', name !== 'find' && name !== 'travel' && name !== 'tutor');
-    if (name !== 'travel') { $('travelInfo').classList.add('hidden'); $('antipodeGlow').style.opacity = 0; pl.classList.remove('gold'); travel = null; }
-    if (name === 'travel' || name === 'find' || name === 'tutor') { pl.classList.remove('connected', 'wants', 'leaving', 'hugring', 'hugready'); }
-    if (name !== 'find') $('partnerLight').classList.remove('leaving');
-    setWorldState();
-    renderRoom();
-    if (name === 'room') {
-      renderCounter(false); lastTouch = Date.now(); $('zzz').classList.remove('on');
-      if (sadOnReturn) { sadOnReturn = false; showFace(MV.sad, 3000); } else { idleFront(); wander(); }
-    }
-  }
+  });
 
   // ===== コンパスと位置情報 =====
   const sensors = window.createAntipodeSensors({
@@ -1285,9 +1301,9 @@ window.JAPANESE_ONLY = true;
     $('starKid').style.opacity = 0; skFrame(0);
     $('tapHint').classList.remove('on'); $('swipeHint').classList.remove('on');
     // コンパスがない端末（PCなど）：指で左右になぞって向きを変える
-    setTimeout(() => { if (tut && !gotEvent) { tut.virtual = true; if (heading === null) heading = 0; } }, 2000);
-    setTimeout(() => { if (tut && tut.stage === 'intro') tutSay(''); }, first ? 5200 : 0);
-    setTimeout(tutFall, first ? 5800 : 2200);   // 少し静かな間をおいて、流れ星（はじめての人は、外の説明を読んでから）
+    scenes.after(() => { if (tut && !gotEvent) { tut.virtual = true; if (heading === null) heading = 0; } }, 2000);
+    scenes.after(() => { if (tut && tut.stage === 'intro') tutSay(''); }, first ? 5200 : 0);
+    scenes.after(tutFall, first ? 5800 : 2200);   // 少し静かな間をおいて、流れ星（はじめての人は、外の説明を読んでから）
   }
   const seekSay = () => tut && tut.first
     ? (tut.virtual ? '誰かいるようです。\n左右になぞって、探してみよう' : '誰かいるようです。\nスマホを回して、探してみよう')
@@ -1315,7 +1331,7 @@ window.JAPANESE_ONLY = true;
       { left: toX + 'px', top: toY + 'px', opacity: 1 },
     ], { duration: 1600, easing: 'ease-in' });
     starTick();
-    setTimeout(() => { if (!tut) return; tut.stage = 'seek'; if (tut.virtual) $('swipeHint').classList.add('on'); tutSay(seekSay()); }, 1500);
+    scenes.after(() => { if (!tut) return; tut.stage = 'seek'; if (tut.virtual) $('swipeHint').classList.add('on'); tutSay(seekSay()); }, 1500);
   }
   function tickTutor(now) {
     if (tut && tut.virtual && gotEvent) { tut.virtual = false; $('swipeHint').classList.remove('on'); if (tut.stage === 'seek') tutSay(seekSay()); }   // あとから本物のコンパスが来た
@@ -1340,7 +1356,7 @@ window.JAPANESE_ONLY = true;
     $('edgeGlow').querySelector('.L').classList.toggle('on', off && diff < 0);
     // まばたき（ときどき）
     if (tut.stage !== 'done' && now > tut.blink && !kid.classList.contains('puff')) {
-      if (!tut.happy) { skFrame(1); setTimeout(() => { if (tut && !tut.happy) skFrame(0); }, 160); }
+      if (!tut.happy) { skFrame(1); scenes.after(() => { if (tut && !tut.happy) skFrame(0); }, 160); }
       tut.blink = now + 2500 + Math.random() * 2500;
     }
     let prog = 0;
@@ -1364,7 +1380,7 @@ window.JAPANESE_ONLY = true;
     $('progress').style.opacity = prog > 0 ? 1 : 0;
     progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
   }
-  function kidPuff() { const k = $('starKid'); k.classList.remove('puff'); void k.offsetWidth; k.classList.add('puff'); setTimeout(() => k.classList.remove('puff'), 620); }
+  function kidPuff() { const k = $('starKid'); k.classList.remove('puff'); void k.offsetWidth; k.classList.add('puff'); scenes.after(() => k.classList.remove('puff'), 620); }
   // ピコン：星の子がこっちを見て、まばたき
   function tutPicon() {
     tut.stage = 'picon';
@@ -1372,9 +1388,9 @@ window.JAPANESE_ONLY = true;
     const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     chime();
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
-    skFrame(1); setTimeout(() => skFrame(0), 200); setTimeout(() => skFrame(1), 420); setTimeout(() => skFrame(0), 560);
+    skFrame(1); scenes.after(() => skFrame(0), 200); scenes.after(() => skFrame(1), 420); scenes.after(() => skFrame(0), 560);
     tutSay('');
-    setTimeout(() => { if (tut && tut.stage === 'picon') { tut.stage = 'tap'; $('tapHint').classList.add('on'); tutSay('星の子をタップ'); } }, 1300);
+    scenes.after(() => { if (tut && tut.stage === 'picon') { tut.stage = 'tap'; $('tapHint').classList.add('on'); tutSay('星の子をタップ'); } }, 1300);
   }
   // トン：自分の声が、光へ向かって飛んでいく → 星の子が、光の方から鳴き返す
   function tutTapped(e) {
@@ -1385,13 +1401,13 @@ window.JAPANESE_ONLY = true;
     const r = pl.getBoundingClientRect();
     d.animate([{ left: e.clientX + 'px', top: e.clientY + 'px', opacity: 1 }, { left: (r.left + r.width / 2) + 'px', top: (r.top + r.height / 2) + 'px', opacity: 0.2, transform: 'scale(.5)' }],
       { duration: 800, easing: 'ease-in' }).onfinish = () => d.remove();
-    setTimeout(() => { if (!tut) return; tut.happy = true; skFrame(3); kidPuff(); pl.classList.remove('chirp'); void pl.offsetWidth; pl.classList.add('chirp'); }, 800);
-    setTimeout(() => {
+    scenes.after(() => { if (!tut) return; tut.happy = true; skFrame(3); kidPuff(); pl.classList.remove('chirp'); void pl.offsetWidth; pl.classList.add('chirp'); }, 800);
+    scenes.after(() => {
       if (!tut) return;
       const diff = ((tut.target - (heading || 0) + 540) % 360) - 180;
       starVoice(diff); kidPuff();
     }, 1700);
-    setTimeout(() => { if (!tut) return; tut.happy = false; skFrame(0); tut.stage = 'hug'; tut.hugSince = null; tutSay('光をまんなかに保つと、ハグ'); }, 2900);
+    scenes.after(() => { if (!tut) return; tut.happy = false; skFrame(0); tut.stage = 'hug'; tut.hugSince = null; tutSay('光をまんなかに保つと、ハグ'); }, 2900);
   }
   function tutEnd(hugged) {
     if (!tut) return;
@@ -1657,7 +1673,8 @@ window.JAPANESE_ONLY = true;
     return travelPermissionError() || (me() ? null : 'unavailable');
   }
   const guide = ($('travelStyle').sheet && window.createTravelGuide?.({
-    lang: LANG, places: CITIES, localTime, loadStamps, openTravel, openStamps,
+    lang: LANG, places: CITIES, localTime, loadStamps, openTravel,
+    openStamps: () => stampAlbum.open(), resumeStamps: focused => stampAlbum.resume(focused),
     permissionError: travelPermissionError,
     alreadyAllowed: () => travelExplained && !!me() && sensors.compassAllowed && !travelPermissionError(),
     prepare: prepareTravel, cancelPrepare: sensors.cancelLocation, enter: enterTravel,
@@ -1705,39 +1722,9 @@ window.JAPANESE_ONLY = true;
   $('pickAntipode').addEventListener('click', () => guide ? guide.other() : startTravel({ antipode: true }));
   $('tiChange').addEventListener('click', () => guide ? guide.showList() : openTravel());
 
-  // スタンプ帳。通信中に開き直しても、進行中の同期を利用する。
-  let stampSyncing = false;
-  async function openStamps() {
-    renderStamps();
-    $('stampModal').classList.remove('hidden');
-    if (stampSyncing) return;
-    stampSyncing = true;
-    try {
-      const ok = await pullRecords();
-      if (!ok || $('stampModal').classList.contains('hidden')) return;
-      const focused = [...$('stampGrid').children].indexOf(document.activeElement);
-      renderStamps();
-      if (focused >= 0) $('stampGrid').children[focused]?.focus({ preventScroll:true });
-    } finally {
-      stampSyncing = false;
-    }
-  }
-  function renderStamps() {
-    const st = loadStamps(), got = stampTotal(st);
-    const countries = new Set(CITIES.filter(c => st[c.id]).map(c => c.cc));
-    $('stampSummary').textContent = tr('{0} / {1} の場所、{2} の国と地域を向きました', got, CITIES.length, countries.size);
-    const html = [`<div class="stamp special${st.antipode ? ' got' : ''}"><span class="f">🌏</span><span>${tr('地球の裏側')}${st.antipode ? `（${st.antipode.slice(5).replace('-', '/')}）` : ''}</span></div>`];
-    CITIES.forEach(c => html.push(`<div data-place-id="${c.id}" class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
-    $('stampGrid').innerHTML = html.join('');
-    guide?.decorateAlbum();
-  }
-  if (guide) {
-    $('roomStamps').classList.remove('hidden');
-    $('roomStamps').addEventListener('click', () => guide.showAlbum());
-  }
-  $('openStamps').addEventListener('click', () => guide ? guide.showAlbum() : openStamps());
-  $('closeStamps').addEventListener('click', () => guide ? guide.close() : $('stampModal').classList.add('hidden'));
-  $('stampModal').addEventListener('click', e => { if (!guide && e.target.id === 'stampModal') $('stampModal').classList.add('hidden'); });
+  const stampAlbum = window.createStampAlbum({
+    $, guide, places: CITIES, loadStamps, stampTotal, pullRecords, flag, tr
+  });
 
   // 丘に出て、その場所を向く
   async function startTravel(place) {
@@ -2101,8 +2088,8 @@ window.JAPANESE_ONLY = true;
     joinRoom(roomName, false);   // ランダムで会う相手
     setWorldState();
     // 相手が来なかったら（行き違いなど）、あきらめてまた待つ
-    clearTimeout(matchGiveUp);
-    matchGiveUp = setTimeout(() => {
+    scenes.cancel(matchGiveUp);
+    matchGiveUp = scenes.after(() => {
       if (scene === 'outside' && channel && !partner) tlog('8秒来ないのであきらめる');
       if (scene === 'outside' && channel && !partner) { leaveRoom(false); setWorldState(); scheduleMatch(); }
     }, 8000);
@@ -2134,7 +2121,7 @@ window.JAPANESE_ONLY = true;
       { left: toX + 'px', top: toY + 'px', opacity: 0, transform: 'scale(3)' },
     ], { duration: 1500, easing: 'ease-in' });
     starTick();
-    setTimeout(() => { if (scene === 'outside' && partner) go('find'); }, 1400);
+    scenes.after(() => { if (partner) go('find'); }, 1400);
   }
 
   // ===== 夜空のこだま =====
@@ -2171,11 +2158,11 @@ window.JAPANESE_ONLY = true;
     echoOuting = { start: Date.now(), met: false };
     if (invitedRoom || isHost || tut) return;
     const tok = echoTok;
-    setTimeout(() => echoFetch(tok, 0), ECHO_WAIT_MS);
+    scenes.after(() => echoFetch(tok, 0), ECHO_WAIT_MS);
   }
   async function echoFetch(tok, tries) {
     if (tok !== echoTok || scene !== 'outside' || partner) return;
-    if (!echoAlone()) { if (tries < 4) setTimeout(() => echoFetch(tok, tries + 1), 15000); return; }   // 誰かと組みかけている：少し待つ
+    if (!echoAlone()) { if (tries < 4) scenes.after(() => echoFetch(tok, tries + 1), 15000); return; }   // 誰かと組みかけている：少し待つ
     let d = null;
     try { d = await rpc('hear_echo'); } catch (_) { return; }   // つながらないときは、何もしない
     if (tok !== echoTok || !d || !echoAlone() || !sound.hasVoice(d.animal)) return;   // 声がないときも、何もしない
@@ -2201,7 +2188,7 @@ window.JAPANESE_ONLY = true;
       { left: toX + 'px', top: toY + 'px', opacity: .9, offset: .85 },
       { left: toX + 'px', top: toY + 'px', opacity: 0, transform: 'scale(2.4)' },
     ], { duration: 1800, easing: 'ease-in' });
-    setTimeout(() => echoLight(tok), 1750);
+    scenes.after(() => echoLight(tok), 1750);
   }
   function echoLight(tok) {   // 流れ星が落ちたところに、紫の光が灯る。向き合うまで、そこに残る
     if (tok !== echoTok || !echoState) return;
@@ -2222,32 +2209,32 @@ window.JAPANESE_ONLY = true;
     const pan = Math.max(-1, Math.min(1, Math.sin(r)));   // 右にあれば右から
     const who = 'echo:' + echoState.d.voice;    // 声の高さと速さ：こだまごとの数で決める
     echoVoice(echoState.d.animal, vol, pan, who);
-    echoState.backT = setTimeout(() => { if (tok === echoTok && echoState && echoState.stage === 'seek' && echoAlone()) echoVoice(echoState.d.animal, vol * 0.35, pan * 0.6, who); }, 450);   // こだまの返り
+    echoState.backT = scenes.after(() => { if (tok === echoTok && echoState && echoState.stage === 'seek' && echoAlone()) echoVoice(echoState.d.animal, vol * 0.35, pan * 0.6, who); }, 450);   // こだまの返り
     echoState.n++;
     try { const l = $('partnerLight'); l.classList.remove('chirp'); void l.offsetWidth; l.classList.add('chirp'); } catch (_) {}
     if (echoState.stage !== 'seek') return;   // 向き合えたあとは、最後のこだま（echoMet）だけ
     if (Date.now() - echoState.litAt > ECHO_LIFE_MS) { echoFadeOut(tok, 2600); return; }   // 向き合えないまま：静かに消える
-    echoState.nextT = setTimeout(() => echoPlay(tok), ECHO_GAP_MS);
+    echoState.nextT = scenes.after(() => echoPlay(tok), ECHO_GAP_MS);
   }
   function echoFadeOut(tok, wait) {   // 光が空へふわっと昇って消え、音も止める
-    setTimeout(() => {
+    scenes.after(() => {
       if (tok !== echoTok || !echoState) return;
       echoState.stage = 'leaving'; echoState.text = '';
       $('partnerLight').classList.add('leaving');
-      setTimeout(() => { if (tok === echoTok) echoStop(); }, 2500);
+      scenes.after(() => { if (tok === echoTok) echoStop(); }, 2500);
     }, wait);
   }
   // 向き合えた：光がふわっと明るくなって、最後のこだまが正面から聞こえ、そのあと光は消える
   function echoMet(tok) {
     echoState.stage = 'met';
-    clearTimeout(echoState.nextT); clearTimeout(echoState.backT);   // 予約されていた次の声と、その返りを取り消す
+    scenes.cancel(echoState.nextT); scenes.cancel(echoState.backT);   // 予約されていた次の声と、その返りを取り消す
     echoFade();   // いま鳴っている声と響きも、0.25秒で消す（最後のこだまは、新しい通り道で鳴らす）
     $('partnerLight').classList.add('connected');
     if (navigator.vibrate) navigator.vibrate(60);
-    setTimeout(() => {
+    scenes.after(() => {
       if (tok !== echoTok || !echoState || !echoAlone()) return;
       echoVoice(echoState.d.animal, 0.85, 0, 'echo:' + echoState.d.voice);
-      setTimeout(() => { if (tok === echoTok && echoState && echoAlone()) echoVoice(echoState.d.animal, 0.3, 0, 'echo:' + echoState.d.voice); }, 450);
+      scenes.after(() => { if (tok === echoTok && echoState && echoAlone()) echoVoice(echoState.d.animal, 0.3, 0, 'echo:' + echoState.d.voice); }, 450);
       echoFadeOut(tok, 3400);
     }, 700);
   }
@@ -2312,7 +2299,7 @@ window.JAPANESE_ONLY = true;
       pl.classList.remove('connected', 'wants');
       pl.style.opacity = '';
       pl.classList.add('leaving');
-      setTimeout(() => { leaving = false; backToRoom(); }, 1800);
+      scenes.after(backToRoom, 1800);
     } else {
       leaving = false; backToRoom();
     }
@@ -3768,7 +3755,7 @@ window.JAPANESE_ONLY = true;
   $('findBack').addEventListener('click', () => {
     const ask = echoShouldAsk();
     backToRoom();
-    if (ask) setTimeout(echoAsk, 700);
+    if (ask) scenes.after(echoAsk, 700);
   });
 
   function note(id, text) { const el = $(id); el.textContent = text; el.classList.remove('hasHelp'); el._help = null; if (id === 'roomNote') placeRoomNote(); }

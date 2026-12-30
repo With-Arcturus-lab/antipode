@@ -7,28 +7,30 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { setImmediate: nextTurn } = require('node:timers/promises');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const start = html.indexOf('  // スタンプ帳', html.indexOf("  $('tiChange').addEventListener"));
-const end = html.indexOf("  $('openStamps').addEventListener", start);
-assert.ok(start >= 0 && end > start, 'スタンプ帳の表示処理が見つかりません');
+const script = fs.readFileSync(path.join(__dirname, '..', 'travel', 'album.js'), 'utf8');
 
 function album() {
   const classes = new Set(['hidden']);
   const nodes = {
     stampModal: { classList: { add: k => classes.add(k), remove: k => classes.delete(k), contains: k => classes.has(k) } },
-    stampSummary: {}, stampGrid: { children: [] },
+    stampSummary: {}, stampGrid: { children: [], contains: el => !!el && nodes.stampGrid.children.includes(el) }, openStamps: {}, closeStamps: {},
   };
   const records = { 'GB-ロンドン': '2025-01-03' };
-  const reads = [];
-  const open = vm.runInNewContext(html.slice(start, end) + '\nopenStamps', {
-    $: id => nodes[id], document: { activeElement: null }, guide: null,
-    CITIES: [{ id: 'GB-ロンドン', n: 'ロンドン', cc: 'GB' }, { id: 'FR-パリ', n: 'パリ', cc: 'FR' }],
+  const reads = [], failures = [];
+  for (const node of Object.values(nodes)) node.addEventListener = () => {};
+  const env = { window: {}, document: { activeElement: null } };
+  vm.runInNewContext(script, env);
+  const { open, resume } = env.window.createStampAlbum({
+    $: id => nodes[id], guide: null,
+    places: [{ id: 'GB-ロンドン', n: 'ロンドン', cc: 'GB' }, { id: 'FR-パリ', n: 'パリ', cc: 'FR' }],
     loadStamps: () => ({ ...records }), stampTotal: () => Object.keys(records).length,
     flag: cc => cc, tr: (_, n) => String(n),
-    pullRecords: () => new Promise(resolve => reads.push(resolve)),
+    pullRecords: () => new Promise((resolve, reject) => { reads.push(resolve); failures.push(reject); }),
   });
   return {
-    open, reads, records, close: () => classes.add('hidden'),
+    open, resume, reads, records, nodes, document: env.document,
+    reject: () => failures.at(-1)(new Error('offline')),
+    close: () => classes.add('hidden'),
     hidden: () => classes.has('hidden'), count: () => nodes.stampSummary.textContent,
     async finish(ok) { reads.at(-1)(ok); await nextTurn(); },
   };
@@ -90,4 +92,58 @@ test('同期失敗時は保存済みの表示を保ち、次に開いたとき�
   a.open();
   await a.finish(true);
   assert.equal(a.reads.length, 2);
+});
+
+test('切手の詳細で同期が完了したら、一覧に戻るときにだけ更新し、再取得しない', async () => {
+  const a = album();
+  a.open();
+  a.close();
+  a.records['FR-パリ'] = '2026-01-01';
+  await a.finish(true);
+  assert.equal(a.count(), '1');
+  a.nodes.stampModal.classList.remove('hidden');
+  a.resume(null);
+  assert.equal(a.count(), '2');
+  assert.equal(a.reads.length, 1);
+});
+
+test('同期後は並び順が変わっても同じ場所IDにフォーカスし、スクロール位置を保つ', async () => {
+  const a = album();
+  const grid = a.nodes.stampGrid;
+  a.open();
+  let focused;
+  const cell = placeId => ({ dataset: { placeId }, focus() { focused = placeId; } });
+  const old = cell('GB-ロンドン');
+  grid.children = [old, cell('FR-パリ')];
+  a.document.activeElement = old;
+  grid.scrollTop = 90;
+  Object.defineProperty(grid, 'innerHTML', { set() {
+    grid.children = [cell('FR-パリ'), cell('GB-ロンドン')];
+    grid.scrollTop = 0;
+  } });
+  await a.finish(true);
+  assert.equal(focused, 'GB-ロンドン');
+  assert.equal(grid.scrollTop, 90);
+});
+
+test('取得済みの場所と地球の裏側を表示し、未取得の場所は取得済みにしない', () => {
+  const a = album();
+  a.records.antipode = '2026-02-03';
+  a.open();
+  const html = a.nodes.stampGrid.innerHTML;
+  assert.match(html, /data-place-id="GB-ロンドン" class="stamp got"/);
+  assert.match(html, /data-place-id="FR-パリ" class="stamp"/);
+  assert.match(html, /special got.*02\/03/);
+});
+
+test('通信が例外で終わっても、保存済みの切手を残し次の操作で再試行する', async () => {
+  const a = album();
+  const first = a.open();
+  a.reject();
+  await first;
+  assert.equal(a.count(), '1');
+  a.close();
+  a.open();
+  assert.equal(a.reads.length, 2);
+  await a.finish(true);
 });

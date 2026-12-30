@@ -216,10 +216,11 @@ test('ハグ中は談話室のコマを休み、復帰時に再開し、途中�
   Object.assign(ctx, {
     animations, actors, actorRest, $, scene: 'coffee', hall: 'family', coffeeWalk: null,
     myAnimal: 'usagi', navigator: {}, HUG_MS: 3600, hugSound: noop, myCoffeeLife: noop,
-    sound: { setScene: noop }, gifs: {}, syncSensors: noop, syncTurnControl: noop, note: noop,
+    sound: { setScene: noop }, gifs: {}, echoStop: noop, syncSensors: noop, syncTurnControl: noop, note: noop,
     pl: sprite(), travel: null, setWorldState: noop, renderRoom: noop,
     document: { body: sprite(), getElementById: $, querySelectorAll: () => [] },
   });
+  vm.runInContext(read('scenes.js'), ctx);
   vm.runInContext(section('  function go(name)', '  // ===== コンパス') +
     section('  let hugEndTimer', '  // ===== 鳴き声を届ける'), ctx);
   actors.forEach(actorRest);
