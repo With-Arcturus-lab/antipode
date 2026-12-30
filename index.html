@@ -1517,6 +1517,7 @@ window.JAPANESE_ONLY = true;
   <div id="info"></div>
 </div>
 
+<script src="geo.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1528,6 +1529,14 @@ window.JAPANESE_ONLY = true;
 </script>
 <script>
 (() => {
+  if (!window.AntipodeGeo) {
+    const start = document.getElementById('startBtns');
+    start.innerHTML = '<p class="sub" role="alert">方角と距離の計算に必要なファイルを読み込めませんでした。</p><button type="button">もう一度読み込む</button>';
+    start.querySelector('button').onclick = () => location.reload();
+    return;
+  }
+  const { rad, deg, bearing, distance, partnerBearing, NEAR_KM } = window.AntipodeGeo;
+
   // ===== ことば（多言語） =====
   // 日本語の文をそのまま鍵にして、辞書（lang_xx.js の window.I18N）で置きかえる
   const LANG = window.LANG || 'ja';
@@ -1585,13 +1594,6 @@ window.JAPANESE_ONLY = true;
   const POSE_KEEP_MS = 1000; // 変化がなくても、この間隔では送る（相手は STALE_MS 届かないと「向いていない」とみなす）
   const POSE_TURN = 3;       // 向きがこれだけ（度）変わったら送る
   const POSE_FULL_MS = 5000; // 変わらない項目（位置・国・動物・名前）も、この間隔で送り直す（あとから入った相手や取りこぼしのため）
-  const NEAR_KM = 2;         // これより近い相手は、位置ではなく「おたがいの向き」で向かい合う
-  // 相手のいる方角。とても近い人は位置からは方角が出せないので、
-  // 「相手が向いている方角の、ちょうど反対」を相手の方角とみなす（向かい合うと、二人のスマホは反対を向くから）
-  function partnerBearing(mine, p) {
-    if (distance(mine, p) < NEAR_KM) return typeof p.h === 'number' ? (p.h + 180) % 360 : null;
-    return bearing(mine, p);
-  }
   const STALE_MS = 4000;     // 相手から届かなくなったら「向いていない」とみなす時間
   const WANT_MS = 6000;      // ハグボタンを押してから相手を待つ時間
   const HUG_MS = 3600;       // ハグの演出の長さ
@@ -1737,20 +1739,6 @@ window.JAPANESE_ONLY = true;
   }
   function setSprite(el, animal, dir) { frame(el, animal, 'base', DIRS[dir] || 0); }
   const MY_PITCH = VOICES[[...myId].reduce((a, c) => a + c.charCodeAt(0), 0) % VOICES.length];
-
-  // ===== 地球の上での方角と距離 =====
-  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-  function bearing(a, b) {
-    const p1 = rad(a.lat), p2 = rad(b.lat), dl = rad(b.lon - a.lon);
-    const y = Math.sin(dl) * Math.cos(p2);
-    const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-    return (deg(Math.atan2(y, x)) + 360) % 360;
-  }
-  function distance(a, b) {
-    const p1 = rad(a.lat), p2 = rad(b.lat);
-    const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
-    return 2 * 6371 * Math.asin(Math.sqrt(h));
-  }
 
   // ===== 背景の絵を画面に合わせる（はみ出す分は、場面ごとに決めた側を切る） =====
   // 横長の画面（iPadの横向き・PC）では、縦長の絵を上下ぜんぶ見せて、左右は暗い色でふちどる
@@ -2549,7 +2537,7 @@ window.JAPANESE_ONLY = true;
     const pm = panoMetrics(), toY = pm.top + pm.h * 0.57;
     const toX = side > 0 ? innerWidth + 30 : -30, fromX = innerWidth / 2 - side * 60, fromY = Math.max(20, toY - 380);
     const st = $('shootingStar');
-    st.style.setProperty('--tail', (Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI) + 'deg');
+    st.style.setProperty('--tail', deg(Math.atan2(toY - fromY, toX - fromX)) + 'deg');
     st.animate([
       { left: fromX + 'px', top: fromY + 'px', opacity: 0 },
       { opacity: 1, offset: .15 },
@@ -3403,7 +3391,7 @@ window.JAPANESE_ONLY = true;
     }
     const toY = pm.top + pm.h * 0.57;
     const fromX = toX + (toX < innerWidth / 2 ? 140 : -140), fromY = Math.max(20, toY - 420);
-    st.style.setProperty('--tail', (Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI) + 'deg');
+    st.style.setProperty('--tail', deg(Math.atan2(toY - fromY, toX - fromX)) + 'deg');
     st.animate([
       { left: fromX + 'px', top: fromY + 'px', opacity: 0 },
       { opacity: 1, offset: .15 },
@@ -3487,7 +3475,7 @@ window.JAPANESE_ONLY = true;
     const toX = Math.max(-30, Math.min(innerWidth + 30, innerWidth / 2 + diff / 360 * pm.w)), toY = pm.top + pm.h * 0.57;
     const fromX = toX + (toX < innerWidth / 2 ? 160 : -160), fromY = Math.max(20, toY - 360);
     const st = $('echoStar');
-    st.style.setProperty('--tail', (Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI) + 'deg');
+    st.style.setProperty('--tail', deg(Math.atan2(toY - fromY, toX - fromX)) + 'deg');
     st.animate([
       { left: fromX + 'px', top: fromY + 'px', opacity: 0 },
       { opacity: .9, offset: .2 },
@@ -3510,7 +3498,7 @@ window.JAPANESE_ONLY = true;
   function echoPlay(tok) {
     if (tok !== echoTok || !echoState || echoState.stage !== 'seek') return;   // 向き合えたあとは、予約されていた声も鳴らさない
     if (!echoAlone()) { echoStop(); return; }
-    const diff = echoDiff(), r = diff * Math.PI / 180, front = Math.max(0, Math.cos(r));
+    const diff = echoDiff(), r = rad(diff), front = Math.max(0, Math.cos(r));
     const vol = 0.12 + 0.68 * front * front;   // 向くほど大きく。後ろでも、かすかに聞こえる
     const pan = Math.max(-1, Math.min(1, Math.sin(r)));   // 右にあれば右から
     const who = 'echo:' + echoState.d.voice;    // 声の高さと速さ：こだまごとの数で決める
