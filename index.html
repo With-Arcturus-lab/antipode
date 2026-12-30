@@ -210,6 +210,7 @@ window.JAPANESE_ONLY = true;
   .corner { position: fixed; z-index: 5; }
   .tl { top: max(16px, env(safe-area-inset-top)); left: 16px; }
   .tl2 { top: calc(max(16px, env(safe-area-inset-top)) + 58px); left: 16px; }
+  #roomStamps { top: calc(max(16px, env(safe-area-inset-top)) + 72px); left: 16px; }
   .tr3 { top: calc(max(16px, env(safe-area-inset-top)) + 112px); right: 16px; }
   #bgmPanel { position: fixed; z-index: 24; width: 232px; padding: 12px 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px;
     background: rgba(20,16,12,.92); border: 1px solid rgba(243,230,207,.18); box-shadow: 0 10px 30px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -897,6 +898,7 @@ window.JAPANESE_ONLY = true;
   @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
   #info { opacity: .7; font-variant-numeric: tabular-nums; min-height: 1.4em; }
 </style>
+<link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=2">
 </head>
 <body>
 
@@ -937,7 +939,7 @@ window.JAPANESE_ONLY = true;
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
     <div id="roomStar" class="spot tap" title="星の子" style="left:30%; top:25.5%; width:10%; height:6.5%;"><span class="kidStar">✦</span><span class="sign below starSay">星の声が聞こえる。
 待ってるみたい…</span></div>
-    <div id="globe" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below"><b>世界を向く</b><small>街の方角を向いて、スタンプを集める</small></span></div>
+    <div id="globe" role="button" tabindex="0" aria-label="世界を向く" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below"><b>世界を向く</b><small>街の方角を向いて、スタンプを集める</small></span></div>
     <div id="roomMug" class="spot tap" data-hint="coffee" title="談話室" style="left:49%; top:56.5%; width:7.5%; height:4.6%;">
       <svg class="steam" aria-hidden="true" viewBox="0 0 22 38" shape-rendering="crispEdges">
         <path d="M5 37v-4H3v-2H2v-5h2v-2h1v-4H4v-2"/>
@@ -955,6 +957,7 @@ window.JAPANESE_ONLY = true;
   </div>
   <button class="icon corner tr" id="inviteBtn" title="外で待ち合わせ" data-hint="invite" data-cap="外で待ち合わせ"><img class="pixIcon" src="img_invite.png?v=1" alt=""></button>
   <button class="icon corner tr3 bgmIcon" id="roomBgmBtn" title="音楽">🎵</button>
+  <button class="icon corner hidden" id="roomStamps" type="button" title="スタンプ帳" aria-label="スタンプ帳">📖</button>
   <button class="icon corner tr2" id="famBtn" title="とっておきの部屋" data-hint="family" data-cap="とっておきの部屋" data-desc="大切な人を招いて"><img class="pixIcon" src="img_family.png?v=1" alt=""></button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <button class="icon" id="acctBtn" title="メニュー" data-hint="acct" data-cap="メニュー" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));"><img class="pixIcon" src="img_menu.png?v=1" alt=""><span class="dot hidden" id="acctDot"></span></button>
@@ -1415,6 +1418,8 @@ window.JAPANESE_ONLY = true;
   <div id="info"></div>
 </div>
 
+<script src="travel/catalog.js?v=1"></script>
+<script src="travel/guide.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* gifuct-js 2.1.2 — GIFを1コマずつ取り出すための小さな部品
@@ -2281,11 +2286,12 @@ window.JAPANESE_ONLY = true;
   }
   setInterval(tick, 50);
 
+  document.addEventListener('visibilitychange', () => { if (document.hidden) tSince = null; });
   function tickTravel(now) {
-    if (!travel) return;
+    if (!travel || document.hidden || guide?.isOpen()) { tSince = null; return; }
     if (travel.antipode) { pl.style.opacity = 0; tickAntipode(now); return; }
     const mine = me();
-    if (!mine || heading === null) { pl.style.opacity = 0; return; }
+    if (!mine || heading === null) { tSince = null; pl.style.opacity = 0; return; }
     const diff = ((bearing(mine, travel) - heading + 540) % 360) - 180, ad = Math.abs(diff);
     const pm = panoMetrics();
     pl.style.left = Math.max(-20, Math.min(innerWidth + 20, innerWidth / 2 + diff / 360 * pm.w)) + 'px';
@@ -2705,7 +2711,7 @@ window.JAPANESE_ONLY = true;
   renderCounter(false);
 
   // ===== 世界を向く（ひとりでも楽しめる） =====
-  const CITIES = [{"g":"asia","n":"東京","c":"日本","cc":"JP","lat":35.68,"lon":139.69,"tz":"Asia/Tokyo"},{"g":"asia","n":"大阪","c":"日本","cc":"JP","lat":34.69,"lon":135.5,"tz":"Asia/Tokyo"},{"g":"asia","n":"札幌","c":"日本","cc":"JP","lat":43.06,"lon":141.35,"tz":"Asia/Tokyo"},{"g":"asia","n":"那覇","c":"日本","cc":"JP","lat":26.21,"lon":127.68,"tz":"Asia/Tokyo"},{"g":"asia","n":"ソウル","c":"韓国","cc":"KR","lat":37.57,"lon":126.98,"tz":"Asia/Seoul"},{"g":"asia","n":"釜山","c":"韓国","cc":"KR","lat":35.18,"lon":129.08,"tz":"Asia/Seoul"},{"g":"asia","n":"北京","c":"中国","cc":"CN","lat":39.9,"lon":116.4,"tz":"Asia/Shanghai"},{"g":"asia","n":"上海","c":"中国","cc":"CN","lat":31.23,"lon":121.47,"tz":"Asia/Shanghai"},{"g":"asia","n":"香港","c":"香港","cc":"HK","lat":22.32,"lon":114.17,"tz":"Asia/Hong_Kong"},{"g":"asia","n":"台北","c":"台湾","cc":"TW","lat":25.03,"lon":121.57,"tz":"Asia/Taipei"},{"g":"asia","n":"ウランバートル","c":"モンゴル","cc":"MN","lat":47.89,"lon":106.91,"tz":"Asia/Ulaanbaatar"},{"g":"asia","n":"マニラ","c":"フィリピン","cc":"PH","lat":14.6,"lon":120.98,"tz":"Asia/Manila"},{"g":"asia","n":"ハノイ","c":"ベトナム","cc":"VN","lat":21.03,"lon":105.85,"tz":"Asia/Ho_Chi_Minh"},{"g":"asia","n":"ホーチミン","c":"ベトナム","cc":"VN","lat":10.82,"lon":106.63,"tz":"Asia/Ho_Chi_Minh"},{"g":"asia","n":"バンコク","c":"タイ","cc":"TH","lat":13.76,"lon":100.5,"tz":"Asia/Bangkok"},{"g":"asia","n":"チェンマイ","c":"タイ","cc":"TH","lat":18.79,"lon":98.98,"tz":"Asia/Bangkok"},{"g":"asia","n":"シェムリアップ","c":"カンボジア","cc":"KH","lat":13.36,"lon":103.86,"tz":"Asia/Phnom_Penh"},{"g":"asia","n":"クアラルンプール","c":"マレーシア","cc":"MY","lat":3.14,"lon":101.69,"tz":"Asia/Kuala_Lumpur"},{"g":"asia","n":"シンガポール","c":"シンガポール","cc":"SG","lat":1.35,"lon":103.82,"tz":"Asia/Singapore"},{"g":"asia","n":"ジャカルタ","c":"インドネシア","cc":"ID","lat":-6.21,"lon":106.85,"tz":"Asia/Jakarta"},{"g":"asia","n":"バリ島","c":"インドネシア","cc":"ID","lat":-8.65,"lon":115.22,"tz":"Asia/Makassar"},{"g":"asia","n":"ヤンゴン","c":"ミャンマー","cc":"MM","lat":16.87,"lon":96.2,"tz":"Asia/Yangon"},{"g":"asia","n":"カトマンズ","c":"ネパール","cc":"NP","lat":27.72,"lon":85.32,"tz":"Asia/Kathmandu"},{"g":"asia","n":"デリー","c":"インド","cc":"IN","lat":28.61,"lon":77.21,"tz":"Asia/Kolkata"},{"g":"asia","n":"ムンバイ","c":"インド","cc":"IN","lat":19.08,"lon":72.88,"tz":"Asia/Kolkata"},{"g":"asia","n":"コロンボ","c":"スリランカ","cc":"LK","lat":6.93,"lon":79.86,"tz":"Asia/Colombo"},{"g":"asia","n":"マーレ","c":"モルディブ","cc":"MV","lat":4.18,"lon":73.51,"tz":"Indian/Maldives"},{"g":"asia","n":"タシケント","c":"ウズベキスタン","cc":"UZ","lat":41.3,"lon":69.24,"tz":"Asia/Tashkent"},{"g":"asia","n":"ドバイ","c":"アラブ首長国連邦","cc":"AE","lat":25.2,"lon":55.27,"tz":"Asia/Dubai"},{"g":"asia","n":"ドーハ","c":"カタール","cc":"QA","lat":25.29,"lon":51.53,"tz":"Asia/Qatar"},{"g":"asia","n":"テヘラン","c":"イラン","cc":"IR","lat":35.69,"lon":51.39,"tz":"Asia/Tehran"},{"g":"asia","n":"エルサレム","c":"イスラエル","cc":"IL","lat":31.77,"lon":35.21,"tz":"Asia/Jerusalem"},{"g":"asia","n":"ペトラ","c":"ヨルダン","cc":"JO","lat":30.33,"lon":35.44,"tz":"Asia/Amman"},{"g":"europe","n":"イスタンブール","c":"トルコ","cc":"TR","lat":41.01,"lon":28.98,"tz":"Europe/Istanbul"},{"g":"europe","n":"カッパドキア","c":"トルコ","cc":"TR","lat":38.64,"lon":34.83,"tz":"Europe/Istanbul"},{"g":"oceania","n":"シドニー","c":"オーストラリア","cc":"AU","lat":-33.87,"lon":151.21,"tz":"Australia/Sydney"},{"g":"oceania","n":"メルボルン","c":"オーストラリア","cc":"AU","lat":-37.81,"lon":144.96,"tz":"Australia/Melbourne"},{"g":"oceania","n":"ケアンズ","c":"オーストラリア","cc":"AU","lat":-16.92,"lon":145.77,"tz":"Australia/Brisbane"},{"g":"oceania","n":"パース","c":"オーストラリア","cc":"AU","lat":-31.95,"lon":115.86,"tz":"Australia/Perth"},{"g":"oceania","n":"ウルル","c":"オーストラリア","cc":"AU","lat":-25.34,"lon":131.04,"tz":"Australia/Darwin"},{"g":"oceania","n":"オークランド","c":"ニュージーランド","cc":"NZ","lat":-36.85,"lon":174.76,"tz":"Pacific/Auckland"},{"g":"oceania","n":"クイーンズタウン","c":"ニュージーランド","cc":"NZ","lat":-45.03,"lon":168.66,"tz":"Pacific/Auckland"},{"g":"oceania","n":"グアム","c":"グアム","cc":"GU","lat":13.44,"lon":144.79,"tz":"Pacific/Guam"},{"g":"oceania","n":"ホノルル","c":"アメリカ","cc":"US","lat":21.31,"lon":-157.86,"tz":"Pacific/Honolulu"},{"g":"oceania","n":"ナンディ","c":"フィジー","cc":"FJ","lat":-17.8,"lon":177.42,"tz":"Pacific/Fiji"},{"g":"oceania","n":"タヒチ","c":"フランス領ポリネシア","cc":"PF","lat":-17.54,"lon":-149.57,"tz":"Pacific/Tahiti"},{"g":"europe","n":"ロンドン","c":"イギリス","cc":"GB","lat":51.51,"lon":-0.13,"tz":"Europe/London"},{"g":"europe","n":"エディンバラ","c":"イギリス","cc":"GB","lat":55.95,"lon":-3.19,"tz":"Europe/London"},{"g":"europe","n":"ダブリン","c":"アイルランド","cc":"IE","lat":53.35,"lon":-6.26,"tz":"Europe/Dublin"},{"g":"europe","n":"パリ","c":"フランス","cc":"FR","lat":48.86,"lon":2.35,"tz":"Europe/Paris"},{"g":"europe","n":"ニース","c":"フランス","cc":"FR","lat":43.7,"lon":7.27,"tz":"Europe/Paris"},{"g":"europe","n":"モン・サン・ミシェル","c":"フランス","cc":"FR","lat":48.64,"lon":-1.51,"tz":"Europe/Paris"},{"g":"europe","n":"ブリュッセル","c":"ベルギー","cc":"BE","lat":50.85,"lon":4.35,"tz":"Europe/Brussels"},{"g":"europe","n":"アムステルダム","c":"オランダ","cc":"NL","lat":52.37,"lon":4.9,"tz":"Europe/Amsterdam"},{"g":"europe","n":"ベルリン","c":"ドイツ","cc":"DE","lat":52.52,"lon":13.4,"tz":"Europe/Berlin"},{"g":"europe","n":"ミュンヘン","c":"ドイツ","cc":"DE","lat":48.14,"lon":11.58,"tz":"Europe/Berlin"},{"g":"europe","n":"ウィーン","c":"オーストリア","cc":"AT","lat":48.21,"lon":16.37,"tz":"Europe/Vienna"},{"g":"europe","n":"ザルツブルク","c":"オーストリア","cc":"AT","lat":47.81,"lon":13.06,"tz":"Europe/Vienna"},{"g":"europe","n":"チューリッヒ","c":"スイス","cc":"CH","lat":47.38,"lon":8.54,"tz":"Europe/Zurich"},{"g":"europe","n":"ツェルマット","c":"スイス","cc":"CH","lat":46.02,"lon":7.75,"tz":"Europe/Zurich"},{"g":"europe","n":"プラハ","c":"チェコ","cc":"CZ","lat":50.08,"lon":14.44,"tz":"Europe/Prague"},{"g":"europe","n":"ブダペスト","c":"ハンガリー","cc":"HU","lat":47.5,"lon":19.04,"tz":"Europe/Budapest"},{"g":"europe","n":"クラクフ","c":"ポーランド","cc":"PL","lat":50.06,"lon":19.94,"tz":"Europe/Warsaw"},{"g":"europe","n":"コペンハーゲン","c":"デンマーク","cc":"DK","lat":55.68,"lon":12.57,"tz":"Europe/Copenhagen"},{"g":"europe","n":"ストックホルム","c":"スウェーデン","cc":"SE","lat":59.33,"lon":18.07,"tz":"Europe/Stockholm"},{"g":"europe","n":"オスロ","c":"ノルウェー","cc":"NO","lat":59.91,"lon":10.75,"tz":"Europe/Oslo"},{"g":"europe","n":"トロムソ","c":"ノルウェー","cc":"NO","lat":69.65,"lon":18.96,"tz":"Europe/Oslo"},{"g":"europe","n":"ヘルシンキ","c":"フィンランド","cc":"FI","lat":60.17,"lon":24.94,"tz":"Europe/Helsinki"},{"g":"europe","n":"ロヴァニエミ","c":"フィンランド","cc":"FI","lat":66.5,"lon":25.73,"tz":"Europe/Helsinki"},{"g":"europe","n":"レイキャビク","c":"アイスランド","cc":"IS","lat":64.15,"lon":-21.94,"tz":"Atlantic/Reykjavik"},{"g":"europe","n":"マドリード","c":"スペイン","cc":"ES","lat":40.42,"lon":-3.7,"tz":"Europe/Madrid"},{"g":"europe","n":"バルセロナ","c":"スペイン","cc":"ES","lat":41.39,"lon":2.17,"tz":"Europe/Madrid"},{"g":"europe","n":"リスボン","c":"ポルトガル","cc":"PT","lat":38.72,"lon":-9.14,"tz":"Europe/Lisbon"},{"g":"europe","n":"ローマ","c":"イタリア","cc":"IT","lat":41.9,"lon":12.5,"tz":"Europe/Rome"},{"g":"europe","n":"ミラノ","c":"イタリア","cc":"IT","lat":45.46,"lon":9.19,"tz":"Europe/Rome"},{"g":"europe","n":"ヴェネツィア","c":"イタリア","cc":"IT","lat":45.44,"lon":12.33,"tz":"Europe/Rome"},{"g":"europe","n":"フィレンツェ","c":"イタリア","cc":"IT","lat":43.77,"lon":11.26,"tz":"Europe/Rome"},{"g":"europe","n":"アテネ","c":"ギリシャ","cc":"GR","lat":37.98,"lon":23.73,"tz":"Europe/Athens"},{"g":"europe","n":"サントリーニ島","c":"ギリシャ","cc":"GR","lat":36.39,"lon":25.46,"tz":"Europe/Athens"},{"g":"europe","n":"ドゥブロヴニク","c":"クロアチア","cc":"HR","lat":42.65,"lon":18.09,"tz":"Europe/Zagreb"},{"g":"europe","n":"モスクワ","c":"ロシア","cc":"RU","lat":55.76,"lon":37.62,"tz":"Europe/Moscow"},{"g":"europe","n":"サンクトペテルブルク","c":"ロシア","cc":"RU","lat":59.93,"lon":30.34,"tz":"Europe/Moscow"},{"g":"africa","n":"カイロ","c":"エジプト","cc":"EG","lat":30.04,"lon":31.24,"tz":"Africa/Cairo"},{"g":"africa","n":"マラケシュ","c":"モロッコ","cc":"MA","lat":31.63,"lon":-7.99,"tz":"Africa/Casablanca"},{"g":"africa","n":"ナイロビ","c":"ケニア","cc":"KE","lat":-1.29,"lon":36.82,"tz":"Africa/Nairobi"},{"g":"africa","n":"ザンジバル","c":"タンザニア","cc":"TZ","lat":-6.16,"lon":39.2,"tz":"Africa/Dar_es_Salaam"},{"g":"africa","n":"アディスアベバ","c":"エチオピア","cc":"ET","lat":9.03,"lon":38.74,"tz":"Africa/Addis_Ababa"},{"g":"africa","n":"ケープタウン","c":"南アフリカ","cc":"ZA","lat":-33.92,"lon":18.42,"tz":"Africa/Johannesburg"},{"g":"africa","n":"ヴィクトリアの滝","c":"ジンバブエ","cc":"ZW","lat":-17.92,"lon":25.86,"tz":"Africa/Harare"},{"g":"africa","n":"アンタナナリボ","c":"マダガスカル","cc":"MG","lat":-18.88,"lon":47.51,"tz":"Indian/Antananarivo"},{"g":"africa","n":"ダカール","c":"セネガル","cc":"SN","lat":14.72,"lon":-17.47,"tz":"Africa/Dakar"},{"g":"africa","n":"ラゴス","c":"ナイジェリア","cc":"NG","lat":6.52,"lon":3.38,"tz":"Africa/Lagos"},{"g":"namerica","n":"ニューヨーク","c":"アメリカ","cc":"US","lat":40.71,"lon":-74.01,"tz":"America/New_York"},{"g":"namerica","n":"ワシントンD.C.","c":"アメリカ","cc":"US","lat":38.91,"lon":-77.04,"tz":"America/New_York"},{"g":"namerica","n":"ボストン","c":"アメリカ","cc":"US","lat":42.36,"lon":-71.06,"tz":"America/New_York"},{"g":"namerica","n":"マイアミ","c":"アメリカ","cc":"US","lat":25.76,"lon":-80.19,"tz":"America/New_York"},{"g":"namerica","n":"シカゴ","c":"アメリカ","cc":"US","lat":41.88,"lon":-87.63,"tz":"America/Chicago"},{"g":"namerica","n":"ニューオーリンズ","c":"アメリカ","cc":"US","lat":29.95,"lon":-90.07,"tz":"America/Chicago"},{"g":"namerica","n":"ロサンゼルス","c":"アメリカ","cc":"US","lat":34.05,"lon":-118.24,"tz":"America/Los_Angeles"},{"g":"namerica","n":"サンフランシスコ","c":"アメリカ","cc":"US","lat":37.77,"lon":-122.42,"tz":"America/Los_Angeles"},{"g":"namerica","n":"シアトル","c":"アメリカ","cc":"US","lat":47.61,"lon":-122.33,"tz":"America/Los_Angeles"},{"g":"namerica","n":"ラスベガス","c":"アメリカ","cc":"US","lat":36.17,"lon":-115.14,"tz":"America/Los_Angeles"},{"g":"namerica","n":"グランドキャニオン","c":"アメリカ","cc":"US","lat":36.06,"lon":-112.14,"tz":"America/Phoenix"},{"g":"namerica","n":"アンカレッジ","c":"アメリカ","cc":"US","lat":61.22,"lon":-149.9,"tz":"America/Anchorage"},{"g":"namerica","n":"バンクーバー","c":"カナダ","cc":"CA","lat":49.28,"lon":-123.12,"tz":"America/Vancouver"},{"g":"namerica","n":"トロント","c":"カナダ","cc":"CA","lat":43.65,"lon":-79.38,"tz":"America/Toronto"},{"g":"namerica","n":"ケベック・シティー","c":"カナダ","cc":"CA","lat":46.81,"lon":-71.21,"tz":"America/Toronto"},{"g":"namerica","n":"イエローナイフ","c":"カナダ","cc":"CA","lat":62.45,"lon":-114.37,"tz":"America/Edmonton"},{"g":"namerica","n":"メキシコシティ","c":"メキシコ","cc":"MX","lat":19.43,"lon":-99.13,"tz":"America/Mexico_City"},{"g":"namerica","n":"カンクン","c":"メキシコ","cc":"MX","lat":21.16,"lon":-86.85,"tz":"America/Cancun"},{"g":"namerica","n":"ハバナ","c":"キューバ","cc":"CU","lat":23.11,"lon":-82.37,"tz":"America/Havana"},{"g":"namerica","n":"ヌーク","c":"グリーンランド","cc":"GL","lat":64.18,"lon":-51.72,"tz":"America/Godthab"},{"g":"samerica","n":"ボゴタ","c":"コロンビア","cc":"CO","lat":4.71,"lon":-74.07,"tz":"America/Bogota"},{"g":"samerica","n":"キト","c":"エクアドル","cc":"EC","lat":-0.18,"lon":-78.47,"tz":"America/Guayaquil"},{"g":"samerica","n":"ガラパゴス諸島","c":"エクアドル","cc":"EC","lat":-0.74,"lon":-90.31,"tz":"Pacific/Galapagos"},{"g":"samerica","n":"リマ","c":"ペルー","cc":"PE","lat":-12.05,"lon":-77.04,"tz":"America/Lima"},{"g":"samerica","n":"クスコ","c":"ペルー","cc":"PE","lat":-13.53,"lon":-71.97,"tz":"America/Lima"},{"g":"samerica","n":"ウユニ","c":"ボリビア","cc":"BO","lat":-20.46,"lon":-66.83,"tz":"America/La_Paz"},{"g":"samerica","n":"サンティアゴ","c":"チリ","cc":"CL","lat":-33.45,"lon":-70.67,"tz":"America/Santiago"},{"g":"samerica","n":"イースター島","c":"チリ","cc":"CL","lat":-27.11,"lon":-109.35,"tz":"Pacific/Easter"},{"g":"samerica","n":"ブエノスアイレス","c":"アルゼンチン","cc":"AR","lat":-34.6,"lon":-58.38,"tz":"America/Argentina/Buenos_Aires"},{"g":"samerica","n":"ウシュアイア","c":"アルゼンチン","cc":"AR","lat":-54.8,"lon":-68.3,"tz":"America/Argentina/Ushuaia"},{"g":"samerica","n":"イグアスの滝","c":"アルゼンチン","cc":"AR","lat":-25.69,"lon":-54.44,"tz":"America/Argentina/Buenos_Aires"},{"g":"samerica","n":"リオデジャネイロ","c":"ブラジル","cc":"BR","lat":-22.91,"lon":-43.17,"tz":"America/Sao_Paulo"},{"g":"samerica","n":"サンパウロ","c":"ブラジル","cc":"BR","lat":-23.55,"lon":-46.63,"tz":"America/Sao_Paulo"},{"g":"samerica","n":"モンテビデオ","c":"ウルグアイ","cc":"UY","lat":-34.9,"lon":-56.16,"tz":"America/Montevideo"},{"g":"antarctica","n":"昭和基地","c":"南極","cc":"AQ","lat":-69.0,"lon":39.58,"tz":"Antarctica/Syowa"}];
+  const CITIES = [{"g":"asia","n":"東京","c":"日本","cc":"JP","lat":35.68,"lon":139.69,"tz":"Asia/Tokyo"},{"g":"asia","n":"大阪","c":"日本","cc":"JP","lat":34.69,"lon":135.5,"tz":"Asia/Tokyo"},{"g":"asia","n":"札幌","c":"日本","cc":"JP","lat":43.06,"lon":141.35,"tz":"Asia/Tokyo"},{"g":"asia","n":"那覇","c":"日本","cc":"JP","lat":26.21,"lon":127.68,"tz":"Asia/Tokyo"},{"g":"asia","n":"ソウル","c":"韓国","cc":"KR","lat":37.57,"lon":126.98,"tz":"Asia/Seoul"},{"g":"asia","n":"釜山","c":"韓国","cc":"KR","lat":35.18,"lon":129.08,"tz":"Asia/Seoul"},{"g":"asia","n":"北京","c":"中国","cc":"CN","lat":39.9,"lon":116.4,"tz":"Asia/Shanghai"},{"g":"asia","n":"上海","c":"中国","cc":"CN","lat":31.23,"lon":121.47,"tz":"Asia/Shanghai"},{"g":"asia","n":"香港","c":"香港","cc":"HK","lat":22.32,"lon":114.17,"tz":"Asia/Hong_Kong"},{"g":"asia","n":"台北","c":"台湾","cc":"TW","lat":25.03,"lon":121.57,"tz":"Asia/Taipei"},{"g":"asia","n":"九份","c":"台湾","cc":"TW","lat":25.11,"lon":121.84,"tz":"Asia/Taipei"},{"g":"asia","n":"ウランバートル","c":"モンゴル","cc":"MN","lat":47.89,"lon":106.91,"tz":"Asia/Ulaanbaatar"},{"g":"asia","n":"マニラ","c":"フィリピン","cc":"PH","lat":14.6,"lon":120.98,"tz":"Asia/Manila"},{"g":"asia","n":"ハノイ","c":"ベトナム","cc":"VN","lat":21.03,"lon":105.85,"tz":"Asia/Ho_Chi_Minh"},{"g":"asia","n":"ホイアン","c":"ベトナム","cc":"VN","lat":15.88,"lon":108.335,"tz":"Asia/Ho_Chi_Minh"},{"g":"asia","n":"ホーチミン","c":"ベトナム","cc":"VN","lat":10.82,"lon":106.63,"tz":"Asia/Ho_Chi_Minh"},{"g":"asia","n":"バンコク","c":"タイ","cc":"TH","lat":13.76,"lon":100.5,"tz":"Asia/Bangkok"},{"g":"asia","n":"チェンマイ","c":"タイ","cc":"TH","lat":18.79,"lon":98.98,"tz":"Asia/Bangkok"},{"g":"asia","n":"シェムリアップ","c":"カンボジア","cc":"KH","lat":13.36,"lon":103.86,"tz":"Asia/Phnom_Penh"},{"g":"asia","n":"クアラルンプール","c":"マレーシア","cc":"MY","lat":3.14,"lon":101.69,"tz":"Asia/Kuala_Lumpur"},{"g":"asia","n":"シンガポール","c":"シンガポール","cc":"SG","lat":1.35,"lon":103.82,"tz":"Asia/Singapore"},{"g":"asia","n":"ジャカルタ","c":"インドネシア","cc":"ID","lat":-6.21,"lon":106.85,"tz":"Asia/Jakarta"},{"g":"asia","n":"バリ島","c":"インドネシア","cc":"ID","lat":-8.65,"lon":115.22,"tz":"Asia/Makassar"},{"g":"asia","n":"ヤンゴン","c":"ミャンマー","cc":"MM","lat":16.87,"lon":96.2,"tz":"Asia/Yangon"},{"g":"asia","n":"カトマンズ","c":"ネパール","cc":"NP","lat":27.72,"lon":85.32,"tz":"Asia/Kathmandu"},{"g":"asia","n":"デリー","c":"インド","cc":"IN","lat":28.61,"lon":77.21,"tz":"Asia/Kolkata"},{"g":"asia","n":"ムンバイ","c":"インド","cc":"IN","lat":19.08,"lon":72.88,"tz":"Asia/Kolkata"},{"g":"asia","n":"コロンボ","c":"スリランカ","cc":"LK","lat":6.93,"lon":79.86,"tz":"Asia/Colombo"},{"g":"asia","n":"マーレ","c":"モルディブ","cc":"MV","lat":4.18,"lon":73.51,"tz":"Indian/Maldives"},{"g":"asia","n":"タシケント","c":"ウズベキスタン","cc":"UZ","lat":41.3,"lon":69.24,"tz":"Asia/Tashkent"},{"g":"asia","n":"ドバイ","c":"アラブ首長国連邦","cc":"AE","lat":25.2,"lon":55.27,"tz":"Asia/Dubai"},{"g":"asia","n":"ドーハ","c":"カタール","cc":"QA","lat":25.29,"lon":51.53,"tz":"Asia/Qatar"},{"g":"asia","n":"テヘラン","c":"イラン","cc":"IR","lat":35.69,"lon":51.39,"tz":"Asia/Tehran"},{"g":"asia","n":"エルサレム","c":"イスラエル","cc":"IL","lat":31.77,"lon":35.21,"tz":"Asia/Jerusalem"},{"g":"asia","n":"ペトラ","c":"ヨルダン","cc":"JO","lat":30.33,"lon":35.44,"tz":"Asia/Amman"},{"g":"europe","n":"イスタンブール","c":"トルコ","cc":"TR","lat":41.01,"lon":28.98,"tz":"Europe/Istanbul"},{"g":"europe","n":"カッパドキア","c":"トルコ","cc":"TR","lat":38.64,"lon":34.83,"tz":"Europe/Istanbul"},{"g":"oceania","n":"シドニー","c":"オーストラリア","cc":"AU","lat":-33.87,"lon":151.21,"tz":"Australia/Sydney"},{"g":"oceania","n":"メルボルン","c":"オーストラリア","cc":"AU","lat":-37.81,"lon":144.96,"tz":"Australia/Melbourne"},{"g":"oceania","n":"ケアンズ","c":"オーストラリア","cc":"AU","lat":-16.92,"lon":145.77,"tz":"Australia/Brisbane"},{"g":"oceania","n":"パース","c":"オーストラリア","cc":"AU","lat":-31.95,"lon":115.86,"tz":"Australia/Perth"},{"g":"oceania","n":"ウルル","c":"オーストラリア","cc":"AU","lat":-25.34,"lon":131.04,"tz":"Australia/Darwin"},{"g":"oceania","n":"オークランド","c":"ニュージーランド","cc":"NZ","lat":-36.85,"lon":174.76,"tz":"Pacific/Auckland"},{"g":"oceania","n":"クイーンズタウン","c":"ニュージーランド","cc":"NZ","lat":-45.03,"lon":168.66,"tz":"Pacific/Auckland"},{"g":"oceania","n":"グアム","c":"グアム","cc":"GU","lat":13.44,"lon":144.79,"tz":"Pacific/Guam"},{"g":"oceania","n":"ホノルル","c":"アメリカ","cc":"US","lat":21.31,"lon":-157.86,"tz":"Pacific/Honolulu"},{"g":"oceania","n":"ナンディ","c":"フィジー","cc":"FJ","lat":-17.8,"lon":177.42,"tz":"Pacific/Fiji"},{"g":"oceania","n":"タヒチ","c":"フランス領ポリネシア","cc":"PF","lat":-17.54,"lon":-149.57,"tz":"Pacific/Tahiti"},{"g":"europe","n":"ロンドン","c":"イギリス","cc":"GB","lat":51.51,"lon":-0.13,"tz":"Europe/London"},{"g":"europe","n":"エディンバラ","c":"イギリス","cc":"GB","lat":55.95,"lon":-3.19,"tz":"Europe/London"},{"g":"europe","n":"ダブリン","c":"アイルランド","cc":"IE","lat":53.35,"lon":-6.26,"tz":"Europe/Dublin"},{"g":"europe","n":"パリ","c":"フランス","cc":"FR","lat":48.86,"lon":2.35,"tz":"Europe/Paris"},{"g":"europe","n":"ニース","c":"フランス","cc":"FR","lat":43.7,"lon":7.27,"tz":"Europe/Paris"},{"g":"europe","n":"モン・サン・ミシェル","c":"フランス","cc":"FR","lat":48.64,"lon":-1.51,"tz":"Europe/Paris"},{"g":"europe","n":"ブリュッセル","c":"ベルギー","cc":"BE","lat":50.85,"lon":4.35,"tz":"Europe/Brussels"},{"g":"europe","n":"アムステルダム","c":"オランダ","cc":"NL","lat":52.37,"lon":4.9,"tz":"Europe/Amsterdam"},{"g":"europe","n":"ベルリン","c":"ドイツ","cc":"DE","lat":52.52,"lon":13.4,"tz":"Europe/Berlin"},{"g":"europe","n":"ミュンヘン","c":"ドイツ","cc":"DE","lat":48.14,"lon":11.58,"tz":"Europe/Berlin"},{"g":"europe","n":"ウィーン","c":"オーストリア","cc":"AT","lat":48.21,"lon":16.37,"tz":"Europe/Vienna"},{"g":"europe","n":"ザルツブルク","c":"オーストリア","cc":"AT","lat":47.81,"lon":13.06,"tz":"Europe/Vienna"},{"g":"europe","n":"チューリッヒ","c":"スイス","cc":"CH","lat":47.38,"lon":8.54,"tz":"Europe/Zurich"},{"g":"europe","n":"ツェルマット","c":"スイス","cc":"CH","lat":46.02,"lon":7.75,"tz":"Europe/Zurich"},{"g":"europe","n":"プラハ","c":"チェコ","cc":"CZ","lat":50.08,"lon":14.44,"tz":"Europe/Prague"},{"g":"europe","n":"ブダペスト","c":"ハンガリー","cc":"HU","lat":47.5,"lon":19.04,"tz":"Europe/Budapest"},{"g":"europe","n":"クラクフ","c":"ポーランド","cc":"PL","lat":50.06,"lon":19.94,"tz":"Europe/Warsaw"},{"g":"europe","n":"コペンハーゲン","c":"デンマーク","cc":"DK","lat":55.68,"lon":12.57,"tz":"Europe/Copenhagen"},{"g":"europe","n":"ストックホルム","c":"スウェーデン","cc":"SE","lat":59.33,"lon":18.07,"tz":"Europe/Stockholm"},{"g":"europe","n":"オスロ","c":"ノルウェー","cc":"NO","lat":59.91,"lon":10.75,"tz":"Europe/Oslo"},{"g":"europe","n":"トロムソ","c":"ノルウェー","cc":"NO","lat":69.65,"lon":18.96,"tz":"Europe/Oslo"},{"g":"europe","n":"ヘルシンキ","c":"フィンランド","cc":"FI","lat":60.17,"lon":24.94,"tz":"Europe/Helsinki"},{"g":"europe","n":"ロヴァニエミ","c":"フィンランド","cc":"FI","lat":66.5,"lon":25.73,"tz":"Europe/Helsinki"},{"g":"europe","n":"レイキャビク","c":"アイスランド","cc":"IS","lat":64.15,"lon":-21.94,"tz":"Atlantic/Reykjavik"},{"g":"europe","n":"マドリード","c":"スペイン","cc":"ES","lat":40.42,"lon":-3.7,"tz":"Europe/Madrid"},{"g":"europe","n":"バルセロナ","c":"スペイン","cc":"ES","lat":41.39,"lon":2.17,"tz":"Europe/Madrid"},{"g":"europe","n":"リスボン","c":"ポルトガル","cc":"PT","lat":38.72,"lon":-9.14,"tz":"Europe/Lisbon"},{"g":"europe","n":"ローマ","c":"イタリア","cc":"IT","lat":41.9,"lon":12.5,"tz":"Europe/Rome"},{"g":"europe","n":"ミラノ","c":"イタリア","cc":"IT","lat":45.46,"lon":9.19,"tz":"Europe/Rome"},{"g":"europe","n":"ヴェネツィア","c":"イタリア","cc":"IT","lat":45.44,"lon":12.33,"tz":"Europe/Rome"},{"g":"europe","n":"フィレンツェ","c":"イタリア","cc":"IT","lat":43.77,"lon":11.26,"tz":"Europe/Rome"},{"g":"europe","n":"アテネ","c":"ギリシャ","cc":"GR","lat":37.98,"lon":23.73,"tz":"Europe/Athens"},{"g":"europe","n":"サントリーニ島","c":"ギリシャ","cc":"GR","lat":36.39,"lon":25.46,"tz":"Europe/Athens"},{"g":"europe","n":"ドゥブロヴニク","c":"クロアチア","cc":"HR","lat":42.65,"lon":18.09,"tz":"Europe/Zagreb"},{"g":"europe","n":"モスクワ","c":"ロシア","cc":"RU","lat":55.76,"lon":37.62,"tz":"Europe/Moscow"},{"g":"europe","n":"サンクトペテルブルク","c":"ロシア","cc":"RU","lat":59.93,"lon":30.34,"tz":"Europe/Moscow"},{"g":"africa","n":"カイロ","c":"エジプト","cc":"EG","lat":30.04,"lon":31.24,"tz":"Africa/Cairo"},{"g":"africa","n":"マラケシュ","c":"モロッコ","cc":"MA","lat":31.63,"lon":-7.99,"tz":"Africa/Casablanca"},{"g":"africa","n":"ナイロビ","c":"ケニア","cc":"KE","lat":-1.29,"lon":36.82,"tz":"Africa/Nairobi"},{"g":"africa","n":"ザンジバル","c":"タンザニア","cc":"TZ","lat":-6.16,"lon":39.2,"tz":"Africa/Dar_es_Salaam"},{"g":"africa","n":"アディスアベバ","c":"エチオピア","cc":"ET","lat":9.03,"lon":38.74,"tz":"Africa/Addis_Ababa"},{"g":"africa","n":"ケープタウン","c":"南アフリカ","cc":"ZA","lat":-33.92,"lon":18.42,"tz":"Africa/Johannesburg"},{"g":"africa","n":"ヴィクトリアの滝","c":"ジンバブエ","cc":"ZW","lat":-17.92,"lon":25.86,"tz":"Africa/Harare"},{"g":"africa","n":"アンタナナリボ","c":"マダガスカル","cc":"MG","lat":-18.88,"lon":47.51,"tz":"Indian/Antananarivo"},{"g":"africa","n":"ダカール","c":"セネガル","cc":"SN","lat":14.72,"lon":-17.47,"tz":"Africa/Dakar"},{"g":"africa","n":"ラゴス","c":"ナイジェリア","cc":"NG","lat":6.52,"lon":3.38,"tz":"Africa/Lagos"},{"g":"namerica","n":"ニューヨーク","c":"アメリカ","cc":"US","lat":40.71,"lon":-74.01,"tz":"America/New_York"},{"g":"namerica","n":"ワシントンD.C.","c":"アメリカ","cc":"US","lat":38.91,"lon":-77.04,"tz":"America/New_York"},{"g":"namerica","n":"ボストン","c":"アメリカ","cc":"US","lat":42.36,"lon":-71.06,"tz":"America/New_York"},{"g":"namerica","n":"マイアミ","c":"アメリカ","cc":"US","lat":25.76,"lon":-80.19,"tz":"America/New_York"},{"g":"namerica","n":"シカゴ","c":"アメリカ","cc":"US","lat":41.88,"lon":-87.63,"tz":"America/Chicago"},{"g":"namerica","n":"ニューオーリンズ","c":"アメリカ","cc":"US","lat":29.95,"lon":-90.07,"tz":"America/Chicago"},{"g":"namerica","n":"ロサンゼルス","c":"アメリカ","cc":"US","lat":34.05,"lon":-118.24,"tz":"America/Los_Angeles"},{"g":"namerica","n":"サンフランシスコ","c":"アメリカ","cc":"US","lat":37.77,"lon":-122.42,"tz":"America/Los_Angeles"},{"g":"namerica","n":"シアトル","c":"アメリカ","cc":"US","lat":47.61,"lon":-122.33,"tz":"America/Los_Angeles"},{"g":"namerica","n":"ラスベガス","c":"アメリカ","cc":"US","lat":36.17,"lon":-115.14,"tz":"America/Los_Angeles"},{"g":"namerica","n":"グランドキャニオン","c":"アメリカ","cc":"US","lat":36.06,"lon":-112.14,"tz":"America/Phoenix"},{"g":"namerica","n":"アンカレッジ","c":"アメリカ","cc":"US","lat":61.22,"lon":-149.9,"tz":"America/Anchorage"},{"g":"namerica","n":"バンクーバー","c":"カナダ","cc":"CA","lat":49.28,"lon":-123.12,"tz":"America/Vancouver"},{"g":"namerica","n":"バンフ","c":"カナダ","cc":"CA","lat":51.18,"lon":-115.57,"tz":"America/Edmonton"},{"g":"namerica","n":"トロント","c":"カナダ","cc":"CA","lat":43.65,"lon":-79.38,"tz":"America/Toronto"},{"g":"namerica","n":"ケベック・シティー","c":"カナダ","cc":"CA","lat":46.81,"lon":-71.21,"tz":"America/Toronto"},{"g":"namerica","n":"イエローナイフ","c":"カナダ","cc":"CA","lat":62.45,"lon":-114.37,"tz":"America/Edmonton"},{"g":"namerica","n":"メキシコシティ","c":"メキシコ","cc":"MX","lat":19.43,"lon":-99.13,"tz":"America/Mexico_City"},{"g":"namerica","n":"グアナファト","c":"メキシコ","cc":"MX","lat":21.019,"lon":-101.257,"tz":"America/Mexico_City"},{"g":"namerica","n":"カンクン","c":"メキシコ","cc":"MX","lat":21.16,"lon":-86.85,"tz":"America/Cancun"},{"g":"namerica","n":"ハバナ","c":"キューバ","cc":"CU","lat":23.11,"lon":-82.37,"tz":"America/Havana"},{"g":"namerica","n":"ヌーク","c":"グリーンランド","cc":"GL","lat":64.18,"lon":-51.72,"tz":"America/Godthab"},{"g":"samerica","n":"ボゴタ","c":"コロンビア","cc":"CO","lat":4.71,"lon":-74.07,"tz":"America/Bogota"},{"g":"samerica","n":"キト","c":"エクアドル","cc":"EC","lat":-0.18,"lon":-78.47,"tz":"America/Guayaquil"},{"g":"samerica","n":"ガラパゴス諸島","c":"エクアドル","cc":"EC","lat":-0.74,"lon":-90.31,"tz":"Pacific/Galapagos"},{"g":"samerica","n":"リマ","c":"ペルー","cc":"PE","lat":-12.05,"lon":-77.04,"tz":"America/Lima"},{"g":"samerica","n":"クスコ","c":"ペルー","cc":"PE","lat":-13.53,"lon":-71.97,"tz":"America/Lima"},{"g":"samerica","n":"ウユニ","c":"ボリビア","cc":"BO","lat":-20.46,"lon":-66.83,"tz":"America/La_Paz"},{"g":"samerica","n":"サンティアゴ","c":"チリ","cc":"CL","lat":-33.45,"lon":-70.67,"tz":"America/Santiago"},{"g":"samerica","n":"イースター島","c":"チリ","cc":"CL","lat":-27.11,"lon":-109.35,"tz":"Pacific/Easter"},{"g":"samerica","n":"ブエノスアイレス","c":"アルゼンチン","cc":"AR","lat":-34.6,"lon":-58.38,"tz":"America/Argentina/Buenos_Aires"},{"g":"samerica","n":"ウシュアイア","c":"アルゼンチン","cc":"AR","lat":-54.8,"lon":-68.3,"tz":"America/Argentina/Ushuaia"},{"g":"samerica","n":"イグアスの滝","c":"アルゼンチン","cc":"AR","lat":-25.69,"lon":-54.44,"tz":"America/Argentina/Buenos_Aires"},{"g":"samerica","n":"リオデジャネイロ","c":"ブラジル","cc":"BR","lat":-22.91,"lon":-43.17,"tz":"America/Sao_Paulo"},{"g":"samerica","n":"サンパウロ","c":"ブラジル","cc":"BR","lat":-23.55,"lon":-46.63,"tz":"America/Sao_Paulo"},{"g":"samerica","n":"モンテビデオ","c":"ウルグアイ","cc":"UY","lat":-34.9,"lon":-56.16,"tz":"America/Montevideo"},{"g":"antarctica","n":"昭和基地","c":"南極","cc":"AQ","lat":-69.0,"lon":39.58,"tz":"Antarctica/Syowa"}];
   CITIES.forEach(c => c.id = c.cc + '-' + c.n);   // スタンプの記録は、日本語の名前の id のまま（言語を変えても消えない）
   // 表示する名前を、その言語にする。国名はブラウザの辞書（Intl）を使う
   (() => {
@@ -2723,10 +2729,13 @@ window.JAPANESE_ONLY = true;
 
   // スタンプ（向けた場所）をこのスマホに残す
   function loadStamps() { try { return JSON.parse(localStorage.getItem('antipode-stamps')) || {}; } catch (_) { return {}; } }
+  // 同期の返答とスタンプ取得が前後しても、今のアカウントで取得した日を失わない。
+  const newStamps = new Map();
   function addStamp(id) {
     const st = loadStamps();
     if (st[id]) return false;
     st[id] = dayKey(new Date());
+    newStamps.set(id, st[id]);
     try { localStorage.setItem('antipode-stamps', JSON.stringify(st)); } catch (_) {}
     remote('add_stamp', { place: id, d: st[id] });
     return true;
@@ -2743,6 +2752,29 @@ window.JAPANESE_ONLY = true;
     return tr('{0}（{1}）', t, diff === 0 ? tr('時差なし') : tr('{0}時間', (diff > 0 ? '+' : '') + diff));
   }
 
+  // 地球儀の閲覧と、現在地・コンパスが必要な「向く」操作を分ける。
+  const travelPermissionError = () => locBlocked() ? 'loc' : compassDenied ? 'compass' : null;
+  let travelExplained = false;
+  async function prepareTravel() {
+    if (travelPermissionError()) return travelPermissionError();
+    travelExplained = true;
+    const compass = askPermsNow();  // iPhoneの許可はユーザー操作の中で開始
+    const locationReady = locReq?.p;
+    await compass;
+    if (travelPermissionError()) return travelPermissionError();
+    if (locationReady && !me()) await Promise.race([locationReady, new Promise(resolve => setTimeout(resolve, 8000))]);
+    return travelPermissionError() || (me() ? null : 'unavailable');
+  }
+  const guide = ($('travelStyle').sheet && window.createTravelGuide?.({
+    lang: LANG, places: CITIES, localTime, loadStamps, openTravel, openStamps,
+    permissionError: travelPermissionError,
+    alreadyAllowed: () => travelExplained && !!me() && !!compassP && !travelPermissionError(),
+    prepare: prepareTravel, enter: enterTravel,
+    returnHome: () => { if (scene === 'travel') go('room'); },
+    help: kind => kind === 'loc' ? tr(locHelp()) :
+      tr(compassHelp()).replace('もう一度ドアを押して', 'もう一度「この場所を向く」を押して')
+  })) || null;
+
   // 場所をえらぶ一覧
   function openTravel() {
     $('travelSearch').value = '';
@@ -2751,7 +2783,7 @@ window.JAPANESE_ONLY = true;
     $('travelModal').classList.remove('hidden');
   }
   function renderTravelList(q) {
-    const mine = me(), stamps = loadStamps(), html = [];
+    const mine = LANG === 'ja' || LANG === 'en' ? null : me(), stamps = loadStamps(), html = [];
     q = q.trim();
     let last = '';
     CITIES.filter(c => !q || c.n.includes(q) || c.c.includes(q)).forEach(c => {
@@ -2760,38 +2792,76 @@ window.JAPANESE_ONLY = true;
       html.push(`<button class="trow" data-id="${c.id}"><span class="f">${flag(c.cc)}</span><span class="nm">${c.n}<small>${c.c}</small></span><span class="km">${km}</span><span class="st">${stamps[c.id] ? '📮' : ''}</span></button>`);
     });
     $('travelList').innerHTML = html.join('') || '<p class="sub" style="text-align:center">見つかりませんでした</p>';
-    $('travelList').querySelectorAll('.trow').forEach(b => b.addEventListener('click', () => startTravel(CITIES.find(c => c.id === b.dataset.id))));
+    $('travelList').querySelectorAll('.trow').forEach(b => b.addEventListener('click', () => {
+      const place = CITIES.find(c => c.id === b.dataset.id);
+      if (guide) guide.describe(place);
+      else startTravel(place);
+    }));
   }
   $('travelSearch').addEventListener('input', e => renderTravelList(e.target.value));
-  $('globe').addEventListener('click', async () => { lastTouch = Date.now(); if (!await needWorld()) return; openTravel(); });
-  $('closeTravel').addEventListener('click', () => $('travelModal').classList.add('hidden'));
-  $('travelModal').addEventListener('click', e => { if (e.target.id === 'travelModal') $('travelModal').classList.add('hidden'); });
-  $('pickAntipode').addEventListener('click', () => startTravel({ antipode: true }));
-  $('tiChange').addEventListener('click', openTravel);
+  $('globe').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) $('globe').click(); }
+  });
+  $('globe').addEventListener('click', async () => {
+    lastTouch = Date.now();
+    if (guide) { guide.today(); return; }
+    // 紹介用ファイルが読めなくても、日英の閲覧だけで端末の許可を求めない。
+    if (LANG === 'ja' || LANG === 'en' || await needWorld()) openTravel();
+  });
+  $('closeTravel').addEventListener('click', () => guide ? guide.close() : $('travelModal').classList.add('hidden'));
+  $('travelModal').addEventListener('click', e => { if (!guide && e.target.id === 'travelModal') $('travelModal').classList.add('hidden'); });
+  $('pickAntipode').addEventListener('click', () => guide ? guide.other() : startTravel({ antipode: true }));
+  $('tiChange').addEventListener('click', () => guide ? guide.showList() : openTravel());
 
-  // スタンプ帳
-  function openStamps() {
-    pullRecords().then(ok => { if (ok && !$('stampModal').classList.contains('hidden')) { $('stampModal').classList.add('hidden'); openStamps(); } });
+  // スタンプ帳。通信中に開き直しても、進行中の同期を利用する。
+  let stampSyncing = false;
+  async function openStamps() {
+    renderStamps();
+    $('stampModal').classList.remove('hidden');
+    if (stampSyncing) return;
+    stampSyncing = true;
+    try {
+      const ok = await pullRecords();
+      if (!ok || $('stampModal').classList.contains('hidden')) return;
+      const focused = [...$('stampGrid').children].indexOf(document.activeElement);
+      renderStamps();
+      if (focused >= 0) $('stampGrid').children[focused]?.focus({ preventScroll:true });
+    } finally {
+      stampSyncing = false;
+    }
+  }
+  function renderStamps() {
     const st = loadStamps(), got = stampTotal();
     const countries = new Set(CITIES.filter(c => st[c.id]).map(c => c.cc));
     $('stampSummary').textContent = tr('{0} / {1} の場所、{2} の国と地域を向きました', got, CITIES.length, countries.size);
     const html = [`<div class="stamp special${st.antipode ? ' got' : ''}"><span class="f">🌏</span><span>${tr('地球の裏側')}${st.antipode ? `（${st.antipode.slice(5).replace('-', '/')}）` : ''}</span></div>`];
-    CITIES.forEach(c => html.push(`<div class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
+    CITIES.forEach(c => html.push(`<div data-place-id="${c.id}" class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
     $('stampGrid').innerHTML = html.join('');
-    $('stampModal').classList.remove('hidden');
+    guide?.decorateAlbum();
   }
-  $('openStamps').addEventListener('click', openStamps);
-  $('closeStamps').addEventListener('click', () => $('stampModal').classList.add('hidden'));
-  $('stampModal').addEventListener('click', e => { if (e.target.id === 'stampModal') $('stampModal').classList.add('hidden'); });
+  if (guide) {
+    $('roomStamps').classList.remove('hidden');
+    $('roomStamps').addEventListener('click', () => guide.showAlbum());
+  }
+  $('openStamps').addEventListener('click', () => guide ? guide.showAlbum() : openStamps());
+  $('closeStamps').addEventListener('click', () => guide ? guide.close() : $('stampModal').classList.add('hidden'));
+  $('stampModal').addEventListener('click', e => { if (!guide && e.target.id === 'stampModal') $('stampModal').classList.add('hidden'); });
 
   // 丘に出て、その場所を向く
   async function startTravel(place) {
+    if ((LANG === 'ja' || LANG === 'en') && !await needWorld()) return;
     $('travelModal').classList.add('hidden');
     await askCompass();
     if (compassDenied) { goOutside(); return; }
     let mine = me();
     if (!mine && locReq) { await Promise.race([locReq.p, new Promise(r => setTimeout(r, 8000))]); mine = me(); }   // 位置がまだ届いていなければ、少し待つ
     if (!mine) { toast('位置情報がわからないので、方角が計算できません。位置情報の設定を確認してね'); return; }
+    enterTravel(place);
+  }
+  function enterTravel(place) {
+    const mine = me();
+    if (!mine) return;
+    if (guide) note('roomNote', '');
     if (place.antipode) {
       // 地球の裏側＝自分の真下を、地球をつきぬけた先
       const a = { lat: -mine.lat, lon: mine.lon > 0 ? mine.lon - 180 : mine.lon + 180 };
@@ -2803,6 +2873,7 @@ window.JAPANESE_ONLY = true;
     renderTravelInfo();
     pl.classList.add('gold');
     go('travel');
+    if (guide) $('tiChange').focus({preventScroll:true});
   }
   function renderTravelInfo() {
     const mine = me(), t = travel;
@@ -2830,7 +2901,9 @@ window.JAPANESE_ONLY = true;
     chime();
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
     const id = travel.antipode ? 'antipode' : travel.id;
-    if (addStamp(id)) toast(tr('{0} のスタンプをもらったよ', travel.antipode ? '🌏 ' + tr('地球の裏側') : flag(travel.cc) + ' ' + travel.n), 3500);
+    const first = addStamp(id);
+    if (guide?.hasCard(travel)) guide.celebrate(travel, first);
+    else if (first) toast(tr('{0} のスタンプをもらったよ', travel.antipode ? '🌏 ' + tr('地球の裏側') : flag(travel.cc) + ' ' + travel.n), 3500);
     $('tiHint').textContent = travel.antipode ? '今、地球をつきぬけて、反対側を向いています' : tr('今、{0}のほうを向いています', travel.n);
   }
   // 地球の裏側：スマホが水平に近いほど、足もとから光がのぼる
@@ -2842,7 +2915,7 @@ window.JAPANESE_ONLY = true;
     else { tSince = null; if (tFired) { if (tLost === null) tLost = now; if (now - tLost > GRACE_MS) { tFired = false; tLost = null; renderTravelInfo(); } } }
   }
   $('scene-find').addEventListener('click', e => {
-    if (scene === 'travel' && travel && travel.antipode && !gotEvent && !tFired && !e.target.closest('button, input')) travelFire();
+    if (scene === 'travel' && !guide?.isOpen() && travel && travel.antipode && !gotEvent && !tFired && !e.target.closest('button, input')) travelFire();
   });
   // 1分ごとに、現地の時刻を更新
   setInterval(() => { if (scene === 'travel' && travel && !travel.antipode) $('tiTime').textContent = localTime(travel.tz); }, 30000);
@@ -5048,6 +5121,10 @@ window.JAPANESE_ONLY = true;
       Object.entries(pendingCoffee).forEach(([k, v]) => { t.coffeeModes[k] = (Number(t.coffeeModes[k]) || 0) + v; t.coffee += v; });
       const stamps = {};
       st.data.forEach(r => stamps[r.place_id] = r.first_day);
+      newStamps.forEach((day, id) => {
+        if (stamps[id]) newStamps.delete(id);
+        else stamps[id] = day;
+      });
       localStorage.setItem('antipode-history', JSON.stringify(h));
       localStorage.setItem('antipode-stamps', JSON.stringify(stamps));
       renderCounter(false);
@@ -5073,6 +5150,7 @@ window.JAPANESE_ONLY = true;
 
   // 記録・アカウントの手がかりを、この端末から消す（動物やモードの好みは残す）
   function clearLocalAccount() {
+    newStamps.clear();
     ['antipode-account', 'antipode-history', 'antipode-stamps', 'antipode-imported', 'antipode-secret-shown', 'antipode-id', 'antipode-stats', 'antipode-nick', 'antipode-nick-asked']
       .forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
   }

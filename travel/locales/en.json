@@ -1,0 +1,317 @@
+{
+  "PT-リスボン": {
+    "teaser": "A yellow tram rolls up the hill. What can you see through its windows?",
+    "postcard": "A little yellow tram climbs a hill in Lisbon. It’s the number 28. Through the window, one tiled house slips past, then another. I wonder what pattern we’ll see around the next bend.",
+    "discovery": "The decorative tiles that brighten the walls of Lisbon’s houses are called azulejos.",
+    "illustrationAlt": "A Japanese flying squirrel on a low wall points a camera at a yellow tram climbing a Lisbon hill at night.",
+    "stampAlt": "A Lisbon stamp showing the yellow no. 28 tram and a Japanese flying squirrel with a camera.",
+    "credit": "Visit Lisboa",
+    "links": {
+      "tram": "Tram 28",
+      "tiles": "Tiles"
+    }
+  },
+  "FR-パリ": {
+    "teaser": "One morning on the Seine, a green box turns into a bookshop.",
+    "postcard": "A green box on the bank of the Seine flips open. In front of a row of red and blue spines, an old book lies open. A breeze off the river turns the page just before I do.",
+    "discovery": "To keep the view of the Seine clear, Paris set a height limit for the booksellers’ boxes of 2.1 metres above the ground with the lid open.",
+    "illustrationAlt": "A smiling Japanese dormouse sits on books in a green bookstall by the Seine, holding up a postcard in the spring sunshine.",
+    "stampAlt": "A Paris stamp with a dormouse showing a postcard at a riverside bookstall and Notre-Dame in the distance.",
+    "credit": "Ville de Paris",
+    "links": {
+      "books": "Booksellers on the Seine"
+    }
+  },
+  "GB-エディンバラ": {
+    "teaser": "In Edinburgh, you can hear one o’clock coming from the castle on the rock.",
+    "postcard": "From the green bench I hear a rustle overhead, then another at my feet. At one o’clock, a great boom rolls down from Edinburgh Castle on its rock. A breath later, I can hear the leaves again.",
+    "discovery": "Ships in the Firth of Forth once used the sound of Edinburgh Castle’s One o’Clock Gun to set their clocks.",
+    "illustrationAlt": "Below Edinburgh Castle in autumn, a round, smiling Japanese hare holds a camera on a green bench.",
+    "stampAlt": "A smiling Japanese hare taking a selfie in front of Edinburgh Castle at sunset.",
+    "credit": "Edinburgh Castle",
+    "links": {
+      "castle": "Castle history",
+      "gun": "One o’Clock Gun"
+    }
+  },
+  "GB-ロンドン": {
+    "teaser": "Watch dusk fall over the Thames beside a little long-tailed tit.",
+    "postcard": "The rain has stopped in London. A red double-decker crosses the bridge, and there’s another one reflected in the Thames. By the time the bell strikes, the bus on the water has come undone like a red ribbon.",
+    "discovery": "Big Ben was originally the nickname of the great bell that strikes the hour inside the Elizabeth Tower.",
+    "illustrationAlt": "A long-tailed tit lifts its wings beside the flowers, looking out at the lights reflected in the Thames at dusk.",
+    "stampAlt": "A London stamp showing a smiling long-tailed tit holding a camera, with a red double-decker and the clock tower behind it.",
+    "credit": "UK Parliament · Visit London",
+    "links": {
+      "clock": "Clock tower",
+      "bus": "Buses"
+    }
+  },
+  "GR-サントリーニ島": {
+    "teaser": "The sun slowly slips towards the blue sea.",
+    "postcard": "Sitting on a white wall, I can see the sea beyond the blue rooftops. As the sun sets, the white houses take on a soft pink glow. I think I’ll stay a little longer in this colour.",
+    "discovery": "The village of Oia stretches along the rim of a caldera, a great hollow formed by volcanic activity.",
+    "illustrationAlt": "A long-tailed tit watches the sunset among Santorini’s white houses and blue domes.",
+    "stampAlt": "A Santorini stamp with a long-tailed tit enjoying the sunset above the Aegean Sea.",
+    "credit": "Visit Greece",
+    "links": {
+      "caldera": "Oia and the caldera"
+    }
+  },
+  "IT-ヴェネツィア": {
+    "teaser": "A little black boat glides across the water.",
+    "postcard": "Gently rocked by the gondola, I fold my map. The houses reflected on the water ripple as the boat passes. Until we slip beneath the next bridge, it feels quite all right not to know where we’re going.",
+    "discovery": "Venetian gondolas are asymmetrical, a shape adapted to the gondolier steering with a single oar from the stern.",
+    "illustrationAlt": "A Japanese flying squirrel enjoys the canal-side buildings from a gondola.",
+    "stampAlt": "A Venice stamp showing a Japanese flying squirrel riding a gondola.",
+    "credit": "Venice tourism",
+    "links": {
+      "gondola": "The shape of a gondola"
+    }
+  },
+  "TR-カッパドキア": {
+    "teaser": "Balloons rise with the morning light.",
+    "postcard": "Peering over the balloon basket, I see pointed rocks catching the morning light. More colourful balloons drift in the distance. For a little while, I watch the valley taking on a different shape from the one I saw on the ground.",
+    "discovery": "Cappadocia’s rock pillars, known as fairy chimneys, were shaped over time by erosion of the volcanic landscape.",
+    "illustrationAlt": "A tanuki looks out from a balloon basket over Cappadocia’s rock formations at dawn.",
+    "stampAlt": "A Cappadocia stamp featuring a travelling tanuki, rock formations and colourful balloons.",
+    "credit": "Go Türkiye · UNESCO",
+    "links": {
+      "balloons": "Morning balloon flights",
+      "rocks": "The rock formations"
+    }
+  },
+  "BO-ウユニ": {
+    "teaser": "Another sky beneath your feet.",
+    "postcard": "After the rain, the sky is reflected in the salt flats of Uyuni. I point my camera at a cloud with another cloud beneath it. As I gently move a paw, little ripples spread across the sky at my feet.",
+    "discovery": "Uyuni, the world’s largest salt flat, can resemble a vast mirror when water collects during the rainy season.",
+    "illustrationAlt": "An Iriomote cat holds a camera on the sky-reflecting Uyuni salt flat.",
+    "stampAlt": "An Uyuni stamp showing an Iriomote cat taking photographs on the mirror-like salt flat.",
+    "credit": "NASA Earth Observatory",
+    "links": {
+      "salt": "Salar de Uyuni"
+    }
+  },
+  "JP-那覇": {
+    "teaser": "Meet a little guardian on a lane of red-tiled roofs.",
+    "postcard": "Walking along the stone paving in Shuri, I notice the colours of red roof tiles and flowers. Beside a stone wall sits a shisa. After looking at each other for a moment, I feel like taking a little guardian home in my travel journal.",
+    "discovery": "Okinawan shisa are placed on roofs, gates and stone walls, where they traditionally protect homes and communities.",
+    "illustrationAlt": "A Yanbaru rail looks up at a shisa among Shuri’s red tiles, flowers and stone paving in Naha.",
+    "stampAlt": "A Naha stamp with a travelling Yanbaru rail, red-tiled roofs and a shisa.",
+    "credit": "City of Naha · Shimakutuba Juku",
+    "links": {
+      "shuri": "Shuri’s stone-paved road",
+      "shisa": "The culture of shisa"
+    }
+  },
+  "FI-ロヴァニエミ": {
+    "teaser": "A small gift from a snowy village to someone far away.",
+    "postcard": "The snow makes a little sound beneath my feet. Looking at the lit-up wooden houses, I hold my parcel close. From the post office at the Arctic Circle, I hope I can send a little of this warmth to someone far away.",
+    "discovery": "Letters sent from Santa Claus’ Main Post Office in Rovaniemi’s Santa Claus Village receive a special Arctic Circle postmark.",
+    "illustrationAlt": "A Japanese hare holds a small gift among snowy wooden cabins in Rovaniemi.",
+    "stampAlt": "A Rovaniemi stamp showing a Japanese hare carrying a gift amid snow and glowing cabins.",
+    "credit": "Visit Rovaniemi",
+    "links": {
+      "post": "Santa Claus’ Main Post Office"
+    }
+  },
+  "JP-札幌": {
+    "teaser": "A white castle appears in the snowy city.",
+    "postcard": "Wrapped snugly in my scarf, I walk through Odori Park. A castle made of snow gleams beneath the blue sky. Breathing in the crisp air, I feel as though I’ve become a little part of the snow myself.",
+    "discovery": "The Sapporo Snow Festival began in 1950, when local school pupils built six snow sculptures in Odori Park.",
+    "illustrationAlt": "A long-tailed tit in a scarf looks at a snowy castle in Sapporo.",
+    "stampAlt": "A Sapporo stamp with a snow castle, television tower and long-tailed tit.",
+    "credit": "Sapporo Snow Festival",
+    "links": {
+      "snow": "History of the snow festival"
+    }
+  },
+  "SG-シンガポール": {
+    "teaser": "Towering trees of light rise above the garden at dusk.",
+    "postcard": "In the evening garden, I find curious trees stretching into the sky. Purple and blue light spills through the foliage and falls gently at my feet. With my camera at the ready, I think I’ll stay and watch the lights a little longer.",
+    "discovery": "The Supertrees at Gardens by the Bay have vertical gardens where plants such as orchids and ferns grow.",
+    "illustrationAlt": "A Yanbaru rail enjoys the illuminated Supertrees with a camera.",
+    "stampAlt": "A Singapore stamp featuring a Yanbaru rail and illuminated Supertrees at dusk.",
+    "credit": "Gardens by the Bay",
+    "links": {
+      "trees": "Plants of the Supertrees"
+    }
+  },
+  "MA-マラケシュ": {
+    "teaser": "A pause for mint tea in the courtyard of the red city.",
+    "postcard": "In a courtyard surrounded by terra-cotta walls, I’m offered mint tea. A fresh scent rises from the little glass. As I admire the colourful tiles, even the pace of my travels seems to slow down.",
+    "discovery": "In Morocco, offering mint tea is a traditional gesture of hospitality.",
+    "illustrationAlt": "A Japanese flying squirrel enjoys mint tea in a tiled Marrakech courtyard.",
+    "stampAlt": "A Marrakech stamp featuring a flying squirrel drinking mint tea in a courtyard.",
+    "credit": "Visit Morocco",
+    "links": {
+      "tea": "Mint tea and hospitality"
+    }
+  },
+  "US-ニューヨーク": {
+    "teaser": "A little traveller’s lunch beside a grand bridge.",
+    "postcard": "On a bench with a view of Brooklyn Bridge, I take a bite of my bagel. Across the water, tall buildings catch the autumn light. In this bustling city, it feels as though time moves a little more slowly here.",
+    "discovery": "When completed in 1883, Brooklyn Bridge was the longest suspension bridge in the world.",
+    "illustrationAlt": "A dormouse enjoys a bagel overlooking Brooklyn Bridge in autumn.",
+    "stampAlt": "A New York stamp with Brooklyn Bridge and a dormouse holding a bagel.",
+    "credit": "New York City Department of Transportation",
+    "links": {
+      "bridge": "History of Brooklyn Bridge"
+    }
+  },
+  "NZ-クイーンズタウン": {
+    "teaser": "An old steamship crosses a lake ringed by mountains.",
+    "postcard": "Looking through my binoculars on the lakeside jetty, I spot a steamship trailing white smoke. Beyond the autumn trees, distant mountains rise into the sky. Until the ship draws closer, I listen to the quiet sound of the water.",
+    "discovery": "The TSS Earnslaw steamship, which sails on Lake Wakatipu, entered service in 1912.",
+    "illustrationAlt": "An Iriomote cat watches a steamship from a jetty on Lake Wakatipu.",
+    "stampAlt": "A Queenstown stamp with a lake, steamship and Iriomote cat holding binoculars.",
+    "credit": "Queenstown NZ",
+    "links": {
+      "steam": "The TSS Earnslaw steamship"
+    }
+  },
+  "EG-カイロ": {
+    "teaser": "Sail down the Nile at sunset.",
+    "postcard": "The lantern above me sways each time the sail fills with wind. A white sail crosses the golden path on the Nile. Shall we sit here together until the sun goes down?",
+    "discovery": "A traditional sailing boat on the Nile is called a felucca.",
+    "illustrationAlt": "A Japanese hare sits on a red cushion aboard a felucca, looking across the Nile towards Cairo Tower at sunset.",
+    "stampAlt": "A Cairo stamp with a Japanese hare in the bow of a felucca.",
+    "credit": "Experience Egypt",
+    "links": {
+      "nile": "Cairo and Giza"
+    }
+  },
+  "KE-ナイロビ": {
+    "teaser": "Look beyond the giraffes for the city skyline.",
+    "postcard": "One long neck, then another, above the morning grass. When I lowered my binoculars, I spotted a city far beyond the giraffes. I wonder if anyone in those tall buildings can see me.",
+    "discovery": "Nairobi National Park is about ten kilometres from the city centre.",
+    "illustrationAlt": "An Iriomote cat holds binoculars on a rocky ledge facing giraffes and the distant Nairobi skyline.",
+    "stampAlt": "A Nairobi stamp showing an Iriomote cat with binoculars and a giraffe.",
+    "credit": "Kenya Wildlife Service",
+    "links": {
+      "park": "Nairobi National Park"
+    }
+  },
+  "PF-タヒチ": {
+    "teaser": "Chase the foam along a black sand beach.",
+    "postcard": "One step back when the white foam comes close. Two steps forwards as the wave slips away. The reflection of my hat on the black sand comes along too.",
+    "discovery": "Taharuʻu Beach in Papara on the island of Tahiti has black sand.",
+    "illustrationAlt": "An Okinawa rail in a sun hat walks along a black sand beach between green mountains and the blue sea.",
+    "stampAlt": "A Tahiti stamp with a breaking wave, a red hibiscus and an Okinawa rail in a hat.",
+    "credit": "Tahiti Tourisme",
+    "links": {
+      "beach": "Taharuʻu Beach"
+    }
+  },
+  "CU-ハバナ": {
+    "teaser": "Ride in a pink car beside the sea.",
+    "postcard": "Off we go in a pink car along the seafront. A yellow house, a blue one, a balcony full of flowers. I kept turning round for another look and nearly lost my hat!",
+    "discovery": "In Havana, a big classic car is sometimes called an almendrón.",
+    "illustrationAlt": "A Japanese dormouse wearing a hat rides in a pink convertible along the Havana seafront.",
+    "stampAlt": "A Havana stamp with a dormouse peering over the door of a pink convertible.",
+    "credit": "Cuba Travel",
+    "links": {
+      "cars": "Getting around Havana"
+    }
+  },
+  "PE-クスコ": {
+    "teaser": "Follow the cobbles past colourful woven cloth.",
+    "postcard": "I spread out my map and took a break on a red blanket. It looks like the square is straight down the hill. But that narrow lane below the blue window looks tempting too.",
+    "discovery": "A stone with twelve angles fits into a wall in the historic centre of Cusco.",
+    "illustrationAlt": "An Iriomote cat studies a map on a woven blanket overlooking the rooftops and square of Cusco.",
+    "stampAlt": "A Cusco stamp with an Iriomote cat reading a map by a textile stall.",
+    "credit": "Peru Travel",
+    "links": {
+      "centre": "Historic centre of Cusco"
+    }
+  },
+  "AR-イグアスの滝": {
+    "teaser": "Spot a rainbow in the spray of the falls.",
+    "postcard": "I can feel the roar of the falls deep in my chest. Tiny drops of water land on my bag, one by one. When I look up, a rainbow stretches across the white spray.",
+    "discovery": "Sunlight can make rainbows appear in the spray at Iguazú Falls.",
+    "illustrationAlt": "An Okinawa rail with a satchel pauses on a viewing deck overlooking a rainbow and cascades surrounded by forest.",
+    "stampAlt": "An Iguazú Falls stamp with an Okinawa rail looking towards a rainbow.",
+    "credit": "Visit Argentina",
+    "links": {
+      "falls": "Iguazú National Park"
+    }
+  },
+  "AQ-昭和基地": {
+    "teaser": "A postcard from Antarctica under the southern lights.",
+    "postcard": "I had just written “There’s a green ribbon in the sky” when I looked out of the window again. It’s grown longer! I’ll draw it right to the edge of this postcard for you.",
+    "discovery": "Syowa Station in Antarctica has a branch of Tokyo’s Ginza Post Office.",
+    "illustrationAlt": "A Japanese dormouse holds a postcard between a lamp and a steaming mug as the southern lights glow above Syowa Station.",
+    "stampAlt": "A Syowa Station stamp with a dormouse holding a postcard by the window beneath the aurora.",
+    "credit": "Japan Post / National Institute of Polar Research",
+    "links": {
+      "mail": "Syowa Station post office (PDF)",
+      "aurora": "Observing the aurora",
+      "station": "Syowa Station"
+    }
+  },
+  "TW-九份": {
+    "teaser": "Red lanterns light the hillside steps.",
+    "postcard": "With each step up the hill I could see a little more of the sea. I took a sip of tea. By the time the steam cleared, little lights had come on across the valley.",
+    "discovery": "One of Jiufen’s old houses has found a new life as a teahouse.",
+    "illustrationAlt": "A Japanese flying squirrel by the window of a lantern-lit teahouse overlooking the hills of Jiufen.",
+    "stampAlt": "A flying squirrel takes tea above the stone steps of Jiufen.",
+    "credit": "New Taipei City Travel",
+    "links": {
+      "guide": "Jiufen Teahouse"
+    }
+  },
+  "CZ-プラハ": {
+    "teaser": "A map and a bridge at sunset.",
+    "postcard": "On my map I can cross the bridge with one finger. On foot I keep stopping to follow the clouds in the river and count windows in the towers. I’m only halfway across!",
+    "discovery": "Charles Bridge in Prague is built of sandstone blocks and has towers at both ends.",
+    "illustrationAlt": "A hare studies a map beside the river as the sun sets on Charles Bridge and Prague Castle.",
+    "stampAlt": "A hare with a map near a tower on Charles Bridge.",
+    "credit": "Prague City Tourism",
+    "links": {
+      "guide": "Charles Bridge"
+    }
+  },
+  "CA-バンフ": {
+    "teaser": "Snowy peaks reflected in a turquoise lake.",
+    "postcard": "I sat on a rock and waited for the wind to drop. One by one, white peaks appeared in the lake. Which mountains shall I count first, the ones in the sky or the ones in the water?",
+    "discovery": "Moraine Lake in Banff National Park lies in the Valley of the Ten Peaks.",
+    "illustrationAlt": "A long-tailed tit sits on a rock beside the turquoise waters of Moraine Lake, which reflect snow-capped peaks and evergreen forests.",
+    "stampAlt": "A long-tailed tit looks out from a rock over Moraine Lake towards snowy peaks.",
+    "credit": "Banff & Lake Louise Tourism",
+    "links": {
+      "guide": "Moraine Lake"
+    }
+  },
+  "CH-ツェルマット": {
+    "teaser": "A red hat and a pointed peak.",
+    "postcard": "I turned my map round on the bench until the mountain on the page lined up with the one in front of me. That pointed summit will guide me today.",
+    "discovery": "On a still day you can see the Matterhorn reflected in the Riffelsee near Zermatt.",
+    "illustrationAlt": "A raccoon dog in a red hat reads a map on a bench overlooking Zermatt and the Matterhorn.",
+    "stampAlt": "A raccoon dog with a red hat and map in Zermatt.",
+    "credit": "Zermatt Tourism",
+    "links": {
+      "guide": "Matterhorn viewpoints"
+    }
+  },
+  "VN-ホイアン": {
+    "teaser": "One lantern in the boat, one in the river.",
+    "postcard": "I held my lantern over the side of the boat. Another one appeared in the water, just the same colour. As the boat rocked, the two lights drifted together and apart.",
+    "discovery": "Colourful lanterns adorn the streets of Hoi An and the boats on the Thu Bon River.",
+    "illustrationAlt": "A dormouse holds a lantern in a small boat beside the yellow houses of Hoi An at night.",
+    "stampAlt": "A Japanese dormouse holds a lantern on the riverbank in Hoi An. Lights glow in the houses across the river.",
+    "credit": "Vietnam Tourism",
+    "links": {
+      "guide": "Things to do in Hoi An"
+    }
+  },
+  "MX-グアナファト": {
+    "teaser": "Collecting colours on the hill.",
+    "postcard": "I drew the yellow tower and a pink house beside it. Every time I look up I spot a colour I missed. I think I’ll use every pencil in my box today.",
+    "discovery": "The monument to El Pípila on San Miguel hill offers a panoramic view of Guanajuato.",
+    "illustrationAlt": "An Iriomote cat sketches the yellow church and colourful hillside houses of Guanajuato.",
+    "stampAlt": "An Iriomote cat sketches Guanajuato from the hill.",
+    "credit": "Guanajuato.mx",
+    "links": {
+      "guide": "Monument to El Pípila"
+    }
+  }
+}
