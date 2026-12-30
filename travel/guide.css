@@ -58,7 +58,21 @@
 .tg-check .tg-stamp {display:block;width:min(65%,200px);margin:8px auto;filter:drop-shadow(0 6px 6px #0004);transform:rotate(-6deg)}
 .tg-collection {text-align:center;overflow-wrap:anywhere}
 .tg-frame {display:grid;place-items:center;padding:14px 0 22px;background:radial-gradient(ellipse closest-side,#48638c80,transparent)}
-.tg-frame > * {width:min(78%,248px,max(154px,36vh));aspect-ratio:1;transform:rotate(-4deg);filter:drop-shadow(0 8px 7px #0005)}
+.tg-frame > :is(img,.tg-flag-stamp) {width:min(78%,248px,max(154px,36vh));aspect-ratio:1;transform:rotate(-4deg);filter:drop-shadow(0 8px 7px #0005)}
+.tg-frame.tg-stamped {
+  --seal:clamp(108px,32vw,124px);
+  position:relative;max-width:330px;margin-inline:auto;padding-top:calc(var(--seal) * .54);
+}
+.tg-postmark {
+  position:absolute;top:-16px;right:-6px;width:calc(var(--seal) * 220 / 124);
+  color:#ffda96;pointer-events:none;transform:rotate(-8deg);transform-origin:72% 50%;
+  filter:drop-shadow(0 1px 1px #101a2b);
+}
+.tg-postmark svg {display:block;width:100%;height:auto}
+/* 読み上げ用に日付の意味も残す。国旗に戻るときは通常表示。 */
+.tg-stamped ~ .tg-collected {
+  position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
 .tg-flag-stamp {
   display:grid;place-items:center;background:radial-gradient(#36547c,#152541) padding-box;border:7px dashed #ffe7b7;
   box-shadow:inset 0 0 0 8px #ffe7b7,inset 0 0 0 12px #142344,inset 0 0 0 15px #e6ac53;
@@ -69,7 +83,10 @@
 .tg-collected {margin-top:6px;font-size:.88rem;color:#d9e3f2;font-variant-numeric:tabular-nums}
 @media(max-height:620px){
   .tg-frame {padding:7px 0 12px}
-  .tg-frame > * {width:min(72%,max(154px,31vh))}
+  .tg-frame > :is(img,.tg-flag-stamp) {width:min(72%,max(154px,31vh))}
+  .tg-collection .tg-frame.tg-stamped {padding-bottom:7px}
+  .tg-collection .tg-stamped img {width:min(65%,26vh)}
+  .tg-frame.tg-stamped {--seal:104px;max-width:calc(26vh + 94px)}
   .tg-collection .tg-fact {margin-top:9px;padding:8px 11px}
 }
 #travelGuide #stampModal,#travelGuide #travelModal {background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
@@ -80,6 +97,7 @@
 #travelGuide #travelSearch {font-size:16px}
 #travelGuide #stampGrid,#travelGuide #travelList {min-height:110px}
 @media(max-width:365px),(max-height:700px){
+  .tg-postmark {top:-12px}
   #travelGuide .tg-screen {padding-inline:9px}
   .tg-panel {padding:11px}
   .tg-caption {padding:9px 6px}
