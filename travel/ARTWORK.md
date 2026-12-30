@@ -395,11 +395,15 @@
 
 #### ニューヨーク
 
-- 場所ID　`US-ニューヨーク`　ヤマネ　掲載候補
-- 絵はがき　[illustrations/newyork.png](illustrations/newyork.png)（133,171 バイト）　素材ID `antipode-newyork-illustration-20261230`、原画 1847 × 851 px。秋のブルックリン橋を眺めながらベーグルを楽しむヤマネ。
+- 場所ID　`US-ニューヨーク`　ヤマネ　本番掲載
+- 絵はがき　[illustrations/newyork.png](illustrations/newyork.png)（157,121 バイト）　素材ID `antipode-newyork-illustration-20261230-v2`、原画 1835 × 857 px。秋のブルックリン橋を眺めながらベーグルを楽しむヤマネ。
 - 切手　[stamps/newyork-stamp.webp](stamps/newyork-stamp.webp)（117,674 バイト）　素材ID `antipode-newyork-stamp-20261230`、原画 1254 × 1254 px。ブルックリン橋とベーグルを持つヤマネのニューヨーク切手。
 - 旅先の出典　[ブルックリン橋の歴史](https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml)
 - 出典の変更　ブルックリン橋のリンクをニューヨーク市交通局の現行ページに変更。
+- 2026-12-30 改訂　旧版（`antipode-newyork-illustration-20261230`、原画 1847 × 851 px、配信用 133,171 バイト）から絵はがきのみ描き直し。川辺の低い位置から橋桁を見上げ、左にフェリー、右の木のベンチにベーグルを持つヤマネを置いた。対岸の街並みはイメージ。切手と本文は従来どおり。
+- 制作　OpenAI 内蔵画像生成（モデル名非表示）。Antipode の左向きヤマネと `icon_yamane.png` を姿と毛色、東京とロンドンを画風の見本に使用。ヤマネも背景と一緒に再描画。中央を基準に最近傍法で 358 × 165 px に縮小。原画とアプリ表示で手足、耳、ベーグル、橋の見切れを確認。
+- 利用条件の確認　2026-12-30 に上記の市交通局の案内と[市の利用規約](https://www.nyc.gov/main/terms-of-use)、[撮影許可の案内](https://www.nyc.gov/site/mome/permits/when-permit-required.page)を確認。橋を独自に描いたアプリ用の絵の掲載・商用利用に固有の条件は記載を確認できず。現地撮影は行わず、市の写真やロゴは使用していない。
+- 目視比較　2026-12-30 に画像検索「Brooklyn Bridge looking up underneath bench ferry autumn New York illustration」を実施。[橋の下の広場の図](https://newyorkyimby.com/2020/05/new-public-plaza-under-the-brooklyn-bridge-expected-to-break-ground-this-fall.html)では左に橋脚、下に木々や街灯が並ぶ。新作は水面と対岸のビルを広く見せた。[旧版との比較に使ったポスター](https://www.etsy.com/jp/listing/4582247309/nyyk-zhinovuintjinyykuposut)と共通していた左の紅葉と街灯、鉄柵の並びを外した。検索結果の範囲での確認。画像や画像URLを検索サービスに渡す逆画像検索は未実施。テスト版 68d0923 で表示を確認後、ニューヨークの絵はがきのみ本番反映の承認を得た。
 
 #### クイーンズタウン
 
