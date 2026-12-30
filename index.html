@@ -2012,9 +2012,16 @@ window.JAPANESE_ONLY = true;
   // 自分の向きを相手に送る。通信を減らすため、次のときだけ送る（見え方は変えない）
   //  ・相手がいるときだけ（招待して1人で待っている間は送らない）
   //  ・画面が表に出ているときだけ（裏に回ったら送らない。相手からは4秒で「向いていない」に見える）
-  //  ・向き・向いているか・ハグしたいか・場所が変わったとき。変化がなくても1秒に1回
+  //  ・向き合い・ハグ希望・場所の変化は距離を問わず送る。遠距離で角度だけ変わったら毎秒の送信にまとめる
   //  ・位置・国・動物・名前は、変わったときと5秒に1回だけ載せる（受け取る側は、載っていなければ前の値を使う）
   let lastPose = null, lastPoseAt = 0, lastFullAt = 0, lastFull = '', lastPoseTo = null;
+  // 相手の端末が partnerBearing でこちらの角度を使う可能性があれば、従来の頻度を保つ。
+  function farEnoughForPose(loc, other) {
+    if (![loc.lat, loc.lon, other.lat, other.lon].every(Number.isFinite)) return false;
+    // 招待時は端末と同じ精度。ランダムでは相手の位置が緯度・経度とも最大0.05度ずれる（合計約7.9km）。
+    const marginKm = roomFine ? 0 : 8;
+    return distance(loc, other) >= NEAR_KM + marginKm;
+  }
   setInterval(() => sendPose(false), SEND_MS);
   function sendPose(force = true) {
     if (!channel?.joined || full || !partner) return;
@@ -2023,11 +2030,14 @@ window.JAPANESE_ONLY = true;
     if (partner.id !== lastPoseTo) { lastPose = null; lastFull = ''; lastPoseTo = partner.id; force = true; }   // 新しい相手には、すぐに全部送る
     const h = heading === null ? null : Math.round(heading);   // いま向いている方角（近くの人と向かい合うときに使う）
     const turned = h === null || !lastPose || lastPose.h === null ? h !== (lastPose && lastPose.h) : Math.abs(((h - lastPose.h + 540) % 360) - 180) >= POSE_TURN;
-    const changed = !lastPose || turned || lastPose.facing !== meFacing || lastPose.want !== myWant || lastPose.place !== placeKey;
-    if (!force && !changed && now - lastPoseAt < POSE_KEEP_MS) return;
+    const stateChanged = !lastPose || lastPose.facing !== meFacing || lastPose.want !== myWant || lastPose.place !== placeKey;
+    const due = force || stateChanged || now - lastPoseAt >= POSE_KEEP_MS;
+    if (!due && !turned) return;
     const l = sharedLoc();
     const fixed = { who: myWho(), country: myCountry(), animal: myAnimal, lat: l.lat, lon: l.lon };
     const fixedJson = JSON.stringify(fixed);
+    // 角度が取れなくなったときや復帰時、共有位置なども変わったときは送信を遅らせない。
+    if (!due && h !== null && lastPose.h !== null && fixedJson === lastFull && farEnoughForPose(l, partner)) return;
     const withFixed = fixedJson !== lastFull || now - lastFullAt >= POSE_FULL_MS;
     const payload = { id: myKey, facing: meFacing, want: myWant, place: placeKey, h };
     if (withFixed) { Object.assign(payload, fixed); lastFull = fixedJson; lastFullAt = now; }
