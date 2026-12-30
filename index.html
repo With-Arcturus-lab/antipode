@@ -3966,9 +3966,9 @@ window.JAPANESE_ONLY = true;
   });
   function coffeeTrack() { if (coffeeCh && coffeeCh.joined && famLeaseOK()) coffeeCh.track(coffeePayload()).catch(() => {}); }
 
-  function enterCoffee(kind, room) {
+  function enterCoffee(kind, room, checkedAt = 0) {
     hall = kind === 'family' ? 'family' : 'coffee'; famRoom = room || null;
-    famPaused = false; famCheckedAt = hall === 'family' ? famLoadedAt : 0; clearTimeout(famCheckTimer);
+    famPaused = false; famCheckedAt = checkedAt; clearTimeout(famCheckTimer);
     document.body.dataset.hall = hall;
     if (hall === 'family') famBgSet();
     $('coffeeHallIcon').textContent = hall === 'family' ? '🏡' : '🐾';
@@ -4057,7 +4057,7 @@ window.JAPANESE_ONLY = true;
     ch.on('broadcast', { event: 'chirp' }, ({ payload }) => { const a = actors.get(payload.id); if (a && scene === 'coffee') actorChirp(a); });
     ch.on('broadcast', { event: 'hugask' }, ({ payload }) => famGotAsk(payload));
     ch.on('broadcast', { event: 'hughug' }, ({ payload }) => famGotHug(payload));
-    ch.on('broadcast', { event: 'moved' }, () => { if (hall === 'family') famMovedSignal(); });   // 誰かが抜ける：すぐ送るのをやめて、鍵が変わるまで何度か確かめる
+    ch.on('broadcast', { event: 'moved' }, () => { if (coffeeCh === ch && hall === 'family') famMovedSignal(); });   // 誰かが抜ける：すぐ送るのをやめて、鍵が変わるまで何度か確かめる
     rtAuth().then(() => {
       if (coffeeCh !== ch) return;
       ch.subscribe(async st => {
@@ -4075,7 +4075,7 @@ window.JAPANESE_ONLY = true;
   function leaveCoffee() {
     tickCoffee(); flushCoffee();
     if (typeof famReset === 'function') famReset();
-    clearTimeout(famCheckTimer); famPaused = false;
+    clearTimeout(famCheckTimer); famChecking = null; famPaused = false;
     clearTimeout(coffeeWalk);
     if (coffeeCh) { const ch = coffeeCh; coffeeCh = null; try { ch.untrack(); } catch (_) {} sb.removeChannel(ch); }
     actors.forEach((_, id) => removeActor(id));
@@ -4128,7 +4128,7 @@ window.JAPANESE_ONLY = true;
   // チャンネルの鍵は、メンバーが減ると変わる。鍵は my_families でメンバーだけが受け取れる
   // 送るのは「最後に今の鍵を確かめられてから3分以内」のときだけ（確かめられないあいだは送らない）
   const FAM_LEASE_MS = 3 * 60 * 1000, FAM_CHECK_MS = 2 * 60 * 1000, FAM_RETRY_MS = 30 * 1000;
-  let famCheckedAt = 0, famLoadedAt = 0, famCheckTimer = null, famChecking = null, famPaused = false;
+  let famCheckedAt = 0, famCheckTimer = null, famChecking = null, famPaused = false;
   function famLeaseOK() { return hall !== 'family' || Date.now() - famCheckedAt < FAM_LEASE_MS; }
   function famScheduleCheck(ms) { clearTimeout(famCheckTimer); famCheckTimer = setTimeout(() => famRecheck(), ms); }
   function famPause() {   // 確かめられない：自分の姿を消して、送るのをやめる
@@ -4150,13 +4150,19 @@ window.JAPANESE_ONLY = true;
   function famRecheck() {
     if (hall !== 'family' || scene !== 'coffee' || !famRoom) return Promise.resolve();
     if (famChecking) return famChecking;
-    const id = famRoom.id;
-    famChecking = (async () => {
+    // 同じ部屋に入り直したときも、前の接続の結果や再試行を引き継がない。
+    const id = famRoom.id, channel = coffeeCh;
+    const active = () => channel === coffeeCh && hall === 'family' && scene === 'coffee' && famRoom?.id === id;
+    const check = (async () => {
       let rooms;
-      try { rooms = await rpc('my_families'); }
-      catch (_) { if (!famLeaseOK()) famPause(); famScheduleCheck(FAM_RETRY_MS); return; }
-      if (hall !== 'family' || scene !== 'coffee' || !famRoom || famRoom.id !== id) return;
-      famRooms = rooms;
+      try { rooms = await famLoad(); }
+      catch (_) {
+        if (!active()) return;
+        if (!famLeaseOK()) famPause();
+        famScheduleCheck(FAM_RETRY_MS);
+        return;
+      }
+      if (!active()) return;
       const r = rooms.find(x => x.id === id);
       if (!r) { leaveCoffee(); go('room'); toast('この部屋には、もう入れません', 3500); return; }   // 自分がもうメンバーでない
       famCheckedAt = Date.now();
@@ -4164,8 +4170,9 @@ window.JAPANESE_ONLY = true;
       famRoom = r;
       if (moved) famRejoin(); else famResume();
       famScheduleCheck(FAM_CHECK_MS);
-    })().finally(() => { famChecking = null; });
-    return famChecking;
+    })().finally(() => { if (famChecking === check) famChecking = null; });
+    famChecking = check;
+    return check;
   }
   // 確かめる時刻を過ぎていたら、姿を消す（タイマーが遅れても、送るときには famLeaseOK で止まる）
   setInterval(() => { if (hall === 'family' && scene === 'coffee' && !famLeaseOK()) famPause(); }, 10000);
@@ -4173,7 +4180,10 @@ window.JAPANESE_ONLY = true;
   // 「引っ越すよ」を受けたら：確かめ終わるまで送らない。抜ける処理が終わるのを待ちながら、何度か確かめる
   function famMovedSignal() {
     famCheckedAt = 0;
-    [1500, 4000, 8000, 15000].forEach(ms => setTimeout(() => famRecheck(), ms));
+    const channel = coffeeCh;
+    [1500, 4000, 8000, 15000].forEach(ms => setTimeout(() => {
+      if (channel === coffeeCh) famRecheck();
+    }, ms));
   }
   function famWake() { if (hall === 'family' && scene === 'coffee') { famCheckedAt = 0; famRecheck(); } }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) famWake(); });
@@ -4217,13 +4227,14 @@ window.JAPANESE_ONLY = true;
 
   // ===== 家族の部屋 =====
   // 決まった人とだけ会える部屋。招待URLは期限なし（作り直すと古いURLは使えなくなる）
-  let famRooms = [];
+  let famRooms = [], famLoadedAt = 0;
   const famMyNick = () => { const m = famRoom && famRoom.members.find(x => x.me); return m ? m.nickname : ''; };
   const famNickOf = who => { const m = who && famRoom && famRoom.members.find(x => tag(x.user_id, 'face') === who); return m ? m.nickname : ''; };
   const famUrl = code => location.origin + location.pathname + '?family=' + code;
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function famSetRooms(rooms) { famRooms = rooms; famLoadedAt = Date.now(); }
-  async function famLoad() { famSetRooms(await rpc('my_families')); return famRooms; }
+  // 取得だけではメニューの一覧・確認時刻を変えない。直行、参加、入室中の確認にも使う。
+  function famLoad() { return rpc('my_families'); }
   // ----- 家族の部屋のメニュー：一覧 → 部屋 → 招待／呼び名、と1画面ずつ -----
   // 部屋には名前がないので、自分以外の人の呼び名で見分ける（自分だけの部屋は「まだあなただけ」）
   let famStack = [];   // 開いている画面の順番（もどる用）
@@ -4232,7 +4243,7 @@ window.JAPANESE_ONLY = true;
   function loadFamMenu() {
     if (famMenuLoading) return famMenuLoading;
     const script = document.createElement('script');
-    script.src = 'family/menu-requests.js?v=1';
+    script.src = 'family/menu-requests.js?v=2';
     famMenuLoading = new Promise((resolve, reject) => {
       const timeout = setTimeout(reject, 10000);
       script.onload = () => { clearTimeout(timeout); resolve(); };
@@ -4241,7 +4252,7 @@ window.JAPANESE_ONLY = true;
     }).then(() => {
       famMenu = window.createFamilyMenuRequests({
         rpc,
-        setRooms: famSetRooms,
+        loadRooms: famLoad, setRooms: famSetRooms,
         showList: () => famShow('list'),
         loadFailed: () => { $('famView').innerHTML = '<p class="aErr">読みこめませんでした。電波を確認してね</p>'; },
         saved: () => { toast('呼び名を変えました'); famBackTo(); },
@@ -4268,7 +4279,12 @@ window.JAPANESE_ONLY = true;
     else if (view === 'room') famViewRoom(v, r);
     else if (view === 'invite') famViewInvite(v, r);
     else if (view === 'nick') famViewNick(v, r);
-    else if (view === 'new') { $('famTitle').textContent = tr('新しい部屋をつくる'); $('famNewErr').textContent = ''; $('famNewNick').value = myNick; }
+    else if (view === 'new') {
+      $('famCreate').disabled = false;
+      $('famTitle').textContent = tr('新しい部屋をつくる');
+      $('famNewErr').textContent = '';
+      $('famNewNick').value = myNick;
+    }
     if (!$('famModal').classList.contains('hidden')) (top ? $('famBack') : $('famClose')).focus();
   }
   function famBackTo() {
@@ -4283,6 +4299,8 @@ window.JAPANESE_ONLY = true;
       const target = from.view === 'new' ? $('famView').querySelector('.famAdd') :
         card?.querySelector(from.view === 'invite' ? '[data-a="invite"]' : '.famDetails');
       target?.focus();
+    } else if (t.view === 'room' && (from.view === 'nick' || from.view === 'invite')) {
+      $('famView').querySelector('button[data-a="' + from.view + '"]')?.focus();
     }
   }
   function famClose() {
@@ -4311,7 +4329,12 @@ window.JAPANESE_ONLY = true;
     }
     return famMenu.open();
   }
-  function famEnter(r) { famClose(); enterCoffee('family', r); }
+  // 作成・退出自体は成功している。古い一覧で同じ操作を繰り返さないようにする。
+  function famRefreshFailed() {
+    famClose();
+    toast('一覧を更新できませんでした。もう一度とっておきの部屋を開いてね');
+  }
+  function famEnter(r) { famClose(); enterCoffee('family', r, famLoadedAt); }
   // ① 一覧：詳細と入室（自分だけなら招待）は別々のボタン。
   function famViewList(v) {
     $('famTitle').textContent = tr('とっておきの部屋');
@@ -4362,13 +4385,27 @@ window.JAPANESE_ONLY = true;
       try { dc.checked ? localStorage.setItem('antipode-direct-family', r.id) : localStorage.removeItem('antipode-direct-family'); } catch (_) {}
       toast(dc.checked ? 'この端末は、ひらいたらこの部屋に直行します' : '直行をやめました', 3000);
     };
-    v.querySelector('[data-a=leave]').onclick = async () => {
+    const leave = v.querySelector('[data-a=leave]');
+    leave.onclick = () => {
       if (!confirm(tr('この部屋から抜けますか？'))) return;
-      try {
-        await famWithNotice([r], () => rpc('leave_family', { room: r.id }));
-        if (localStorage.getItem('antipode-direct-family') === r.id) localStorage.removeItem('antipode-direct-family');
-        await famLoad(); famStack = [{ view: 'list' }]; famShow('list', null, false); toast('部屋から抜けました');
-      } catch (_) { toast('抜けられませんでした'); }
+      leave.disabled = true;
+      return famMenu.run({
+        request: async () => {
+          const left = await famWithNotice([r], () => rpc('leave_family', { room: r.id }));
+          // 退出が確定した部屋への直行は、メニューを閉じた後でも解除する。
+          try {
+            if (left && localStorage.getItem('antipode-direct-family') === r.id) localStorage.removeItem('antipode-direct-family');
+          } catch (_) {}
+          return left;
+        },
+        refresh: true, refreshFailed: famRefreshFailed,
+        success: () => {
+          famStack = [];
+          famShow('list');
+          toast('部屋から抜けました');
+        },
+        failure: () => { leave.disabled = false; toast('抜けられませんでした'); },
+      });
     };
   }
   // ③ 招待：いちばん大きいのは「送る」。URLの文字は見せない。作り直しは「こまったとき」の中
@@ -4386,10 +4423,15 @@ window.JAPANESE_ONLY = true;
     drawQr(v.querySelector('.famQr'), url);
     const sh = v.querySelector('[data-a=share]'); if (sh) sh.onclick = async () => { try { await navigator.share({ url }); } catch (_) {} };
     v.querySelector('[data-a=copy]').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('コピーしました'); } catch (_) { toast('コピーできませんでした'); } };
-    v.querySelector('[data-a=reset]').onclick = async () => {
+    const reset = v.querySelector('[data-a=reset]');
+    reset.onclick = () => {
       if (!confirm(tr('招待URLを作り直しますか？前の招待は使えなくなります。'))) return;
-      try { r.code = await rpc('reset_family_code', { room: r.id }); toast('新しい招待URLにしました'); famShow('invite', r, false); }
-      catch (_) { toast('作り直せませんでした'); }
+      reset.disabled = true;
+      return famMenu.run({
+        request: () => rpc('reset_family_code', { room: r.id }),
+        success: code => { r.code = code; toast('新しい招待URLにしました'); famShow('invite', r, false); },
+        failure: () => { reset.disabled = false; toast('作り直せませんでした'); },
+      });
     };
   }
   // 呼び名を変える
@@ -4422,29 +4464,50 @@ window.JAPANESE_ONLY = true;
     }
   });
   // ④ 新しい部屋をつくる → そのまま招待へ
-  $('famCreate').addEventListener('click', async () => {
+  $('famCreate').addEventListener('click', () => {
     const nick = $('famNewNick').value.trim();
     if (!nick) { $('famNewErr').textContent = '呼び名を入れてね'; return; }
     $('famNewErr').textContent = '…';
-    try {
-      const r = await rpc('create_family', { nick });
-      if (!r.ok) { $('famNewErr').textContent = r.reason === 'too_many' ? 'とっておきの部屋は5つまでです' : '呼び名を入れてね'; return; }
-      $('famNewErr').textContent = ''; $('famNewNick').value = '';
-      await famLoad();
-      const room = famRooms.find(x => x.id === r.id);
-      famStack = [{ view: 'list' }]; famShow('room', room); famShow('invite', room);
-      toast('部屋ができました。大切な人に招待を送ってね', 3500);
-    } catch (_) { $('famNewErr').textContent = 'つくれませんでした。電波を確認してね'; }
+    $('famCreate').disabled = true;
+    return famMenu.run({
+      request: () => rpc('create_family', { nick }),
+      refresh: true, refreshFailed: famRefreshFailed,
+      success: result => {
+        const room = famRooms.find(x => x.id === result.id);
+        famStack = [{ view: 'list' }];
+        if (!room) { famShow('list', null, false); return; }
+        famShow('room', room);
+        famShow('invite', room);
+        toast('部屋ができました。大切な人に招待を送ってね', 3500);
+      },
+      failure: reason => {
+        $('famCreate').disabled = false;
+        $('famNewErr').textContent = reason === 'too_many' ? 'とっておきの部屋は5つまでです' :
+          reason === 'nick' ? '呼び名を入れてね' : 'つくれませんでした。電波を確認してね';
+      },
+    });
   });
 
   // ----- 招待URL（?family=コード）から開いたとき -----
   let pendingFamily = params.get('family');
   if (pendingFamily) history.replaceState(null, '', location.pathname);   // アドレスバーから消す
+  // 招待内容の取得中にニックネーム入力などが開くこともあるため、表示直前にも確認する。
+  function famJoinBusy() {
+    return scene !== 'room' || !acctReady || firstOpen() ||
+      document.querySelector('#acctModal:not(.hidden), #nickAsk:not(.hidden), #famModal:not(.hidden), ' +
+        '#story:not(.hidden), #linkAsk:not(.hidden), #inviteModal:not(.hidden), #recModal:not(.hidden), ' +
+        '#tutAsk:not(.hidden), #passRemind:not(.hidden)');
+  }
+  let checkingInvite = false;
   async function famAskJoin() {
-    if (!pendingFamily) return;
-    if (scene === 'start' || scene === 'select' || !acctReady || firstOpen() || !$('acctModal').classList.contains('hidden')) { setTimeout(famAskJoin, 800); return; }   // アカウントができました、を閉じてから
+    if (!pendingFamily || checkingInvite || !$('famJoin').classList.contains('hidden')) return;
+    const code = pendingFamily;
+    checkingInvite = true;
     try {
-      const p = await rpc('peek_family', { code: pendingFamily });
+      if (famJoinBusy()) { setTimeout(famAskJoin, 500); return; }
+      const p = await rpc('peek_family', { code });
+      while (pendingFamily === code && famJoinBusy()) await new Promise(resolve => setTimeout(resolve, 500));
+      if (pendingFamily !== code) return;
       if (!p.ok) { pendingFamily = null; toast('この部屋の招待URLは、もう使えません', 4000); return; }
       if (p.member) { pendingFamily = null; toast('この部屋に、もう入っています。部屋の右上の扉から入れます', 3500); return; }
       $('famJoinNames').innerHTML = p.names.map(n => `<span>${esc(n)}</span>`).join('');
@@ -4453,21 +4516,32 @@ window.JAPANESE_ONLY = true;
       $('famJoinNick').value = myNick;
       $('famJoin').classList.remove('hidden');
     } catch (_) { setTimeout(famAskJoin, 3000); }
+    finally { checkingInvite = false; }
   }
   $('famJoinNo').addEventListener('click', () => { pendingFamily = null; $('famJoin').classList.add('hidden'); });
   $('famJoinGo').addEventListener('click', async () => {
     const nick = $('famJoinNick').value.trim();
     if (!nick) { $('famJoinErr').textContent = '呼び名を入れてね'; return; }
+    if (!pendingFamily) return;
     $('famJoinErr').textContent = '…';
+    $('famJoinGo').disabled = $('famJoinNo').disabled = true;
     try {
       const r = await rpc('join_family', { code: pendingFamily, nick });
       if (!r.ok) { $('famJoinErr').textContent = { full: 'この部屋は6人で満員です', invalid: 'この招待URLは、もう使えません', too_many: 'とっておきの部屋は5つまでです' }[r.reason] || '呼び名を入れてね'; return; }
-      pendingFamily = null; $('famJoin').classList.add('hidden');
-      await famLoad();
-      const room = famRooms.find(x => x.id === r.id);
+      pendingFamily = null;
+      const room = (await famLoad()).find(x => x.id === r.id);
+      $('famJoin').classList.add('hidden');
       toast('とっておきの部屋に入りました', 3000);
-      if (room && scene === 'room') enterCoffee('family', room);
-    } catch (_) { $('famJoinErr').textContent = '入れませんでした。電波を確認してね'; }
+      if (room && scene === 'room') enterCoffee('family', room, Date.now());
+    } catch (_) {
+      if (pendingFamily) $('famJoinErr').textContent = '入れませんでした。電波を確認してね';
+      else {
+        $('famJoin').classList.add('hidden');
+        toast('参加しました。部屋の右上の扉から入り直してね');
+      }
+    } finally {
+      $('famJoinGo').disabled = $('famJoinNo').disabled = false;
+    }
   });
 
   // ----- 家族の部屋でのハグ：相手をタップ → ♡。相手もこっちをタップしたらハグ -----
@@ -5899,18 +5973,19 @@ window.JAPANESE_ONLY = true;
     if (!roomId || !myAnimal || invitedRoom || pendingFamily || pendingLink) return;
     $('startBtn').disabled = true; $('startSub').textContent = 'とっておきの部屋をひらいています…';
     await Promise.race([accountP, new Promise(r => setTimeout(r, 6000))]);
-    let room = null;
-    if (acctReady) { try { room = (await famLoad()).find(r => r.id === roomId); } catch (_) {} }
+    let rooms = null;
+    if (acctReady) { try { rooms = await famLoad(); } catch (_) {} }
+    const room = rooms?.find(r => r.id === roomId);
     $('startBtn').disabled = false; $('startSub').textContent = '世界の端っこで、誰かとギュっ';
     if (!room) {
-      if (acctReady) { localStorage.removeItem('antipode-direct-family'); }   // もう入っていない部屋なら、直行をやめる
+      if (rooms) { localStorage.removeItem('antipode-direct-family'); }   // もう入っていない部屋なら、直行をやめる
       return;                                                               // つながらないときは、いつもの最初の画面
     }
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
     const unlock = () => { try { unlockAudio(); wakeAudio(); } catch (_) {} document.removeEventListener('pointerdown', unlock, true); };
     document.addEventListener('pointerdown', unlock, true);
     afterStart();
-    enterCoffee('family', room);
+    enterCoffee('family', room, Date.now());
   })();
 
   if (!window.isSecureContext) $('startNote').textContent = '※ コンパスはHTTPS（鍵マークのURL）でしか使えません。GitHub Pagesで公開してから試してください。';

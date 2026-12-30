@@ -17,13 +17,14 @@ function setup() {
   }
   const menu = env.window.createFamilyMenuRequests({
     rpc,
+    loadRooms: () => rpc('my_families'),
     setRooms: rooms => events.push(['rooms', rooms]),
     showList: () => events.push('list'),
     loadFailed: () => events.push('load error'),
     saved: () => events.push('back'),
     saveFailed: () => events.push('save error'),
   });
-  return { menu, calls, events };
+  return { menu, calls, events, rpc };
 }
 
 const rooms = [{ id: 'A' }, { id: 'B' }];
@@ -137,4 +138,73 @@ test('保存後の一覧取得が失敗しても以前の一覧で詳細に戻�
   calls[1].reject(new Error('offline'));
   await pending;
   assert.deepEqual(events, ['save error']);
+});
+
+function change(a, name) {
+  return a.menu.run({
+    request: () => a.rpc(name),
+    refresh: name !== 'reset_family_code',
+    success: result => a.events.push(['success', result]),
+    failure: reason => a.events.push(['error', reason]),
+    refreshFailed: () => a.events.push('refresh error'),
+  });
+}
+
+for (const name of ['create_family', 'leave_family', 'reset_family_code']) {
+  test(name + ' の成功・失敗で開き直した画面を変えない', async () => {
+    for (const fail of [false, true]) {
+      const a = setup();
+      const old = change(a, name);
+      a.menu.leaveView();
+      const current = a.menu.open();
+      a.calls[1].resolve(rooms);
+      await current;
+      if (fail) a.calls[0].reject(new Error('offline'));
+      else a.calls[0].resolve(true);
+      await nextTurn();
+      assert.equal(a.calls.length, 2);
+      await old;
+      assert.deepEqual(a.events, [['rooms', rooms], 'list']);
+    }
+  });
+}
+
+test('作成後の一覧取得中に戻ったら、古い一覧・取得時刻・エラーを反映しない', async () => {
+  for (const fail of [false, true]) {
+    const a = setup();
+    const pending = change(a, 'create_family');
+    a.calls[0].resolve({ ok: true, id: 'B' });
+    await nextTurn();
+    assert.equal(a.calls[1].name, 'my_families');
+    a.menu.leaveView();
+    if (fail) a.calls[1].reject(new Error('offline'));
+    else a.calls[1].resolve(rooms);
+    await pending;
+    assert.deepEqual(a.events, []);
+  }
+});
+
+test('作成できたら新しい一覧を先に反映し、作成した部屋を表示する', async () => {
+  const a = setup();
+  const pending = change(a, 'create_family');
+  const result = { ok: true, id: 'B' };
+  a.calls[0].resolve(result);
+  await nextTurn();
+  a.calls[1].resolve(rooms);
+  await pending;
+  assert.deepEqual(a.events, [['rooms', rooms], ['success', result]]);
+});
+
+test('作成上限と、退出成功後の再取得失敗を区別する', async () => {
+  const a = setup();
+  const create = change(a, 'create_family');
+  a.calls[0].resolve({ ok: false, reason: 'too_many' });
+  await create;
+  assert.deepEqual(a.events, [['error', 'too_many']]);
+  const leave = change(a, 'leave_family');
+  a.calls[1].resolve(true);
+  await nextTurn();
+  a.calls[2].reject(new Error('offline'));
+  await leave;
+  assert.deepEqual(a.events, [['error', 'too_many'], 'refresh error']);
 });
