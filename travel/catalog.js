@@ -13,15 +13,18 @@ window.TravelCatalog = (() => {
     const byId = new Map(places.map(place => [place.id, place]));
     const cards = new Map(), errors = [];
     if (!Array.isArray(entries) || !record(translations)) {
-      return { cards, errors: ['旅先一覧または翻訳の形式が違います'] };
+      return { cards, pending: new Set(), errors: ['旅先一覧または翻訳の形式が違います'] };
     }
+    // 一覧にない地点と明示的な非掲載だけを準備中にする。原稿の不備や通信失敗とは区別する。
+    const pending = new Set(byId.keys());
     const seen = new Set();
     for (const item of entries) {
       const id = item?.id;
       if (!byId.has(id)) { errors.push('未登録の場所ID ' + id); continue; }
+      pending.delete(id);
       if (seen.has(id)) { errors.push('場所IDが重複 ' + id); cards.delete(id); continue; }
       seen.add(id);
-      if (item.ready === false) continue;
+      if (item.ready === false) { pending.add(id); continue; }
       const copy = translations[id];
       const missing = fields.filter(key => !text(copy?.[key]));
       if (item.ready !== true) missing.push('ready');
@@ -39,7 +42,7 @@ window.TravelCatalog = (() => {
       });
     }
     for (const id of Object.keys(translations)) if (!seen.has(id)) errors.push('一覧にない翻訳 ' + id);
-    return {cards, errors};
+    return {cards, pending, errors};
   }
 
   // ローカル暦の日数。端末の夏時間に左右されず、同じ日の途中で候補が増えても今日の一枚を守る。
@@ -67,12 +70,12 @@ window.TravelCatalog = (() => {
     }
     try {
       const [entries, translations] = await Promise.all([read('places.json'), read('locales/' + lang + '.json')]);
-      const {cards, errors} = build(places, entries, translations);
-      if (errors.length) console.warn('旅先データ', errors);
-      return cards;
+      const result = build(places, entries, translations);
+      if (result.errors.length) console.warn('旅先データ', result.errors);
+      return result;
     } catch (error) {
       console.warn('旅先データを読み込めないため場所一覧を開きます', error);
-      return new Map();
+      return {cards: new Map(), pending: new Set()};
     } finally { clearTimeout(timeout); }
   }
   return {build, load, pick};
