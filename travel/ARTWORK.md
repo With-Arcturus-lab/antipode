@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には36か所の絵はがきと切手、計72点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)と[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)は末尾にあります。
+この台帳には56か所の絵はがきと切手、計112点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)は末尾にあります。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -40,6 +40,26 @@
 | イエローナイフ | [絵はがき](illustrations/yellowknife.png) | [切手](stamps/yellowknife-stamp.webp) |
 | リマ | [絵はがき](illustrations/lima.png) | [切手](stamps/lima-stamp.webp) |
 | パース | [絵はがき](illustrations/perth.png) | [切手](stamps/perth-stamp.webp) |
+| ソウル | [絵はがき](illustrations/seoul.png) | [切手](stamps/seoul-stamp.webp) |
+| ヌーク | [絵はがき](illustrations/nuuk.png) | [切手](stamps/nuuk-stamp.webp) |
+| アムステルダム | [絵はがき](illustrations/amsterdam.png) | [切手](stamps/amsterdam-stamp.webp) |
+| ナンディ | [絵はがき](illustrations/nadi.png) | [切手](stamps/nadi-stamp.webp) |
+| バンコク | [絵はがき](illustrations/bangkok.png) | [切手](stamps/bangkok-stamp.webp) |
+| ブエノスアイレス | [絵はがき](illustrations/buenosaires.png) | [切手](stamps/buenosaires-stamp.webp) |
+| アンタナナリボ | [絵はがき](illustrations/antananarivo.png) | [切手](stamps/antananarivo-stamp.webp) |
+| ニューオーリンズ | [絵はがき](illustrations/neworleans.png) | [切手](stamps/neworleans-stamp.webp) |
+| カトマンズ | [絵はがき](illustrations/kathmandu.png) | [切手](stamps/kathmandu-stamp.webp) |
+| イスタンブール | [絵はがき](illustrations/istanbul.png) | [切手](stamps/istanbul-stamp.webp) |
+| 大阪 | [絵はがき](illustrations/osaka.png) | [切手](stamps/osaka-stamp.webp) |
+| 台北 | [絵はがき](illustrations/taipei.png) | [切手](stamps/taipei-stamp.webp) |
+| ドバイ | [絵はがき](illustrations/dubai.png) | [切手](stamps/dubai-stamp.webp) |
+| ヘルシンキ | [絵はがき](illustrations/helsinki.png) | [切手](stamps/helsinki-stamp.webp) |
+| ニース | [絵はがき](illustrations/nice.png) | [切手](stamps/nice-stamp.webp) |
+| シアトル | [絵はがき](illustrations/seattle.png) | [切手](stamps/seattle-stamp.webp) |
+| ケベック・シティー | [絵はがき](illustrations/quebeccity.png) | [切手](stamps/quebeccity-stamp.webp) |
+| ダカール | [絵はがき](illustrations/dakar.png) | [切手](stamps/dakar-stamp.webp) |
+| ウシュアイア | [絵はがき](illustrations/ushuaia.png) | [切手](stamps/ushuaia-stamp.webp) |
+| ケアンズ | [絵はがき](illustrations/cairns.png) | [切手](stamps/cairns-stamp.webp) |
 
 ## リスボン
 
@@ -723,3 +743,221 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 - 旅先の出典　[オーストラリア博物館「コクチョウの羽とくちばし」](https://australian.museum/learn/animals/birds/black-swan/)
 - [利用条件の確認先](https://perth.wa.gov.au/businesses/film-friendly-perth)　市の案内はロケ撮影等が対象。現地撮影は行わず、州の紋章や団体のロゴを使わずに生きた鳥の姿を描いた。
 - 目視比較　「Perth Swan River black swan city illustration」で検索。[掲載例](https://i.etsystatic.com/64252757/r/il/b400b0/7911036778/il_794xN.7911036778_7tot.jpg)では街の文字と複数の黒い鳥を組み合わせた旅行ポスターがあった。今回は白と黒の二羽が水辺で目を合わせる場面にした。
+
+## ソウルからイスタンブールまでの10か所
+
+2026-12-30（日本時間）。既存の場所IDを使い、前の36組に続けて掲載。日本語の画面と取得日の扱いは維持。テスト版 eaf9f4c の確認を経て本番に掲載。
+
+Antipode の動物原画と既存の絵はがき（東京・ロンドン）、切手（リスボン）を参照して image_gen で個別に制作した。背景はそれぞれの土地の特徴を組み合わせた創作。第三者の画像は生成に使用していない。絵はがきは358 × 165 px の PNG、切手は512 × 512 px の透過 WebP。
+
+現地撮影や配布写真の規定と独自に描いた絵の扱いを分けて調査した。確認した範囲では、今回の構図をアプリで使う際の個別の許可条件は見つからなかった。許諾取得や権利の保証を意味しない。地名と題材で Bing 画像検索を行い、表示された作例と目視で比較した。逆画像検索は行っていない。
+
+### ソウル
+
+- 場所ID　KR-ソウル　タヌキ　切手表記 SEOUL
+- [絵はがき](illustrations/seoul.png)（158,575 バイト）　原画 1840 × 855 px。瓦をのせた石垣と、黄金色のイチョウが続くソウルの道。右手に、耳の間に葉をのせたタヌキが座っている。
+- [切手](stamps/seoul-stamp.webp)（119,464 バイト）　原画 1254 × 1254 px。ソウルの丘の塔と石垣を背に、イチョウの葉を頭にのせ、目を細めて笑うタヌキの切手。
+- 切手の修正　タヌキを笑顔に。
+- 旅先の出典　[ソウル市「秋の石垣道」](https://english.seoul.go.kr/deoksugung-stonewall-walkway/)
+- [利用条件の確認先](https://english.seoul.go.kr/seoul-emerges-as-a-popular-filming-location-for-korean-content-recording-181-productions-last-year/)　市のロケ支援案内と[Nソウルタワーの撮影案内](https://www.nseoultower.co.kr/global/customer/contact.asp)を確認。塔は遠景に小さく描いた。
+- 目視比較　石垣と紅葉は共通。扇形の一枚を耳の間に置き、道の曲がりや塔との距離で奥行きを出した。
+
+### ヌーク
+
+- 場所ID　GL-ヌーク　ノウサギ　切手表記 NUUK
+- [絵はがき](illustrations/nuuk.png)（147,383 バイト）　原画 1844 × 853 px。ヌークの雪の丘で、ノウサギが雪だるまに前足を添えて目を閉じている。家々の向こうには海と雪山。
+- 絵はがきの修正　カトマンズのノウサギに合わせた胴、耳、足の比率調整。
+- [切手](stamps/nuuk-stamp.webp)（110,358 バイト）　原画 1254 × 1254 px。赤と黄色の家とフィヨルドを背に、ノウサギがにんじんの鼻の雪だるまに寄り添うヌークの切手。
+- 切手の修正　ノウサギの耳の位置、カトマンズのノウサギに合わせた胴、耳、足の比率調整。
+- 旅先の出典　[グリーンランド政府観光局「ヌークの家とフィヨルド」](https://traveltrade.visitgreenland.com/wp-content/uploads/2023/04/182-185_OffGrid-Nuuk_GCv3.pdf#page=1)
+- [利用条件の確認先](https://traveltrade.visitgreenland.com/wp-content/uploads/2026/03/ENG_VG_License_Agreement.pdf#page=1)　観光局の写真・映像の利用規約を確認。写真は使用せず、架空の家並みを描いた。
+- 目視比較　雪と色とりどりの家は共通。雪だるまと寄り添うノウサギが手前の主役。
+
+### アムステルダム
+
+- 場所ID　NL-アムステルダム　ヤンバルクイナ　切手表記 AMSTERDAM
+- [絵はがき](illustrations/amsterdam.png)（163,459 バイト）　原画 1836 × 857 px。アムステルダムの運河沿い。赤いチューリップとアーチ橋の右で、自転車の前かごからヤンバルクイナが顔を出している。
+- [切手](stamps/amsterdam-stamp.webp)（117,460 バイト）　原画 1254 × 1254 px。切妻屋根の家と橋を背に、自転車のかごにすっぽり収まったヤンバルクイナの切手。
+- 旅先の出典　[I amsterdam「運河に架かる橋」](https://www.iamsterdam.com/en/see-and-do/attractions-and-sights/bridges-of-amsterdam)
+- [利用条件の確認先](https://www.amsterdam.nl/english/en/filming-and-photography-amsterdam)　市の撮影・写真撮影の届出案内を確認。特定の家や自転車の銘柄は描き分けていない。
+- 目視比較　自転車と花と運河は定番の組み合わせ。鳥の座るかごとチューリップを左右に分け、切手では正面から見た。
+
+### ナンディ
+
+- 場所ID　FJ-ナンディ　モモンガ　切手表記 NADI
+- [絵はがき](illustrations/nadi.png)（160,787 バイト）　原画 1844 × 853 px。ナンディの市場。縞の日よけの下で、モモンガが自分よりずっと背の高いパイナップルを見上げている。
+- 絵はがきの修正　モモンガの目の大きさ。
+- [切手](stamps/nadi-stamp.webp)（116,536 バイト）　原画 1254 × 1254 px。海とヤシの木を背に、モモンガが大きなパイナップルの横に並ぶナンディの切手。
+- 旅先の出典　[フィジー政府観光局「フィジーの市場と果物」](https://www.fiji.travel/things-to-do/restaurants-cafes/vegan-vegetarian-in-fiji)
+- [利用条件の確認先](https://film-fiji.com/faqs/)　Film Fiji のロケ許可案内を確認。市場の特定店舗や商品ラベルを使っていない。
+- 目視比較　果物の山や観光広告と比べ、モモンガと一つの大きな実の背くらべを主題にした。
+
+### バンコク
+
+- 場所ID　TH-バンコク　イリオモテヤマネコ　切手表記 BANGKOK
+- [絵はがき](illustrations/bangkok.png)（157,903 バイト）　原画 1836 × 857 px。バンコクの雨上がりの通り。店先の明かりが路面に映り、青いトゥクトゥクの後部座席にイリオモテヤマネコが座っている。
+- [切手](stamps/bangkok-stamp.webp)（116,710 バイト）　原画 1254 × 1254 px。夕空の下、青と黄色のトゥクトゥクから顔を出すイリオモテヤマネコの切手。
+- 旅先の出典　[タイ国政府観光庁「タイの乗り物」](https://www.tourismthailand.org/Articles/plan-your-trip-around-thailand)
+- [利用条件の確認先](https://hague.thaiembassy.org/th/publicservice/filming-in-thailand)　タイ大使館の撮影案内と[知的財産局の資料](https://www.ipthailand.go.th/images/26669/2566/laws/COPYRIGHT%20ACT%20B.E.%202537%20%281994%29.pdf#page=11)を確認。寺院風の塔は遠景。実在の会社名や標識は入れていない。
+- 目視比較　比較例の一つと左向きの青い車を右に配し、遠方に塔がある点が共通。こちらは雨上がりの路面と左の店の光、後席の動物を大きく扱う。公開前の目視確認ではこの一組を優先。
+
+### ブエノスアイレス
+
+- 場所ID　AR-ブエノスアイレス　シマエナガ　切手表記 BUENOS AIRES
+- [絵はがき](illustrations/buenosaires.png)（167,057 バイト）　原画 1834 × 858 px。紫のジャカランダが咲くブエノスアイレスの通り。左のベンチに、花を頭にのせたシマエナガが座っている。
+- [切手](stamps/buenosaires-stamp.webp)（117,828 バイト）　原画 1254 × 1254 px。ジャカランダの花が散った緑のベンチで、頭に一輪の花をのせたシマエナガの切手。
+- 旅先の出典　[ブエノスアイレス市観光局「街を彩る春の花」](https://turismo.buenosaires.gob.ar/en/atractivo/800am-stroll-through-chacarita)
+- [利用条件の確認先](https://buenosaires.gob.ar/cultura/impulso-cultural/buenos-aires-film-commission/baset)　市の BASet による公道等の撮影手続きを確認。並木とベンチを中心に構成。
+- 目視比較　紫の花の並木は共通。花の落ちたベンチを左に寄せて白い鳥との色の差を強調した。
+
+### アンタナナリボ
+
+- 場所ID　MG-アンタナナリボ　ヤマネ　切手表記 ANTANANARIVO
+- [絵はがき](illustrations/antananarivo.png)（161,579 バイト）　原画 1837 × 856 px。アンタナナリボの丘に家々が並び、あぜ道にいるヤマネの姿が田んぼの水面に映っている。
+- [切手](stamps/antananarivo-stamp.webp)（119,348 バイト）　原画 1254 × 1254 px。赤い家が並ぶ丘のふもとで、田んぼに映る自分を見つめるヤマネの切手。
+- 旅先の出典　[フランス国際農業研究センター（CIRAD）「街の中の農地」](https://www.cirad.fr/en/cirad-news/news/2019/science/antananarivo-ville-cultivee)
+- [利用条件の確認先](https://ambamad-rome.diplomatie.gov.mg/index.php/visa/tournage-d-oeuvre-cinematographie-a-madagascar)　大使館の撮影許可案内を確認。特定の建物を主題にせず水田と住宅の丘を描いた。
+- 目視比較　丘の家や水田に加えて、あぜ道のヤマネと上下に反転した水面の姿を一対で描いた。
+
+### ニューオーリンズ
+
+- 場所ID　US-ニューオーリンズ　タヌキ　切手表記 NEW ORLEANS
+- [絵はがき](illustrations/neworleans.png)（159,454 バイト）　原画 1836 × 856 px。日暮れのニューオーリンズ。バルコニーの並ぶ通りで、タヌキが金色のトランペットのそばで目を閉じている。
+- [切手](stamps/neworleans-stamp.webp)（119,588 バイト）　原画 1254 × 1254 px。ニューオーリンズの街灯の下、金色のマウスピースが付いた金のトランペットのそばで目を閉じるタヌキの切手。
+- 切手の修正　トランペットの吹き込み管とマウスピース、銀色のマウスピースのみを本体に合わせて金色に変更。
+- 旅先の出典　[New Orleans & Company「街のブラスバンド」](https://www.neworleans.com/things-to-do/music/new-orleans-music-a-z/)
+- [利用条件の確認先](https://nola.gov/film-permit/)　市の商業撮影許可案内を確認。特定の演奏者、楽曲、店の看板は使っていない。
+- 目視比較　街灯と金管楽器は共通。演奏の終わった後を切り取り、ケースのそばの動物を描いた。
+
+### カトマンズ
+
+- 場所ID　NP-カトマンズ　ノウサギ　切手表記 KATHMANDU
+- [絵はがき](illustrations/kathmandu.png)（147,211 バイト）　原画 1844 × 853 px。夕暮れのカトマンズ。街の屋上でノウサギが凧を揚げ、長い耳が風になびいている。
+- [切手](stamps/kathmandu-stamp.webp)（115,732 バイト）　原画 1254 × 1254 px。カトマンズの街を見下ろす屋上で、ノウサギが夕空に凧を揚げる切手。
+- 旅先の出典　[カトマンズ・ポスト「空に浮かぶ凧」](https://kathmandupost.com/national/2024/10/03/kites-over-kathmandu-sky)
+- [利用条件の確認先](https://www.film.gov.np/media/filmgov/uploads/Filming_in_Nepal_final_low_res-2020_ZVpSwKx.pdf#page=205)　映画開発庁のロケ手続きを確認。空港や特定の宗教施設を含まない架空の屋上。
+- 目視比較　夕空の凧と屋上は共通。耳と糸の傾きに風を感じさせた。
+
+### イスタンブール
+
+- 場所ID　TR-イスタンブール　イリオモテヤマネコ　切手表記 ISTANBUL
+- [絵はがき](illustrations/istanbul.png)（148,408 バイト）　原画 1839 × 855 px。イスタンブールのフェリーのベンチで、イリオモテヤマネコとカモメが向かい合う。向こうには青い海峡と丘の街。
+- [切手](stamps/istanbul-stamp.webp)（119,750 バイト）　原画 1254 × 1254 px。海峡を行くフェリーの上で、カモメと見つめ合うイリオモテヤマネコの切手。
+- 旅先の出典　[GoTürkiye「海峡のフェリーとカモメ」](https://goturkiye.com/blog/istanbul-city-of-endless-nights)
+- [利用条件の確認先](https://sinema.ktb.gov.tr/TR-143934/yabanci-yapimlar-icin-cekim-izni-filming-permit.html)　文化観光省の外国制作物の撮影案内を確認。フェリーの事業者名や標章は使っていない。
+- 目視比較　街の記号を並べた絵や船の外観と異なり、船上で目を合わせる二匹が主役。
+
+## 大阪からケアンズまでの10か所
+
+2026-12-30（日本時間）。既存の場所IDを使い、前の46組に続けて掲載。日本語の画面と取得日の扱いは維持。テスト版 eaf9f4c の確認を経て本番に掲載。
+
+Antipode の動物原画と既存の絵はがき（東京・ロンドン）、切手（リスボン）を参照して image_gen で個別に制作した。背景はそれぞれの土地の特徴を組み合わせた創作。第三者の画像は生成に使用していない。絵はがきは358 × 165 px の PNG、切手は512 × 512 px の透過 WebP。
+
+現地撮影や配布写真の規定と独自に描いた絵の扱いを分けて調査した。独自のアプリ用イラストについて今回の構図に限定した条件の記載を確認できず。台北では遠景の塔を除去し、ダカールでは伝統的な船体装飾を描かない構図を採用。許諾取得や権利の保証を意味しない。地名と題材で Bing 画像検索を行い、表示された作例と目視で比較した。逆画像検索は行っていない。
+
+### 大阪
+
+- 場所ID　JP-大阪　タヌキ　切手表記 OSAKA
+- [絵はがき](illustrations/osaka.png)（160,456 バイト）　原画 1839 × 855 px。雨上がりの大阪。川べりの赤い腰掛けで、タヌキが目をぎゅっと閉じてたこ焼きを抱えている。
+- [切手](stamps/osaka-stamp.webp)（117,290 バイト）　原画 1254 × 1254 px。赤い橋と提灯を背に、湯気の立つたこ焼きを手にしたタヌキの大阪切手。
+- 旅先の出典　[Discover Osaka「大阪の粉もん」](https://discover.osaka-info.jp/jp/articles/osaka-konamon-guide)
+- [利用条件の確認先](https://octb.osaka-info.jp/site-policy.html)　大阪観光局のサイトポリシーと[大阪城天守閣の写真貸出条件](https://www.osakacastle.net/photo_shinsei/)を確認。貸出写真の利用や店舗の看板の再現はせず、切手の遠景に小さく架空の城を描いた。
+- 目視比較　屋台と赤い提灯は共通。正面から屋台だけを見せる例に比べ、川沿いの奥行きや、タヌキが熱々のたこ焼きを抱えるポーズが異なる。
+
+### 台北
+
+- 場所ID　TW-台北　モモンガ　切手表記 TAIPEI
+- [絵はがき](illustrations/taipei.png)（156,463 バイト）　原画 1844 × 853 px。暮れゆく台北の夜市で、モモンガが緑の椅子に座って大きなタピオカミルクティーを抱えている。
+- 絵はがきの修正　遠景の塔を除き、山並みと空に変更。
+- [切手](stamps/taipei-stamp.webp)（117,362 バイト）　原画 1254 × 1254 px。縞の日よけと果物の屋台の前でモモンガがミルクティーを抱える台北切手。
+- 切手の修正　遠景の塔を除き、山並みと空に変更。
+- 旅先の出典　[台北市政府観光伝播局「台北の味めぐり」](https://travel.taipei/en/must-visit/tasterguide)
+- [利用条件の確認先](https://www.tipo.gov.tw/tw/copyright/692-14572.html)　台湾の知的財産局による建築物の外観と絵はがきの解説、[台北101の利用案内](https://www.taipei-101.com.tw/tw/authorize)を確認。商用利用の申請案内があるため両方とも遠景の塔を外した。カップに店名・ロゴなし。
+- 目視比較　夜市の灯りと並ぶ露店は共通。群衆や看板を描かず、大きなカップを抱くモモンガを左手前に配置。奥には低い山並みが見える。
+
+### ドバイ
+
+- 場所ID　AE-ドバイ　ヤンバルクイナ　切手表記 DUBAI
+- [絵はがき](illustrations/dubai.png)（109,922 バイト）　原画 1836 × 857 px。ドバイ郊外の赤い砂丘。夕日が低くなり、ヤンバルクイナが自分の足あとを振り返る。
+- [切手](stamps/dubai-stamp.webp)（95,140 バイト）　原画 1254 × 1254 px。夕日に染まる砂の上に鳥の足あとがヤンバルクイナまで続くドバイ切手。
+- 旅先の出典　[Visit Dubai「ラハバブ砂漠の赤い砂」](https://www.visitdubai.com/en/articles/the-ultimate-camping-guide)
+- [利用条件の確認先](https://www.filmdubai.gov.ae/s/faq)　現地撮影についての案内を確認。特定の保護区やツアー施設を描かず、赤い砂丘と足あとだけを題材にした。
+- 目視比較　夕日と砂に残る足あとは定番。稜線を真正面から写した例とは足あとの向きが違い、小さな鳥がその先で振り返る。
+
+### ヘルシンキ
+
+- 場所ID　FI-ヘルシンキ　ヤマネ　切手表記 HELSINKI
+- [絵はがき](illustrations/helsinki.png)（144,993 バイト）　原画 1836 × 857 px。海と島を見渡すヘルシンキの木造サウナで、頭にタオルをのせたヤマネが目を閉じている。
+- [切手](stamps/helsinki-stamp.webp)（107,360 バイト）　原画 1254 × 1254 px。海辺のサウナで木おけの隣に座り、目を閉じてくつろぐヤマネのヘルシンキ切手。
+- 旅先の出典　[My Helsinki「海辺のサウナ」](https://www.myhelsinki.fi/visit/sauna/7-helsinki-saunas-by-the-seaside/)
+- [利用条件の確認先](https://materialbank.myhelsinki.fi/terms)　市の写真素材の利用条件を確認。施設の写真や特定の浴場の内装は使わず、木造のサウナと海辺を組み合わせた。
+- 目視比較　一般的な木製ベンチや湯気は共通。入浴客の群像と違い、窓からの海景と頭にタオルをのせた一匹のヤマネを対にした。
+
+### ニース
+
+- 場所ID　FR-ニース　シマエナガ　切手表記 NICE
+- [絵はがき](illustrations/nice.png)（150,225 バイト）　原画 1837 × 856 px。ニースの青い海と弓なりの浜辺。白い小石にまざってシマエナガが日なたぼっこをしている。
+- [切手](stamps/nice-stamp.webp)（115,884 バイト）　原画 1254 × 1254 px。青と白のパラソルのそばで丸い小石にまぎれるシマエナガのニース切手。
+- 旅先の出典　[ニース・コートダジュール観光局「ニースの海辺」](https://www.explorenicecotedazur.com/en/what-to-do-and-see-on-a-weekend-in-nice/)
+- [利用条件の確認先](https://www.explorenicecotedazur.com/espaces-professionnels/mediatheque/)　観光局の写真ライブラリーの条件を確認。提供写真や名物の青い椅子を使用せず、小石と海、縞のパラソルを選んだ。
+- 目視比較　石にとまる白い鳥の例がある。こちらは石と見分けがつかないほど丸い小鳥が主役。青い縞のパラソルと弧を描く海岸も入れた。
+
+### シアトル
+
+- 場所ID　US-シアトル　ヤンバルクイナ　切手表記 SEATTLE
+- [絵はがき](illustrations/seattle.png)（133,919 バイト）　原画 2001 × 786 px。雨のシアトルの桟橋で、黄色い雨がっぱのヤンバルクイナが雪山を背に進む白いフェリーを眺めている。
+- [切手](stamps/seattle-stamp.webp)（118,098 バイト）　原画 1254 × 1254 px。雨にぬれた桟橋に黄色いフードのヤンバルクイナ、沖に白い船が見えるシアトル切手。
+- 旅先の出典　[ワシントン州交通局「フェリーの航路図」](https://wsdot.wa.gov/publications/manuals/fulltext/M3082/AppendixP.pdf#page=29)
+- [利用条件の確認先](https://wsdot.wa.gov/sites/default/files/2021-10/WSF-FilmandPhoto-QuickInfo.pdf#page=1)　州のフェリーの撮影手続きを確認。遠くの白い船に社章・船名は描かず、桟橋や倉庫は架空のもの。
+- 目視比較　黄色い雨具の鳥は複数例あり。写実的な正面像や胸像と違い、雨の桟橋で横を向いたヤンバルクイナと奥の船の距離を見せた。
+
+### ケベック・シティー
+
+- 場所ID　CA-ケベック・シティー　イリオモテヤマネコ　切手表記 QUEBEC CITY
+- [絵はがき](illustrations/quebeccity.png)（164,195 バイト）　原画 1832 × 859 px。ケベック・シティーの雪の坂道で、イリオモテヤマネコが屋台のそばで棒に巻いたメープルタフィーを手にしている。
+- [切手](stamps/quebeccity-stamp.webp)（114,828 バイト）　原画 1254 × 1254 px。明かりのともる雪の街で、メープルタフィーを片手に笑うイリオモテヤマネコのケベック・シティー切手。
+- 切手の修正　ケベックの切手のみ、イスタンブールの切手に合わせてヤマネコをひと回り小さくし、笑顔とメープルタフィーを残して輪郭と毛並みを粗めのドットで描き直した。
+- 旅先の出典　[ケベック・シティー観光局「雪の上のメープルタフィー」](https://www.quebec-cite.com/en/businesses/la-petite-cabane-a-sucre-de-quebec)
+- [利用条件の確認先](https://laws-lois.justice.gc.ca/eng/acts/C-42/section-32.2.html?txthl=federal)　カナダ著作権法32.2条の建築物の描写に関する規定を確認。遠景は城のような屋根を持つ建物を含む街並み。建築図面、ホテルのロゴ、店の看板は使用していない。
+- 目視比較　雪景色の猫や棒に巻いたメープルタフィーの例はある。屋台の横で自分の前足にあめを持つヤマネコとシロップを流した雪を組み合わせた。
+
+### ダカール
+
+- 場所ID　SN-ダカール　シマエナガ　切手表記 DAKAR
+- [絵はがき](illustrations/dakar.png)（146,212 バイト）　原画 1835 × 857 px。ダカールの夕暮れ。波打ち際のシマエナガが桃色の貝がらをのぞき込み、水平線には小さな漁船が浮かんでいる。
+- [切手](stamps/dakar-stamp.webp)（105,858 バイト）　原画 1254 × 1254 px。夕日と遠くの漁船を背景に、砂浜でシマエナガが貝がらを見つけるダカール切手。
+- 旅先の出典　[Valérie Dubois／Hans Lucas「ダカールの漁の帰り」](https://hanslucas.com/vdubois/photo/12721)
+- [利用条件の確認先](https://www.wipo.int/wipolex/fr/legislation/details/5764)　セネガルの著作権法（2008-09号、156・157条）の民間伝承とその翻案に関する規定を考慮。船体の伝統文様・彩色は描かず、舟は遠景の無地の影に限った。
+- 目視比較　夕日と漁船は共通。浜に置かれた舟や水平線の船を大きく写した例と異なり、浜辺の貝がらと小鳥を中心にした。
+
+### ウシュアイア
+
+- 場所ID　AR-ウシュアイア　モモンガ　切手表記 USHUAIA
+- [絵はがき](illustrations/ushuaia.png)（142,777 バイト）　原画 1836 × 856 px。ウシュアイアの風の強い海辺。雪山を背に、モモンガのオレンジ色のマフラーと足もとの草が風になびく。
+- [切手](stamps/ushuaia-stamp.webp)（117,254 バイト）　原画 1254 × 1254 px。雪を頂く山と水道を背に、マフラーをなびかせて目をぎゅっと閉じるモモンガのウシュアイア切手。
+- 旅先の出典　[ウシュアイア市観光局「ビーグル水道」](https://turismoushuaia.com/wp-content/uploads/2018/05/Canal-Beagle.pdf#page=1)
+- [利用条件の確認先](https://www.argentina.gob.ar/parquesnacionales/preguntas-frecuentes)　アルゼンチン国立公園局の案内を確認。国立公園の特定の撮影地点や灯台は設定せず、街の海辺から眺める水道と山を描いた。
+- 目視比較　山並みと水道は共通。風にはためくオレンジ色のマフラーや草の向き、丸くなったモモンガで風の強さを表現した。
+
+### ケアンズ
+
+- 場所ID　AU-ケアンズ　ノウサギ　切手表記 CAIRNS
+- [絵はがき](illustrations/cairns.png)（165,409 バイト）　原画 1836 × 857 px。ケアンズ近郊の熱帯雨林。滝のそばの岩に座るノウサギの耳に、青いチョウがとまっている。
+- [切手](stamps/cairns-stamp.webp)（118,804 バイト）　原画 1254 × 1254 px。緑の森で青いチョウを耳にのせたノウサギと滝を描いたケアンズ切手。
+- 旅先の出典　[トロピカル・ノース・クイーンズランド観光局「ケアンズ近郊の滝」](https://tropicalnorthqueensland.org.au/things-to-do/rainforest/freshwater-swimming/swimmable-waterfalls/)
+- [利用条件の確認先](https://www.business.qld.gov.au/industries/hospitality-tourism-sport/tourism/starting-up/regulations/parks-recreation-forests/filming-photography)　クイーンズランド州の公園内での商用撮影に関する案内を確認。特定の国立公園の滝や先住民の意匠は取り入れず、熱帯林の水辺を創作した。
+- 目視比較　滝の周りを青いチョウの群れが舞う例が多い。一羽のノウサギの耳に一匹だけがとまる瞬間を描いた。
+
+## イリオモテヤマネコの切手7枚の改訂
+
+2026-12-30（日本時間）。[ケベック・シティーの切手](stamps/quebeccity-stamp.webp)をドットの大きさと陰影の見本にして、各地のヤマネコと持ち物の周囲を image_gen で描き直した。ウユニは水面への映り込みも調整。変更前の掲載画像をもとに、512 × 512 px の透過 PNG を作成し、透過を維持して WebP に書き出した。上記の初稿の制作記録を残し、今回の配信サイズを以下に記す。絵はがきと場所IDは変更していない。
+
+| 旅先 | 修正版 | 容量（バイト） |
+| --- | --- | ---: |
+| ウユニ | [切手](stamps/uyuni-stamp.webp) | 118,606 |
+| クイーンズタウン | [切手](stamps/queenstown-stamp.webp) | 119,308 |
+| ナイロビ | [切手](stamps/nairobi-stamp.webp) | 118,382 |
+| クスコ | [切手](stamps/cusco-stamp.webp) | 118,814 |
+| グアナファト | [切手](stamps/guanajuato-stamp.webp) | 118,430 |
+| バンコク | [切手](stamps/bangkok-stamp.webp) | 119,404 |
+| イスタンブール | [切手](stamps/istanbul-stamp.webp) | 118,452 |
