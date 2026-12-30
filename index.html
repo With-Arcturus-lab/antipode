@@ -30,7 +30,7 @@ window.JAPANESE_ONLY = true;
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=17"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=18"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -503,7 +503,7 @@ window.JAPANESE_ONLY = true;
   .delList { text-align: left; font-size: 13px; line-height: 1.7; margin: 0 0 0 1.2em; padding: 0; }
   button.danger { background: #c9604a; color: #fff6ea; box-shadow: 0 4px 14px rgba(201,96,74,.35); }
 
-  /* ===== はじまりの絵本（はじめての人に、このアプリの世界を3枚で） ===== */
+  /* ===== はじまりの絵本（はじめての人に、このアプリの世界を5枚で） ===== */
   #story { position: fixed; inset: 0; z-index: 27; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px;
     background: radial-gradient(ellipse at 50% 32%, #1f2c5c 0%, #0f1630 55%, #070b1a 100%); overflow: hidden; }
   #story .stars { position: absolute; inset: 0; pointer-events: none; opacity: .75; animation: sTw 3.5s ease-in-out infinite alternate;
@@ -518,7 +518,7 @@ window.JAPANESE_ONLY = true;
   .storyArt > div { position: absolute; inset: 0; opacity: 0; transition: opacity .7s; }
   .storyArt > div.on { opacity: 1; }
   .storyArt .chara { position: absolute; }
-  #storyText { position: relative; min-height: 5.4em; text-align: center; font-size: 16px; line-height: 1.8; letter-spacing: .04em; white-space: pre-line;
+  #storyText { text-wrap: balance; position: relative; min-height: 5.4em; text-align: center; font-size: 16px; line-height: 1.8; letter-spacing: .04em; white-space: pre-line;
     text-shadow: 0 1px 8px rgba(0,0,0,.6); transition: opacity .35s; }
   #storyText.fade { opacity: 0; }
   .storyDots { position: relative; display: flex; gap: 8px; }
@@ -905,7 +905,7 @@ window.JAPANESE_ONLY = true;
   <button class="langBtn hidden" id="langBtn" title="Language">🌐 <span id="langName">日本語</span></button>
   <h1>Antipode</h1>
   <p class="sub" id="startSub">世界の端っこで、誰かとギュっ</p>
-  <p id="startDesc" class="hidden"><span>地球の反対側の誰かとも、</span><br><span>離れて暮らす家族とも。</span><i class="gap"></i><span>話さなくても、</span><br><span>いっしょにいられる場所。</span></p>
+  <p id="startDesc" class="hidden"><span>地球の反対側の誰かとも、</span><br><span>離れて暮らす大切な人とも。</span><i class="gap"></i><span>話さなくても、</span><br><span>いっしょにいられる場所。</span></p>
   <div id="startBtns">
     <button id="newBtn" class="hidden">あたらしくはじめる</button>
     <button id="startBtn">おかえり</button>
@@ -955,7 +955,7 @@ window.JAPANESE_ONLY = true;
   </div>
   <button class="icon corner tr" id="inviteBtn" title="外で待ち合わせ" data-hint="invite" data-cap="外で待ち合わせ"><img class="pixIcon" src="img_invite.png?v=1" alt=""></button>
   <button class="icon corner tr3 bgmIcon" id="roomBgmBtn" title="音楽">🎵</button>
-  <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋" data-desc="家族や友だちを招いて"><img class="pixIcon" src="img_family.png?v=1" alt=""></button>
+  <button class="icon corner tr2" id="famBtn" title="とっておきの部屋" data-hint="family" data-cap="とっておきの部屋" data-desc="大切な人を招いて"><img class="pixIcon" src="img_family.png?v=1" alt=""></button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <button class="icon" id="acctBtn" title="メニュー" data-hint="acct" data-cap="メニュー" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));"><img class="pixIcon" src="img_menu.png?v=1" alt=""><span class="dot hidden" id="acctDot"></span></button>
   <div id="counter" class="corner tl" title="今日のきろく">
@@ -1140,7 +1140,7 @@ window.JAPANESE_ONLY = true;
         <button type="submit" id="linkGo">入る</button>
       </form>
     </details>
-    <p class="credit menuHide">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる<br>家族の部屋「秋雨と共に」蒲鉾さちこ<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
+    <p class="credit menuHide">音楽（<a href="https://opentracks.com/" target="_blank" rel="noopener">OpenTracks</a>）：自分の部屋「時計の夢」マニーラ／談話室「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外「夜明けを待つ星」のる<br>とっておきの部屋「秋雨と共に」蒲鉾さちこ<br>アプリの中の音源を取り出して、ほかで使うことはできません。</p>
     <details id="acctDanger" class="menuHide">
       <summary>アカウントを消したいとき</summary>
       <p class="sub">ユーザーIDと記録を、すべて消します。元には戻せません。</p>
@@ -1168,7 +1168,7 @@ window.JAPANESE_ONLY = true;
   <div class="sheet asheet">
     <div class="sheetHead">
       <button class="hdBtn" id="famBack" title="もどる" aria-label="もどる">‹</button>
-      <p class="hdTitle" id="famTitle">家族の部屋</p>
+      <p class="hdTitle" id="famTitle">とっておきの部屋</p>
       <button class="hdBtn x" id="famClose" title="閉じる" aria-label="閉じる">✕</button>
     </div>
     <div id="famView"></div>
@@ -1178,7 +1178,7 @@ window.JAPANESE_ONLY = true;
       <input type="text" id="famNewNick" maxlength="10" placeholder="例：お父さん、みずき">
       <p class="fNote">この部屋の人にだけ見えます。</p>
       <p class="aErr" id="famNewErr" aria-live="polite"></p>
-      <button id="famCreate">つくって、家族を招待する</button>
+      <button id="famCreate">部屋をつくって招待する</button>
     </div>
   </div>
 </div>
@@ -1186,7 +1186,7 @@ window.JAPANESE_ONLY = true;
 <!-- 家族の部屋にさそわれたとき -->
 <div id="famJoin" class="hidden">
   <div class="sheet asheet">
-    <p class="sheetTitle">家族の部屋にさそわれています</p>
+    <p class="sheetTitle">とっておきの部屋にさそわれています</p>
     <div class="aBox"><small>この部屋にいる人</small><div id="famJoinNames" class="famNames"></div></div>
     <input type="text" id="famJoinNick" maxlength="10" placeholder="この部屋でのあなたの呼び名（例：はな）">
     <p class="sub">呼び名は、この部屋の人にだけ見えます。</p>
@@ -1296,7 +1296,7 @@ window.JAPANESE_ONLY = true;
     <p class="sheetTitle">どうして位置情報が必要なの？</p>
     <p class="sub">遠くにいる相手が、あなたから見てどちらの方角にいるかを調べるために使います。</p>
     <p class="sub">外では、スマホの向き（コンパス）も使います。</p>
-    <p class="sub">位置情報を使わなくても、部屋・談話室・家族の部屋で過ごせます。</p>
+    <p class="sub">位置情報を使わなくても、部屋・談話室・とっておきの部屋で過ごせます。</p>
     <p class="aErr hidden" id="locDeniedNote" aria-live="polite"></p>
     <details id="locInfo">
       <summary>相手に伝わること</summary>
@@ -3838,7 +3838,7 @@ window.JAPANESE_ONLY = true;
     coffeeCh = ch; ch.joined = false; ch.checked = false;
     ch.on('presence', { event: 'sync' }, () => {
       if (coffeeCh !== ch) return;
-      if (newerTwin(ch.presenceState(), coffeeSince, tag(myId, name))) { leaveCoffee(); go('room'); toast(hall === 'family' ? 'ほかの端末で家族の部屋に入ったので、こちらは部屋に戻りました' : 'ほかの端末で談話室に入ったので、こちらは部屋に戻りました', 3500); return; }
+      if (newerTwin(ch.presenceState(), coffeeSince, tag(myId, name))) { leaveCoffee(); go('room'); toast(hall === 'family' ? 'ほかの端末でとっておきの部屋に入ったので、こちらは部屋に戻りました' : 'ほかの端末で談話室に入ったので、こちらは部屋に戻りました', 3500); return; }
       const people = Object.entries(ch.presenceState()).map(([id, arr]) => ({ id, ...arr[arr.length - 1] }));
       // 満員なら、となりの部屋へ（先に来た人から順に、8人まで）
       if (hall === 'coffee' && !ch.checked && people.some(p => p.id === myKey)) {
@@ -3977,7 +3977,7 @@ window.JAPANESE_ONLY = true;
       if (hall !== 'family' || scene !== 'coffee' || !famRoom || famRoom.id !== id) return;
       famRooms = rooms;
       const r = rooms.find(x => x.id === id);
-      if (!r) { leaveCoffee(); go('room'); toast('この家族の部屋には、もう入れません', 3500); return; }   // 自分がもうメンバーでない
+      if (!r) { leaveCoffee(); go('room'); toast('この部屋には、もう入れません', 3500); return; }   // 自分がもうメンバーでない
       famCheckedAt = Date.now();
       const moved = r.key !== famRoom.key;
       famRoom = r;
@@ -4078,10 +4078,10 @@ window.JAPANESE_ONLY = true;
   }
   function famClose() { $('famModal').classList.add('hidden'); famStack = []; $('famBtn').focus(); }
   async function openFam() {
-    if (!acctReady) { toast('家族の部屋は、サーバーにつながっているときだけ使えます'); return; }
+    if (!acctReady) { toast('とっておきの部屋は、サーバーにつながっているときだけ使えます'); return; }
     famStack = [];
     $('famModal').classList.remove('hidden');
-    $('famTitle').textContent = tr('家族の部屋'); $('famBack').classList.add('off');
+    $('famTitle').textContent = tr('とっておきの部屋'); $('famBack').classList.add('off');
     $('famClose').focus();
     $('famNewView').classList.add('hidden'); $('famView').classList.remove('hidden');
     $('famView').innerHTML = '<p class="sub">…</p>';
@@ -4090,11 +4090,11 @@ window.JAPANESE_ONLY = true;
   function famEnter(r) { famClose(); enterCoffee('family', r); }
   // ① 一覧：詳細と入室（自分だけなら招待）は別々のボタン。
   function famViewList(v) {
-    $('famTitle').textContent = tr('家族の部屋');
+    $('famTitle').textContent = tr('とっておきの部屋');
     v.innerHTML = `<p class="sub">${esc(tr('決まった人とだけ会える部屋です。6人まで入れます。'))}</p><div id="famList"></div>
       <button class="famAdd" data-a="new">＋ ${esc(tr('新しい部屋をつくる'))}</button>`;
     const list = v.querySelector('#famList');
-    if (!famRooms.length) list.innerHTML = `<p class="sub">${esc(tr('まだ家族の部屋はありません'))}</p>`;
+    if (!famRooms.length) list.innerHTML = `<p class="sub">${esc(tr('まだとっておきの部屋はありません'))}</p>`;
     famRooms.forEach((r, i) => {
       const alone = !famOthers(r).length;
       const card = document.createElement('div'); card.className = 'famCard';
@@ -4102,10 +4102,10 @@ window.JAPANESE_ONLY = true;
         <span class="famFaces">${r.members.slice(0, 4).map(famFace).join('')}</span>
         <span class="grow"><span class="famLabel"></span><span class="famMeta"></span></span></button>
         <button type="button" class="famAction" data-a="${alone ? 'invite' : 'enter'}">${esc(tr(alone ? '招待する' : '入る'))}</button>`;
-      const label = famLabel(r), room = tr('家族の部屋') + ' ' + (i + 1) + ' · ' + label;
+      const label = famLabel(r), room = tr('とっておきの部屋') + ' ' + (i + 1) + ' · ' + label;
       const details = card.querySelector('.famDetails'), action = card.querySelector('.famAction');
       card.querySelector('.famLabel').textContent = label;
-      card.querySelector('.famMeta').textContent = alone ? tr('家族を招待すると、ここで会えます') : tr('{0}人の部屋', r.members.length);
+      card.querySelector('.famMeta').textContent = alone ? tr('招待すると、ここで会えます') : tr('{0}人の部屋', r.members.length);
       details.setAttribute('aria-label', tr('見る') + ' · ' + room);
       action.setAttribute('aria-label', action.textContent + ' · ' + room);
       details.onclick = () => famShow('room', r);
@@ -4121,7 +4121,7 @@ window.JAPANESE_ONLY = true;
     v.innerHTML = `<p class="famSec">${esc(tr('いる人（{0}人／6人まで）', r.members.length))}</p>
       <div class="famStack" data-a="mems"></div>
       <button data-a="enter">${esc(tr('入る'))}</button>
-      <button class="famItem" data-a="invite"><span class="grow">✉ ${esc(tr('家族を招待する'))}</span></button>
+      <button class="famItem" data-a="invite"><span class="grow">✉ ${esc(tr('大切な人を招待する'))}</span></button>
       <button class="famItem" data-a="nick"><span class="grow">${esc(tr('この部屋での呼び名'))}</span><span class="val"></span></button>
       <p class="famSec">${esc(tr('この端末だけの設定'))}</p>
       <label class="famDirect"><input type="checkbox" data-a="direct"> ${esc(tr('この端末では、ひらいたらこの部屋に直行する'))}<small>${esc(tr('「おかえり」を押さずに、すぐこの部屋に入ります。操作が少なくてすむ人の端末に'))}</small></label>
@@ -4139,7 +4139,7 @@ window.JAPANESE_ONLY = true;
       toast(dc.checked ? 'この端末は、ひらいたらこの部屋に直行します' : '直行をやめました', 3000);
     };
     v.querySelector('[data-a=leave]').onclick = async () => {
-      if (!confirm(tr('この家族の部屋から抜けますか？'))) return;
+      if (!confirm(tr('この部屋から抜けますか？'))) return;
       try {
         await famWithNotice([r], () => rpc('leave_family', { room: r.id }));
         if (localStorage.getItem('antipode-direct-family') === r.id) localStorage.removeItem('antipode-direct-family');
@@ -4149,9 +4149,9 @@ window.JAPANESE_ONLY = true;
   }
   // ③ 招待：いちばん大きいのは「送る」。URLの文字は見せない。作り直しは「こまったとき」の中
   function famViewInvite(v, r) {
-    $('famTitle').textContent = tr('家族を招待する');
+    $('famTitle').textContent = tr('大切な人を招待する');
     const url = famUrl(r.code);
-    v.innerHTML = `<p class="sub">${esc(tr('この招待を受け取った人は、この部屋に入れます（期限なし・6人まで）。家族にだけ送ってね。'))}</p>
+    v.innerHTML = `<p class="sub">${esc(tr('この招待を受け取った人は、この部屋に入れます（期限なし・6人まで）。招待したい人にだけ送ってね。'))}</p>
       <div class="famQr"></div>
       <p class="sub small qrHint">${esc(tr('となりにいる人は、QRコードを読みとってもOK'))}</p>
       ${navigator.share ? `<button data-a="share">${esc(tr('招待を送る（LINEなど）'))}</button>` : ''}
@@ -4201,12 +4201,12 @@ window.JAPANESE_ONLY = true;
     $('famNewErr').textContent = '…';
     try {
       const r = await rpc('create_family', { nick });
-      if (!r.ok) { $('famNewErr').textContent = r.reason === 'too_many' ? '家族の部屋は5つまでです' : '呼び名を入れてね'; return; }
+      if (!r.ok) { $('famNewErr').textContent = r.reason === 'too_many' ? 'とっておきの部屋は5つまでです' : '呼び名を入れてね'; return; }
       $('famNewErr').textContent = ''; $('famNewNick').value = '';
       await famLoad();
       const room = famRooms.find(x => x.id === r.id);
       famStack = [{ view: 'list' }]; famShow('room', room); famShow('invite', room);
-      toast('部屋ができました。家族に招待を送ってね', 3500);
+      toast('部屋ができました。大切な人に招待を送ってね', 3500);
     } catch (_) { $('famNewErr').textContent = 'つくれませんでした。電波を確認してね'; }
   });
 
@@ -4218,8 +4218,8 @@ window.JAPANESE_ONLY = true;
     if (scene === 'start' || scene === 'select' || !acctReady || firstOpen() || !$('acctModal').classList.contains('hidden')) { setTimeout(famAskJoin, 800); return; }   // アカウントができました、を閉じてから
     try {
       const p = await rpc('peek_family', { code: pendingFamily });
-      if (!p.ok) { pendingFamily = null; toast('この家族の部屋の招待URLは、もう使えません', 4000); return; }
-      if (p.member) { pendingFamily = null; toast('この家族の部屋に、もう入っています。部屋の右上の扉から入れます', 3500); return; }
+      if (!p.ok) { pendingFamily = null; toast('この部屋の招待URLは、もう使えません', 4000); return; }
+      if (p.member) { pendingFamily = null; toast('この部屋に、もう入っています。部屋の右上の扉から入れます', 3500); return; }
       $('famJoinNames').innerHTML = p.names.map(n => `<span>${esc(n)}</span>`).join('');
       $('famJoinErr').textContent = p.count >= 6 ? 'この部屋は6人で満員です' : '';
       $('famJoinGo').disabled = p.count >= 6;
@@ -4234,11 +4234,11 @@ window.JAPANESE_ONLY = true;
     $('famJoinErr').textContent = '…';
     try {
       const r = await rpc('join_family', { code: pendingFamily, nick });
-      if (!r.ok) { $('famJoinErr').textContent = { full: 'この部屋は6人で満員です', invalid: 'この招待URLは、もう使えません', too_many: '家族の部屋は5つまでです' }[r.reason] || '呼び名を入れてね'; return; }
+      if (!r.ok) { $('famJoinErr').textContent = { full: 'この部屋は6人で満員です', invalid: 'この招待URLは、もう使えません', too_many: 'とっておきの部屋は5つまでです' }[r.reason] || '呼び名を入れてね'; return; }
       pendingFamily = null; $('famJoin').classList.add('hidden');
       await famLoad();
       const room = famRooms.find(x => x.id === r.id);
-      toast('家族の部屋に入りました', 3000);
+      toast('とっておきの部屋に入りました', 3000);
       if (room && scene === 'room') enterCoffee('family', room);
     } catch (_) { $('famJoinErr').textContent = '入れませんでした。電波を確認してね'; }
   });
@@ -5419,7 +5419,7 @@ window.JAPANESE_ONLY = true;
   // 案内の帯は、文字が変わったり、スライダーが出て上に動いたりする。外にいるあいだは、こまめに置き直す
   setInterval(() => { if ($('outsideNote').textContent.trim()) placeOutsideNote(); }, 400);
   addEventListener('resize', placeOutsideNote);
-  $('locAskNo').addEventListener('click', () => { if (firstOutGo) askCompass(); closeLocAsk(false); note('roomNote', '位置情報を使わなくても、談話室や家族の部屋で過ごせます'); });
+  $('locAskNo').addEventListener('click', () => { if (firstOutGo) askCompass(); closeLocAsk(false); note('roomNote', '位置情報を使わなくても、談話室やとっておきの部屋で過ごせます'); });
   function createAccount() { noAcct = false; accountP = initAccount(); return accountP; }
   async function ensureSession() {   // ユーザーIDで入るときに必要な、匿名のログインだけをする
     const { data } = await sb.auth.getSession();
@@ -5533,11 +5533,11 @@ window.JAPANESE_ONLY = true;
 
   // ----- はじまりの絵本：このアプリの世界を、3枚で -----
   const STORY = [
-    '地球の、ちょうど反対側にも\n今日をすごしている誰かがいる。',
-    'スマホを、その人のいる方へ向けると\n遠くに、ぽっと光が見える。\nことばは、いらない。',
-    'おたがいが向き合えたら、ピコン。\nそのまま見つめ合えば、ギュっ。',
-    '談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n話さなくても、ひとりじゃない。',
-    '家族の部屋には、大切な人を招待して。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。',
+    '地球の、ちょうど反対側にも\n今日をすごしている誰かがいます。',
+    'スマホを、その人のいる方へ向けると\n遠くに、ぽっと光が見えます。',
+    'おたがいが向き合えたら、ピコン。\nそのまま見つめ合えば、ギュっ。\nことばはいりません。',
+    '談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n隣にいなくても、ひとりじゃない。',
+    'とっておきの部屋に、\n大切な人を招待できます。\n電話するほどの用事がなくても、\nちょっと顔を見に来られます。',
   ];
   let storyPage = 0, storyTimer = null, storyMax = 0;
   const storyOpen = () => !$('story').classList.contains('hidden');
@@ -5663,7 +5663,7 @@ window.JAPANESE_ONLY = true;
   (async () => {
     const roomId = localStorage.getItem('antipode-direct-family');
     if (!roomId || !myAnimal || invitedRoom || pendingFamily || pendingLink) return;
-    $('startBtn').disabled = true; $('startSub').textContent = '家族の部屋をひらいています…';
+    $('startBtn').disabled = true; $('startSub').textContent = 'とっておきの部屋をひらいています…';
     await Promise.race([accountP, new Promise(r => setTimeout(r, 6000))]);
     let room = null;
     if (acctReady) { try { room = (await famLoad()).find(r => r.id === roomId); } catch (_) {} }
