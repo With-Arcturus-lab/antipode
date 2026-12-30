@@ -30,7 +30,7 @@ async function lounge() {
     scene: 'coffee', hall: 'coffee', myKey: 'me', myId: 'account', tag: id => id,
     IMG_W: 540, IMG_H: 960, MAX_STARS: 24, $: id => nodes[id],
     document: { createElement: () => ({ style: {}, remove: () => stars.pop() }) },
-    openChannel: () => channel, rtAuth: async () => {}, tlog() {}, scheduleMatch() {},
+    openChannel: () => channel, tlog() {}, scheduleMatch() {},
     starTick() { assert.fail('談話室では自室の星の音を鳴らさない'); },
   };
   vm.runInNewContext(html.slice(start, end) + '\njoinWorld()', ctx);

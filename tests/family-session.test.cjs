@@ -62,6 +62,7 @@ for (const fail of [false, true]) {
     const reads = [], scheduled = [];
     const ctx = {
       scene: 'coffee', hall: 'family', famRoom: { id: 'A', key: 'current' },
+      navigator: {}, AbortController, setTimeout, clearTimeout, famMovingUntil: 0,
       coffeeCh: {}, famChecking: null, famCheckedAt: 0, famLoadedAt: 123, famRooms: [],
       famLoad: () => new Promise((resolve, reject) => reads.push({ resolve, reject })),
       famScheduleCheck: ms => scheduled.push(ms), FAM_CHECK_MS: 120000, FAM_RETRY_MS: 30000,
