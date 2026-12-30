@@ -89,3 +89,44 @@
   .tg-screen header {margin-bottom:9px}
   .tg-teaser {margin-top:7px}
 }
+
+/* 旅先の準備状況。封筒の色と切手の形で、未取得の場所も見分けられるようにする。 */
+#travelGuide .tg-letter {width:24px;height:18px;display:block;flex:none}
+.tg-mail-key:not([hidden]), .tg-ready {display:flex;align-items:center;justify-content:center;gap:6px}
+.tg-mail-key {font-size:.78rem;color:#e1e8f2;line-height:1.5}
+#travelGuide .tg-mail-key .tg-letter,#travelGuide .tg-ready .tg-letter {width:20px;height:15px}
+.tg-pending {
+  display:grid;justify-items:center;text-align:center;padding:15px 12px 17px;border-radius:5px;
+  background:radial-gradient(ellipse at 50% 15%,#36567d,transparent 72%),linear-gradient(#162945,#243857);
+  color:#fff4db;
+}
+.tg-night {position:relative;padding:10px 38px 12px;filter:drop-shadow(0 3px 0 #121b343d)}
+#travelGuide .tg-night .tg-letter {width:60px;height:45px;transform:rotate(-7deg)}
+.tg-night::before,.tg-night::after {
+  content:"";position:absolute;top:17px;left:15px;width:4px;height:4px;background:#fff6cf;
+  box-shadow:0 -4px #ffcf75,0 4px #ffcf75,4px 0 #ffcf75,-4px 0 #ffcf75,
+    11px 26px #ffd784,-14px 17px #a4d7fe,-31px 3px #e7f5ff,-44px 28px #ffd784;
+}
+.tg-night::after {left:auto;right:15px;top:32px;transform:rotate(180deg)}
+.tg-mail-title {font-weight:bold;letter-spacing:.12em;color:#ffdb91;font-size:1.08rem}
+.tg-mail-note {max-width:21em;font-size:.85rem;line-height:1.7;margin-top:4px;line-break:strict;white-space:pre-line;text-wrap:pretty}
+.tg-mail-status {color:#ffdb91;margin-top:14px;font-size:.94rem}
+#travelGuide .stamp:not(.special) {justify-content:flex-start;line-height:1.45}
+#travelGuide .stamp:not(.got) span:last-child {opacity:.8}
+#travelGuide .stamp .tg-stamp-outline,#travelGuide .stamp > .tg-waiting,
+#travelGuide .stamp:not(.special) .f:not([hidden]) {display:grid;place-items:center;height:44px;width:44px;position:relative}
+.tg-waiting .tg-letter {filter:grayscale(1);opacity:.67}
+#travelGuide .stamp > .tg-waiting .tg-letter {width:28px;height:21px}
+#travelGuide .stamp.got .tg-waiting {position:absolute;bottom:2px;right:-1px}
+#travelGuide .stamp.got .tg-waiting .tg-letter {width:16px;height:12px;opacity:1}
+.tg-stamp-outline::before {
+  content:"";width:32px;height:32px;background:#a1b4cb;border:3px dashed #a1b4cb;
+  background-clip:padding-box;box-shadow:inset 0 0 0 2px #a1b4cb,inset 0 0 0 3px #354b68;
+  transform:rotate(-5deg);opacity:.6;
+}
+@media(max-width:365px),(max-height:650px) {
+  .tg-pending {padding:9px 9px 12px}
+  .tg-night {padding-block:7px}
+  #travelGuide .tg-night .tg-letter {width:48px;height:36px}
+  .tg-mail-note {font-size:.8rem}
+}

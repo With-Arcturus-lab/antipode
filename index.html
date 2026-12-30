@@ -952,7 +952,7 @@ window.JAPANESE_ONLY = true;
   @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
   #info { opacity: .7; font-variant-numeric: tabular-nums; min-height: 1.4em; }
 </style>
-<link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=2">
+<link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=3">
 </head>
 <body>
 
@@ -1480,8 +1480,8 @@ window.JAPANESE_ONLY = true;
   <div id="info"></div>
 </div>
 
-<script src="travel/catalog.js?v=1"></script>
-<script src="travel/guide.js?v=4"></script>
+<script src="travel/catalog.js?v=2"></script>
+<script src="travel/guide.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* gifuct-js 2.1.2 — GIFを1コマずつ取り出すための小さな部品
@@ -2854,6 +2854,7 @@ window.JAPANESE_ONLY = true;
       html.push(`<button class="trow" data-id="${c.id}"><span class="f">${flag(c.cc)}</span><span class="nm">${c.n}<small>${c.c}</small></span><span class="km">${km}</span><span class="st">${stamps[c.id] ? '📮' : ''}</span></button>`);
     });
     $('travelList').innerHTML = html.join('') || '<p class="sub" style="text-align:center">見つかりませんでした</p>';
+    guide?.decorateList();
     $('travelList').querySelectorAll('.trow').forEach(b => b.addEventListener('click', () => {
       const place = CITIES.find(c => c.id === b.dataset.id);
       if (guide) guide.describe(place);

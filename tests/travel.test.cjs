@@ -76,3 +76,22 @@ test('端末の暦で一日一件。途中追加・言語切替・保存禁止�
   const blocked = {getItem(){throw Error()},setItem(){throw Error()}};
   assert.equal(pick(two,d1,blocked),first);
 });
+
+test('未登録と非掲載はお便り準備中。公開されたら同じ場所IDで切手に切り替わる', () => {
+  const before = build(places, [base], { [base.id]:sample });
+  assert.equal(before.pending.has(extra.id), true);
+  assert.equal(before.pending.has(base.id), false);
+  const held = build(places, [base,{...extra,ready:false}], copy);
+  assert.equal(held.pending.has(extra.id), true);
+  assert.equal(held.cards.has(extra.id), false);
+  const after = build(places, [base,extra], copy);
+  assert.equal(after.pending.has(extra.id), false);
+  assert.equal(after.cards.get(extra.id).place.id, extra.id);
+});
+
+test('一覧を取得できない場合や登録原稿に不備がある場合は準備中と誤表示しない', () => {
+  assert.equal(build(places, null, {}).pending.size, 0);
+  const broken = build(places, [base,extra], {[base.id]: sample});
+  assert.equal(broken.pending.has(extra.id), false);
+  assert.equal(broken.cards.has(extra.id), false);
+});

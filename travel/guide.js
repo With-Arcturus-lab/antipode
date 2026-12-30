@@ -6,7 +6,7 @@ window.createTravelGuide = function ({
   const catalog = window.TravelCatalog;
   if (!catalog || !['ja', 'en'].includes(lang) || !window.HTMLDialogElement) return null;
   const placesById = new Map(places.map(place => [place.id, place]));
-  let cards = new Map();
+  let cards = new Map(), pendingMail = new Set();
   let catalogRequest = null;
   let roomOpener = null;
   const t = (ja, en) => lang === 'ja' ? ja : en;
@@ -24,6 +24,21 @@ window.createTravelGuide = function ({
   const todayLabel = t('世界を向く', 'Face the world');
   const albumLabel = t('スタンプ帳', 'Stamp book');
   const introLabel = t('場所を知る', 'Explore this place');
+  const pendingLabel = t('お便り準備中', 'Postcard in preparation');
+  const readyLabel = t('絵はがきあり', 'Postcard available');
+  const letter = '<svg class="tg-letter" aria-hidden="true" viewBox="0 0 24 18" shape-rendering="crispEdges">'+
+    '<path fill="#171e38" d="M1 0h22v1h1v16h-1v1H1v-1H0V1h1z"/>'+
+    '<path fill="#ebbc77" d="M1 1h22v15H1z"/><path fill="#ffe5af" d="M1 4l10 6-10 5zm22 0-10 6 10 5z"/>'+
+    '<path fill="#d39554" d="M1 3h22L12 12z"/><path fill="#fff1cb" d="M1 1h22v1L12 10 1 2zM2 15l10-6 10 6z"/>'+
+    '<path fill="#b93f39" d="M10 8h4v1h1v4h-1v1h-4v-1H9V9h1z"/><path fill="#ff9160" d="M10 9h3v1h-2v1h-1z"/></svg>';
+  function pendingPost(date) {
+    const box = node('tg-pending', '<div class="tg-night" aria-hidden="true">'+letter+'</div>');
+    box.append(paragraph('tg-mail-title', pendingLabel));
+    box.append(paragraph('tg-mail-note', date
+      ? t('初めて向いた日は記録済みです。\n切手ができたらスタンプ帳に届きます。', 'When the stamp arrives, it will appear with your first visit date.')
+      : t('今ここを向くと、記録が残ります。\n切手ができたらスタンプ帳に届きます。', 'Face this place now and the stamp will appear in your book when it arrives.')));
+    return box;
+  }
   const icons = {
     back: '<path d="m15 5-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
     next: '<path d="m9 5 7 7-7 7"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -108,8 +123,24 @@ window.createTravelGuide = function ({
     sheet.querySelector('.sheet').prepend(button(icon('back'), back, 'tg-back', backLabel));
     sheet.querySelector('.xClose').setAttribute('aria-label', closeLabel);
   }
+  // 検索で行が入れ替わるたびに、公開中の場所だけに封筒を付ける。
+  const listKey = node('tg-mail-key', letter + readyLabel);
+  byId('travelList').before(listKey);
+  const albumKey = node('tg-mail-key', '<span class="tg-waiting">'+letter+'</span>'+pendingLabel);
+  byId('stampGrid').before(albumKey);
+  function decorateList() {
+    listKey.hidden = !cards.size;
+    list.querySelectorAll('.trow').forEach(row => {
+      if (!cards.has(row.dataset.id)) return;
+      const mark = node('tg-ready', letter);
+      mark.setAttribute('role', 'img');
+      mark.setAttribute('aria-label', readyLabel);
+      row.querySelector('.nm').after(mark);
+    });
+  }
   // スタンプ帳だけは取得済みなら切手から開く。未取得の絵柄は読み込まない。
   function decorateAlbum() {
+    albumKey.hidden = !pendingMail.size;
     album.querySelectorAll('.stamp[data-place-id]').forEach(cell => {
       const place = placesById.get(cell.dataset.placeId);
       if (!place) return;
@@ -130,7 +161,19 @@ window.createTravelGuide = function ({
         flag.hidden = true;
         b.prepend(art);
       }
-      b.setAttribute('aria-label', place.n + (got ? t('、取得済みの切手を見る', ', view collected stamp') : ''));
+      const waiting = pendingMail.has(place.id);
+      if (waiting && got) {
+        const badge = document.createElement('span');
+        badge.className = 'tg-waiting';
+        badge.innerHTML = letter;
+        flag.append(badge);
+      } else if (!got && (card || waiting)) {
+        flag.hidden = true;
+        b.prepend(waiting ? node('tg-waiting', letter) : node('tg-stamp-outline'));
+      }
+      const status = waiting ? pendingLabel : card ? readyLabel : '';
+      const action = got ? t('取得済み', 'Collected') : t('未取得', 'Not collected');
+      b.setAttribute('aria-label', [place.n, status, action].filter(Boolean).join(t('、', ', ')));
       cell.replaceWith(b);
     });
   }
@@ -191,24 +234,27 @@ window.createTravelGuide = function ({
     name.append(country);
     body.append(frame, name, paragraph('tg-collected', t('初めて向いた日　','First visit · ') + date));
     if (card) body.append(fact(card));
+    else if (pendingMail.has(place.id)) body.append(node('tg-mail-key tg-mail-status', letter + pendingLabel));
     body.append(button(t('この場所を知る','Explore this place')+icon('next'), () => describe(place), 'tg-primary'));
     panel(t('旅の切手','Travel stamp'), body);
   }
   function postcard(place, detail) {
     const card = node('tg-post');
     const entry = cards.get(place.id);
+    const date = detail && loadStamps()[place.id];
     if (entry) {
       const image = new Image(358,165);
       image.alt = entry.copy.illustrationAlt;
       image.addEventListener('error', () => image.remove());
       image.src = entry.illustration;
       card.append(image);
+    } else if (pendingMail.has(place.id)) {
+      card.append(pendingPost(date));
     }
     const caption = node('tg-caption', '<h3><span></span><small></small></h3><div class="tg-clock">'+icon('clock') + t('現地時刻','Local time') + '<time></time></div>');
     caption.querySelector('span').textContent = place.n;
     caption.querySelector('small').textContent = place.c;
     if (detail) {
-      const date = loadStamps()[place.id];
       const state = node('tg-state');
       state.textContent = date ? t('✓ 初めて向いた日　', '✓ First visit · ') + date : t('スタンプはまだありません', 'No stamp yet');
       caption.append(state);
@@ -231,7 +277,8 @@ window.createTravelGuide = function ({
     const loaded = await catalogRequest;
     if (top() !== pending) return false;
     removeTop();
-    cards = loaded;
+    cards = loaded.cards;
+    pendingMail = loaded.pending;
     return true;
   }
 
@@ -341,7 +388,7 @@ window.createTravelGuide = function ({
     panel(todayLabel, body);
   }
   setInterval(updateClock, 15000);
-  return { today, describe, showList, showAlbum, decorateAlbum, close, celebrate,
+  return { today, describe, showList, showAlbum, decorateList, decorateAlbum, close, celebrate,
     other: () => confirm(otherSide), hasCard: place => cards.has(place.id),
     isOpen: () => root.open };
 };
