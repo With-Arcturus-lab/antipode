@@ -1,6 +1,6 @@
 // 紹介カードの表示と画面遷移。位置情報・コンパス・記録はアプリ本体が扱う。
 window.createTravelGuide = function ({
-  lang, places, localTime, loadStamps, openTravel, openStamps,
+  lang, places, localTime, loadStamps, openTravel, openStamps, resumeStamps,
   permissionError, alreadyAllowed, prepare, cancelPrepare, enter, returnHome, help
 }) {
   const catalog = window.TravelCatalog;
@@ -112,6 +112,7 @@ window.createTravelGuide = function ({
     const prev = top();
     prev.el.classList.remove('hidden');
     root.setAttribute('aria-label', prev.title);
+    if (prev.el === album) prev.focus = resumeStamps(prev.focus);
     prev.scroller.scrollTop = prev.scroll;
     (prev.focus?.isConnected && prev.el.contains(prev.focus) ? prev.focus : prev.el).focus({preventScroll:true});
     updateClock();
