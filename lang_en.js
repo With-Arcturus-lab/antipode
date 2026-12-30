@@ -16,6 +16,7 @@ window.I18N = {
 "こんなふうに、誰かと見つめあってハグができる場所です。": "This is a place where you can face someone and share a hug.",
 "さみしいとき、疲れたとき、誰かを励ましたいとき、空の下に出てみてください。": "When you feel lonely, when you're tired, or when you want to cheer someone up, step out under the sky.",
 "このまま外で待ってみる": "Keep waiting outside",
+"ひとりの日は、世界のどこかへ。\n行きたい街の方を向くと、\n旅の切手がもらえます。": "On a day to yourself, explore the world.\nTurn towards a city you’d love to visit\nand collect a travel stamp.",
 "とっておきの部屋に、\n大切な人を招待できます。\n電話するほどの用事がなくても、\nちょっと顔を見に来られます。": "Invite someone dear to your special room.\nEven when there’s no reason to call,\nyou can pop in and say hi.",
 "外では、スマホの向き（コンパス）も使います。": "Outside, we also use the direction your phone is facing (compass).",
 "位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。": "Your location is blurred to about 1 km the moment we get it. The app never holds anything more precise.",

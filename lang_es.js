@@ -16,6 +16,7 @@ window.I18N = {
 "こんなふうに、誰かと見つめあってハグができる場所です。": "Es un lugar donde puedes mirarte con alguien y darle un abrazo.",
 "さみしいとき、疲れたとき、誰かを励ましたいとき、空の下に出てみてください。": "Cuando te sientas solo, cuando estés cansado o cuando quieras animar a alguien, sal bajo el cielo.",
 "このまま外で待ってみる": "Seguir esperando fuera",
+"ひとりの日は、世界のどこかへ。\n行きたい街の方を向くと、\n旅の切手がもらえます。": "Un día a solas, viaja por el mundo.\nMira hacia la ciudad que quieras visitar\ny recibirás un sello de viaje.",
 "とっておきの部屋に、\n大切な人を招待できます。\n電話するほどの用事がなくても、\nちょっと顔を見に来られます。": "Invita a quien quieras a tu cuarto especial.\nAunque no haya motivo para llamar,\npuedes pasar a saludar.",
 "外では、スマホの向き（コンパス）も使います。": "Afuera también usamos hacia dónde apunta tu teléfono (brújula).",
 "位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。": "Tu ubicación se difumina a unos 1 km en cuanto la recibimos. La app no guarda nada más preciso.",

@@ -30,7 +30,7 @@ window.JAPANESE_ONLY = true;
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=18"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=19"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -504,7 +504,7 @@ window.JAPANESE_ONLY = true;
   .delList { text-align: left; font-size: 13px; line-height: 1.7; margin: 0 0 0 1.2em; padding: 0; }
   button.danger { background: #c9604a; color: #fff6ea; box-shadow: 0 4px 14px rgba(201,96,74,.35); }
 
-  /* ===== はじまりの絵本（はじめての人に、このアプリの世界を5枚で） ===== */
+  /* ===== はじまりの絵本（はじめての人に、このアプリの世界を6枚で） ===== */
   #story { position: fixed; inset: 0; z-index: 27; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px;
     background: radial-gradient(ellipse at 50% 32%, #1f2c5c 0%, #0f1630 55%, #070b1a 100%); overflow: hidden; }
   #story .stars { position: absolute; inset: 0; pointer-events: none; opacity: .75; animation: sTw 3.5s ease-in-out infinite alternate;
@@ -535,19 +535,73 @@ window.JAPANESE_ONLY = true;
   #story > button.xClose { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; padding: 0; min-width: 0;
     display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(243,230,207,.1); color: #f3e6cf; box-shadow: none; }
   #story > button.xClose svg { width: 15px; height: 15px; }
-  /* 4・5枚め：談話室と家族の部屋（アプリの背景と動物を、そのまま小さく） */
+  /* 小さい画面でも最後の「あたらしくはじめる」と「もどる」を並べる。 */
+  @media (max-width: 370px) {
+    .storyBtns { width: 100%; }
+    #storyBack, #storyNext { min-width: 0; min-height: 44px; padding: 10px 12px; }
+    #storyBack { min-width: 76px; }
+    #storyNext { min-width: 46%; font-size: 15px; }
+  }
+  @media (orientation: portrait) and (max-height: 530px) {
+    #story { gap: 10px; padding: 60px 16px 12px; overflow-y: auto; justify-content: safe center; }
+    .storyArt { flex-shrink: 0; transform: scale(.72); margin: -33px 0; }
+    #storyText { margin: 0; }
+  }
+  /* 横向きの小さい画面では左に絵、右に本文と操作をまとめる。 */
+  @media (orientation: landscape) and (max-height: 540px) {
+    #story { display: grid; grid-template-columns: min(42%, 260px) minmax(0, 380px);
+      grid-template-rows: auto 7px auto; justify-items: center; align-content: safe center; gap: 12px 18px;
+      padding: max(56px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      overflow-y: auto; }
+    .storyArt { grid-area: 1 / 1 / 4 / 2; margin: -21px 0; height: 240px; transform: scale(.82); }
+    #storyText, .storyDots, .storyBtns { grid-column: 2; }
+    #storyText { align-self: end; min-height: 0; line-height: 1.55; margin: 0; }
+    .storyBtns { align-self: start; width: 100%; }
+    #storyNext, #storyBack { min-width: 0; min-height: 44px; padding: 10px 14px; }
+    #storyNext { min-width: 45%; font-size: 15px; }
+    #story > button.xClose { top: max(6px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+  }
+  @media (orientation: landscape) and (max-height: 540px) and (max-width: 540px) {
+    .storyArt { transform: scale(.64); margin: -42px 0; }
+    #storyText { font-size: 14px; }
+  }
+  @media (orientation: landscape) and (max-width: 440px) {
+    #story { grid-template-columns: 30% minmax(0, 1fr); column-gap: 6px; padding-inline: 8px; }
+    .storyArt { transform: scale(.35); margin: -76px 0; }
+    #storyText, #storyNext { font-size: 13px; }
+    #storyBack, #storyNext { min-width: 0; padding-inline: 7px; }
+  }
+  @media (orientation: landscape) and (max-height: 270px) and (min-width: 441px) {
+    .storyArt { transform: scale(.62); margin: -45px 0; }
+    #story { row-gap: 7px; }
+  }
+  /* 4・6枚め：談話室と「とっておきの部屋」（アプリの背景と動物を、そのまま小さく） */
   .scenePic .pic { position: absolute; inset: 0 0 6px; border-radius: 18px; background: #2a1a0e url(coffee.gif) no-repeat; background-size: 260px auto; background-position: 50% 74%;
     image-rendering: pixelated; box-shadow: 0 0 0 2px rgba(243,230,207,.12), 0 10px 30px rgba(0,0,0,.45); }
-  .sp5 .pic { background-image: url(room.gif); background-position: 50% 78%; }
+  /* 5枚め：自室の棚の地球儀と木目を使い、旅の思い出を手前に並べる。 */
+  .sp5 .pic { overflow: hidden; background: #302137 url(room_winter.webp) -307px -119px / 675px auto no-repeat; }
+  .sp5 .pic::before { content: ''; position: absolute; inset: 85px 0 0;
+    background: linear-gradient(180deg, #2e160eb0, transparent 45%, #24102155), url(room_winter.webp) center bottom / 680px auto;
+    border-top: 2px solid #b57243; }
+  .sp5 .chara { --c: 2; --s: .74; left: 11px; top: 67px;
+    filter: drop-shadow(0 5px 3px #25100dbb); }
+  .sp5 .postcard { position: absolute; left: 107px; top: 91px; width: 134px; height: 67px;
+    background: #ffedca url(travel/illustrations/cappadocia.png) center / cover; border: 4px solid #ffedca;
+    transform: rotate(-5deg); box-shadow: 0 3px 6px #190c13ab; image-rendering: auto; }
+  .sp5 .stampLisbon, .sp5 .stampSantorini { position: absolute; width: 60px; height: 60px;
+    background: url(travel/stamps/lisbon-momonga-stamp.webp) center / contain no-repeat;
+    left: 89px; top: 164px; transform: rotate(-10deg); filter: drop-shadow(0 3px 2px #1b0916ab); image-rendering: auto; }
+  .sp5 .stampSantorini { background-image: url(travel/stamps/santorini-stamp.webp); left: 159px; top: 157px; transform: rotate(9deg); }
+  .sp6 .pic { background-image: url(room.gif); background-position: 50% 78%; }
   .scenePic .who { position: absolute; }
   .scenePic .who i { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-style: normal; font-size: 13px; line-height: 1; padding: 3px 5px; border-radius: 9px; background: rgba(20,12,6,.7); }
   .chara.cmc { --s: .42; --cw: 134px; --ch: 160px; --sw: 2680px; --sh: 1120px; background-image: url(coffee_moves_v2.webp); position: relative; animation: bob 3.2s ease-in-out infinite; }
   .sp4 .w1 { left: 22px; top: 118px; } .sp4 .w1 .chara { --c: 16; animation-delay: -.4s; }
   .sp4 .w2 { left: 102px; top: 126px; } .sp4 .w2 .chara { --c: 0; animation-delay: -1.6s; }
   .sp4 .w3 { left: 180px; top: 116px; } .sp4 .w3 .chara { --c: 4; animation-delay: -2.4s; }
-  .sp5 .w1 { left: 54px; top: 122px; } .sp5 .w1 .chara { --c: 4; }
-  .sp5 .w2 { left: 140px; top: 122px; transform: scaleX(-1); } .sp5 .w2 .chara { --c: 4; animation-delay: -1.5s; }
-  .sp5 .heart { position: absolute; left: 50%; top: 96px; margin-left: -8px; font-size: 20px; color: #ffb3c1; text-shadow: 0 0 10px rgba(255,150,170,.8); animation: hUp 2.6s ease-out infinite; }
+  .sp6 .w1 { left: 54px; top: 122px; } .sp6 .w1 .chara { --c: 4; }
+  .sp6 .w2 { left: 140px; top: 122px; transform: scaleX(-1); } .sp6 .w2 .chara { --c: 4; animation-delay: -1.5s; }
+  .sp6 .heart { position: absolute; left: 50%; top: 96px; margin-left: -8px; font-size: 20px; color: #ffb3c1; text-shadow: 0 0 10px rgba(255,150,170,.8); animation: hUp 2.6s ease-out infinite; }
   /* 1枚め：小さな地球の、上と下（ちょうど反対側）に、ひとりずつ */
   .planet { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; overflow: hidden;
     background: radial-gradient(circle at 34% 28%, #86b6ea 0%, #4776bd 45%, #22407e 100%); box-shadow: 0 0 46px rgba(134,182,234,.35); }
@@ -580,7 +634,7 @@ window.JAPANESE_ONLY = true;
   .sp3 .heart { position: absolute; left: 50%; top: 28px; margin-left: -10px; font-size: 22px; color: #ffb3c1; text-shadow: 0 0 10px rgba(255,150,170,.8); animation: hUp 2.4s ease-out infinite; }
   .sp3 .heart + .heart { margin-left: 18px; font-size: 15px; animation-delay: 1.2s; }
   @keyframes hUp { from { transform: translateY(14px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .planet::before, .sp2 .glow, .sp2 .glow i, .sp3 .heart, .sp5 .heart, .chara.cmc, #story .stars { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .planet::before, .sp2 .glow, .sp2 .glow i, .sp3 .heart, .sp6 .heart, .chara.cmc, #story .stars { animation: none; } }
 
   /* ===== 部屋の中の、小さな木の札（はじめのうちだけ。一度さわったら消える） ===== */
   .sign { position: absolute; left: 50%; bottom: calc(100% + 26px); transform: translateX(-50%); z-index: 2; pointer-events: none;
@@ -1236,10 +1290,18 @@ window.JAPANESE_ONLY = true;
     <div class="sp2"><div class="far"></div><div class="glow"><i></i><i></i></div><div class="hill"></div><div class="ray"></div><div class="chara back"></div></div>
     <div class="sp3"><div class="hugSprite h1"></div><div class="hugSprite h2"></div><span class="heart">♡</span><span class="heart">♡</span></div>
     <div class="sp4 scenePic"><div class="pic"></div><div class="who w1"><i>📖</i><div class="chara cmc"></div></div><div class="who w2"><i>✏️</i><div class="chara cmc"></div></div><div class="who w3"><i>☕</i><div class="chara cmc"></div></div></div>
-    <div class="sp5 scenePic"><div class="pic"></div><div class="who w1"><div class="chara cmc"></div></div><div class="who w2"><div class="chara cmc"></div></div><span class="heart">♡</span></div>
+    <div class="sp5 scenePic" aria-hidden="true">
+      <div class="pic">
+        <div class="chara"></div>
+        <div class="postcard"></div>
+        <div class="stampLisbon"></div>
+        <div class="stampSantorini"></div>
+      </div>
+    </div>
+    <div class="sp6 scenePic"><div class="pic"></div><div class="who w1"><div class="chara cmc"></div></div><div class="who w2"><div class="chara cmc"></div></div><span class="heart">♡</span></div>
   </div>
   <p id="storyText"></p>
-  <div class="storyDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="storyDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="storyBtns"><button class="quiet" id="storyBack">もどる</button><button id="storyNext">つぎへ</button></div>
 </div>
 
@@ -5609,12 +5671,13 @@ window.JAPANESE_ONLY = true;
   function firstDone() { try { localStorage.setItem('antipode-first-done', '1'); } catch (_) {} }
   $('firstNew').addEventListener('click', () => { $('firstAsk').classList.add('hidden'); if (noAcct) { askNew('first'); return; } firstDone(); openStory(); });   // 絵本 → 動物をえらぶ → アカウントができました
 
-  // ----- はじまりの絵本：このアプリの世界を、3枚で -----
+  // ----- はじまりの絵本：このアプリの世界を、6枚で -----
   const STORY = [
     '地球の、ちょうど反対側にも\n今日をすごしている誰かがいます。',
     'スマホを、その人のいる方へ向けると\n遠くに、ぽっと光が見えます。',
     'おたがいが向き合えたら、ピコン。\nそのまま見つめ合えば、ギュっ。\nことばはいりません。',
     '談話室では、どこかの誰かと\nおなじ部屋で、それぞれの時間を。\n隣にいなくても、ひとりじゃない。',
+    'ひとりの日は、世界のどこかへ。\n行きたい街の方を向くと、\n旅の切手がもらえます。',
     'とっておきの部屋に、\n大切な人を招待できます。\n電話するほどの用事がなくても、\nちょっと顔を見に来られます。',
   ];
   let storyPage = 0, storyTimer = null, storyMax = 0;
@@ -5648,7 +5711,8 @@ window.JAPANESE_ONLY = true;
     st.querySelector('.sp3 .h2').style.setProperty('--r', other);
     const rows = [mine, other, (mine + 1) % ANIMALS.length];
     st.querySelectorAll('.sp4 .chara').forEach((c, k) => c.style.setProperty('--r', rows[k]));
-    st.querySelectorAll('.sp5 .chara').forEach((c, k) => c.style.setProperty('--r', [mine, (mine + 3) % ANIMALS.length][k]));
+    st.querySelector('.sp5 .chara').style.setProperty('--r', mine);
+    st.querySelectorAll('.sp6 .chara').forEach((c, k) => c.style.setProperty('--r', [mine, (mine + 3) % ANIMALS.length][k]));
     st.classList.remove('hidden');
     showStoryPage(0);
   }
