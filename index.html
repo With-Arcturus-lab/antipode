@@ -577,6 +577,7 @@ window.JAPANESE_ONLY = true;
 <script src="calendar.js?v=1"></script>
 <script src="sensors.js?v=1"></script>
 <script src="scenes.js?v=1"></script>
+<script src="realtime.js?v=1"></script>
 <script src="travel/album.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=7"></script>
@@ -598,7 +599,8 @@ window.JAPANESE_ONLY = true;
     : !window.AntipodeCalendar ? '季節と月の表示'
     : !window.createAntipodeSensors ? 'コンパスと位置情報の取得'
     : !window.createAntipodeScenes ? '画面の切り替え'
-    : !window.createStampAlbum ? 'スタンプ帳の表示' : null;
+    : !window.createStampAlbum ? 'スタンプ帳の表示'
+    : !window.createAntipodeRealtime ? '通信' : null;
   if (part) {
     // 共通CSSがないと非表示の画面も並んでしまうため、案内だけを残す。
     const target = styleReady ? document.getElementById('startBtns') : document.body;
@@ -1812,21 +1814,7 @@ window.JAPANESE_ONLY = true;
     if (!el) { el = document.createElement('pre'); el.id = 'tlogBox'; el.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;margin:0;padding:6px 8px;font:11px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.78);border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(el); }
     el.textContent = tlogLines.join('\n');
   }
-  function openChannel(name, config) { return sb.channel(name, { config: Object.assign({}, config, { private: true }) }); }
-  // 非公開のチャンネルには、ログインしてから入る（ログインの準備ができるまで待つ）
-  //  一度ログインを確かめたら、あとは確かめ直さない（トークンの更新は supabase-js が Realtime に渡す。毎回確かめると、ほかのタブとの順番待ちで遅くなる）
-  let rtOK = false;
-  async function rtAuth() {
-    if (rtOK) return true;
-    for (;;) {
-      try { await accountP; } catch (_) {}
-      try {
-        const { data } = await sb.auth.getSession();
-        if (data && data.session) { try { await sb.realtime.setAuth(); } catch (_) {} rtOK = true; return true; }
-      } catch (_) {}
-      await new Promise(r => setTimeout(r, 1500));
-    }
-  }
+  const { openChannel, rtAuth } = window.createAntipodeRealtime(sb, () => accountP);
 
   // --- 世界全体：今どこに何人いるか（部屋の窓の星に使う） ---
   let world = null, worldJoined = false, worldState = null, knownStars = new Set(), firstStars = true;
