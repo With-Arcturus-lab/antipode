@@ -137,7 +137,7 @@ Antipode は、**地球のどこかにいる誰かと、言葉を使わずに「
 
 | カテゴリ | 技術 |
 |---|---|
-| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面と場面ごとの動きは `index.html`、動物のコマ再生は `animals.js`、共通のスタイルは `app.css`、旅先の紹介は `travel/guide.css`、音声は `audio.js`、方角と距離の計算は `geo.js`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
+| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面と場面ごとの動きは `index.html`、動物のコマ再生は `animals.js`、季節・月・行事の判定は `calendar.js`、共通のスタイルは `app.css`、旅先の紹介は `travel/guide.css`、音声は `audio.js`、方角と距離の計算は `geo.js`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
 | ホスティング | GitHub Pages |
 | リアルタイム通信 | Supabase Realtime（Presence・Broadcast、非公開チャンネル） |
 | 認証 | Supabase Auth（匿名ログイン） |
@@ -179,12 +179,30 @@ Realtime のチャンネルは非公開にして、ログインしている人�
 
 ---
 
+## 季節・月・行事を確認するとき
+
+`calendar.js` が現地の日付から季節と談話室の行事を、日時の経過から月の形を決めます。`index.html` はその結果を使って背景画像を選び、月を描き、しぐさのボタンを切り替えます。
+
+ページを開いて開発者ツールで次の式を実行すると、端末の時計を変更せずに判定結果だけを確認できます。
+
+```js
+// 2027年1月1日 午前9時（現地時刻）。北半球は south を false にする。
+AntipodeCalendar.at(new Date('2027-01-01T09:00:00'), { south: true })
+```
+
+南半球の元日は夏（`summer`）で、飾り（`decoration`）は年越し、しぐさ（`activity`）はお正月です。時間帯（`timeOfDay`）は6時から朝、12時から午後、18時から翌6時まで夜として判定し、背景はこれまでどおり夜の景色を使います。
+
+画面を確認するときは URL の末尾に `?debug=1&season=winter&event=shogatsu&moon=0.25` を付けると、冬・お正月・上弦を指定できます。`event=none` で通常時に戻ります。日付の境界と読み込み順のテストは `node --test tests/calendar.test.cjs` で実行できます。
+
+---
+
 ## インフラ構成図
 
 ```mermaid
 flowchart LR
   subgraph phone["スマホ / PC のブラウザ"]
     app["index.html<br/>（画面）"]
+    calendar["calendar.js<br/>（季節・月・行事の判定）"]
     animals["animals.js<br/>（動物のコマ再生）"]
     sound["audio.js<br/>（BGM・効果音・鳴き声）"]
     css["app.css → travel/guide.css<br/>（スタイルの読み込み順）"]
@@ -201,6 +219,7 @@ flowchart LR
   app --> css
   app --> sound
   app --> animals
+  app --> calendar
   app --> geo
   app <-- "その場での向き・ハグ・鳴き声の合図" --> rt
   app -- ログイン --> auth

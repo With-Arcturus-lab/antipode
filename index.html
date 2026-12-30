@@ -827,16 +827,22 @@ window.JAPANESE_ONLY = true;
     }
   }
   let gifsStarted = false;
+  const pendingGifs = new Map();
   async function loadGif(cv) {
     const name = cv.dataset.gif, file = gifFile(name);
+    if (pendingGifs.get(name) === file || gifs[name]?.file === file) return;
+    pendingGifs.set(name, file);
     try {
       const buf = await (await fetch(file)).arrayBuffer();
+      // 読み込み中に日付が変わった場合、前の背景を描かない。
+      if (file !== gifFile(name)) return;
       const gif = gifuct.parseGIF(buf);
       const tmp = document.createElement('canvas');
       gifs[name] = { name, file, gif, frames: gif.frames.filter(f => f.image), cv, ctx: cv.getContext('2d', { willReadFrequently: true }), tmp, tctx: tmp.getContext('2d'), i: 0, next: 0 };
       if (name === scene) drawGifFrame(gifs[name]);
     } catch (_) {   // 失敗したら、今の絵を残す。入れ替えのときは、次の1分チェックでもう一度取りに行く
-      if (gifs[name]) gifs[name].loading = false;
+    } finally {
+      if (pendingGifs.get(name) === file) pendingGifs.delete(name);
     }
   }
   async function loadGifs() {
@@ -849,10 +855,7 @@ window.JAPANESE_ONLY = true;
     sky = calendar.at(new Date(), calendarOptions);
     evRefresh();
     bgImgs();
-    if (gifsStarted) for (const cv of document.querySelectorAll('canvas[data-gif]')) {
-      const g = gifs[cv.dataset.gif];
-      if (g && !g.loading && g.file !== gifFile(cv.dataset.gif)) { g.loading = true; loadGif(cv); }
-    }
+    if (gifsStarted) for (const cv of document.querySelectorAll('canvas[data-gif]')) loadGif(cv);
     if (panoShown !== panoFile() && panoWant !== panoFile()) moonPano();   // 読み込み中なら待つ。失敗していたら、もう一度
     if (hall === 'family') famBgSet();
   }
@@ -935,17 +938,20 @@ window.JAPANESE_ONLY = true;
   // 外の景色（1枚の横長の絵）は、月を描き替えた絵を作って、背景にする。絵は季節で変わる（pano_winter.webp など）
   function panoFile() { return 'pano_' + sky.season + '.webp?v=1'; }
   let panoUrl = '', panoShown = '', panoWant = '';   // 表示できた外の絵／いま読み込んでいる外の絵
+  let panoRequest = 0;   // 同じ季節でも、古い月の描画結果を後から反映しない。
   function moonPano() {
+    const request = ++panoRequest;
     const img = new Image(), file = panoFile();
     panoWant = file;
-    const fail = () => { if (panoWant === file) panoWant = ''; };   // 失敗したら、今の絵を残して、次の1分チェックでもう一度
+    const fail = () => { if (request === panoRequest) panoWant = ''; };   // 失敗したら、今の絵を残して、次の1分チェックでもう一度
     img.onload = () => {
+      if (request !== panoRequest || file !== panoFile()) return fail();
       try {
         const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
         const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
         moonErase(ctx, MOON_SPOTS.pano); moonDraw(ctx, MOON_SPOTS.pano);
         cv.toBlob(b => {
-          if (!b) return fail();
+          if (!b || request !== panoRequest || file !== panoFile()) return fail();
           const u = URL.createObjectURL(b); $('pano').style.backgroundImage = `url(${u})`; if (panoUrl) URL.revokeObjectURL(panoUrl); panoUrl = u;
           panoShown = file; if (panoWant === file) panoWant = '';   // 表示できてから「切り替え済み」にする
         }, 'image/png');
@@ -2430,14 +2436,24 @@ window.JAPANESE_ONLY = true;
   // 今いる場所と期間に合わせて、選んでいる過ごし方をそろえる（ボタン・頭上のアイコン・動きを同じにする）
   //  談話室の期間中：ごはん → おもち、ぼーっと → 餅つき
   //  期間外や家族の部屋：おもち → ごはん、餅つき → ぼーっと（開き直したときも）
+  function ordinaryMode(k) {
+    for (const event of Object.values(EVENT_MODES)) {
+      for (const [normal, special] of Object.entries(event.replaces || {})) {
+        if (special === k) return normal;
+      }
+    }
+    return 'break';
+  }
+  // 相手の端末ではまだ期間中でも、こちらでは期間外なら通常の姿とアイコンを使う。
+  function visibleMode(k) {
+    const m = evMode(k);
+    return m && (hall !== 'coffee' || m.event !== evActive) ? ordinaryMode(k) : k;
+  }
   function evFix() {
     const rp = hall === 'coffee' && evActive ? EVENT_MODES[evActive].replaces || {} : {};
     let want = myMode;
     if (evMode(myMode)) {
-      if (!Object.values(rp).includes(myMode)) {
-        const back = Object.values(EVENT_MODES).map(E => Object.entries(E.replaces || {}).find(([, v]) => v === myMode)).find(Boolean);
-        want = back ? back[0] : 'break';
-      }
+      if (!Object.values(rp).includes(myMode)) want = ordinaryMode(myMode);
     } else if (rp[myMode]) want = rp[myMode];
     if (want !== myMode) setMyMode(want);
   }
@@ -2453,16 +2469,20 @@ window.JAPANESE_ONLY = true;
       });
     });
     evFix();
-    if (scene === 'coffee') renderModeBar();
+    actors.forEach(a => {
+      if (!a.mine && evMode(a.mode)) setActorMode(a, a.mode, false);
+    });
+    if (scene === 'coffee' || (scene === 'hug' && actors.size)) renderModeBar();
   }
   function actorIdle(a) { a.flip.classList.remove('left'); actorFrames(a, IDLE_LOOP, 300, true); }
   // 止まっているときの姿は、モードで変わる
   function actorRest(a) {
     a.walking = false;
-    if (a.mode === 'nap') { a.flip.classList.remove('left'); actorFrames(a, [MV.sleep[2], MV.sleep[3]], 900, true); }
-    else if (CM[a.mode]) { const m = CM[a.mode]; a.flip.classList.remove('left'); actorFrames(a, coffeeCols(m), m.ms, true, null, 'cm'); }
-    else if (evMode(a.mode)) {   // イベントの過ごし方：その絵があれば使う。なければ（期間外の端末など）、ふだんの近い過ごし方で
-      const m = evMode(a.mode); a.flip.classList.remove('left');
+    const mode = visibleMode(a.mode);
+    if (mode === 'nap') { a.flip.classList.remove('left'); actorFrames(a, [MV.sleep[2], MV.sleep[3]], 900, true); }
+    else if (CM[mode]) { const m = CM[mode]; a.flip.classList.remove('left'); actorFrames(a, coffeeCols(m), m.ms, true, null, 'cm'); }
+    else if (evMode(mode)) {   // イベントの過ごし方：その絵があれば使う。なければ（期間外の端末など）、ふだんの近い過ごし方で
+      const m = evMode(mode); a.flip.classList.remove('left');
       if (animations.hasSheet(m.sheet)) actorFrames(a, coffeeCols(m), m.ms, true, null, m.sheet);
       else {
         const b = CM[m.as];
@@ -2474,7 +2494,7 @@ window.JAPANESE_ONLY = true;
   }
   function setActorMode(a, k, pop) {
     a.mode = k;
-    const b = a.el.querySelector('.cMode'); b.textContent = modeOf(k).i;
+    const b = a.el.querySelector('.cMode'); b.textContent = modeOf(visibleMode(k)).i;
     if (pop) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
     if (pop || !a.iconShown) { a.iconShown = true; b.classList.add('show'); clearTimeout(a.iconT); a.iconT = setTimeout(() => b.classList.remove('show'), 3000); }
     if (!a.walking) actorRest(a);
