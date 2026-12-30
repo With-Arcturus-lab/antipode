@@ -713,14 +713,20 @@
   .sheetHead .hdBtn.off { visibility: hidden; }
   .famStack { display: flex; flex-direction: column; gap: 10px; }
   .famStack > .sub { margin: 0 6px 6px; line-height: 1.7; }
-  .famCard { cursor: pointer; text-align: left; }
-  .famFaces { display: flex; gap: 4px; align-items: center; }
+  .famCard { position: relative; display: flex; align-items: center; background: rgba(255,220,160,.07); border-radius: 14px; }
+  .famDetails { display: flex; align-items: center; flex-wrap: wrap; flex: 1; min-width: 0; gap: 6px 10px;
+    background: none; box-shadow: none; padding: 12px; border-radius: 14px; text-align: left; color: inherit; font-weight: 400; }
+  /* 余白も詳細のタップ範囲に含め、手前の入室・招待ボタンは独立させる。 */
+  .famDetails::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+  .famDetails:active { transform: none; }
+  .famDetails .grow { flex: 1 1 110px; min-width: 0; overflow-wrap: anywhere; }
+  .famAction { position: relative; flex: none; min-width: 84px; min-height: 44px; max-width: 45%; margin-right: 12px; font-size: 13px; padding: 9px 14px; overflow-wrap: anywhere; }
+  #famModal button:focus-visible { outline: 3px solid #8bdffc; outline-offset: 2px; }
+  #famModal .famDetails:focus-visible { outline-offset: -4px; }
+  .famFaces { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   .famFaces img { width: 30px; height: 30px; image-rendering: pixelated; border-radius: 50%; background: rgba(255,255,255,.06); }
-  .famRow { display: flex; align-items: center; gap: 10px; }
-  .famRow .grow { flex: 1; min-width: 0; }
-  .famLabel { font-size: 15px; font-weight: 700; color: #fff1d6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .famMeta { font-size: 12px; opacity: .72; margin-top: 2px; }
-  .famRow button { flex: none; min-width: 84px; font-size: 13px; padding: 9px 14px; }
+  .famLabel { display: block; font-size: 15px; font-weight: 700; color: #fff1d6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .famMeta { display: block; font-size: 12px; opacity: .72; margin-top: 2px; }
   .famAdd { background: none; border: 1.5px dashed rgba(243,230,207,.3); box-shadow: none; color: #f3e6cf; font-weight: 400; }
   .famSec { margin: 8px 4px 0; font-size: 12px; opacity: .7; text-align: left; }
   .famMem { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.04); text-align: left; }
@@ -737,7 +743,6 @@
   .famQr svg { display: block; width: 100%; height: auto; }
   .famTrouble { font-size: 12px; text-align: left; opacity: .85; }
   .famTrouble summary { cursor: pointer; opacity: .8; }
-  .famCard { background: rgba(255,220,160,.07); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
   .pixIcon { width: 30px; height: 30px; display: block; margin: auto; pointer-events: none; -webkit-user-drag: none; }
   #acctBtn { position: relative; }
   #acctBtn .dot { position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #ff8a6a; box-shadow: 0 0 0 2px rgba(15,22,48,.9); }
@@ -1153,7 +1158,7 @@
 </div>
 
 <!-- 家族の部屋の一覧 -->
-<div id="famModal" class="hidden">
+<div id="famModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="famTitle">
   <div class="sheet asheet">
     <div class="sheetHead">
       <button class="hdBtn" id="famBack" title="もどる" aria-label="もどる">‹</button>
@@ -4049,42 +4054,56 @@
     else if (view === 'invite') famViewInvite(v, r);
     else if (view === 'nick') famViewNick(v, r);
     else if (view === 'new') { $('famTitle').textContent = tr('新しい部屋をつくる'); $('famNewErr').textContent = ''; $('famNewNick').value = myNick; }
+    if (!$('famModal').classList.contains('hidden')) (top ? $('famBack') : $('famClose')).focus();
   }
   function famBackTo() {
-    famStack.pop();
+    const from = famStack.pop();
     const t = famStack[famStack.length - 1]; if (!t) { famClose(); return; }
     const r = famRooms.find(x => x.id === t.id);
     if (t.view !== 'list' && t.view !== 'new' && !r) { famStack = [{ view: 'list' }]; famShow('list', null, false); return; }
     famShow(t.view, r, false);
+    if (t.view === 'list') {
+      // 描き直した一覧でも、並び順ではなく部屋のIDで元の操作を探す。
+      const card = $('famList').children[famRooms.findIndex(room => room.id === from.id)];
+      const target = from.view === 'new' ? $('famView').querySelector('.famAdd') :
+        card?.querySelector(from.view === 'invite' ? '[data-a="invite"]' : '.famDetails');
+      target?.focus();
+    }
   }
-  function famClose() { $('famModal').classList.add('hidden'); famStack = []; }
+  function famClose() { $('famModal').classList.add('hidden'); famStack = []; $('famBtn').focus(); }
   async function openFam() {
     if (!acctReady) { toast('家族の部屋は、サーバーにつながっているときだけ使えます'); return; }
     famStack = [];
     $('famModal').classList.remove('hidden');
     $('famTitle').textContent = tr('家族の部屋'); $('famBack').classList.add('off');
+    $('famClose').focus();
     $('famNewView').classList.add('hidden'); $('famView').classList.remove('hidden');
     $('famView').innerHTML = '<p class="sub">…</p>';
     try { await famLoad(); famShow('list'); } catch (_) { $('famView').innerHTML = '<p class="aErr">読みこめませんでした。電波を確認してね</p>'; }
   }
   function famEnter(r) { famClose(); enterCoffee('family', r); }
-  // ① 一覧：部屋ごとに1枚。ボタンは1つ（入る。まだ自分だけなら、招待する）
+  // ① 一覧：詳細と入室（自分だけなら招待）は別々のボタン。
   function famViewList(v) {
     $('famTitle').textContent = tr('家族の部屋');
     v.innerHTML = `<p class="sub">${esc(tr('決まった人とだけ会える部屋です。6人まで入れます。'))}</p><div id="famList"></div>
       <button class="famAdd" data-a="new">＋ ${esc(tr('新しい部屋をつくる'))}</button>`;
     const list = v.querySelector('#famList');
     if (!famRooms.length) list.innerHTML = `<p class="sub">${esc(tr('まだ家族の部屋はありません'))}</p>`;
-    famRooms.forEach(r => {
+    famRooms.forEach((r, i) => {
       const alone = !famOthers(r).length;
       const card = document.createElement('div'); card.className = 'famCard';
-      card.innerHTML = `<div class="famRow"><div class="famFaces">${r.members.slice(0, 4).map(famFace).join('')}</div>
-        <div class="grow"><div class="famLabel"></div><div class="famMeta"></div></div>
-        <button data-a="${alone ? 'invite' : 'enter'}">${esc(tr(alone ? '招待する' : '入る'))}</button></div>`;
-      card.querySelector('.famLabel').textContent = famLabel(r);
+      card.innerHTML = `<button type="button" class="famDetails" data-a="detail">
+        <span class="famFaces">${r.members.slice(0, 4).map(famFace).join('')}</span>
+        <span class="grow"><span class="famLabel"></span><span class="famMeta"></span></span></button>
+        <button type="button" class="famAction" data-a="${alone ? 'invite' : 'enter'}">${esc(tr(alone ? '招待する' : '入る'))}</button>`;
+      const label = famLabel(r), room = tr('家族の部屋') + ' ' + (i + 1) + ' · ' + label;
+      const details = card.querySelector('.famDetails'), action = card.querySelector('.famAction');
+      card.querySelector('.famLabel').textContent = label;
       card.querySelector('.famMeta').textContent = alone ? tr('家族を招待すると、ここで会えます') : tr('{0}人の部屋', r.members.length);
-      card.querySelector('button').onclick = e => { e.stopPropagation(); alone ? famShow('invite', r) : famEnter(r); };
-      card.onclick = () => famShow('room', r);
+      details.setAttribute('aria-label', tr('見る') + ' · ' + room);
+      action.setAttribute('aria-label', action.textContent + ' · ' + room);
+      details.onclick = () => famShow('room', r);
+      action.onclick = () => alone ? famShow('invite', r) : famEnter(r);
       list.appendChild(card);
     });
     v.querySelector('[data-a=new]').onclick = () => famShow('new');
@@ -4158,6 +4177,16 @@
   $('famBtn').addEventListener('click', openFam);
   $('famClose').addEventListener('click', famClose);
   $('famBack').addEventListener('click', famBackTo);
+  $('famModal').addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const items = [...$('famModal').querySelectorAll('button, input, summary')].filter(el =>
+      !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+    const first = items[0], last = items[items.length - 1];
+    if (e.target === (e.shiftKey ? first : last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  });
   // ④ 新しい部屋をつくる → そのまま招待へ
   $('famCreate').addEventListener('click', async () => {
     const nick = $('famNewNick').value.trim();
