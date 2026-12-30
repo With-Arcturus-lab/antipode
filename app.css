@@ -43,9 +43,8 @@
   #startSub { font-size: 15px; letter-spacing: .12em; color: #f3e6cf; opacity: 1; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
   #startSub .tagline { display: block; white-space: nowrap; font-size: min(15px, 4.5vw); line-height: 1.55; }
   /* タイトルの説明（アカウントのない端末だけ）。ことばのまとまりの途中では折り返さない */
-  #startDesc { font-size: 13px; line-height: 1.95; letter-spacing: .08em; color: #f3e6cf; opacity: .92; text-shadow: 0 1px 4px rgba(0,0,0,.75); margin-top: 2px; }
+  #startDesc { line-break: strict; font-size: 13px; line-height: 1.95; letter-spacing: .08em; color: #f3e6cf; opacity: .92; text-shadow: 0 1px 4px rgba(0,0,0,.75); margin-top: 2px; }
   #startDesc span { display: inline-block; }
-  #startDesc .gap { display: block; height: .6em; }
   /* アルファベットの言語は、字の間をつめる（日本語・中国語・韓国語用の広い間だと、1行が長くなりすぎる） */
   html:not(:lang(ja)):not(:lang(zh)):not(:lang(ko)) #startSub { letter-spacing: .03em; }
   html:not(:lang(ja)):not(:lang(zh)):not(:lang(ko)) #startDesc { letter-spacing: .01em; }
@@ -68,7 +67,6 @@
     #scene-start.withDesc { padding-top: max(3vh, 16px); gap: 5px; }
     #scene-start.withDesc h1 { font-size: clamp(40px, 5.2vw, 60px); }
     #scene-start.withDesc #startDesc { font-size: 12px; line-height: 1.7; }
-    #scene-start.withDesc #startDesc .gap { height: .35em; }
     #scene-start.withDesc #startBackNote { white-space: nowrap; }
     #scene-start.withDesc #startBackNote br { display: none; }
     html:not(:lang(ja)):not(:lang(zh)) #scene-start.withDesc #startBackNote br + span::before { content: ' '; }   /* 1行にしたとき、2つの文のあいだに空白 */
@@ -81,10 +79,9 @@
   @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
     #scene-start.withDesc { padding-top: max(7vh, calc(env(safe-area-inset-top) + 26px)); gap: 8px; }
     #scene-start.withDesc #startDesc { font-size: 12px; line-height: 1.7; }
-    #scene-start.withDesc #startDesc .gap { height: .35em; }
     #scene-start.withDesc #startBtns { gap: 9px; margin-bottom: 34vh; }
   }
-  /* 2行のコピーと初回の説明が並ぶときは、下の案内を月の手前に収める */
+  /* コピーと初回の説明が並ぶときは、下の案内を月の手前に収める */
   @media (max-aspect-ratio: 1/1) and (max-height: 800px) {
     #scene-start.withDesc:has(.tagline) { padding-top: max(5vh, calc(env(safe-area-inset-top) + 24px)); gap: 5px; }
     #scene-start.withDesc:has(.tagline) #startBtns { gap: 6px; }
