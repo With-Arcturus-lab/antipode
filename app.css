@@ -93,7 +93,8 @@
     background-size: calc(var(--sw) * var(--s)) calc(var(--sh) * var(--s));
     background-position: calc(var(--cw) * -1 * var(--s) * var(--c)) calc(var(--ch) * -1 * var(--s) * var(--r)); }
   .roomSpot { position: absolute; transition-property: left, top; transition-timing-function: linear; cursor: pointer; }
-  .roomSpot .flip { position: absolute; left: 0; top: 0; }
+  /* 絵の中心は負の余白で .flip の左端（足元）に合わせている。左右反転もそこを軸にする。 */
+  .roomSpot .flip, .cActor .flip { position: absolute; left: 0; top: 0; transform-origin: left center; }
   .roomSpot .flip.left { transform: scaleX(-1); }
   .roomSpot .chara { --s: calc(var(--stage, 1) * .6); margin: calc(var(--ch) * -1 * var(--s)) 0 0 calc(var(--cw) * -.5 * var(--s)); transform-origin: 50% 100%;
     animation: idle 2.6s ease-in-out infinite; }
@@ -400,7 +401,6 @@
   @media (prefers-reduced-motion: reduce) { #coffeeSky .pstar { animation: none; } }
   #coffeeFloor { position: absolute; inset: 0; }
   .cActor { position: absolute; transition-property: left, top; transition-timing-function: linear; transition-duration: 0s; }
-  .cActor .flip { position: absolute; left: 0; top: 0; }
   .cActor .flip.left { transform: scaleX(-1); }
   .cActor .chara { --s: calc(var(--stage, 1) * .5); margin: calc(var(--ch) * -1 * var(--s)) 0 0 calc(var(--cw) * -.5 * var(--s)); transform-origin: 50% 100%; }
   .cActor .chara.chirp { animation: chirp .5s ease-out; }
