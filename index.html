@@ -576,6 +576,8 @@ window.JAPANESE_ONLY = true;
 <script src="animals.js?v=1"></script>
 <script src="calendar.js?v=1"></script>
 <script src="sensors.js?v=1"></script>
+<script src="scenes.js?v=1"></script>
+<script src="travel/album.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -594,7 +596,9 @@ window.JAPANESE_ONLY = true;
     : !window.createAntipodeAudio ? '音の再生'
     : !window.createAnimalAnimations ? '動物の表示'
     : !window.AntipodeCalendar ? '季節と月の表示'
-    : !window.createAntipodeSensors ? 'コンパスと位置情報の取得' : null;
+    : !window.createAntipodeSensors ? 'コンパスと位置情報の取得'
+    : !window.createAntipodeScenes ? '画面の切り替え'
+    : !window.createStampAlbum ? 'スタンプ帳の表示' : null;
   if (part) {
     // 共通CSSがないと非表示の画面も並んでしまうため、案内だけを残す。
     const target = styleReady ? document.getElementById('startBtns') : document.body;
@@ -972,52 +976,59 @@ window.JAPANESE_ONLY = true;
   function stageRect(name) { return $('scene-' + name).querySelector('.stage').getBoundingClientRect(); }
 
   // ===== 場面の切り替え =====
-  function go(name) {
-    if (name !== 'outside' && typeof echoStop === 'function') echoStop();   // 外から離れたら、こだまは鳴らさない
-    const meadow = n => n === 'outside' || n === 'find' || n === 'travel' || n === 'tutor';
-    const sceneChanged = scene !== name && !(meadow(scene) && meadow(name));   // 草原の中で場面が変わっても、音楽のパネルは閉じない
-    if (scene === 'room') stopRoomAnimation();
-    if (scene === 'hug' && name !== 'hug') {
-      clearTimeout(hugEndTimer);
-      animations.stopHug();
-      $('scene-hug').classList.remove('play', 'withStar');
+  function go(name) { scenes.show(scene, name); }
+  const scenes = window.createAntipodeScenes({
+    $,
+    leave(previous, next) {
+      if (next !== 'outside') echoStop();
+      if (previous === 'room') stopRoomAnimation();
+      if (previous === 'hug' && next !== 'hug') {
+        clearTimeout(hugEndTimer);
+        animations.stopHug();
+        $('scene-hug').classList.remove('play', 'withStar');
+      }
+      // 家族とのハグ中も在室・移動先の同期は続け、コマ送りだけを休む。
+      if (previous === 'coffee' && next === 'hug') {
+        clearTimeout(coffeeWalk);
+        actors.forEach(a => animations.stop(a.ch));
+      }
+    },
+    activate(name, previous) {
+      scene = name;
+      syncSensors();
+      if (previous === 'hug' && name === 'coffee') actors.forEach(a => {
+        if (!a.walking) actorRest(a);
+        else if (!a.el.classList.contains('hopping')) actorFrames(a, MV.walk, 150, true);
+      });
+      sound.setScene(name, name === 'coffee' ? hall : null);
+    },
+    resetBackground(view) {
+      if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
+    },
+    enter(name) {
+      syncTurnControl();
+      if (name !== 'outside') {
+        $('inviteOpen').classList.add('hidden');
+        note('outsideNote', '');
+      }
+      const showLight = name === 'find' || name === 'travel' || name === 'tutor';
+      pl.classList.toggle('hidden', !showLight);
+      if (name !== 'travel') {
+        $('travelInfo').classList.add('hidden');
+        $('antipodeGlow').style.opacity = 0;
+        pl.classList.remove('gold');
+        travel = null;
+      }
+      if (showLight) pl.classList.remove('connected', 'wants', 'leaving', 'hugring', 'hugready');
+      if (name !== 'find') pl.classList.remove('leaving');
+      setWorldState();
+      renderRoom();
+      if (name === 'room') {
+        renderCounter(false); lastTouch = Date.now(); $('zzz').classList.remove('on');
+        if (sadOnReturn) { sadOnReturn = false; showFace(MV.sad, 3000); } else { idleFront(); wander(); }
+      }
     }
-    // 家族とのハグ中も在室・移動先の同期は続け、裏側のコマ送りだけを休む。
-    if (scene === 'coffee' && name === 'hug') {
-      clearTimeout(coffeeWalk);
-      actors.forEach(a => animations.stop(a.ch));
-    }
-    const resumeCoffee = scene === 'hug' && name === 'coffee';
-    scene = name;
-    syncSensors();
-    if (resumeCoffee) actors.forEach(a => {
-      if (!a.walking) actorRest(a);
-      else if (!a.el.classList.contains('hopping')) actorFrames(a, MV.walk, 150, true);
-    });
-    sound.setScene(name, name === 'coffee' ? hall : null);
-    const bp = document.getElementById('bgmPanel'); if (bp && sceneChanged) bp.classList.add('hidden');
-    document.body.dataset.scene = name;
-    const view = (name === 'outside' || name === 'travel' || name === 'tutor') ? 'find' : name;   // 外で待つ・相手を探す・世界を向く、は同じ360度の丘
-    if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
-    document.querySelectorAll('.scene').forEach(s => {
-      const active = s.id === 'scene-' + view;
-      s.classList.toggle('active', active);
-      s.inert = !active;   // Tabで、重なっている別の場面のボタンに移らないようにする
-    });
-    syncTurnControl();
-    if (name !== 'outside') $('inviteOpen').classList.add('hidden');
-    if (name !== 'outside') note('outsideNote', '');
-    $('partnerLight').classList.toggle('hidden', name !== 'find' && name !== 'travel' && name !== 'tutor');
-    if (name !== 'travel') { $('travelInfo').classList.add('hidden'); $('antipodeGlow').style.opacity = 0; pl.classList.remove('gold'); travel = null; }
-    if (name === 'travel' || name === 'find' || name === 'tutor') { pl.classList.remove('connected', 'wants', 'leaving', 'hugring', 'hugready'); }
-    if (name !== 'find') $('partnerLight').classList.remove('leaving');
-    setWorldState();
-    renderRoom();
-    if (name === 'room') {
-      renderCounter(false); lastTouch = Date.now(); $('zzz').classList.remove('on');
-      if (sadOnReturn) { sadOnReturn = false; showFace(MV.sad, 3000); } else { idleFront(); wander(); }
-    }
-  }
+  });
 
   // ===== コンパスと位置情報 =====
   const sensors = window.createAntipodeSensors({
@@ -1657,7 +1668,7 @@ window.JAPANESE_ONLY = true;
     return travelPermissionError() || (me() ? null : 'unavailable');
   }
   const guide = ($('travelStyle').sheet && window.createTravelGuide?.({
-    lang: LANG, places: CITIES, localTime, loadStamps, openTravel, openStamps,
+    lang: LANG, places: CITIES, localTime, loadStamps, openTravel, openStamps: () => stampAlbum.open(),
     permissionError: travelPermissionError,
     alreadyAllowed: () => travelExplained && !!me() && sensors.compassAllowed && !travelPermissionError(),
     prepare: prepareTravel, cancelPrepare: sensors.cancelLocation, enter: enterTravel,
@@ -1705,39 +1716,9 @@ window.JAPANESE_ONLY = true;
   $('pickAntipode').addEventListener('click', () => guide ? guide.other() : startTravel({ antipode: true }));
   $('tiChange').addEventListener('click', () => guide ? guide.showList() : openTravel());
 
-  // スタンプ帳。通信中に開き直しても、進行中の同期を利用する。
-  let stampSyncing = false;
-  async function openStamps() {
-    renderStamps();
-    $('stampModal').classList.remove('hidden');
-    if (stampSyncing) return;
-    stampSyncing = true;
-    try {
-      const ok = await pullRecords();
-      if (!ok || $('stampModal').classList.contains('hidden')) return;
-      const focused = [...$('stampGrid').children].indexOf(document.activeElement);
-      renderStamps();
-      if (focused >= 0) $('stampGrid').children[focused]?.focus({ preventScroll:true });
-    } finally {
-      stampSyncing = false;
-    }
-  }
-  function renderStamps() {
-    const st = loadStamps(), got = stampTotal(st);
-    const countries = new Set(CITIES.filter(c => st[c.id]).map(c => c.cc));
-    $('stampSummary').textContent = tr('{0} / {1} の場所、{2} の国と地域を向きました', got, CITIES.length, countries.size);
-    const html = [`<div class="stamp special${st.antipode ? ' got' : ''}"><span class="f">🌏</span><span>${tr('地球の裏側')}${st.antipode ? `（${st.antipode.slice(5).replace('-', '/')}）` : ''}</span></div>`];
-    CITIES.forEach(c => html.push(`<div data-place-id="${c.id}" class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
-    $('stampGrid').innerHTML = html.join('');
-    guide?.decorateAlbum();
-  }
-  if (guide) {
-    $('roomStamps').classList.remove('hidden');
-    $('roomStamps').addEventListener('click', () => guide.showAlbum());
-  }
-  $('openStamps').addEventListener('click', () => guide ? guide.showAlbum() : openStamps());
-  $('closeStamps').addEventListener('click', () => guide ? guide.close() : $('stampModal').classList.add('hidden'));
-  $('stampModal').addEventListener('click', e => { if (!guide && e.target.id === 'stampModal') $('stampModal').classList.add('hidden'); });
+  const stampAlbum = window.createStampAlbum({
+    $, guide, places: CITIES, loadStamps, stampTotal, pullRecords, flag, tr
+  });
 
   // 丘に出て、その場所を向く
   async function startTravel(place) {

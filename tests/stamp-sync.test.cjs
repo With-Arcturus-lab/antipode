@@ -7,22 +7,22 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { setImmediate: nextTurn } = require('node:timers/promises');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const start = html.indexOf('  // スタンプ帳', html.indexOf("  $('tiChange').addEventListener"));
-const end = html.indexOf("  $('openStamps').addEventListener", start);
-assert.ok(start >= 0 && end > start, 'スタンプ帳の表示処理が見つかりません');
+const script = fs.readFileSync(path.join(__dirname, '..', 'travel', 'album.js'), 'utf8');
 
 function album() {
   const classes = new Set(['hidden']);
   const nodes = {
     stampModal: { classList: { add: k => classes.add(k), remove: k => classes.delete(k), contains: k => classes.has(k) } },
-    stampSummary: {}, stampGrid: { children: [] },
+    stampSummary: {}, stampGrid: { children: [] }, openStamps: {}, closeStamps: {},
   };
   const records = { 'GB-ロンドン': '2025-01-03' };
   const reads = [];
-  const open = vm.runInNewContext(html.slice(start, end) + '\nopenStamps', {
-    $: id => nodes[id], document: { activeElement: null }, guide: null,
-    CITIES: [{ id: 'GB-ロンドン', n: 'ロンドン', cc: 'GB' }, { id: 'FR-パリ', n: 'パリ', cc: 'FR' }],
+  for (const node of Object.values(nodes)) node.addEventListener = () => {};
+  const env = { window: {}, document: { activeElement: null } };
+  vm.runInNewContext(script, env);
+  const { open } = env.window.createStampAlbum({
+    $: id => nodes[id], guide: null,
+    places: [{ id: 'GB-ロンドン', n: 'ロンドン', cc: 'GB' }, { id: 'FR-パリ', n: 'パリ', cc: 'FR' }],
     loadStamps: () => ({ ...records }), stampTotal: () => Object.keys(records).length,
     flag: cc => cc, tr: (_, n) => String(n),
     pullRecords: () => new Promise(resolve => reads.push(resolve)),
