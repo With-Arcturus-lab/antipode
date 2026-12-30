@@ -1480,7 +1480,6 @@ window.JAPANESE_ONLY = true;
   <div id="info"></div>
 </div>
 
-<script src="family/menu-requests.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -4183,19 +4182,37 @@ window.JAPANESE_ONLY = true;
   // ----- 家族の部屋のメニュー：一覧 → 部屋 → 招待／呼び名、と1画面ずつ -----
   // 部屋には名前がないので、自分以外の人の呼び名で見分ける（自分だけの部屋は「まだあなただけ」）
   let famStack = [];   // 開いている画面の順番（もどる用）
-  const famMenu = window.createFamilyMenuRequests({
-    rpc,
-    setRooms: famSetRooms,
-    showList: () => famShow('list'),
-    loadFailed: () => { $('famView').innerHTML = '<p class="aErr">読みこめませんでした。電波を確認してね</p>'; },
-    saved: () => { toast('呼び名を変えました'); famBackTo(); },
-    saveFailed: () => toast('変えられませんでした'),
-  });
+  // メニューの読み込みを起動・直行・招待から切り離す。開き直した場合は進行中の取得を共有する。
+  let famMenu = null, famMenuLoading = null;
+  function loadFamMenu() {
+    if (famMenuLoading) return famMenuLoading;
+    const script = document.createElement('script');
+    script.src = 'family/menu-requests.js?v=1';
+    famMenuLoading = new Promise((resolve, reject) => {
+      const timeout = setTimeout(reject, 10000);
+      script.onload = () => { clearTimeout(timeout); resolve(); };
+      script.onerror = () => { clearTimeout(timeout); reject(); };
+      document.head.appendChild(script);
+    }).then(() => {
+      famMenu = window.createFamilyMenuRequests({
+        rpc,
+        setRooms: famSetRooms,
+        showList: () => famShow('list'),
+        loadFailed: () => { $('famView').innerHTML = '<p class="aErr">読みこめませんでした。電波を確認してね</p>'; },
+        saved: () => { toast('呼び名を変えました'); famBackTo(); },
+        saveFailed: () => toast('変えられませんでした'),
+      });
+    }).finally(() => {
+      script.remove();
+      famMenuLoading = null;
+    });
+    return famMenuLoading;
+  }
   const famFace = m => `<img src="icon_${ANIMALS.includes(m.animal) ? m.animal : 'momonga'}.png" alt="">`;
   const famOthers = r => r.members.filter(m => !m.me);
   const famLabel = r => { const o = famOthers(r); return o.length ? o.map(m => m.nickname).join('・') : tr('まだあなただけ'); };
   function famShow(view, r, push = true) {
-    famMenu.leaveView();
+    famMenu?.leaveView();
     if (push) famStack.push({ view, id: r && r.id });
     const top = famStack.length > 1;
     $('famBack').classList.toggle('off', !top);
@@ -4223,8 +4240,11 @@ window.JAPANESE_ONLY = true;
       target?.focus();
     }
   }
-  function famClose() { famMenu.leaveView(); $('famModal').classList.add('hidden'); famStack = []; $('famBtn').focus(); }
-  function openFam() {
+  function famClose() {
+    famMenu?.leaveView();
+    $('famModal').classList.add('hidden'); famStack = []; $('famBtn').focus();
+  }
+  async function openFam() {
     if (!acctReady) { toast('とっておきの部屋は、サーバーにつながっているときだけ使えます'); return; }
     famStack = [];
     $('famModal').classList.remove('hidden');
@@ -4232,6 +4252,18 @@ window.JAPANESE_ONLY = true;
     $('famClose').focus();
     $('famNewView').classList.add('hidden'); $('famView').classList.remove('hidden');
     $('famView').innerHTML = '<p class="sub">…</p>';
+    if (!famMenu) {
+      const opened = famStack;  // 閉じる・開き直すと別の配列になる
+      try { await loadFamMenu(); }
+      catch (_) {
+        if (famStack !== opened) return;
+        const view = $('famView');
+        view.innerHTML = '<p class="aErr" role="alert">とっておきの部屋を読みこめませんでした。</p><button type="button">もう一度読み込む</button>';
+        view.querySelector('button').onclick = openFam;
+        return;
+      }
+      if (famStack !== opened) return;
+    }
     return famMenu.open();
   }
   function famEnter(r) { famClose(); enterCoffee('family', r); }
