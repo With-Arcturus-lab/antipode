@@ -599,5 +599,95 @@
     "sources": {
       "coffeehouses": "https://www.wien.info/en/dine-drink/coffeehouses/in-the-old-city-348958"
     }
+  },
+  {
+    "id": "JP-東京",
+    "ready": true,
+    "illustration": "illustrations/tokyo.png",
+    "stamp": "stamps/tokyo-stamp.webp",
+    "sources": {
+      "pagoda": "https://www.senso-ji.jp/guide/guide06.html"
+    }
+  },
+  {
+    "id": "CO-ボゴタ",
+    "ready": true,
+    "illustration": "illustrations/bogota.png",
+    "stamp": "stamps/bogota-stamp.webp",
+    "sources": {
+      "chocolate": "https://bogota.gov.co/mi-ciudad/desarrollo-economico/ajiaco-puchero-y-chocolate-santafereno-los-platos-tipicos-bogotanos"
+    }
+  },
+  {
+    "id": "US-ホノルル",
+    "ready": true,
+    "illustration": "illustrations/honolulu.png",
+    "stamp": "stamps/honolulu-stamp.webp",
+    "sources": {
+      "waves": "https://www.gohawaii.com/islands/oahu/things-to-do/beaches/waikiki-beach"
+    }
+  },
+  {
+    "id": "NG-ラゴス",
+    "ready": true,
+    "illustration": "illustrations/lagos.png",
+    "stamp": "stamps/lagos-stamp.webp",
+    "sources": {
+      "danfo": "https://www.lamata-ng.com/2026/08/19/nurtw-rtean-sign-historic-agreement-to-drive-lagos-bus-industry-transition-programme-2/"
+    }
+  },
+  {
+    "id": "NO-オスロ",
+    "ready": true,
+    "illustration": "illustrations/oslo.png",
+    "stamp": "stamps/oslo-stamp.webp",
+    "sources": {
+      "skiing": "https://www.visitoslo.com/your-oslo/winter/cross-country-skiing"
+    }
+  },
+  {
+    "id": "IN-ムンバイ",
+    "ready": true,
+    "illustration": "illustrations/mumbai.png",
+    "stamp": "stamps/mumbai-stamp.webp",
+    "sources": {
+      "marine": "https://www.incredibleindia.gov.in/en/maharashtra/mumbai/marine-drive"
+    }
+  },
+  {
+    "id": "TH-チェンマイ",
+    "ready": true,
+    "illustration": "illustrations/chiangmai.png",
+    "stamp": "stamps/chiangmai-stamp.webp",
+    "sources": {
+      "umbrellas": "https://www.tatnews.org/2014/09/the-umbrella-people-a-visit-to-the-craftsmen-of-bor-sang-in-chiang-mai/"
+    }
+  },
+  {
+    "id": "DK-コペンハーゲン",
+    "ready": true,
+    "illustration": "illustrations/copenhagen.png",
+    "stamp": "stamps/copenhagen-stamp.webp",
+    "sources": {
+      "nyhavn": "https://www.visitcopenhagen.com/copenhagen/planning/nyhavn-gdk474735"
+    }
+  },
+  {
+    "id": "US-アンカレッジ",
+    "ready": true,
+    "illustration": "illustrations/anchorage.png",
+    "stamp": "stamps/anchorage-stamp.webp",
+    "sources": {
+      "salmon": "https://www.anchorage.net/outdoors/wildlife-viewing/salmon/"
+    }
+  },
+  {
+    "id": "BE-ブリュッセル",
+    "ready": true,
+    "illustration": "illustrations/brussels.png",
+    "stamp": "stamps/brussels-stamp.webp",
+    "sources": {
+      "waffles": "https://www.visit.brussels/en/visitors/where-to-eat/waffles.html"
+    }
   }
 ]
