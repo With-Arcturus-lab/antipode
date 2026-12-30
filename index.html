@@ -414,6 +414,18 @@ window.JAPANESE_ONLY = true;
   .tot .wide { grid-column: span 2; }
 
   /* ===== 談話室 ===== */
+  #coffeeSky { position: absolute; inset: 0; pointer-events: none; }
+  #coffeeSky .pstar {
+    --size: max(3px, calc(8px * var(--stage)));
+    width: var(--size); height: var(--size); margin: 0; transform: translate(-50%, -50%);
+    box-shadow: 0 0 var(--size) calc(var(--size) * .5) rgba(255,219,138,.85);
+  }
+  #coffeeSky .pstar:nth-child(n+7) { --size: max(2px, calc(5px * var(--stage))); }
+  #coffeeSky .pstar::before, #coffeeSky .pstar::after {
+    content: ''; position: absolute; inset: -60% 35%; background: #fff4d8;
+  }
+  #coffeeSky .pstar::after { inset: 35% -45%; }
+  @media (prefers-reduced-motion: reduce) { #coffeeSky .pstar { animation: none; } }
   #coffeeFloor { position: absolute; inset: 0; }
   .cActor { position: absolute; transition-property: left, top; transition-timing-function: linear; transition-duration: 0s; }
   .cActor .flip { position: absolute; left: 0; top: 0; }
@@ -1063,6 +1075,7 @@ window.JAPANESE_ONLY = true;
   <div class="stage">
     <img class="bg" alt=""><canvas class="bg" data-gif="coffee" width="540" height="960"></canvas>
     <img class="bg" id="famBg" alt="">
+    <div id="coffeeSky" aria-hidden="true"></div>
     <div id="coffeeFloor"></div>
   </div>
   <button class="icon corner tl" id="coffeeBack" title="部屋に戻る"><img class="pixIcon" src="img_home.png?v=1" alt=""></button>
@@ -3014,16 +3027,25 @@ window.JAPANESE_ONLY = true;
 
   // --- 世界全体：今どこに何人いるか（部屋の窓の星に使う） ---
   let world = null, worldJoined = false, worldState = null, knownStars = new Set(), firstStars = true;
+  let worldSynced = false;
   function joinWorld() {
     const w = world = openChannel('world', { presence: { key: myKey } });
-    w.on('presence', { event: 'sync' }, () => { renderRoom(); scheduleMatch(); });
+    w.on('presence', { event: 'sync' }, () => {
+      if (world !== w) return;
+      worldSynced = worldJoined;
+      renderRoom(); scheduleMatch();
+    });
     rtAuth().then(() => {
       if (world !== w) return;
       w.subscribe(st => {
         if (world !== w) return;
         worldJoined = st === 'SUBSCRIBED';
         if (worldJoined) { worldState = null; setWorldState(); }
-        else $('roomMug').classList.remove('warm');   // 切断中は前の在室情報を見せない
+        else {   // 再接続後も、新しい在室情報が届くまで前の星を見せない
+          worldSynced = false;
+          $('roomMug').classList.remove('warm');
+          renderCoffeeStars(0);
+        }
       });
     });
   }
@@ -3055,6 +3077,28 @@ window.JAPANESE_ONLY = true;
       .filter(x => x.id === myKey || x.tw !== tw);
   }
 
+  // 談話室の窓（540×960）。季節やイベントで共通の夜空に、窓枠・月・時計を避けて置く。
+  const COFFEE_STAR_SPOTS = [
+    [265, 173], [361, 162], [231, 154], [397, 180], [292, 155], [347, 222],
+    [227, 219], [340, 182], [295, 182], [383, 157], [254, 151], [405, 224],
+    [365, 185], [275, 152], [375, 229], [222, 178], [401, 152], [300, 220],
+    [382, 177], [244, 185], [338, 156], [253, 219], [277, 222], [390, 218],
+  ];
+  function renderCoffeeStars(count) {
+    const sky = $('coffeeSky');
+    // 同じ人数のままなら、またたきを途中からやり直さない。
+    while (sky.childElementCount > count) sky.lastElementChild.remove();
+    while (sky.childElementCount < Math.min(count, COFFEE_STAR_SPOTS.length)) {
+      const i = sky.childElementCount, [x, y] = COFFEE_STAR_SPOTS[i];
+      const star = document.createElement('div');
+      star.className = 'pstar';
+      star.style.left = (x / IMG_W * 100) + '%';
+      star.style.top = (y / IMG_H * 100) + '%';
+      star.style.animationDelay = -(i * 0.37) + 's';
+      sky.appendChild(star);
+    }
+  }
+
   // 部屋の窓：外で待っている人は明るい星、向き合っている二人は並んだ暗い星
   function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
   function renderRoom() {
@@ -3064,6 +3108,7 @@ window.JAPANESE_ONLY = true;
     // 何番目の談話室でも、誰かがいれば湯気を出す。家族の部屋と自分の別端末は除く
     $('roomMug').classList.toggle('warm', scene === 'room' && worldJoined && people.some(x => x.state === 'coffee'));
     const waiting = people.filter(x => x.state === 'waiting').slice(0, MAX_STARS);
+    renderCoffeeStars(scene === 'coffee' && hall === 'coffee' && worldSynced ? waiting.length : 0);
     const facing = people.filter(x => x.state === 'facing' || x.state === 'matched').sort((a, b) => a.id < b.id ? -1 : 1).slice(0, MAX_STARS);
     const html = [];
     const seen = new Set();
