@@ -87,6 +87,7 @@ test('計算ファイルはアプリより先に読み込み、取得できな�
   let reloads = 0;
   vm.runInNewContext(scripts[app][2], {
     window: {}, document: { getElementById: id => id === 'startBtns' && start },
+    getComputedStyle: () => ({ display: 'none' }),
     location: { reload: () => reloads++ },
   });
   assert.match(start.innerHTML, /もう一度読み込む/);
