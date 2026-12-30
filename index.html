@@ -4,8 +4,14 @@
 <meta charset="UTF-8">
 <script src="config.js?v=1"></script>   <!-- 接続先などの設定。本番とテストでこのファイルだけが違う -->
 <script>
+// false に戻すと、以前の言語設定・辞書・選択メニューを再び利用できる。
+window.JAPANESE_ONLY = true;
 /* ことば（多言語）：保存した言語 → 端末の言語 の順に決めて、日本語以外なら辞書（lang_xx.js）を先に読みこむ */
 (function () {
+  if (window.JAPANESE_ONLY) {
+    window.LANG = 'ja';
+    return; // URLや端末の言語を使わず、保存済みの選択も書き換えない
+  }
   var L = ['ja', 'en', 'ko', 'fr', 'zh-hans', 'zh-hant', 'it', 'es', 'pt'];
   var q = (location.search.match(/[?&]lang=([\w-]+)/) || [])[1];
   var s = null; try { s = localStorage.getItem('antipode-lang'); } catch (e) {}
@@ -896,7 +902,7 @@
 
 <!-- ===== はじめる ===== -->
 <section id="scene-start" class="scene active">
-  <button class="langBtn" id="langBtn" title="Language">🌐 <span id="langName">日本語</span></button>
+  <button class="langBtn hidden" id="langBtn" title="Language">🌐 <span id="langName">日本語</span></button>
   <h1>Antipode</h1>
   <p class="sub" id="startSub">世界の端っこで、誰かとギュっ</p>
   <p id="startDesc" class="hidden"><span>地球の反対側の誰かとも、</span><br><span>離れて暮らす家族とも。</span><i class="gap"></i><span>話さなくても、</span><br><span>いっしょにいられる場所。</span></p>
@@ -1075,7 +1081,7 @@
     <div class="menuList menuHide">
       <button class="quiet" id="tutorAgain">🌠 星の子と練習する</button>
       <button class="quiet" id="storyAgain">📖 使い方</button>
-      <button class="quiet" id="acctLang">🌐 <span class="langNow"></span></button>
+      <button class="quiet hidden" id="acctLang">🌐 <span class="langNow"></span></button>
     </div>
     <p class="menuSec menuHide">アカウント</p>
     <button class="textLink hidden" id="acctLoginBack">‹ メニューにもどる</button>
@@ -2271,7 +2277,7 @@
 
     updateHug(now, fresh && p.want);
     setWorldState();
-    info.textContent = `ずれ ${Math.round(ad)}° ／ 相手は約${Math.round(dist).toLocaleString()}km先（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
+    info.textContent = `ずれ ${Math.round(ad)}° ／ 相手は約${Math.round(dist).toLocaleString(LOCALE)}km先（自分：${PLACE_NAMES[placeKey]}／相手：${PLACE_NAMES[p.place] || '不明'}）`;
   }
   setInterval(tick, 50);
 
@@ -2750,7 +2756,7 @@
     let last = '';
     CITIES.filter(c => !q || c.n.includes(q) || c.c.includes(q)).forEach(c => {
       if (c.g !== last) { html.push(`<div class="tgroup">${REGIONS[c.g]}</div>`); last = c.g; }
-      const km = mine ? `${Math.round(distance(mine, c)).toLocaleString()}km` : '';
+      const km = mine ? `${Math.round(distance(mine, c)).toLocaleString(LOCALE)}km` : '';
       html.push(`<button class="trow" data-id="${c.id}"><span class="f">${flag(c.cc)}</span><span class="nm">${c.n}<small>${c.c}</small></span><span class="km">${km}</span><span class="st">${stamps[c.id] ? '📮' : ''}</span></button>`);
     });
     $('travelList').innerHTML = html.join('') || '<p class="sub" style="text-align:center">見つかりませんでした</p>';
@@ -4958,14 +4964,26 @@
     const p = romajiCanon(tok, true);
     return romajiMaps().list.filter(([, r]) => r.startsWith(p)).slice(0, 6).map(([w]) => w);
   }
+  // 旧辞書（v17）で日本語のローマ字と重なる単語。表示言語を切り替えず以前の入力を受け付ける。
+  const legacyPassWords = new Set(['human', 'satoshi', 'manga', 'sauna', 'tango', 'chien', 'kimono', 'tatami', 'sonata']);
   const normPass = p => {
     let w = String(p || '').normalize('NFKC').trim().split(/[\s・、,，\-ー_]+/).filter(Boolean);
     if (w.length === 1 && /^[\u4e00-\u9fff]{6}$/.test(w[0])) w = [...w[0]];   // 中国語：6文字を続けて入れたとき
-    return w.map(x => {
+    const normalized = w.map(x => {
       if (!/[A-Za-z\u00C0-\u024F]/.test(x)) return x;
       const plain = x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       return /^[a-z']+$/.test(plain) ? (romajiToWord(plain) || plain) : plain;   // ローマ字で打った日本語の言葉は、ひらがなに
-    }).join('・');
+    });
+    // 旧スペイン語版は satán / titán をひらがなに変換して保存していた。
+    // 外国語の語列では重複語を英字のまま残し、日本語の入力では従来の変換を使う。
+    if (window.JAPANESE_ONLY && (normalized.some(x => /[a-z]/.test(x)) ||
+        w.every((x, i) => legacyPassWords.has(x.toLowerCase()) || ['さたん', 'ちたん'].includes(normalized[i])))) {
+      w.forEach((x, i) => {
+        const word = x.toLowerCase();
+        if (legacyPassWords.has(word)) normalized[i] = word;
+      });
+    }
+    return normalized.join('・');
   };
   // あいことばの入力欄：候補をタップで選べる・表示できる
   document.querySelectorAll('[data-chips]').forEach(box => {
@@ -5570,20 +5588,24 @@
   $('storyBack').addEventListener('click', () => { if (storyPage > 0) showStoryPage(storyPage - 1); });
   $('storySkip').addEventListener('click', () => closeStory(false));
   // ----- ことばを選ぶ（選んだら、その言語で開き直す） -----
-  const LANG_NAMES = { ja: '日本語', en: 'English', ko: '한국어', fr: 'Français', 'zh-hans': '简体中文', 'zh-hant': '繁體中文', it: 'Italiano', es: 'Español', pt: 'Português' };
-  $('langName').textContent = LANG_NAMES[LANG];
-  document.querySelectorAll('.langNow').forEach(e => e.textContent = LANG_NAMES[LANG]);
-  $('langList').innerHTML = Object.entries(LANG_NAMES).map(([k, n]) => `<button class="${k === LANG ? 'on' : 'quiet'}" data-l="${k}" lang="${k}">${n}</button>`).join('');
-  $('langList').addEventListener('click', e => {
-    const b = e.target.closest('button[data-l]'); if (!b) return;
-    try { localStorage.setItem('antipode-lang', b.dataset.l); } catch (_) {}
-    if (b.dataset.l === LANG) { $('langSheet').classList.add('hidden'); return; }
-    location.replace(location.pathname + location.search.replace(/[?&]lang=[\w-]+/, '').replace(/^&/, '?') + location.hash);
-  });
-  const openLang = () => $('langSheet').classList.remove('hidden');
-  $('langBtn').addEventListener('click', openLang);
-  $('acctLang').addEventListener('click', openLang);
-  $('langClose').addEventListener('click', () => $('langSheet').classList.add('hidden'));
+  if (!window.JAPANESE_ONLY) {
+    $('langBtn').classList.remove('hidden');
+    $('acctLang').classList.remove('hidden');
+    const LANG_NAMES = { ja: '日本語', en: 'English', ko: '한국어', fr: 'Français', 'zh-hans': '简体中文', 'zh-hant': '繁體中文', it: 'Italiano', es: 'Español', pt: 'Português' };
+    $('langName').textContent = LANG_NAMES[LANG];
+    document.querySelectorAll('.langNow').forEach(e => e.textContent = LANG_NAMES[LANG]);
+    $('langList').innerHTML = Object.entries(LANG_NAMES).map(([k, n]) => `<button class="${k === LANG ? 'on' : 'quiet'}" data-l="${k}" lang="${k}">${n}</button>`).join('');
+    $('langList').addEventListener('click', e => {
+      const b = e.target.closest('button[data-l]'); if (!b) return;
+      try { localStorage.setItem('antipode-lang', b.dataset.l); } catch (_) {}
+      if (b.dataset.l === LANG) { $('langSheet').classList.add('hidden'); return; }
+      location.replace(location.pathname + location.search.replace(/[?&]lang=[\w-]+/, '').replace(/^&/, '?') + location.hash);
+    });
+    const openLang = () => $('langSheet').classList.remove('hidden');
+    $('langBtn').addEventListener('click', openLang);
+    $('acctLang').addEventListener('click', openLang);
+    $('langClose').addEventListener('click', () => $('langSheet').classList.add('hidden'));
+  }
 
   // ----- ニックネーム -----
   async function saveNick(v) {
