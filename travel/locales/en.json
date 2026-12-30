@@ -158,6 +158,17 @@
       "bridge": "History of Brooklyn Bridge"
     }
   },
+  "BR-マナウス": {
+    "teaser": "From the bow, I followed the line between two colours of water.",
+    "postcard": "Our boat left Manaus and came to a stretch of river that looked like milky tea on the right and black coffee on the left. I traced the line with my finger until my arm was stretched right out. It went on and on.",
+    "discovery": "Near Manaus, the dark waters of the Rio Negro and the muddy brown waters of the Solimões flow side by side for a while before mixing.",
+    "illustrationAlt": "A tanuki sits on the right of a wooden boat, watching dark and brown currents flow side by side below a forested riverbank.",
+    "stampAlt": "A tanuki leans over the side of a wooden boat as a pink Amazon river dolphin surfaces.",
+    "credit": "Visit Brasil",
+    "links": {
+      "rivers": "Manaus and the Meeting of Waters"
+    }
+  },
   "NZ-クイーンズタウン": {
     "teaser": "An old steamship crosses a lake ringed by mountains.",
     "postcard": "Looking through my binoculars on the lakeside jetty, I spot a steamship trailing white smoke. Beyond the autumn trees, distant mountains rise into the sky. Until the ship draws closer, I listen to the quiet sound of the water.",
@@ -189,6 +200,17 @@
     "credit": "Kenya Wildlife Service",
     "links": {
       "park": "Nairobi National Park"
+    }
+  },
+  "AU-ホバート": {
+    "teaser": "A hot parcel from a floating shop in the harbour.",
+    "postcard": "I bought some fish and chips by the water in Hobart. Here I am on a wooden crate, blowing on a piping hot chip. Every time I eat one, another light appears on the water.",
+    "discovery": "At Constitution Dock in Hobart, you can buy fish and chips from floating food stalls called punts.",
+    "illustrationAlt": "A tanuki in a hat sits on a crate enjoying fish and chips, with a red fishing boat and glowing warehouses across Hobart harbour at dusk.",
+    "stampAlt": "A smiling tanuki holds fish and chips by a red fishing boat at sunset.",
+    "credit": "Tourism Tasmania",
+    "links": {
+      "harbour": "Fish and chips on the waterfront"
     }
   },
   "PF-タヒチ": {

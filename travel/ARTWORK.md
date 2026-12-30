@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には28か所の絵はがきと切手、計56点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。
+この台帳には30か所の絵はがきと切手、計60点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)は末尾にあります。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -32,6 +32,8 @@
 | ツェルマット | [絵はがき](illustrations/zermatt.png) | [切手](stamps/zermatt-stamp.webp) |
 | ホイアン | [絵はがき](illustrations/hoian.png) | [切手](stamps/hoian-stamp.webp) |
 | グアナファト | [絵はがき](illustrations/guanajuato.png) | [切手](stamps/guanajuato-stamp.webp) |
+| ホバート | [絵はがき](illustrations/hobart.png) | [切手](stamps/hobart-stamp.webp) |
+| マナウス | [絵はがき](illustrations/manaus.png) | [切手](stamps/manaus-stamp.webp) |
 
 ## リスボン
 
@@ -622,3 +624,29 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 > Use the attached user-made Lisbon postage stamp as a precise SERIES TEMPLATE. Make ONE NEW SQUARE collectible city stamp. Keep the frame design, straight-on square geometry and proportions, grid density, warmth and pixel craft extremely consistent. True transparent alpha background outside every perforation. Full shape entirely in view, centred level, no rotation, no mockup, no backing, no extra shadow. Occupy almost the whole square with 2% clear padding. Eleven regular stepped teeth per edge in creamy vanilla paper with ink-navy contour. Slim nested gold, cream and navy keylines. Lower navy strip occupying about 8% of the height inside the frame, ivory widely spaced uppercase pixel slab-serif city name centred between TWO tiny gold four-point stars like the reference. No lettering anywhere else, no logos, postal marks or route numbers. Match the REAL CHUNKY SQUARE PIXEL CLUSTERS, deliberate hard stairsteps, small 16-bit pixel-art palette with deep dark outlines, NO smooth vector curves or painterly drawing. One bold foreground subject readable at 44px. All content inside the picture and the city name must change. Remove every Lisbon element including the tram, number, tram wires, Portuguese roofs, and old label. The ONLY text is "LONDON". Picture: a distinctive vintage scarlet London DOUBLE-DECKER BUS with two rows of golden window light, two round headlights and a small black grille. Large three-quarter front left view on rubber tyres, driving towards us on a rain-glossed Westminster Bridge at indigo twilight, one old brass-lit green lamp on the left, Elizabeth Tower with its glowing clock and spire smaller but distinct at upper right, sliver of Thames. The red bus is the vibrant heart of this little scene. Absolutely no rails, tram cables or words on bus.
 
 </details>
+
+## ホバートとマナウスの制作記録
+
+2026-12-30（日本時間）。ウルルとリオデジャネイロをホバートとマナウスに入れ替えた。旧IDの取得履歴は消去も移し替えもせず、スタンプ帳の件数は現在の地点を対象とする。
+
+### ホバート
+
+- 場所ID　`AU-ホバート`　ホンドタヌキ　[位置と現地時間](https://www.geonames.org/postal-codes/337031/AU-7001-hobart.html)
+- [絵はがき](illustrations/hobart.png)（147,261 バイト）　原画 1836 × 857 px。港に灯りがともる頃、左手前の木箱に腰かけたタヌキがフィッシュ＆チップスを食べる。右には赤い漁船と水面に映る倉庫の灯り。
+- [切手](stamps/hobart-stamp.webp)（116,760 バイト）　原画 1254 × 1254 px。紙包みを抱えたタヌキと赤い漁船を夕空の下に配する。地名帯は HOBART。
+- 旅先の出典　[タスマニア州政府観光局のシーフード案内](https://www.discovertasmania.com.au/experiences/stories/top-seafood-experiences/)
+- 制作前の確認　[ホバート市の撮影案内](https://www.hobartcity.com.au/Development-and-Business/Business-information-and-support/Permits-licences-and-registrations/Filming-in-Hobart)は、コンスティテューション・ドックでの写真・映像撮影について港湾管理者への確認を求めている。今回は現地撮影を行わず、特定の店名・船名・看板を入れない港の情景にした。
+
+### マナウス
+
+- 場所ID　`BR-マナウス`　ホンドタヌキ　[位置と現地時間](https://www.geonames.org/3663517/manaus.html)
+- [絵はがき](illustrations/manaus.png)（150,941 バイト）　原画 1839 × 855 px。舟の右手前のベンチからタヌキが見つめるのは、朝日に光る二色の川。向こう岸には森、遠くには白い船。
+- [切手](stamps/manaus-stamp.webp)（119,242 バイト）　原画 1254 × 1254 px。左の舟のタヌキと右のピンクのアマゾンカワイルカが顔を合わせる。地名帯は MANAUS。
+- 旅先の出典　[Visit Brasil のマナウス案内](https://www.visitbrasil.com/en/location/manaus/)と[ブラジル政府公開資料の合流点の説明](https://dominiopublico.mec.gov.br/pesquisa/DetalheObraDownload.do?co_midia=2&co_obra=84418&select_action=#page=5)
+- 制作前の確認　[ブラジル国立歴史芸術遺産院の許可案内](https://www.gov.br/iphan/pt-br/servicos/autorizacoes-e-fiscalizacoes/autorizacoes)では保護対象への工事などを扱っている。川の色、森、舟、動物を題材とし、建造物・民族意匠・事業者のロゴを使っていない。
+
+### 共通の制作・確認方法
+
+- 調べた公開情報の範囲では、この二つの風景を独自に描いたイラストの掲載に固有の許可条件は確認できなかった。許諾の取得や法的な保証を示すものではない。
+- Antipode のタヌキ原画（正面・側面・おやつ）、東京とロンドンの絵はがき、リスボンの切手を用途ごとに参照して image_gen で4点を個別に生成した。外部の写真・絵は入力していない。sharp の最近傍補間で絵はがきは中央基準の358 × 165 px PNG、切手は512 × 512 px 透過WebP（品質93）にした。明暗2背景で44 pxと200 pxの切手を見比べ、320 pxと390 px幅で両地点の切手と絵はがきを確認した。
+- 制作後に地名と題材のキーワードだけで検索し、表示されたサムネイルを目視で比較した。ホバートの港の絵には船団を正面から描く例、マナウスには二色の川の左手前に観光船、奥に街と橋を置く例、カワイルカには水中で横向きに描く例があった。港の漁船や二色の川など共通の題材はあるが、確認した範囲で主役と背景の配置まで酷似する例は見当たらなかった。画像やURLを送る逆画像検索は行っていない。

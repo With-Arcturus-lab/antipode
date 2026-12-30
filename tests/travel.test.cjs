@@ -95,3 +95,29 @@ test('一覧を取得できない場合や登録原稿に不備がある場合�
   assert.equal(broken.pending.has(extra.id), false);
   assert.equal(broken.cards.has(extra.id), false);
 });
+
+test('ホバートとマナウスは旧地点と別の記録として扱い、旧記録を消さずに集計から外す', () => {
+  const {cards,pending} = build(places,rows,json('locales/ja'));
+  const retired = ['AU-ウルル','BR-リオデジャネイロ'];
+  const saved = {'antipode':'2026-01-01'};
+  for (const id of retired) {
+    assert.ok(!cards.has(id) && !pending.has(id));
+    saved[id] = '2026-01-02';
+  }
+  const definition = read('index.html').match(/const stampTotal = [^;]+;/)[0];
+  const total = vm.runInNewContext(definition + ' stampTotal', {CITIES:places, loadStamps:()=>saved});
+  assert.equal(total(),0);
+  const additions = [
+    ['AU-ホバート',-42.88,147.33,'Australia/Hobart'],
+    ['BR-マナウス',-3.10,-60.03,'America/Manaus']
+  ];
+  for (const [id,lat,lon,tz] of additions) {
+    const city = cards.get(id).place;
+    assert.deepEqual([city.lat,city.lon,city.tz],[lat,lon,tz]);
+    assert.equal(saved[id],undefined);
+    saved[id] = '2026-02-01';
+  }
+  assert.equal(total(),2);
+  assert.equal(total({[additions[0][0]]:'2026-02-01'}),1);
+  for (const id of retired) assert.equal(saved[id],'2026-01-02');
+});

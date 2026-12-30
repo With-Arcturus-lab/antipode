@@ -131,6 +131,15 @@
     }
   },
   {
+    "id": "BR-マナウス",
+    "ready": true,
+    "illustration": "illustrations/manaus.png",
+    "stamp": "stamps/manaus-stamp.webp",
+    "sources": {
+      "rivers": "https://www.visitbrasil.com/en/location/manaus/"
+    }
+  },
+  {
     "id": "NZ-クイーンズタウン",
     "ready": true,
     "illustration": "illustrations/queenstown.png",
@@ -155,6 +164,15 @@
     "stamp": "stamps/nairobi-stamp.webp",
     "sources": {
       "park": "https://kws.go.ke/park/nairobi-national-park/"
+    }
+  },
+  {
+    "id": "AU-ホバート",
+    "ready": true,
+    "illustration": "illustrations/hobart.png",
+    "stamp": "stamps/hobart-stamp.webp",
+    "sources": {
+      "harbour": "https://www.discovertasmania.com.au/experiences/stories/top-seafood-experiences/"
     }
   },
   {
