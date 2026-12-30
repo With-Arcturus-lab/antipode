@@ -137,7 +137,7 @@ Antipode は、**地球のどこかにいる誰かと、言葉を使わずに「
 
 | カテゴリ | 技術 |
 |---|---|
-| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面と動きは `index.html`、共通のスタイルは `app.css`、旅先の紹介は `travel/guide.css`、音声は `audio.js`、方角と距離の計算は `geo.js`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
+| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面と場面ごとの動きは `index.html`、動物のコマ再生は `animals.js`、共通のスタイルは `app.css`、旅先の紹介は `travel/guide.css`、音声は `audio.js`、方角と距離の計算は `geo.js`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
 | ホスティング | GitHub Pages |
 | リアルタイム通信 | Supabase Realtime（Presence・Broadcast、非公開チャンネル） |
 | 認証 | Supabase Auth（匿名ログイン） |
@@ -152,9 +152,9 @@ Antipode は、**地球のどこかにいる誰かと、言葉を使わずに「
 
 ## 技術選定理由
 
-**フレームワークを使わず、画面と動きを `index.html` にまとめた理由**
+**フレームワークを使わず、ビルド不要の構成にした理由**
 
-プログラミングの経験がほとんどない状態から作りはじめたため、直したところをすぐスマホで試せる形にしました。ビルドの手順がないので、画面や動きの調整は `index.html` を更新するだけで確かめられます。本番とテストの接続先は `config.js` で切り替えます。現在は日本語に固定しているため、画面の表示に翻訳辞書の読み込みは不要です。
+プログラミングの経験がほとんどない状態から作りはじめたため、直したところをすぐスマホで試せる形にしました。ビルドの手順がないので、HTML・CSS・JavaScript を更新してブラウザで動きを確かめられます。本番とテストの接続先は `config.js` で切り替えます。現在は日本語に固定しているため、画面の表示に翻訳辞書の読み込みは不要です。
 
 **GitHub Pages**
 無料で、HTTPSで公開できるためです。コンパス（DeviceOrientation）や位置情報は、HTTPSでないと使えません。
@@ -169,12 +169,23 @@ Realtime のチャンネルは非公開にして、ログインしている人�
 
 ---
 
+## 動物のしぐさを追加するとき
+
+- `animals.js` で画像シートの寸法（`SHEETS`）、動物の行順（`ANIMALS`）、歩行・表情（`MV`）、自室（`RM`）、談話室（`CM`）のコマを管理します。特定の動物で使わない自室のコマは `RM_NO` に指定します。
+- `index.html` で動き出す条件や移動先を決めます。自室では `ROOM_ACTIONS`・`SEATED`・`TAP_MOVES`、談話室では `MODES`・`actorRest`、期間限定のしぐさでは `EVENT_MODES` を確認します。
+- ハグは `animals.js` の `playHug` が2匹のコマをそろえます。画像の寸法や近づく動きは `app.css` の `.hugSprite` と `.hugOrb`、戻り先は `index.html` の `showHug` で決めます。
+
+`node --test tests/animals.test.cjs` で再生順や停止処理を確認できます。画面では左右に歩いたときの足元と影、別のしぐさに切り替えたときの絵、部屋を出入りした後の再生を確認します。
+
+---
+
 ## インフラ構成図
 
 ```mermaid
 flowchart LR
   subgraph phone["スマホ / PC のブラウザ"]
     app["index.html<br/>（画面）"]
+    animals["animals.js<br/>（動物のコマ再生）"]
     sound["audio.js<br/>（BGM・効果音・鳴き声）"]
     css["app.css → travel/guide.css<br/>（スタイルの読み込み順）"]
     geo["geo.js<br/>（方角・距離の計算）"]
@@ -189,6 +200,7 @@ flowchart LR
   gh -- 配信 --> app
   app --> css
   app --> sound
+  app --> animals
   app --> geo
   app <-- "その場での向き・ハグ・鳴き声の合図" --> rt
   app -- ログイン --> auth

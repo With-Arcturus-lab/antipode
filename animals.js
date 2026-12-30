@@ -50,15 +50,31 @@ window.createAnimalAnimations = function () {
     return new Set(seq).size >= 2 ? seq.map(c => d.m * 4 + c) : null;
   }
 
-  // 絵は最初に全部読みこんで、展開しておく（切りかえた瞬間に、キャラクターが一瞬消えないように）
-  const sheetReady = {};
-  const sheetImgs = Object.entries(SHEETS).map(([k, S]) => {
+  // 読み込み中は要素ごとに最後の1コマだけを待つ。停止・別のコマで取り消せる。
+  const pending = new Map();
+  const images = new Map();
+  const ready = new Set();
+  function preload(key, sheet, onReady) {
+    if (images.has(key)) return;
     const img = new Image();
-    img.src = S.url;
-    (img.decode ? img.decode() : new Promise((ok, ng) => { img.onload = ok; img.onerror = ng; }))
-      .then(() => { sheetReady[k] = true; }, () => { sheetReady[k] = true; });   // 読めなかったときも、止まらないようにする
-    return img;   // ここで持っておくと、展開した絵が手放されない
-  });
+    images.set(key, img);
+    img.src = sheet.url;
+    const decoded = img.decode ? img.decode() : new Promise((ok, ng) => { img.onload = ok; img.onerror = ng; });
+    decoded.then(() => {
+      ready.add(key);
+      SHEETS[key] = sheet;
+      for (const [el, p] of pending) {
+        if (p.sheet === key) frame(el, p.animal, key, p.col);
+      }
+      if (onReady) onReady();
+    }, () => {
+      images.delete(key);
+      for (const [el, p] of pending) if (p.sheet === key) pending.delete(el);
+    });
+  }
+  for (const [key, sheet] of Object.entries(SHEETS)) preload(key, sheet);
+  const hasSheet = key => !!SHEETS[key];
+
   // 展開した絵を、見えないところでずっと使っておく（Safariが絵を手放して、また読み直さないように）
   const keep = document.createElement('div');
   keep.setAttribute('aria-hidden', 'true');
@@ -66,48 +82,30 @@ window.createAnimalAnimations = function () {
     + 'background-image:' + Object.values(SHEETS).map(S => `url(${S.url})`).join(',');
   document.body.appendChild(keep);
   function frame(el, animal, sheet, col) {
+    pending.delete(el);
     const S = SHEETS[sheet];
+    if (!S) return;
     if (el.dataset.sheet !== sheet) {
-      // まだ準備ができていない絵には切りかえず、今の絵のまま待つ
-      if (!sheetReady[sheet] && el.dataset.sheet) {
-        el._pending = [animal, sheet, col];
-        if (!el._waiting) {
-          el._waiting = true;
-          const wait = () => {
-            if (!el._pending) { el._waiting = false; return; }
-            if (!sheetReady[el._pending[1]]) { setTimeout(wait, 60); return; }
-            el._waiting = false; const p = el._pending; el._pending = null; frame(el, p[0], p[1], p[2]);
-          };
-          setTimeout(wait, 60);
-        }
+      if (el.dataset.sheet && !ready.has(sheet)) {
+        if (images.has(sheet)) pending.set(el, { animal, sheet, col });
         return;
       }
       el.dataset.sheet = sheet;
       el.style.backgroundImage = `url(${S.url})`;
       el.style.setProperty('--cw', S.cw + 'px'); el.style.setProperty('--ch', S.ch + 'px');
       el.style.setProperty('--sw', S.sw + 'px'); el.style.setProperty('--sh', S.sh + 'px');
-    } else if (el._pending) { el._pending = null; }   // 待っているあいだに、今の絵のコマが来たら、そちらを優先する
+    }
     el.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(animal)));
     el.style.setProperty('--c', col);
   }
   function setSprite(el, animal, dir) { frame(el, animal, 'base', DIRS[dir] || 0); }
-  const evImgs = [];
-  function loadEvent(key, sheet) {
-    if (!SHEETS[key]) {   // その期間になってはじめて、絵を読みこむ（ふだんは通信しない）
-      SHEETS[key] = sheet;
-      const img = new Image(); img.src = sheet.url;
-      (img.decode ? img.decode() : new Promise((ok, ng) => { img.onload = ok; img.onerror = ng; }))
-        .then(() => { sheetReady[key] = true; }, () => { delete SHEETS[key]; });   // 読めなかったら、ふだんの近い過ごし方の絵で
-      evImgs.push(img);
-    }
-  }
-  const hasSheet = key => !!SHEETS[key];
 
   // 1つの表示要素につき、再生は1つ。動物の変更は次のコマから反映する。
   const timers = new WeakMap();
   function stop(el) {
     clearInterval(timers.get(el));
     timers.delete(el);
+    pending.delete(el);
   }
   function play(el, animal, cols, ms, loop, done, sheet = 'mv') {
     stop(el);
@@ -123,13 +121,14 @@ window.createAnimalAnimations = function () {
   }
 
   let hugFrameTimer = null;
+  function stopHug() { clearInterval(hugFrameTimer); hugFrameTimer = null; }
   function playHug(hm, hy, myAnimal, otherAnimal, star, duration) {
     hm.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(myAnimal)));
     hy.style.setProperty('--r', Math.max(0, ANIMALS.indexOf(otherAnimal)));
     // コマ送り：近づく → 手を伸ばす → ぎゅっ（目を^^に）とふわっを交互 → 手を伸ばしたまま離れる
     const t0 = performance.now();
-    clearInterval(hugFrameTimer);
-    hugFrameTimer = setInterval(() => {
+    stopHug();
+    const draw = () => {
       const t = (performance.now() - t0) / duration;
       let c = 0;
       if (t >= 0.18 && t < 0.3) c = 1;
@@ -137,10 +136,12 @@ window.createAnimalAnimations = function () {
       else if (t >= 0.82 && t < 0.9) c = 1;
       hm.style.setProperty('--c', c); hy.style.setProperty('--c', c);
       if (star) star.style.setProperty('--f', c >= 2 ? 4 : t > 0.9 ? 3 : 0);   // ぎゅっとされて ^ ^ → うれしい
-      if (t >= 1) clearInterval(hugFrameTimer);
-    }, 40);
+      if (t >= 1) stopHug();
+    };
+    draw();
+    hugFrameTimer = setInterval(draw, 40);
   }
 
   return { ANIMALS, MV, IDLE_LOOP, CM, RM, coffeeCols, roomCols, frame, setSprite,
-    play, stop, playHug, loadEvent, hasSheet };
+    play, stop, playHug, stopHug, preload, hasSheet };
 };

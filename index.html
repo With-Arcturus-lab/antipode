@@ -38,7 +38,7 @@ window.JAPANESE_ONLY = true;
 <title>Antipode</title>
 <link rel="icon" type="image/png" href="icon_tanuki.png" id="favIcon">
 <link rel="apple-touch-icon" href="icon_tanuki.png" id="touchIcon">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 <link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=3">
 </head>
 <body>
@@ -1010,7 +1010,23 @@ window.JAPANESE_ONLY = true;
     if (name !== 'outside' && typeof echoStop === 'function') echoStop();   // 外から離れたら、こだまは鳴らさない
     const meadow = n => n === 'outside' || n === 'find' || n === 'travel' || n === 'tutor';
     const sceneChanged = scene !== name && !(meadow(scene) && meadow(name));   // 草原の中で場面が変わっても、音楽のパネルは閉じない
+    if (scene === 'room') stopRoomAnimation();
+    if (scene === 'hug' && name !== 'hug') {
+      clearTimeout(hugEndTimer);
+      animations.stopHug();
+      $('scene-hug').classList.remove('play', 'withStar');
+    }
+    // 家族とのハグ中も在室・移動先の同期は続け、裏側のコマ送りだけを休む。
+    if (scene === 'coffee' && name === 'hug') {
+      clearTimeout(coffeeWalk);
+      actors.forEach(a => animations.stop(a.ch));
+    }
+    const resumeCoffee = scene === 'hug' && name === 'coffee';
     scene = name;
+    if (resumeCoffee) actors.forEach(a => {
+      if (!a.walking) actorRest(a);
+      else if (!a.el.classList.contains('hopping')) actorFrames(a, MV.walk, 150, true);
+    });
     sound.setScene(name, name === 'coffee' ? hall : null);
     const bp = document.getElementById('bgmPanel'); if (bp && sceneChanged) bp.classList.add('hidden');
     document.body.dataset.scene = name;
@@ -1204,6 +1220,7 @@ window.JAPANESE_ONLY = true;
     if (tellPartner && channel) channel.send({ type: 'broadcast', event: 'hug', payload: { id: myKey } });
     showHug(partner && partner.animal, 'find');
   }
+  let hugEndTimer = null;
   // ハグの場面を見せる（back：終わったら戻る場面）
   function showHug(otherAnimal, back, withStar = false) {
     const sc = $('scene-hug');
@@ -1216,10 +1233,10 @@ window.JAPANESE_ONLY = true;
     go('hug'); sc.classList.add('play');
     hugSound();
     if (navigator.vibrate) navigator.vibrate([240, 120, 600]);
-    setTimeout(() => {
-      sc.classList.remove('play');
+    clearTimeout(hugEndTimer);
+    hugEndTimer = setTimeout(() => {
       if (scene === 'hug') { go(back); if (back === 'coffee') { clearTimeout(coffeeWalk); coffeeWalk = setTimeout(myCoffeeLife, 1500); } }
-      if (withStar) { sc.classList.remove('withStar'); tutEnd(true); }
+      if (withStar) tutEnd(true);
     }, HUG_MS);
   }
 
@@ -2364,19 +2381,27 @@ window.JAPANESE_ONLY = true;
   const actors = new Map();      // id → 動物
   const rand = (a, b) => a + Math.random() * (b - a);
 
+  // あいさつ、吹き出し、ソファを降りた後の歩行なども、退出した子の分は取り消す。
+  function actorLater(a, fn, ms) {
+    const timer = setTimeout(() => {
+      a.pending.delete(timer);
+      if (actors.get(a.id) === a) fn();
+    }, ms);
+    a.pending.add(timer);
+  }
   function makeActor(id, animal, x, y, mine, mode, nick) {
     const el = document.createElement('div');
     el.className = 'cActor enter' + (mine ? ' mine' : '');
     el.dataset.id = id;
     el.innerHTML = '<span class="cHit"></span><div class="shadow"></div><div class="flip"><div class="chara"></div></div><span class="cMode"></span>' + (nick ? '<span class="cName"></span>' : '') + (mine ? '<span class="hint meHint youHint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span>' : '');
-    if (mine) setTimeout(() => el.querySelector('.youHint') && el.querySelector('.youHint').classList.add('off'), 5000);
     $('coffeeFloor').appendChild(el);
     if (nick) el.querySelector('.cName').textContent = nick;   // 呼び名は文字として入れる（HTMLとして読まない）
     el.dataset.nick = nick || '';
-    const a = { id, animal, x, y, el, flip: el.querySelector('.flip'), ch: el.querySelector('.chara'), wt: null, mine, mode: mode || 'break', walking: false, nick };
+    const a = { id, animal, x, y, el, flip: el.querySelector('.flip'), ch: el.querySelector('.chara'), wt: null, pending: new Set(), mine, mode: mode || 'break', walking: false, nick };
     placeActor(a, x, y, 0);
     setActorMode(a, a.mode, false);
     actors.set(id, a);
+    if (mine) actorLater(a, () => el.querySelector('.youHint')?.classList.add('off'), 5000);
     return a;
   }
   function placeActor(a, x, y, dur) {
@@ -2412,10 +2437,13 @@ window.JAPANESE_ONLY = true;
     }
     actorHop(a, SOFA_STEP.x, SOFA_STEP.y);
     const hopEnd = a.wt;   // 飛びおりる動きは最後まで見せてから、歩きだす
-    setTimeout(() => { if (a.wt === hopEnd) { actorWalk(a, nx, ny); if (a.mine) coffeeTrack(); } }, 650);   // 降りたあと、歩いて止まる先もみんなに知らせる
+    actorLater(a, () => { if (a.wt === hopEnd) { actorWalk(a, nx, ny); if (a.mine) coffeeTrack(); } }, 650);   // 降りたあと、歩いて止まる先もみんなに知らせる
     return 0.65 + Math.max(1.2, Math.hypot(nx - SOFA_STEP.x, (ny - SOFA_STEP.y) * 1.8) / 7);
   }
-  function actorFrames(a, ...args) { animations.play(a.ch, () => a.animal, ...args); }
+  function actorFrames(a, ...args) {
+    a.waitingSheet = null;
+    if (scene !== 'hug') animations.play(a.ch, () => a.animal, ...args);
+  }
   // ===== 決まった時期だけの過ごし方（イベントの動き） =====
   // イベントごとに、絵のシート（7匹 × コマ）と過ごし方を書く。期間中だけ、下のボタンに出る。
   // replaces：その期間だけ、ふだんの過ごし方のボタンと入れ替える（ボタンを増やしすぎないため）
@@ -2463,7 +2491,13 @@ window.JAPANESE_ONLY = true;
     const e = evNow();
     if (e === evActive) { evFix(); return; }
     evActive = e;
-    if (e) animations.loadEvent('ev_' + e, EVENT_MODES[e].sheet);
+    // イベントの絵が読めるまでは通常のしぐさ。読み込み後もそのしぐさの子だけ切り替える。
+    if (e) animations.preload('ev_' + e, EVENT_MODES[e].sheet, () => {
+      if (evActive !== e) return;
+      actors.forEach(a => {
+        if (!a.walking && a.waitingSheet === 'ev_' + e) actorRest(a);
+      });
+    });
     evFix();
     if (scene === 'coffee') renderModeBar();
   }
@@ -2476,7 +2510,11 @@ window.JAPANESE_ONLY = true;
     else if (evMode(a.mode)) {   // イベントの過ごし方：その絵があれば使う。なければ（期間外の端末など）、ふだんの近い過ごし方で
       const m = evMode(a.mode); a.flip.classList.remove('left');
       if (animations.hasSheet(m.sheet)) actorFrames(a, coffeeCols(m), m.ms, true, null, m.sheet);
-      else { const b = CM[m.as]; actorFrames(a, coffeeCols(b), b.ms, true, null, 'cm'); }
+      else {
+        const b = CM[m.as];
+        actorFrames(a, coffeeCols(b), b.ms, true, null, 'cm');
+        a.waitingSheet = m.sheet;
+      }
     }
     else actorIdle(a);
   }
@@ -2498,7 +2536,7 @@ window.JAPANESE_ONLY = true;
     return dur;
   }
   function actorStop(a) {   // 歩いている途中なら、その場で止まる
-    clearTimeout(a.wt);
+    clearTimeout(a.wt); a.wt = null;
     if (a.walking && a.el.style.transitionDuration !== '0s') {
       const fl = $('coffeeFloor').getBoundingClientRect(), r = a.el.getBoundingClientRect();
       a.el.classList.remove('hopping');
@@ -2508,19 +2546,19 @@ window.JAPANESE_ONLY = true;
   }
   // あたらしく来た子に、手をふってあいさつ（うたたね中の子は、寝たまま）
   function actorGreet(a, to) {
-    if (a.mode === 'nap' || !actors.has(a.id)) return;
+    if (a.mode === 'nap' || actors.get(a.id) !== a || actors.get(to.id) !== to) return;
     actorStop(a);
     a.walking = false;
     a.flip.classList.toggle('left', to.x < a.x);
     actorFrames(a, [MV.wave, MV.happy, MV.wave, MV.happy, MV.wave], 300, false, () => actorRest(a));
     const n = document.createElement('div'); n.className = 'cNote'; n.textContent = '👋';
-    a.el.appendChild(n); setTimeout(() => n.remove(), 1400);
+    a.el.appendChild(n); actorLater(a, () => n.remove(), 1400);
     if (a.mine) animalVoice(a.animal, 0.5);
   }
   function greetAll(newcomers) {
     newcomers.forEach(nw => actors.forEach(a => {
       if (a === nw) return;
-      setTimeout(() => actorGreet(a, nw), 300 + Math.random() * 1200);
+      actorLater(a, () => actorGreet(a, nw), 300 + Math.random() * 1200);
     }));
   }
   function actorChirp(a) {
@@ -2530,13 +2568,16 @@ window.JAPANESE_ONLY = true;
     actorFrames(a, [MV.wave, MV.happy, MV.wave, MV.happy], 320, false, () => actorRest(a));
     a.ch.classList.remove('chirp'); void a.ch.offsetWidth; a.ch.classList.add('chirp');
     const n = document.createElement('div'); n.className = 'cNote'; n.textContent = '♪';
-    a.el.appendChild(n); setTimeout(() => n.remove(), 1400);
+    a.el.appendChild(n); actorLater(a, () => n.remove(), 1400);
     // 自分の声ははっきり、ほかの子の声は少し小さく、いる場所の方から聞こえる
     animalVoice(a.animal, a.mine ? 1 : 0.7, a.mine ? 0 : Math.max(-1, Math.min(1, (a.x - 50) / 40)), a.mine ? myWho() : (a.who || a.id));
   }
-  function removeActor(id) {
+  function removeActor(id, immediate = false) {
     const a = actors.get(id); if (!a) return;
-    animations.stop(a.ch); clearTimeout(a.wt); actors.delete(id);
+    animations.stop(a.ch); clearTimeout(a.wt); clearTimeout(a.iconT);
+    a.pending.forEach(clearTimeout); a.pending.clear();
+    actors.delete(id);
+    if (immediate) { a.el.remove(); return; }
     a.el.classList.add('gone'); setTimeout(() => a.el.remove(), 900);
   }
 
@@ -2732,7 +2773,7 @@ window.JAPANESE_ONLY = true;
     if (hall === 'family') famBgSet();
     $('coffeeHallIcon').textContent = hall === 'family' ? '🏡' : '🐾';
     coffeeNo = 1; coffeeSince = Date.now();
-    actors.forEach((_, id) => removeActor(id));
+    actors.forEach((_, id) => removeActor(id, true));
     evFix();   // 談話室か家族の部屋かで、過ごし方をそろえてから入る
     const me0 = makeActor(myKey, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
     renderModeBar();
@@ -2833,9 +2874,9 @@ window.JAPANESE_ONLY = true;
     tickCoffee(); flushCoffee();
     if (typeof famReset === 'function') famReset();
     clearTimeout(famCheckTimer); famChecking = null; famPaused = false;
-    clearTimeout(coffeeWalk);
+    clearTimeout(coffeeWalk); clearTimeout(spotResizeT);
     if (coffeeCh) { const ch = coffeeCh; coffeeCh = null; try { ch.untrack(); } catch (_) {} sb.removeChannel(ch); }
-    actors.forEach((_, id) => removeActor(id));
+    actors.forEach((_, id) => removeActor(id, true));
   }
   // いた時間を、今日の記録に足していく（画面を閉じていた時間は数えない）
   function tickCoffee() {
@@ -3354,7 +3395,7 @@ window.JAPANESE_ONLY = true;
     if (b === myKey && actors.get(a)) { famDoHug(actors.get(a)); return; }
     if (a === myKey) return;
     // ほかの二人のハグ：♡をふわっと
-    [a, b].forEach(id => { const x = actors.get(id); if (!x) return; famHeart(x, true); setTimeout(() => famHeart(x, false), 2500); });
+    [a, b].forEach(id => { const x = actors.get(id); if (!x) return; famHeart(x, true); actorLater(x, () => famHeart(x, false), 2500); });
   }
   function famDoHug(other) {
     if (performance.now() < hugUntil || scene !== 'coffee') return;
@@ -3379,6 +3420,16 @@ window.JAPANESE_ONLY = true;
   const roomEls = () => ({ spot: $('roomSpot'), flip: $('roomFlip'), me: $('roomMe'), zzz: $('zzz') });
   function stopFrames() { animations.stop($('roomMe')); }
   function playFrames(...args) { animations.play($('roomMe'), () => myAnimal, ...args); }
+  function stopRoomAnimation() {
+    clearTimeout(wanderTimer);
+    stopFrames();
+    tapTimers.forEach(clearTimeout); tapTimers = [];
+    const { spot, flip, me, zzz } = roomEls();
+    if (spot.classList.contains('walking') && !spot.classList.contains('hopping')) standStill();
+    spot.classList.remove('walking', 'hopping', 'still', 'boing');
+    flip.classList.remove('left'); me.classList.remove('chirp'); zzz.classList.remove('on');
+    roomMode = 'idle';
+  }
   function standStill() {   // 歩いている途中なら、その場で止まる
     const { spot } = roomEls(), st = spot.parentElement.getBoundingClientRect(), r = spot.getBoundingClientRect();
     spot.style.transitionDuration = '0s';
@@ -3438,7 +3489,10 @@ window.JAPANESE_ONLY = true;
     const fromBed = from && ON_BED[from], toBed = toSeat && ON_BED[toSeat];
     const arrive = () => { perch = toSeat; then(); };
     if (fromBed && toBed) { perch = from; walkTo(nx, ny, arrive); return; }   // ベッドの上どうしは、そのまま歩く
-    const go2 = () => toBed ? walkTo(FRONT[toSeat][0], FRONT[toSeat][1], () => hop(nx, ny, arrive)) : walkTo(nx, ny, arrive);
+    const go2 = () => toBed ? walkTo(FRONT[toSeat][0], FRONT[toSeat][1], () => {
+      perch = toSeat;   // ジャンプ中に部屋を離れても、着地点はベッドの上
+      hop(nx, ny, arrive);
+    }) : walkTo(nx, ny, arrive);
     if (fromBed) hop(FRONT[from][0], FRONT[from][1], go2); else go2();
   }
   // そこまで歩いていって、着いたら then
