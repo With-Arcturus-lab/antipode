@@ -4180,7 +4180,8 @@
   $('famModal').addEventListener('keydown', e => {
     if (e.key !== 'Tab') return;
     const items = [...$('famModal').querySelectorAll('button, input, summary')].filter(el =>
-      !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+      !el.disabled && !el.closest('details:not([open]) > :not(summary)') &&
+      el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
     const first = items[0], last = items[items.length - 1];
     if (e.target === (e.shiftKey ? first : last)) {
       e.preventDefault();
