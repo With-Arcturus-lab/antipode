@@ -335,5 +335,71 @@
     "links": {
       "guide": "Monument to El Pípila"
     }
+  },
+  "MN-ウランバートル": {
+    "teaser": "Nose to nose with a horse on the steppe.",
+    "postcard": "Just outside Ulaanbaatar, white gers dotted the green hills. A horse stopped grazing and lowered its head towards me. I felt a warm puff of breath on my nose and let out a tremendous sneeze.",
+    "discovery": "A Mongolian ger has a round wooden frame covered with white felt and canvas, held in place with ropes.",
+    "illustrationAlt": "Two white gers stand in the grass outside Ulaanbaatar. On the right a chestnut horse lowers its nose to meet a tanuki.",
+    "stampAlt": "A chestnut horse and a tanuki nearly touch noses in front of a white ger.",
+    "credit": "UNESCO",
+    "links": {
+      "ger": "How a ger is made"
+    }
+  },
+  "HK-香港": {
+    "teaser": "A warm bubble waffle in a rain-washed lane.",
+    "postcard": "I bought a bubble waffle just as the rain stopped in Hong Kong. I broke off one little bubble at the edge. Such a lovely crunch! By the time I’d stepped around a few puddles full of neon light, half my waffle had gone.",
+    "discovery": "Hong Kong egg waffles, known as gai daan zai, get their bubbles from a waffle iron with rows of egg-shaped hollows.",
+    "illustrationAlt": "Neon lights shimmer on a steep wet lane in Hong Kong. A hare in a straw hat holds an egg waffle beside a street stall.",
+    "stampAlt": "A smiling hare holds a golden bubble waffle against the lights of Hong Kong.",
+    "credit": "Hong Kong Tourism Board",
+    "links": {
+      "waffle": "Hong Kong street snacks"
+    }
+  },
+  "ET-アディスアベバ": {
+    "teaser": "The scent of roasting beans drifts to the window.",
+    "postcard": "Here by a window in Addis Ababa I can hear the little pops of coffee beans roasting. I kept edging closer to that lovely smell. Before I knew it, the tip of my beak was in the steam.",
+    "discovery": "In an Ethiopian coffee ceremony, the beans are roasted and ground before the coffee is brewed in a clay pot called a jebena.",
+    "illustrationAlt": "An Okinawa rail leans towards the steam from a cup beside a clay coffee pot, with Addis Ababa and the hills beyond the window.",
+    "stampAlt": "An Okinawa rail, a steaming cup and a clay coffee pot beneath a branch of red coffee cherries.",
+    "credit": "UNESCO",
+    "links": {
+      "coffee": "Coffee making in Ethiopia"
+    }
+  },
+  "CA-イエローナイフ": {
+    "teaser": "A bed of snow and a sky full of green light.",
+    "postcard": "I lay back in the snow beside a lake near Yellowknife. A ribbon of green light stretched from the trees on my right all the way to the trees on my left. I had no idea the sky was so big when I was standing up.",
+    "discovery": "The familiar green glow of the Northern Lights comes from oxygen high in the atmosphere, roughly 100 to 300 kilometres above the ground.",
+    "illustrationAlt": "Tracks in the snow lead to a Japanese flying squirrel in a red scarf gazing up at green aurora over a lake near Yellowknife.",
+    "stampAlt": "A Japanese flying squirrel in a red scarf watches a ribbon of green aurora curl above snowy trees.",
+    "credit": "Northwest Territories Tourism",
+    "links": {
+      "aurora": "The colours and heights of the Northern Lights"
+    }
+  },
+  "PE-リマ": {
+    "teaser": "Look what else the sea breeze picked up!",
+    "postcard": "High above the sea in Lima, I watched a paraglider drift along the cliffs. How lovely it must feel to float on the breeze, I thought. Just then my straw hat took off to find out.",
+    "discovery": "In the Miraflores district of Lima, paragliders take off from the coastal cliffs and soar above the Pacific Ocean.",
+    "illustrationAlt": "A Japanese dormouse squeezes its eye shut in the wind as its straw hat and a red paraglider float above the cliffs of Lima.",
+    "stampAlt": "A red paraglider and a Japanese dormouse’s straw hat ride the sea breeze above the cliffs of Lima.",
+    "credit": "Peru Travel",
+    "links": {
+      "coast": "Paragliding in Lima"
+    }
+  },
+  "AU-パース": {
+    "teaser": "A little white bird meets a big black bird.",
+    "postcard": "A black swan glided up to me on the Swan River in Perth. It bent its long neck until we were eye to eye and gave a little bow. I bowed back. Down in the water, our reflections bowed too.",
+    "discovery": "A black swan shows white wingtips when it flies. Look closely at its red bill and you can also see a narrow white band near the tip.",
+    "illustrationAlt": "A black swan with a red bill glides towards a white long-tailed tit perched on a post by the Swan River at sunrise.",
+    "stampAlt": "A tiny white long-tailed tit and a large black swan face each other by the river.",
+    "credit": "Australian Museum",
+    "links": {
+      "swan": "The black swan’s feathers and bill"
+    }
   }
 }

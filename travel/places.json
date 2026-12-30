@@ -275,5 +275,59 @@
     "sources": {
       "guide": "https://guanajuato.mx/ciudad-patrimonio/atractivos/monumento-al-pipila/"
     }
+  },
+  {
+    "id": "MN-ウランバートル",
+    "ready": true,
+    "illustration": "illustrations/ulaanbaatar.png",
+    "stamp": "stamps/ulaanbaatar-stamp.webp",
+    "sources": {
+      "ger": "https://ich.unesco.org/en/RL/traditional-craftsmanship-of-the-mongol-ger-and-its-associated-customs-00872"
+    }
+  },
+  {
+    "id": "HK-香港",
+    "ready": true,
+    "illustration": "illustrations/hongkong.png",
+    "stamp": "stamps/hongkong-stamp.webp",
+    "sources": {
+      "waffle": "https://www.discoverhongkong.com/eng/food-and-drink/must-try-street-food-in-hong-kong.html"
+    }
+  },
+  {
+    "id": "ET-アディスアベバ",
+    "ready": true,
+    "illustration": "illustrations/addisababa.png",
+    "stamp": "stamps/addisababa-stamp.webp",
+    "sources": {
+      "coffee": "https://www.unesco.org/en/articles/brewing-heritage-ethiopia-advances-file-preparation-traditional-coffee-ceremony-unesco-intangible"
+    }
+  },
+  {
+    "id": "CA-イエローナイフ",
+    "ready": true,
+    "illustration": "illustrations/yellowknife.png",
+    "stamp": "stamps/yellowknife-stamp.webp",
+    "sources": {
+      "aurora": "https://spectacularnwt.com/story/the-northern-lights-by-the-numbers/"
+    }
+  },
+  {
+    "id": "PE-リマ",
+    "ready": true,
+    "illustration": "illustrations/lima.png",
+    "stamp": "stamps/lima-stamp.webp",
+    "sources": {
+      "coast": "https://www.peru.travel/experiences/paragliding-in-lima"
+    }
+  },
+  {
+    "id": "AU-パース",
+    "ready": true,
+    "illustration": "illustrations/perth.png",
+    "stamp": "stamps/perth-stamp.webp",
+    "sources": {
+      "swan": "https://australian.museum/learn/animals/birds/black-swan/"
+    }
   }
 ]

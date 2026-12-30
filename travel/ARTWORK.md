@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には30か所の絵はがきと切手、計60点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)は末尾にあります。
+この台帳には36か所の絵はがきと切手、計72点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)と[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)は末尾にあります。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -34,6 +34,12 @@
 | グアナファト | [絵はがき](illustrations/guanajuato.png) | [切手](stamps/guanajuato-stamp.webp) |
 | ホバート | [絵はがき](illustrations/hobart.png) | [切手](stamps/hobart-stamp.webp) |
 | マナウス | [絵はがき](illustrations/manaus.png) | [切手](stamps/manaus-stamp.webp) |
+| ウランバートル | [絵はがき](illustrations/ulaanbaatar.png) | [切手](stamps/ulaanbaatar-stamp.webp) |
+| 香港 | [絵はがき](illustrations/hongkong.png) | [切手](stamps/hongkong-stamp.webp) |
+| アディスアベバ | [絵はがき](illustrations/addisababa.png) | [切手](stamps/addisababa-stamp.webp) |
+| イエローナイフ | [絵はがき](illustrations/yellowknife.png) | [切手](stamps/yellowknife-stamp.webp) |
+| リマ | [絵はがき](illustrations/lima.png) | [切手](stamps/lima-stamp.webp) |
+| パース | [絵はがき](illustrations/perth.png) | [切手](stamps/perth-stamp.webp) |
 
 ## リスボン
 
@@ -650,3 +656,70 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 - 調べた公開情報の範囲では、この二つの風景を独自に描いたイラストの掲載に固有の許可条件は確認できなかった。許諾の取得や法的な保証を示すものではない。
 - Antipode のタヌキ原画（正面・側面・おやつ）、東京とロンドンの絵はがき、リスボンの切手を用途ごとに参照して image_gen で4点を個別に生成した。外部の写真・絵は入力していない。sharp の最近傍補間で絵はがきは中央基準の358 × 165 px PNG、切手は512 × 512 px 透過WebP（品質93）にした。明暗2背景で44 pxと200 pxの切手を見比べ、320 pxと390 px幅で両地点の切手と絵はがきを確認した。
 - 制作後に地名と題材のキーワードだけで検索し、表示されたサムネイルを目視で比較した。ホバートの港の絵には船団を正面から描く例、マナウスには二色の川の左手前に観光船、奥に街と橋を置く例、カワイルカには水中で横向きに描く例があった。港の漁船や二色の川など共通の題材はあるが、確認した範囲で主役と背景の配置まで酷似する例は見当たらなかった。画像やURLを送る逆画像検索は行っていない。
+
+## ウランバートルからパースまでの6か所
+
+2026-12-30（日本時間）。既存の6地点に各1組を追加。場所ID、位置、取得日は変更せず、掲載済みの30組の順序を保った。
+
+- 原画は Antipode の動物原画と、絵はがきは東京・ロンドン、切手はリスボンの作例を用途別に参照し、image_gen で個別に生成。第三者の絵や写真は入力していない。景観は各地の特徴を組み合わせた創作。
+- 作画前に調べた公開情報の範囲では、下記の題材を独自に描いた絵はがき・収集用デジタル切手のアプリ掲載や商用利用について、個別許可を求める記載を確認できず。現地の撮影や他者の画像の利用とは区別した。権利の保証や許諾取得を意味しない。
+- 地名・題材のキーワードだけで Bing 画像検索を行い、結果のサムネイルを目視比較。確認範囲では主役と背景の配置まで酷似する作品は見当たらなかった。素材やURLを外部に渡す逆画像検索は未実施。テスト版 `4a2c6c1` の確認後、6組の本番反映を承認。
+- sharp の最近傍補間で358 × 165 px のPNGと512 × 512 px の透過WebPに書き出した。動物を拡大し、切手の外周透過、地名と目打ちを確認。44 pxと200 pxの明暗2背景、画面幅320 pxと390 pxで表示を点検した。
+
+### ウランバートル
+
+- 場所ID　`MN-ウランバートル`　タヌキ　切手表記 ULAANBAATAR
+- [絵はがき](illustrations/ulaanbaatar.png)（140,428 バイト）　原画 1843 × 853 px。ウランバートル郊外の草原。左に白いゲルが二つ並び、右で茶色い馬とタヌキが鼻先を寄せている。
+- [切手](stamps/ulaanbaatar-stamp.webp)（117,020 バイト）　原画 1254 × 1254 px。白いゲルの前で顔を寄せ合う茶色い馬とタヌキの切手。
+- 旅先の出典　[ユネスコ「ゲルのつくり」](https://ich.unesco.org/en/RL/traditional-craftsmanship-of-the-mongol-ger-and-its-associated-customs-00872)
+- [利用条件の確認先](https://legalinfo.mn/mn/edtl/16531498267681)　草原のゲルの丸い形と馬を題材とし、実在の宿泊施設、既存の絵柄、伝統の装飾模様を写さない。 法令サイトは検索時の公開抜粋を参照。本文の全条項は未確認。
+- 目視比較　「Mongolia ger horse steppe illustration」で検索。[掲載例](https://as2.ftcdn.net/v2/jpg/10/01/64/93/1000_F_1001649335_2EOnXZSBozKw0mVx5EN1K31IHGFZauyQ.jpg)には左に馬、右に大きなゲルを置いた例があった。今回の絵はがきは左の二つのゲルから右へ道を曲げ、馬とタヌキが鼻先を寄せる。切手は馬の顔を大きく寄せた。
+
+### 香港
+
+- 場所ID　`HK-香港`　ノウサギ　切手表記 HONG KONG
+- [絵はがき](illustrations/hongkong.png)（165,912 バイト）　原画 1832 × 858 px。雨上がりの香港。ネオンが映る坂道の屋台の前で、帽子をかぶったノウサギがエッグワッフルを手にしている。
+- [切手](stamps/hongkong-stamp.webp)（116,424 バイト）　原画 1254 × 1254 px。街の明かりを背に、丸い粒が連なるエッグワッフルを抱えて笑うノウサギの切手。
+- 旅先の出典　[香港政府観光局「香港の屋台のおやつ」](https://www.discoverhongkong.com/eng/food-and-drink/must-try-street-food-in-hong-kong.html)
+- [利用条件の確認先](https://www.ipd.gov.hk/filemanager/ipd/en/share/publications/Lets-Protect-IP-Learning-Guidebook-e.pdf#page=6)　香港知識産権署の知的財産の案内を参照。看板、商標、包装紙の図案を使わず、架空の路地と屋台にした。
+- 目視比較　「Hong Kong egg waffle street illustration」で検索。[掲載例](https://static.vecteezy.com/system/resources/previews/038/439/457/original/hand-drawn-delicious-hong-kong-street-dessert-snack-egg-waffles-with-ice-cream-illustration-vector.jpg)ではアイスを盛ったワッフル単体の絵があった。今回は屋台と雨にぬれた道を背景に、ノウサギの手元にプレーンのワッフルを置いた。
+
+### アディスアベバ
+
+- 場所ID　`ET-アディスアベバ`　ヤンバルクイナ　切手表記 ADDIS ABABA
+- [絵はがき](illustrations/addisababa.png)（158,060 バイト）　原画 1844 × 853 px。アディスアベバの街と丘を見渡す窓辺。ヤンバルクイナが、土のポットのそばでコーヒーの湯気にくちばしを寄せる。
+- [切手](stamps/addisababa-stamp.webp)（116,642 バイト）　原画 1254 × 1254 px。コーヒーの赤い実の下に、ヤンバルクイナと湯気の立つカップ、土のポットが並ぶ切手。
+- 旅先の出典　[ユネスコ「エチオピアのコーヒーのいれ方」](https://www.unesco.org/en/articles/brewing-heritage-ethiopia-advances-file-preparation-traditional-coffee-ceremony-unesco-intangible)
+- [利用条件の確認先](https://laws.moj.gov.et/registries/view/1617/am#page=7)　文化遺産の扱いに配慮し、特定の工芸品や儀礼の再現を避けた。無地の土のポット、豆、カップで香りを描いた。 法令サイトは検索時の公開抜粋を参照。本文の全条項は未確認。
+- 目視比較　「Ethiopian jebena coffee window art print」で検索。[掲載例](https://i.etsystatic.com/63644759/r/il/1ffdf5/8154045574/il_fullxfull.8154045574_f864.jpg)では上から器に注ぐ手と三つのカップの例があった。今回は横から見た鳥と一つのカップ、卓上のポットを街の見える場所に配した。
+
+### イエローナイフ
+
+- 場所ID　`CA-イエローナイフ`　モモンガ　切手表記 YELLOWKNIFE
+- [絵はがき](illustrations/yellowknife.png)（151,192 バイト）　原画 1846 × 852 px。イエローナイフの湖畔。足跡の先で赤いマフラーのモモンガが雪に寝転び、夜空に広がる緑のオーロラを見上げる。
+- [切手](stamps/yellowknife-stamp.webp)（110,466 バイト）　原画 1254 × 1254 px。雪の中で赤いマフラーのモモンガが、木立の上を曲がりくねる緑のオーロラを見上げる切手。
+- 改訂　絵はがきのモモンガを両耳が見える向きにし、頭と胴が一体の丸い姿に局所修正。指定範囲外の原画の画素が修正前と一致することを確認。
+- 切手改訂（2026-12-30）　モモンガの胴を短く丸くし、右下の足跡を雪の小さなくぼみに変更。
+- 旅先の出典　[ノースウエスト準州観光局「オーロラの色と高さ」](https://spectacularnwt.com/story/the-northern-lights-by-the-numbers/)
+- [利用条件の確認先](https://www.yellowknife.ca/filming-in-yellowknife)　市の案内は市有地での商業撮影等が対象。現地撮影は行わず、観光施設の建物や看板を使わずに湖畔と空を描いた。
+- 目視比較　「yellowknife aurora snow illustration poster」で検索。[掲載例](https://i.etsystatic.com/59754408/r/il/1d8782/7670913685/il_1080xN.7670913685_2ayx.jpg)では市街地のシルエットに多色の光を重ねる縦長ポスターがあった。今回は雪の上のモモンガ、木立、横に広がる緑の光で構成した。
+
+### リマ
+
+- 場所ID　`PE-リマ`　ヤマネ　切手表記 LIMA
+- [絵はがき](illustrations/lima.png)（150,632 バイト）　原画 1839 × 855 px。リマの海沿いの崖。ヤマネが風に目をきゅっと閉じ、頭上の麦わら帽子と赤いパラグライダーが空に浮かぶ。
+- [切手](stamps/lima-stamp.webp)（116,140 バイト）　原画 1254 × 1254 px。リマの崖の上で、ヤマネの帽子と赤いパラグライダーが海風に乗る切手。
+- 改訂　絵はがきのヤマネの目を風にきゅっと閉じた表情に局所修正。指定範囲外の原画の画素が修正前と一致することを確認。
+- 切手改訂（2026-12-30）　ヤマネの横顔の目だけを、風にきゅっと閉じた「＜」形に変更。
+- 旅先の出典　[ペルー政府観光庁「リマの海岸を飛ぶパラグライダー」](https://www.peru.travel/experiences/paragliding-in-lima)
+- [利用条件の確認先](https://www.miraflores.gob.pe/miraflores-autorizo-mas-de-250-activaciones-en-espacios-publicos-durante-este-ano/)　ミラフローレス区の案内は公共空間での撮影・イベント等が対象。現地撮影は行わず、遊歩道の彫刻、事業者のマーク、特定の建物を描かない。
+- 目視比較　「Lima miraflores paragliding cliffs illustration」で検索。[掲載例](https://cdn.fodors.com/assets/destinations/88/paragliding-miraflores-coastline-miraflores-lima-peru_980x650.jpg)では複数の機体が逆光の海上に並ぶ写真があった。今回は左に一機、右に風に浮くヤマネの帽子を置き、二つの弧を見せた。
+
+### パース
+
+- 場所ID　`AU-パース`　シマエナガ　切手表記 PERTH
+- [絵はがき](illustrations/perth.png)（140,902 バイト）　原画 1836 × 857 px。朝のスワン川。岸辺の杭にとまる白いシマエナガに、赤いくちばしのコクチョウが泳いで近づく。
+- [切手](stamps/perth-stamp.webp)（119,398 バイト）　原画 1254 × 1254 px。川辺で小さなシマエナガと大きなコクチョウが向かい合う切手。
+- 旅先の出典　[オーストラリア博物館「コクチョウの羽とくちばし」](https://australian.museum/learn/animals/birds/black-swan/)
+- [利用条件の確認先](https://perth.wa.gov.au/businesses/film-friendly-perth)　市の案内はロケ撮影等が対象。現地撮影は行わず、州の紋章や団体のロゴを使わずに生きた鳥の姿を描いた。
+- 目視比較　「Perth Swan River black swan city illustration」で検索。[掲載例](https://i.etsystatic.com/64252757/r/il/b400b0/7911036778/il_794xN.7911036778_7tot.jpg)では街の文字と複数の黒い鳥を組み合わせた旅行ポスターがあった。今回は白と黒の二羽が水辺で目を合わせる場面にした。
