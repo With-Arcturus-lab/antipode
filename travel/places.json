@@ -869,5 +869,95 @@
     "sources": {
       "bridges": "https://www.bridgehousemuseum.org/bridge-lifts"
     }
+  },
+  {
+    "id": "BR-サンパウロ",
+    "ready": true,
+    "illustration": "illustrations/saopaulo.png",
+    "stamp": "stamps/saopaulo-stamp.webp",
+    "sources": {
+      "drizzle": "https://prefeitura.sp.gov.br/web/meio_ambiente/w/noticias/312249"
+    }
+  },
+  {
+    "id": "AU-シドニー",
+    "ready": true,
+    "illustration": "illustrations/sydney.png",
+    "stamp": "stamps/sydney-stamp.webp",
+    "sources": {
+      "oceanPool": "https://www.randwick.nsw.gov.au/facilities-and-recreation/beaches-and-coast/ocean-pools/mahon-pool"
+    }
+  },
+  {
+    "id": "CN-北京",
+    "ready": true,
+    "illustration": "illustrations/beijing.png",
+    "stamp": "stamps/beijing-stamp.webp",
+    "sources": {
+      "tanghulu": "https://english.beijing.gov.cn/travellinginbeijing/dining/202006/t20200623_1930779.html"
+    }
+  },
+  {
+    "id": "US-ワシントンD.C.",
+    "ready": true,
+    "illustration": "illustrations/washingtondc.png",
+    "stamp": "stamps/washingtondc-stamp.webp",
+    "sources": {
+      "cherries": "https://www.nps.gov/articles/000/cherry-trees-on-the-national-mall.htm"
+    }
+  },
+  {
+    "id": "ES-バルセロナ",
+    "ready": true,
+    "illustration": "illustrations/barcelona.png",
+    "stamp": "stamps/barcelona-stamp.webp",
+    "sources": {
+      "santJordi": "https://www.barcelona.cat/santjordi/en/tradition"
+    }
+  },
+  {
+    "id": "CH-チューリッヒ",
+    "ready": true,
+    "illustration": "illustrations/zurich.png",
+    "stamp": "stamps/zurich-stamp.webp",
+    "sources": {
+      "pedalos": "https://www.zuerich.com/en/visit/sport/boat-rentals-from-bootsvermietung-enge"
+    }
+  },
+  {
+    "id": "MY-クアラルンプール",
+    "ready": true,
+    "illustration": "illustrations/kualalumpur.png",
+    "stamp": "stamps/kualalumpur-stamp.webp",
+    "sources": {
+      "tehTarik": "https://www.tourism.gov.my/media/view/malaysia-at-the-pata-travel-mart-2011-new-delhi-india"
+    }
+  },
+  {
+    "id": "CA-トロント",
+    "ready": true,
+    "illustration": "illustrations/toronto.png",
+    "stamp": "stamps/toronto-stamp.webp",
+    "sources": {
+      "skating": "https://www.toronto.ca/news/city-of-toronto-begins-opening-outdoor-ice-rinks-for-the-skating-season/"
+    }
+  },
+  {
+    "id": "CN-上海",
+    "ready": true,
+    "illustration": "illustrations/shanghai.png",
+    "stamp": "stamps/shanghai-stamp.webp",
+    "sources": {
+      "planeTrees": "https://english.shanghai.gov.cn/en-Fitness/20250926/845eb0f371ec440c98f7268674f34133.html"
+    }
+  },
+  {
+    "id": "PL-クラクフ",
+    "ready": true,
+    "illustration": "illustrations/krakow.png",
+    "stamp": "stamps/krakow-stamp.webp",
+    "sources": {
+      "obwarzanek": "https://culinary.krakow.pl/culinary_heritage/224845%2C2072%2Ckomunikat%2Cobwarzanek_-_the_round_symbol_of_krakow.html"
+    }
   }
 ]

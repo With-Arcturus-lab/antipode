@@ -1061,5 +1061,115 @@
     "links": {
       "bridges": "Bridge lifts"
     }
+  },
+  "BR-サンパウロ": {
+    "teaser": "Another little yellow hood.",
+    "postcard": "I peered into a puddle on a hill in São Paulo. The tanuki on the other side had just the same yellow raincoat as mine. Just before our noses touched, a raindrop came between us.",
+    "discovery": "One of São Paulo’s nicknames is Terra da Garoa, Portuguese for ‘land of drizzle’.",
+    "illustrationAlt": "A tanuki in a yellow raincoat looks into a puddle on a drizzly hillside street at dusk, with lights in the tower blocks beyond.",
+    "stampAlt": "São Paulo stamp showing a tanuki in a yellow hood and rain ripples at its feet.",
+    "credit": "São Paulo City Council",
+    "links": {
+      "drizzle": "The climate of São Paulo"
+    }
+  },
+  "AU-シドニー": {
+    "teaser": "A wave came for a swim.",
+    "postcard": "By the sea in Sydney I found a pool tucked into the rocks. The morning sky had just settled on the water when, splash! A wave dived in before I could pull my goggles down.",
+    "discovery": "Sydney’s Mahon Pool was built around a natural rock pool by the sea.",
+    "illustrationAlt": "An Okinawa rail on a rock watches a wave break over the edge of an ocean pool at sunrise.",
+    "stampAlt": "Sydney stamp showing an Okinawa rail with blue goggles on its head squeezing its eyes shut against the spray.",
+    "credit": "Randwick City Council",
+    "links": {
+      "oceanPool": "The history of Mahon Pool"
+    }
+  },
+  "CN-北京": {
+    "teaser": "How tall is a skewer of berries?",
+    "postcard": "In a snowy Beijing lane I found rows of red berries on sticks. One, two, three… Even on tiptoe, I couldn’t get the tips of my ears level with the very top berry.",
+    "discovery": "Tanghulu comes from northern China and is often made by coating skewered hawthorn berries in a crisp shell of sugar.",
+    "illustrationAlt": "A Japanese dormouse looks up at tanghulu on a stall in a snowy lane lined with red lanterns and tiled roofs.",
+    "stampAlt": "Beijing stamp showing a Japanese dormouse reaching up to a skewer of tanghulu taller than itself.",
+    "credit": "Beijing Municipal Government",
+    "links": {
+      "tanghulu": "How tanghulu is made"
+    }
+  },
+  "US-ワシントンD.C.": {
+    "teaser": "A petal from across the sea.",
+    "postcard": "I stopped for a rest on a cherry branch by the water in Washington. One petal drifted down and sent a circle spreading across the water. Is the other one still on my head?",
+    "discovery": "The first two cherry trees from Tokyo’s 1912 gift were planted on the north bank of the Tidal Basin in Washington, D.C.",
+    "illustrationAlt": "A long-tailed tit perched on a cherry branch watches ripples around a petal in the morning light.",
+    "stampAlt": "Washington, D.C. stamp showing a long-tailed tit with its eyes closed and a pink petal on its white head.",
+    "credit": "National Park Service",
+    "links": {
+      "cherries": "Washington’s cherry trees"
+    }
+  },
+  "ES-バルセロナ": {
+    "teaser": "A red rose for a bookmark.",
+    "postcard": "Books and roses lined a shady avenue in Barcelona. I opened a book in a patch of sunlight and the breeze turned the page before I’d finished. A single red rose will keep my place.",
+    "discovery": "In Barcelona, people give books and roses to loved ones on Sant Jordi’s Day, 23 April.",
+    "illustrationAlt": "An Iriomote cat looks at a rose on an open book among stalls on a sun-dappled avenue.",
+    "stampAlt": "Barcelona stamp showing an Iriomote cat resting its paws on an open book with a red rose between the pages.",
+    "credit": "Barcelona City Council",
+    "links": {
+      "santJordi": "The tradition of Sant Jordi"
+    }
+  },
+  "CH-チューリッヒ": {
+    "teaser": "Pedalling across the lake.",
+    "postcard": "I took a yellow pedalo out on Lake Zurich. Round and round went the pedals, drawing two white paths behind me. By the time I turned to look back, the lake was quietly rubbing them out.",
+    "discovery": "At Enge on Lake Zurich you can hire pedalos dating from the 1970s.",
+    "illustrationAlt": "A tanuki in a yellow pedalo leaves a white wake below green hills dotted with red roofs.",
+    "stampAlt": "Zurich stamp showing a tanuki in an orange life jacket aboard a yellow pedalo.",
+    "credit": "Zürich Tourism",
+    "links": {
+      "pedalos": "Boat hire at Enge"
+    }
+  },
+  "MY-クアラルンプール": {
+    "teaser": "A little white moustache.",
+    "postcard": "As the lights came on in Kuala Lumpur, I took a sip of frothy milk tea. Even after I put my glass down, the sweet smell followed me. I’d grown a little white moustache!",
+    "discovery": "Malaysian teh tarik gets its froth from pouring tea and condensed milk back and forth between two cups.",
+    "illustrationAlt": "A Japanese hare sits beside a glass of frothy milk tea in an open-air eatery overlooking the city at dusk.",
+    "stampAlt": "Kuala Lumpur stamp showing a smiling Japanese hare with a white moustache of teh tarik froth.",
+    "credit": "Tourism Malaysia",
+    "links": {
+      "tehTarik": "How teh tarik is made"
+    }
+  },
+  "CA-トロント": {
+    "teaser": "A little loop in the ice.",
+    "postcard": "A glossy path wound through the snowy trees in Toronto. From my perch on the fence I followed a white line in the ice with my eyes. Round it went, and my head tipped sideways too.",
+    "discovery": "As well as outdoor ice rinks, Toronto has skating trails where skaters can follow a path on ice.",
+    "illustrationAlt": "Lamplight shines on a winding ice trail among snowy trees as an Okinawa rail in a blue hat perches on a fence.",
+    "stampAlt": "Toronto stamp showing an Okinawa rail in a blue bobble hat tilting its head to follow a white curve on the ice.",
+    "credit": "City of Toronto",
+    "links": {
+      "skating": "Outdoor ice rinks and skate trails"
+    }
+  },
+  "CN-上海": {
+    "teaser": "Autumn caught a lift.",
+    "postcard": "I nestled into the basket of a parked bicycle in Shanghai. Overhead, branches reached in from both sides of the street to make a golden tunnel. With a rustle, a leaf hopped in beside me.",
+    "discovery": "In Shanghai, plane trees form a canopy over Julu Road, Fumin Road and Changle Road.",
+    "illustrationAlt": "A Japanese flying squirrel peeps out of a bicycle basket on a sunlit autumn lane lined with brick walls and trees.",
+    "stampAlt": "Shanghai stamp showing a Japanese flying squirrel and a single golden plane leaf in a woven bicycle basket.",
+    "credit": "Shanghai Municipal Government",
+    "links": {
+      "planeTrees": "Autumn cycling routes in Shanghai"
+    }
+  },
+  "PL-クラクフ": {
+    "teaser": "A curl of bread, a curl of tail.",
+    "postcard": "I followed a warm, toasty smell across a square in Kraków to a blue stall full of bread rings. I curled my tail to match. Just a little further and the two ends might meet.",
+    "discovery": "To make a Kraków obwarzanek, bakers twist strands of dough together, form a ring and briefly boil it before baking.",
+    "illustrationAlt": "An Iriomote cat looks up at bread rings in a blue cart on a cobbled square in the morning light.",
+    "stampAlt": "Kraków stamp showing an Iriomote cat curling its striped tail beside a sesame-topped bread ring.",
+    "credit": "City of Kraków",
+    "links": {
+      "obwarzanek": "The bread ring of Kraków"
+    }
   }
 }
