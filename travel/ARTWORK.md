@@ -397,13 +397,17 @@
 
 - 場所ID　`US-ニューヨーク`　ヤマネ　本番掲載
 - 絵はがき　[illustrations/newyork.png](illustrations/newyork.png)（157,121 バイト）　素材ID `antipode-newyork-illustration-20261230-v2`、原画 1835 × 857 px。秋のブルックリン橋を眺めながらベーグルを楽しむヤマネ。
-- 切手　[stamps/newyork-stamp.webp](stamps/newyork-stamp.webp)（117,674 バイト）　素材ID `antipode-newyork-stamp-20261230`、原画 1254 × 1254 px。ブルックリン橋とベーグルを持つヤマネのニューヨーク切手。
+- 切手　[stamps/newyork-stamp.webp](stamps/newyork-stamp.webp)（117,190 バイト）　素材ID `antipode-newyork-stamp-20261230-v2`、原画 1254 × 1254 px。ブルックリン橋とベーグルを持つヤマネのニューヨーク切手。
 - 旅先の出典　[ブルックリン橋の歴史](https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml)
 - 出典の変更　ブルックリン橋のリンクをニューヨーク市交通局の現行ページに変更。
 - 2026-12-30 改訂　旧版（`antipode-newyork-illustration-20261230`、原画 1847 × 851 px、配信用 133,171 バイト）から絵はがきのみ描き直し。川辺の低い位置から橋桁を見上げ、左にフェリー、右の木のベンチにベーグルを持つヤマネを置いた。対岸の街並みはイメージ。切手と本文は従来どおり。
 - 制作　OpenAI 内蔵画像生成（モデル名非表示）。Antipode の左向きヤマネと `icon_yamane.png` を姿と毛色、東京とロンドンを画風の見本に使用。ヤマネも背景と一緒に再描画。中央を基準に最近傍法で 358 × 165 px に縮小。原画とアプリ表示で手足、耳、ベーグル、橋の見切れを確認。
 - 利用条件の確認　2026-12-30 に上記の市交通局の案内と[市の利用規約](https://www.nyc.gov/main/terms-of-use)、[撮影許可の案内](https://www.nyc.gov/site/mome/permits/when-permit-required.page)を確認。橋を独自に描いたアプリ用の絵の掲載・商用利用に固有の条件は記載を確認できず。現地撮影は行わず、市の写真やロゴは使用していない。
 - 目視比較　2026-12-30 に画像検索「Brooklyn Bridge looking up underneath bench ferry autumn New York illustration」を実施。[橋の下の広場の図](https://newyorkyimby.com/2020/05/new-public-plaza-under-the-brooklyn-bridge-expected-to-break-ground-this-fall.html)では左に橋脚、下に木々や街灯が並ぶ。新作は水面と対岸のビルを広く見せた。[旧版との比較に使ったポスター](https://www.etsy.com/jp/listing/4582247309/nyyk-zhinovuintjinyykuposut)と共通していた左の紅葉と街灯、鉄柵の並びを外した。検索結果の範囲での確認。画像や画像URLを検索サービスに渡す逆画像検索は未実施。テスト版 68d0923 で表示を確認後、ニューヨークの絵はがきのみ本番反映の承認を得た。
+
+- 2026-12-30 切手改訂（本番）　旧版（`antipode-newyork-stamp-20261230`、117,674 バイト）の川岸のベンチと街灯を外し、橋の歩道から石造りの二連アーチを正面に見上げる構図に変更した。右下にはベーグルを持つヤマネ、足元には秋の落ち葉を描いた。石のアーチと歩道は[市交通局の資料](https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml)で確認。景観はイメージ。
+- 切手の制作　OpenAI 内蔵画像生成（モデル名非表示）。旧版のニューヨーク切手、`icon_yamane.png`、リスボンの切手を参照してヤマネと風景を描き直した。配信用は絵柄を最近傍法で縮小し、既存の目打ち、枠、地名帯に合わせた。外周を含む透明度は全画素で旧版と一致。44 px と 200 px の明暗背景、スタンプ帳と拡大表示で確認した。
+- 切手の確認　上記の市の規約と撮影案内には、独自に描いた収集用デジタル切手の掲載・商用利用について固有の条件を確認できなかった。現地撮影や第三者の画像の転用はしていない。2026-12-30 に「Brooklyn Bridge arches walkway cables front view New York travel postage stamp illustration」で画像検索し、検索結果を目視比較した。[橋を正面から描いた絵はがき](https://ephemeralnewyork.wordpress.com/wp-content/uploads/2012/01/brooklynbridgecablescard.jpg)は太いケーブルの間を人が歩き、橋塔は奥に小さく見える。新作は二つのアーチを大きく描き、木の歩道にヤマネを置いた。逆画像検索は未実施。テスト版 3755d6a での確認後、切手の本番反映の承認を得た。
 
 #### クイーンズタウン
 
