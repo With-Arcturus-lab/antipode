@@ -38,7 +38,7 @@ window.JAPANESE_ONLY = true;
 <title>Antipode</title>
 <link rel="icon" type="image/png" href="icon_tanuki.png" id="favIcon">
 <link rel="apple-touch-icon" href="icon_tanuki.png" id="touchIcon">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
 <link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=3">
 </head>
 <body>
@@ -47,7 +47,7 @@ window.JAPANESE_ONLY = true;
 <section id="scene-start" class="scene active">
   <button class="langBtn hidden" id="langBtn" title="Language">🌐 <span id="langName">日本語</span></button>
   <h1>Antipode</h1>
-  <p class="sub" id="startSub">世界の端っこで、誰かとギュっ</p>
+  <p class="sub" id="startSub"><span class="tagline">「会えない、行けない、話せない」<br>を、ここで。</span></p>
   <p id="startDesc" class="hidden"><span>地球の反対側の誰かとも、</span><br><span>離れて暮らす大切な人とも。</span><i class="gap"></i><span>話さなくても、</span><br><span>いっしょにいられる場所。</span></p>
   <div id="startBtns">
     <button id="newBtn" class="hidden">あたらしくはじめる</button>
@@ -4643,12 +4643,13 @@ window.JAPANESE_ONLY = true;
   (async () => {
     const roomId = localStorage.getItem('antipode-direct-family');
     if (!roomId || !myAnimal || invitedRoom || pendingFamily || pendingLink) return;
-    $('startBtn').disabled = true; $('startSub').textContent = 'とっておきの部屋をひらいています…';
+    const subtitle = $('startSub'), original = [...subtitle.childNodes];
+    $('startBtn').disabled = true; subtitle.textContent = 'とっておきの部屋をひらいています…';
     await Promise.race([accountP, new Promise(r => setTimeout(r, 6000))]);
     let rooms = null;
     if (acctReady) { try { rooms = await famLoad(); } catch (_) {} }
     const room = rooms?.find(r => r.id === roomId);
-    $('startBtn').disabled = false; $('startSub').textContent = '世界の端っこで、誰かとギュっ';
+    $('startBtn').disabled = false; subtitle.replaceChildren(...original);
     if (!room) {
       if (rooms) { localStorage.removeItem('antipode-direct-family'); }   // もう入っていない部屋なら、直行をやめる
       return;                                                               // つながらないときは、いつもの最初の画面
