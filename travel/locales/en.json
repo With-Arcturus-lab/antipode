@@ -401,5 +401,225 @@
     "links": {
       "swan": "The black swan’s feathers and bill"
     }
+  },
+  "KR-ソウル": {
+    "teaser": "Autumn landed right between my ears.",
+    "postcard": "I walked along a stone wall in Seoul, looking for the prettiest ginkgo leaf. I spent ages staring at my feet. Back at the inn, I looked in the mirror and there it was, right between my ears.",
+    "discovery": "In autumn the ginkgo trees along the stone wall of Deoksugung Palace in Seoul turn yellow.",
+    "illustrationAlt": "A tanuki with a ginkgo leaf between its ears sits to the right of a golden tree-lined path beside a tiled stone wall in Seoul.",
+    "stampAlt": "Seoul stamp with a tanuki smiling with its eyes closed beneath a ginkgo leaf, a stone wall and a hilltop tower behind it.",
+    "credit": "Seoul Metropolitan Government",
+    "links": {
+      "ginkgo": "The stone wall walk in autumn"
+    }
+  },
+  "GL-ヌーク": {
+    "teaser": "A pair of long ears and we’d be twins.",
+    "postcard": "I built a little snowman on a hill overlooking the water in Nuuk. Two pebbles for eyes, one carrot for a nose. All it needs now is a pair of long ears like mine.",
+    "discovery": "In Nuuk, the capital of Greenland, brightly coloured houses dot the slopes overlooking the fjord.",
+    "illustrationAlt": "On a snowy slope in Nuuk, a hare rests a paw on a snowman, eyes closed. Colourful houses overlook the water and snowy peaks.",
+    "stampAlt": "Nuuk stamp with a hare beside a carrot-nosed snowman, red and yellow houses and a fjord.",
+    "credit": "Visit Greenland",
+    "links": {
+      "fjord": "Houses and fjords in Nuuk"
+    }
+  },
+  "NL-アムステルダム": {
+    "teaser": "The best seat on the canal.",
+    "postcard": "I fitted snugly into a bicycle basket beside a canal in Amsterdam. A little boat slipped under the bridge. As its ripples passed, the houses in the water took a bow, one by one.",
+    "discovery": "Amsterdam’s canals are crossed by bridges you can explore on foot or by bike.",
+    "illustrationAlt": "An Okinawa rail peeks out of a bicycle basket on the right bank of an Amsterdam canal, with red tulips and an arched bridge to the left.",
+    "stampAlt": "Amsterdam stamp with an Okinawa rail in a bicycle basket in front of gabled houses and a bridge.",
+    "credit": "I amsterdam",
+    "links": {
+      "bridges": "Bridges over the canals"
+    }
+  },
+  "FJ-ナンディ": {
+    "teaser": "Before we measure, just one question.",
+    "postcard": "At the market in Nadi, a pineapple and I stood side by side to see who was taller. Even when I stretched up, I couldn’t see the top. Are we counting those spiky leaves?",
+    "discovery": "Markets in Fiji’s larger towns sell seasonal tropical fruit such as pineapples and mangoes.",
+    "illustrationAlt": "At a Nadi market stall under a striped awning, a flying squirrel gazes up at a pineapple much taller than itself.",
+    "stampAlt": "Nadi stamp with a flying squirrel beside a towering pineapple, with palm trees and the sea beyond.",
+    "credit": "Tourism Fiji",
+    "links": {
+      "fruit": "Fruit at Fiji’s markets"
+    }
+  },
+  "TH-バンコク": {
+    "teaser": "Another city was racing along below me.",
+    "postcard": "I climbed into the back of a tuk-tuk in Bangkok just after the rain. Every time we turned a corner, red and yellow shop lights slid across the puddles. I might ask for one more trip round the block.",
+    "discovery": "The tuk-tuks you see on the streets of Bangkok have three wheels.",
+    "illustrationAlt": "Shop lights reflect on a rain-wet street in Bangkok. An Iriomote cat sits in the back of a blue tuk-tuk.",
+    "stampAlt": "Bangkok stamp showing an Iriomote cat peering out of a blue and yellow tuk-tuk at dusk.",
+    "credit": "Tourism Authority of Thailand",
+    "links": {
+      "tuktuk": "Getting around Thailand"
+    }
+  },
+  "AR-ブエノスアイレス": {
+    "teaser": "A spot of white in a sea of purple.",
+    "postcard": "It’s spring in Buenos Aires. I stopped for a rest under a jacaranda, and down floated a purple flower, then another. I can’t quite bring myself to get up while there’s a chance of one more.",
+    "discovery": "Jacarandas bloom purple in Buenos Aires during the southern hemisphere’s spring.",
+    "illustrationAlt": "Purple jacarandas line a street in Buenos Aires. A white long-tailed tit perches on a bench on the left with a blossom on its head.",
+    "stampAlt": "Buenos Aires stamp with a long-tailed tit wearing a blossom on a green bench scattered with jacaranda flowers.",
+    "credit": "Buenos Aires City Tourist Board",
+    "links": {
+      "jacaranda": "Spring flowers in the city"
+    }
+  },
+  "MG-アンタナナリボ": {
+    "teaser": "I found my double in a rice paddy.",
+    "postcard": "I peered into a rice paddy in Antananarivo and someone peered right back. Even that round little tummy matched mine. A puff of wind ruffled the water and we both seemed to be giggling.",
+    "discovery": "There are rice paddies even within Antananarivo, the capital of Madagascar.",
+    "illustrationAlt": "An orange Japanese dormouse on a grassy bank is reflected in a rice paddy below the hillside houses of Antananarivo.",
+    "stampAlt": "Antananarivo stamp with a Japanese dormouse peering at its reflection in a rice paddy below a hill of red houses.",
+    "credit": "CIRAD",
+    "links": {
+      "rice": "Farming in the city"
+    }
+  },
+  "US-ニューオーリンズ": {
+    "teaser": "That last note is still with me.",
+    "postcard": "A trumpet stopped me in my tracks on a street corner in New Orleans. The music has ended and the trumpet is back in its case, but when I close my eyes, I can still hear it. I’ll stay a little longer.",
+    "discovery": "New Orleans brass bands bring together instruments such as trumpets and trombones.",
+    "illustrationAlt": "As night falls on a street lined with balconies in New Orleans, a tanuki closes its eyes beside a golden trumpet.",
+    "stampAlt": "New Orleans stamp with a tanuki closing its eyes beside a golden trumpet with a gold mouthpiece under a street lamp.",
+    "credit": "New Orleans & Company",
+    "links": {
+      "brass": "Local brass bands"
+    }
+  },
+  "NP-カトマンズ": {
+    "teaser": "My ears caught the wind first.",
+    "postcard": "I flew a kite from a rooftop in Kathmandu. My ears swept back, and a moment later the string pulled tight. Against the sunset, my kite grew just a little bit smaller.",
+    "discovery": "Around the time of the Dashain festival in Nepal, people fly kites in Kathmandu.",
+    "illustrationAlt": "A hare flies a kite from a rooftop above Kathmandu at sunset, long ears swept back by the breeze.",
+    "stampAlt": "Kathmandu stamp showing a hare flying a kite above the rooftops at sunset.",
+    "credit": "The Kathmandu Post",
+    "links": {
+      "kites": "Kites in the sky"
+    }
+  },
+  "TR-イスタンブール": {
+    "teaser": "A neighbour for the crossing.",
+    "postcard": "A seagull landed beside me on the ferry in Istanbul. I tilted my head, and the gull did too. We spent the whole trip across the strait saying hello to each other.",
+    "discovery": "In Istanbul, seagulls fly above the ferries crossing the Bosphorus.",
+    "illustrationAlt": "An Iriomote cat and a gull face each other on a ferry bench in Istanbul, with the blue strait and hillside city beyond.",
+    "stampAlt": "Istanbul stamp with an Iriomote cat and a gull looking at each other aboard a ferry on the strait.",
+    "credit": "GoTürkiye",
+    "links": {
+      "ferries": "Ferries and gulls on the Bosphorus"
+    }
+  },
+  "JP-大阪": {
+    "teaser": "Cool enough yet?",
+    "postcard": "I bought a tray of piping hot takoyaki by the canal in Osaka. One, two, three… I tried counting the lanterns in the water while I waited. Then I caught a whiff of the sauce and took a bite. Ouch!",
+    "discovery": "In Osaka, dishes made with flour, including takoyaki and okonomiyaki, are known as konamon.",
+    "illustrationAlt": "On a red bench by an Osaka canal after the rain, a tanuki squeezes its eyes shut and holds a tray of takoyaki.",
+    "stampAlt": "Osaka stamp with a tanuki holding steaming takoyaki near a red bridge and lanterns.",
+    "credit": "Discover Osaka",
+    "links": {
+      "konamon": "Flour dishes in Osaka"
+    }
+  },
+  "TW-台北": {
+    "teaser": "Where did the last pearl go?",
+    "postcard": "At a night market in Taipei I bought a milk tea so big I could barely get both paws round it. When I move my straw to the right, the last tapioca pearl rolls left. When I go left, it goes right. Quick little thing!",
+    "discovery": "Milk tea with chewy tapioca pearls is a favourite drink in Taipei.",
+    "illustrationAlt": "A flying squirrel on a green stool hugs a big cup of bubble tea at dusk in a Taipei night market.",
+    "stampAlt": "Taipei stamp with a flying squirrel holding bubble tea by a striped awning and a fruit stall.",
+    "credit": "Taipei City Government",
+    "links": {
+      "bubbleTea": "A Taster’s Guide to Taipei"
+    }
+  },
+  "AE-ドバイ": {
+    "teaser": "A little path in the sand.",
+    "postcard": "I looked back on a dune outside Dubai and saw my footprints stretching all the way down the slope. See the bit where they go crooked? That’s where I turned to watch the sunset as I walked.",
+    "discovery": "The Lahbab Desert near Dubai is known for its dunes of red sand.",
+    "illustrationAlt": "An Okinawa rail looks back at its tracks on the red dunes outside Dubai as the sun sinks low.",
+    "stampAlt": "Dubai stamp with a trail of bird tracks leading to an Okinawa rail on sunset dunes.",
+    "credit": "Visit Dubai",
+    "links": {
+      "lahbab": "Camping in the Lahbab Desert"
+    }
+  },
+  "FI-ヘルシンキ": {
+    "teaser": "Islands in the window.",
+    "postcard": "I can see little islands from the sauna in Helsinki. Every time the window steamed up, I rubbed a circle in it with my paw. Now there’s a little round window for every island in the sea.",
+    "discovery": "Helsinki has a number of seaside saunas along its Baltic coast.",
+    "illustrationAlt": "A dormouse with a folded towel on its head closes its eyes in a wooden Helsinki sauna overlooking the sea and islands.",
+    "stampAlt": "Helsinki stamp with a dormouse relaxing beside a wooden bucket in a seaside sauna.",
+    "credit": "My Helsinki",
+    "links": {
+      "sauna": "Saunas by the sea"
+    }
+  },
+  "FR-ニース": {
+    "teaser": "White and round, with one small difference.",
+    "postcard": "I’m playing hide-and-seek among the round white pebbles on the beach in Nice. Can you spot me? Wait for a wave to tickle my toes. Only one of the pebbles will jump!",
+    "discovery": "Smooth, round pebbles cover the beaches of the Baie des Anges in Nice.",
+    "illustrationAlt": "A long-tailed tit basks among white pebbles on the curving beach beside the blue sea in Nice.",
+    "stampAlt": "Nice stamp with a long-tailed tit nestled among round pebbles by a blue and white parasol.",
+    "credit": "Nice Côte d’Azur Tourist Office",
+    "links": {
+      "pebbles": "The seafront in Nice"
+    }
+  },
+  "US-シアトル": {
+    "teaser": "Percussion on the pier.",
+    "postcard": "I watched a white ferry sail away from a pier in Seattle. The rain went pit-a-pat on my hood, then the ferry joined in with a long, low toot. Today my yellow raincoat became a musical instrument.",
+    "discovery": "A ferry crosses Puget Sound from Seattle to Bainbridge Island.",
+    "illustrationAlt": "From a rainy pier in Seattle, an Okinawa rail in a yellow raincoat watches a white ferry with snowy peaks beyond.",
+    "stampAlt": "Seattle stamp with an Okinawa rail in a yellow hood on a wet pier and a white ferry offshore.",
+    "credit": "Washington State Department of Transportation",
+    "links": {
+      "ferry": "Ferry routes"
+    }
+  },
+  "CA-ケベック・シティー": {
+    "teaser": "Round and round in the snow.",
+    "postcard": "In Québec City I wound a line of amber syrup round a wooden stick in the snow. The first bite was cold, then came the sweetness. Even the tips of my whiskers smell of maple now.",
+    "discovery": "In Québec City you can try maple taffy made by cooling hot maple syrup on snow.",
+    "illustrationAlt": "An Iriomote cat holds a stick of maple taffy by a stall on a snowy slope in Québec City.",
+    "stampAlt": "Québec City stamp with a smiling Iriomote cat holding maple taffy on a snowy, lamplit street.",
+    "credit": "Destination Québec cité",
+    "links": {
+      "taffy": "Maple taffy on snow"
+    }
+  },
+  "SN-ダカール": {
+    "teaser": "A piece of sunset.",
+    "postcard": "When the waves drew back on the beach in Dakar, they left a pink shell behind. A single fishing boat was out at sea. Long after the sun slipped below the water, a little bit of sunset lingered in the folds of the shell.",
+    "discovery": "At Yoff Tonghor beach in Dakar, fishing boats return to shore in the late afternoon.",
+    "illustrationAlt": "On a Dakar beach at sunset a long-tailed tit peers at a pink shell, with a tiny fishing boat on the horizon.",
+    "stampAlt": "Dakar stamp with a long-tailed tit discovering a shell on the sand, a setting sun and a distant fishing boat.",
+    "credit": "Valérie Dubois / Hans Lucas",
+    "links": {
+      "fishing": "Return from fishing in Dakar"
+    }
+  },
+  "AR-ウシュアイア": {
+    "teaser": "The wind wins.",
+    "postcard": "Hello from the shore in Ushuaia! A gust sent my scarf and all the grass at my feet streaming sideways. I tried to wave to you, but my scarf gave you a much bigger wave.",
+    "discovery": "Ushuaia stands on the shore of the Beagle Channel, near the southern tip of South America.",
+    "illustrationAlt": "On the windy shore in Ushuaia, a flying squirrel’s orange scarf streams in the wind above the grass, with snowy mountains beyond.",
+    "stampAlt": "Ushuaia stamp with a flying squirrel squeezing its eyes shut as its scarf flutters by the channel and snow-capped mountains.",
+    "credit": "Ushuaia Tourism Office",
+    "links": {
+      "beagle": "Beagle Channel"
+    }
+  },
+  "AU-ケアンズ": {
+    "teaser": "I can’t move my ears just now.",
+    "postcard": "A blue butterfly landed on the tip of my ear in the forest near Cairns. I wanted to see that blue for myself. I peeked into the creek and there, on my ear in the water, was a tiny piece of sky.",
+    "discovery": "There are many waterfalls and rainforest streams within easy reach of Cairns.",
+    "illustrationAlt": "A blue butterfly rests on the ear of a hare sitting on a rock by a waterfall in the rainforest near Cairns.",
+    "stampAlt": "Cairns stamp with a blue butterfly perched on a hare’s ear by a waterfall in a green forest.",
+    "credit": "Tourism Tropical North Queensland",
+    "links": {
+      "rainforest": "Waterfalls near Cairns"
+    }
   }
 }

@@ -329,5 +329,185 @@
     "sources": {
       "swan": "https://australian.museum/learn/animals/birds/black-swan/"
     }
+  },
+  {
+    "id": "KR-ソウル",
+    "ready": true,
+    "illustration": "illustrations/seoul.png",
+    "stamp": "stamps/seoul-stamp.webp",
+    "sources": {
+      "ginkgo": "https://english.seoul.go.kr/deoksugung-stonewall-walkway/"
+    }
+  },
+  {
+    "id": "GL-ヌーク",
+    "ready": true,
+    "illustration": "illustrations/nuuk.png",
+    "stamp": "stamps/nuuk-stamp.webp",
+    "sources": {
+      "fjord": "https://traveltrade.visitgreenland.com/wp-content/uploads/2023/04/182-185_OffGrid-Nuuk_GCv3.pdf#page=1"
+    }
+  },
+  {
+    "id": "NL-アムステルダム",
+    "ready": true,
+    "illustration": "illustrations/amsterdam.png",
+    "stamp": "stamps/amsterdam-stamp.webp",
+    "sources": {
+      "bridges": "https://www.iamsterdam.com/en/see-and-do/attractions-and-sights/bridges-of-amsterdam"
+    }
+  },
+  {
+    "id": "FJ-ナンディ",
+    "ready": true,
+    "illustration": "illustrations/nadi.png",
+    "stamp": "stamps/nadi-stamp.webp",
+    "sources": {
+      "fruit": "https://www.fiji.travel/things-to-do/restaurants-cafes/vegan-vegetarian-in-fiji"
+    }
+  },
+  {
+    "id": "TH-バンコク",
+    "ready": true,
+    "illustration": "illustrations/bangkok.png",
+    "stamp": "stamps/bangkok-stamp.webp",
+    "sources": {
+      "tuktuk": "https://www.tourismthailand.org/Articles/plan-your-trip-around-thailand"
+    }
+  },
+  {
+    "id": "AR-ブエノスアイレス",
+    "ready": true,
+    "illustration": "illustrations/buenosaires.png",
+    "stamp": "stamps/buenosaires-stamp.webp",
+    "sources": {
+      "jacaranda": "https://turismo.buenosaires.gob.ar/en/atractivo/800am-stroll-through-chacarita"
+    }
+  },
+  {
+    "id": "MG-アンタナナリボ",
+    "ready": true,
+    "illustration": "illustrations/antananarivo.png",
+    "stamp": "stamps/antananarivo-stamp.webp",
+    "sources": {
+      "rice": "https://www.cirad.fr/en/cirad-news/news/2019/science/antananarivo-ville-cultivee"
+    }
+  },
+  {
+    "id": "US-ニューオーリンズ",
+    "ready": true,
+    "illustration": "illustrations/neworleans.png",
+    "stamp": "stamps/neworleans-stamp.webp",
+    "sources": {
+      "brass": "https://www.neworleans.com/things-to-do/music/new-orleans-music-a-z/"
+    }
+  },
+  {
+    "id": "NP-カトマンズ",
+    "ready": true,
+    "illustration": "illustrations/kathmandu.png",
+    "stamp": "stamps/kathmandu-stamp.webp",
+    "sources": {
+      "kites": "https://kathmandupost.com/national/2024/10/03/kites-over-kathmandu-sky"
+    }
+  },
+  {
+    "id": "TR-イスタンブール",
+    "ready": true,
+    "illustration": "illustrations/istanbul.png",
+    "stamp": "stamps/istanbul-stamp.webp",
+    "sources": {
+      "ferries": "https://goturkiye.com/blog/istanbul-city-of-endless-nights"
+    }
+  },
+  {
+    "id": "JP-大阪",
+    "ready": true,
+    "illustration": "illustrations/osaka.png",
+    "stamp": "stamps/osaka-stamp.webp",
+    "sources": {
+      "konamon": "https://discover.osaka-info.jp/jp/articles/osaka-konamon-guide"
+    }
+  },
+  {
+    "id": "TW-台北",
+    "ready": true,
+    "illustration": "illustrations/taipei.png",
+    "stamp": "stamps/taipei-stamp.webp",
+    "sources": {
+      "bubbleTea": "https://travel.taipei/en/must-visit/tasterguide"
+    }
+  },
+  {
+    "id": "AE-ドバイ",
+    "ready": true,
+    "illustration": "illustrations/dubai.png",
+    "stamp": "stamps/dubai-stamp.webp",
+    "sources": {
+      "lahbab": "https://www.visitdubai.com/en/articles/the-ultimate-camping-guide"
+    }
+  },
+  {
+    "id": "FI-ヘルシンキ",
+    "ready": true,
+    "illustration": "illustrations/helsinki.png",
+    "stamp": "stamps/helsinki-stamp.webp",
+    "sources": {
+      "sauna": "https://www.myhelsinki.fi/visit/sauna/7-helsinki-saunas-by-the-seaside/"
+    }
+  },
+  {
+    "id": "FR-ニース",
+    "ready": true,
+    "illustration": "illustrations/nice.png",
+    "stamp": "stamps/nice-stamp.webp",
+    "sources": {
+      "pebbles": "https://www.explorenicecotedazur.com/en/what-to-do-and-see-on-a-weekend-in-nice/"
+    }
+  },
+  {
+    "id": "US-シアトル",
+    "ready": true,
+    "illustration": "illustrations/seattle.png",
+    "stamp": "stamps/seattle-stamp.webp",
+    "sources": {
+      "ferry": "https://wsdot.wa.gov/publications/manuals/fulltext/M3082/AppendixP.pdf#page=29"
+    }
+  },
+  {
+    "id": "CA-ケベック・シティー",
+    "ready": true,
+    "illustration": "illustrations/quebeccity.png",
+    "stamp": "stamps/quebeccity-stamp.webp",
+    "sources": {
+      "taffy": "https://www.quebec-cite.com/en/businesses/la-petite-cabane-a-sucre-de-quebec"
+    }
+  },
+  {
+    "id": "SN-ダカール",
+    "ready": true,
+    "illustration": "illustrations/dakar.png",
+    "stamp": "stamps/dakar-stamp.webp",
+    "sources": {
+      "fishing": "https://hanslucas.com/vdubois/photo/12721"
+    }
+  },
+  {
+    "id": "AR-ウシュアイア",
+    "ready": true,
+    "illustration": "illustrations/ushuaia.png",
+    "stamp": "stamps/ushuaia-stamp.webp",
+    "sources": {
+      "beagle": "https://turismoushuaia.com/wp-content/uploads/2018/05/Canal-Beagle.pdf#page=1"
+    }
+  },
+  {
+    "id": "AU-ケアンズ",
+    "ready": true,
+    "illustration": "illustrations/cairns.png",
+    "stamp": "stamps/cairns-stamp.webp",
+    "sources": {
+      "rainforest": "https://tropicalnorthqueensland.org.au/things-to-do/rainforest/freshwater-swimming/swimmable-waterfalls/"
+    }
   }
 ]
