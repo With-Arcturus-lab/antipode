@@ -1688,7 +1688,7 @@ window.JAPANESE_ONLY = true;
     $('travelModal').classList.remove('hidden');
   }
   function renderTravelList(q) {
-    const mine = LANG === 'ja' || LANG === 'en' ? null : me(), stamps = loadStamps(), html = [];
+    const mine = me(), stamps = loadStamps(), html = [];
     q = q.trim();
     let last = '';
     CITIES.filter(c => !q || c.n.includes(q) || c.c.includes(q)).forEach(c => {
