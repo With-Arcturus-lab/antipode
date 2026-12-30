@@ -1,0 +1,91 @@
+/* 自室の上に開く「世界を向く」。短い画面ではページ全体をスクロールできる。 */
+#travelGuide {
+  position:fixed; inset:0; width:100%; height:100%; height:100dvh;
+  max-width:none; max-height:none; margin:0; border:0; padding:0;
+  color:#ffefd6; background:transparent; overflow:hidden; line-height:1.7;
+}
+#travelGuide::backdrop {background:#07112299; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+#travelGuide :focus-visible, #globe:focus-visible {outline:3px solid #8bdffc; outline-offset:-3px}
+#travelGuide [tabindex="-1"]:focus {outline:none}
+#travelGuide .tg-screen {
+  display:flex; flex-direction:column; height:100%; overflow-y:auto; overscroll-behavior:contain;
+  padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));
+  width:100%; max-width:420px; margin:auto; font-size:1rem;
+}
+.tg-screen header {display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:14px}
+.tg-screen h2 {font-size:1.05rem;letter-spacing:.09em;text-shadow:0 1px 4px #000}
+.tg-screen button,#travelGuide .tg-back {
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+  padding:6px 9px;background:none;color:inherit;border-radius:12px;box-shadow:none;font-size:.94rem;
+}
+.tg-screen header button {border-radius:50%;background:#0a1628ba;border:1px solid #fff3}
+.tg-screen svg,.tg-back svg {width:21px;height:21px;flex:none}
+.tg-center {margin:auto 0}
+.tg-panel {padding:20px;border-radius:21px;background:linear-gradient(#1b2b44fa,#111f34fc);border:1px solid #e6bf795e;box-shadow:0 14px 30px #0003}
+.tg-kicker {font-size:.9rem;letter-spacing:.13em;color:#ffda94;text-align:center;margin:0 0 18px}
+.tg-post {background:#fff2d8;color:#382716;overflow:hidden;border-radius:9px;padding:8px 8px 0;box-shadow:0 6px 11px #0003}
+.tg-post::after {display:block;content:"";height:5px;margin:0 -9px;background:repeating-linear-gradient(115deg,#bf654b 0 11px,transparent 11px 20px,#4f7791 20px 31px,transparent 31px 40px)}
+.tg-post img {display:block;width:100%;height:auto;border-radius:4px;image-rendering:pixelated}
+.tg-caption {padding:14px 10px 15px}
+.tg-caption h3 {display:flex;align-items:baseline;column-gap:10px;flex-wrap:wrap;font-size:1.38rem;line-height:1.4;letter-spacing:.06em}
+.tg-caption small {font-size:.83rem;font-weight:500}
+.tg-teaser {margin-top:12px;font-size:.94rem;line-height:1.85}
+.tg-clock,.tg-state {display:flex;align-items:center;gap:6px;font-size:.83rem;color:#735130;margin-top:7px}
+.tg-clock svg {width:16px;height:16px}
+.tg-screen .tg-primary {background:linear-gradient(#ffe1a6,#f5be73);box-shadow:0 3px #b6753c;color:#392411;width:100%;min-height:52px;margin:19px 0 5px;font-size:1.01rem;letter-spacing:.05em}
+.tg-menu {display:grid;grid-template-columns:1fr 1fr;margin-top:16px;background:#0e1c30ed;border:1px solid #ffe4af42;border-radius:16px;overflow:hidden}
+.tg-menu button {font-size:.9rem;min-height:53px;border-radius:0}
+.tg-menu button+button {border-left:1px solid #ffe4af38}
+.tg-menu svg,.tg-row svg {color:#ffce85}
+.tg-screen .tg-quiet {font-size:.92rem;margin:9px auto 0;text-shadow:0 1px 3px #000}
+.tg-screen .tg-hint {text-align:center;color:#cbd7e6;font-size:.82rem;margin-top:11px}
+.tg-detail {padding:13px}
+.tg-story {font-size:.94rem;line-height:1.9}
+.tg-screen h4 {font-size:.94rem;color:#ffda99;margin:11px 0 4px}
+.tg-fact {margin-top:15px;padding:11px 14px;background:#293952;border-radius:11px;text-align:left;font-size:.89rem}
+.tg-fact h4,.tg-check h4 {margin:0 0 4px}
+.tg-sources {display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#d9dfeb;font-size:.79rem;margin-top:7px}
+.tg-sources span {margin-right:auto}
+.tg-sources a {color:inherit;text-underline-offset:4px;padding:9px 0}
+.tg-detail .tg-sources + button {margin-top:6px}
+.tg-check {text-align:center}
+.tg-check h3,.tg-result {font-size:1.27rem;font-weight:700;line-height:1.55;margin:8px 0 16px}
+.tg-check details {text-align:left;font-size:.94rem}
+.tg-check summary {padding:10px 0;color:#ffda99;cursor:pointer}
+.tg-row {display:flex;align-items:center;gap:13px;padding:14px 0;font-size:.95rem;text-align:left;border-top:1px solid #ffffff24}
+.tg-row svg {width:26px;height:26px}
+.tg-row small {display:block;color:#cbd7e6;font-size:.86rem}
+.tg-check .tg-stamp {display:block;width:min(65%,200px);margin:8px auto;filter:drop-shadow(0 6px 6px #0004);transform:rotate(-6deg)}
+.tg-collection {text-align:center;overflow-wrap:anywhere}
+.tg-frame {display:grid;place-items:center;padding:14px 0 22px;background:radial-gradient(ellipse closest-side,#48638c80,transparent)}
+.tg-frame > * {width:min(78%,248px,max(154px,36vh));aspect-ratio:1;transform:rotate(-4deg);filter:drop-shadow(0 8px 7px #0005)}
+.tg-flag-stamp {
+  display:grid;place-items:center;background:radial-gradient(#36547c,#152541) padding-box;border:7px dashed #ffe7b7;
+  box-shadow:inset 0 0 0 8px #ffe7b7,inset 0 0 0 12px #142344,inset 0 0 0 15px #e6ac53;
+  font-size:clamp(42px,10vh,86px);line-height:1;
+}
+.tg-collection h3 {display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;column-gap:10px;font-size:1.45rem;line-height:1.4;letter-spacing:.05em}
+.tg-collection small {color:#ffda99;font-size:.9rem;font-weight:500}
+.tg-collected {margin-top:6px;font-size:.88rem;color:#d9e3f2;font-variant-numeric:tabular-nums}
+@media(max-height:620px){
+  .tg-frame {padding:7px 0 12px}
+  .tg-frame > * {width:min(72%,max(154px,31vh))}
+  .tg-collection .tg-fact {margin-top:9px;padding:8px 11px}
+}
+#travelGuide #stampModal,#travelGuide #travelModal {background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+#travelGuide .tsheet {max-height:100%;background:#172740;overflow:auto}
+#travelGuide .tg-back {width:44px;position:absolute;top:12px;left:6px;color:#ffe4b0}
+#travelGuide .stamp {color:inherit;font-weight:400;box-shadow:none;justify-content:center;overflow-wrap:anywhere}
+#travelGuide .stamp .tg-stamp {width:44px;height:44px}
+#travelGuide #travelSearch {font-size:16px}
+#travelGuide #stampGrid,#travelGuide #travelList {min-height:110px}
+@media(max-width:365px),(max-height:700px){
+  #travelGuide .tg-screen {padding-inline:9px}
+  .tg-panel {padding:11px}
+  .tg-caption {padding:9px 6px}
+  .tg-screen .tg-primary {margin-top:13px}
+  .tg-menu button {font-size:.82rem;padding-inline:4px}
+  .tg-kicker {margin-bottom:10px}
+  .tg-screen header {margin-bottom:9px}
+  .tg-teaser {margin-top:7px}
+}

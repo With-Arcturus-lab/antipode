@@ -1,0 +1,261 @@
+[
+  {
+    "id": "PT-リスボン",
+    "ready": true,
+    "illustration": "illustrations/lisbon-momonga.png",
+    "stamp": "stamps/lisbon-momonga-stamp.webp",
+    "sources": {
+      "tram": "https://www.visitlisboa.com/en/places/no-28-tram",
+      "tiles": "https://www.visitlisboa.com/en/places/lisbon-s-azulejos"
+    }
+  },
+  {
+    "id": "FR-パリ",
+    "ready": true,
+    "illustration": "illustrations/paris-yamane.png",
+    "stamp": "stamps/paris-yamane-stamp.webp",
+    "sources": {
+      "books": "https://www.paris.fr/pages/les-bouquinistes-et-paris-histoire-d-amour-en-majuscules-7886"
+    }
+  },
+  {
+    "id": "GB-エディンバラ",
+    "ready": true,
+    "illustration": "illustrations/edinburgh-usagi.png",
+    "stamp": "stamps/edinburgh-stamp.webp",
+    "sources": {
+      "castle": "https://www.edinburghcastle.scot/the-castle/history/",
+      "gun": "https://www.edinburghcastle.scot/see-and-do/highlights/one-oclock-gun/"
+    }
+  },
+  {
+    "id": "GB-ロンドン",
+    "ready": true,
+    "illustration": "illustrations/london-shimaenaga.png",
+    "stamp": "stamps/london-shimaenaga-stamp.webp",
+    "sources": {
+      "clock": "https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/towers-of-parliament/",
+      "bus": "https://www.visitlondon.com/traveller-information/getting-around-london/london-bus"
+    }
+  },
+  {
+    "id": "GR-サントリーニ島",
+    "ready": true,
+    "illustration": "illustrations/santorini.png",
+    "stamp": "stamps/santorini-stamp.webp",
+    "sources": {
+      "caldera": "https://www.visitgreece.gr/en/routes/santorini-sunset-overlooking-the-caldera"
+    }
+  },
+  {
+    "id": "IT-ヴェネツィア",
+    "ready": true,
+    "illustration": "illustrations/venice.png",
+    "stamp": "stamps/venice-stamp.webp",
+    "sources": {
+      "gondola": "https://www.venice-tourism.com/en/curiosities/squeri-venice-places-where-gondolas-born"
+    }
+  },
+  {
+    "id": "TR-カッパドキア",
+    "ready": true,
+    "illustration": "illustrations/cappadocia.png",
+    "stamp": "stamps/cappadocia-stamp.webp",
+    "sources": {
+      "balloons": "https://goturkiye.com/nevsehir/48-hours",
+      "rocks": "https://whc.unesco.org/en/list/0357/"
+    }
+  },
+  {
+    "id": "BO-ウユニ",
+    "ready": true,
+    "illustration": "illustrations/uyuni.png",
+    "stamp": "stamps/uyuni-stamp.webp",
+    "sources": {
+      "salt": "https://science.nasa.gov/earth/earth-observatory/lithium-harvesting-at-salar-de-uyuni-144976/"
+    }
+  },
+  {
+    "id": "JP-那覇",
+    "ready": true,
+    "illustration": "illustrations/naha.png",
+    "stamp": "stamps/naha-stamp.webp",
+    "sources": {
+      "shuri": "https://www.city.naha.okinawa.jp/kankou-bunka/kankou/1003485/1003489.html",
+      "shisa": "https://www.okinawa.bunkaju.jp/en/gallery/culture002/"
+    }
+  },
+  {
+    "id": "FI-ロヴァニエミ",
+    "ready": true,
+    "illustration": "illustrations/rovaniemi.png",
+    "stamp": "stamps/rovaniemi-stamp.webp",
+    "sources": {
+      "post": "https://www.visitrovaniemi.fi/attraction/santa-claus-main-post-office/"
+    }
+  },
+  {
+    "id": "JP-札幌",
+    "ready": true,
+    "illustration": "illustrations/sapporo.png",
+    "stamp": "stamps/sapporo-stamp.webp",
+    "sources": {
+      "snow": "https://www.snowfes.com/about/history/?stt_lang=en"
+    }
+  },
+  {
+    "id": "SG-シンガポール",
+    "ready": true,
+    "illustration": "illustrations/singapore.png",
+    "stamp": "stamps/singapore-stamp.webp",
+    "sources": {
+      "trees": "https://www.gardensbythebay.com.sg/en/learn-with-us/explore-resources/articles/supertree-grove-and-supertree-observatory.html"
+    }
+  },
+  {
+    "id": "MA-マラケシュ",
+    "ready": true,
+    "illustration": "illustrations/marrakesh.png",
+    "stamp": "stamps/marrakesh-stamp.webp",
+    "sources": {
+      "tea": "https://www.visitmorocco.com/en/travel-info/food-drinks"
+    }
+  },
+  {
+    "id": "US-ニューヨーク",
+    "ready": true,
+    "illustration": "illustrations/newyork.png",
+    "stamp": "stamps/newyork-stamp.webp",
+    "sources": {
+      "bridge": "https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml"
+    }
+  },
+  {
+    "id": "NZ-クイーンズタウン",
+    "ready": true,
+    "illustration": "illustrations/queenstown.png",
+    "stamp": "stamps/queenstown-stamp.webp",
+    "sources": {
+      "steam": "https://www.queenstownnz.co.nz/stories/post/things-you-may-not-know-about-the-tss-earnslaw/"
+    }
+  },
+  {
+    "id": "EG-カイロ",
+    "ready": true,
+    "illustration": "illustrations/cairo.png",
+    "stamp": "stamps/cairo-stamp.webp",
+    "sources": {
+      "nile": "https://www.experienceegypt.eg/en/city/1/le-caire-et-gizeh"
+    }
+  },
+  {
+    "id": "KE-ナイロビ",
+    "ready": true,
+    "illustration": "illustrations/nairobi.png",
+    "stamp": "stamps/nairobi-stamp.webp",
+    "sources": {
+      "park": "https://kws.go.ke/park/nairobi-national-park/"
+    }
+  },
+  {
+    "id": "PF-タヒチ",
+    "ready": true,
+    "illustration": "illustrations/tahiti.png",
+    "stamp": "stamps/tahiti-stamp.webp",
+    "sources": {
+      "beach": "https://www.tahititourisme.com/natural-heritage/taharuu-beach/"
+    }
+  },
+  {
+    "id": "CU-ハバナ",
+    "ready": true,
+    "illustration": "illustrations/havana.png",
+    "stamp": "stamps/havana-stamp.webp",
+    "sources": {
+      "cars": "https://www.cuba.travel/destinos/la-habana/transporte"
+    }
+  },
+  {
+    "id": "PE-クスコ",
+    "ready": true,
+    "illustration": "illustrations/cusco.png",
+    "stamp": "stamps/cusco-stamp.webp",
+    "sources": {
+      "centre": "https://www.peru.travel/experiences/city-tour-in-cusco-s-historic-center"
+    }
+  },
+  {
+    "id": "AR-イグアスの滝",
+    "ready": true,
+    "illustration": "illustrations/iguazu.png",
+    "stamp": "stamps/iguazu-stamp.webp",
+    "sources": {
+      "falls": "https://www.argentina.travel/en/news/ultimate-guide-for-a-getaway-in-the-iguazu-national-park"
+    }
+  },
+  {
+    "id": "AQ-昭和基地",
+    "ready": true,
+    "illustration": "illustrations/syowa.png",
+    "stamp": "stamps/syowa-stamp.webp",
+    "sources": {
+      "mail": "https://www.post.japanpost.jp/notification/pressrelease/2024/03_tokyo/1017_01_02.pdf",
+      "aurora": "https://nipr-blog.nipr.ac.jp/jare/20261007post-758.html",
+      "station": "https://www.nipr.ac.jp/antarctic/english/jarestations/"
+    }
+  },
+  {
+    "id": "TW-九份",
+    "ready": true,
+    "illustration": "illustrations/jiufen.png",
+    "stamp": "stamps/jiufen-stamp.webp",
+    "sources": {
+      "guide": "https://newtaipei.travel/en/shop/detail/208614"
+    }
+  },
+  {
+    "id": "CZ-プラハ",
+    "ready": true,
+    "illustration": "illustrations/prague.png",
+    "stamp": "stamps/prague-stamp.webp",
+    "sources": {
+      "guide": "https://prague.eu/en/objevujte/charles-bridge-karluv-most"
+    }
+  },
+  {
+    "id": "CA-バンフ",
+    "ready": true,
+    "illustration": "illustrations/banff.png",
+    "stamp": "stamps/banff-stamp.webp",
+    "sources": {
+      "guide": "https://www.banfflakelouise.com/experiences/moraine-lake"
+    }
+  },
+  {
+    "id": "CH-ツェルマット",
+    "ready": true,
+    "illustration": "illustrations/zermatt.png",
+    "stamp": "stamps/zermatt-stamp.webp",
+    "sources": {
+      "guide": "https://zermatt.swiss/en/discover-experience/villages/zermatt/photopoints"
+    }
+  },
+  {
+    "id": "VN-ホイアン",
+    "ready": true,
+    "illustration": "illustrations/hoian.png",
+    "stamp": "stamps/hoian-stamp.webp",
+    "sources": {
+      "guide": "https://vietnam.travel/things-to-do/7-things-to-do-hoi-an/"
+    }
+  },
+  {
+    "id": "MX-グアナファト",
+    "ready": true,
+    "illustration": "illustrations/guanajuato.png",
+    "stamp": "stamps/guanajuato-stamp.webp",
+    "sources": {
+      "guide": "https://guanajuato.mx/ciudad-patrimonio/atractivos/monumento-al-pipila/"
+    }
+  }
+]
