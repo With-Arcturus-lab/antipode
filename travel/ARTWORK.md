@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には86か所の絵はがきと切手、計172点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)、[オークランドからウィーンまでの10か所](#オークランドからウィーンまでの10か所)、[東京からブリュッセルまでの10か所](#東京からブリュッセルまでの10か所)、[ミュンヘンからバンクーバーまでの10か所](#ミュンヘンからバンクーバーまでの10か所)は末尾にあります。
+この台帳には96か所の絵はがきと切手、計192点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)、[オークランドからウィーンまでの10か所](#オークランドからウィーンまでの10か所)、[東京からブリュッセルまでの10か所](#東京からブリュッセルまでの10か所)、[ミュンヘンからバンクーバーまでの10か所](#ミュンヘンからバンクーバーまでの10か所)、[ブダペストからシカゴまでの10か所](#ブダペストからシカゴまでの10か所)は末尾にあります。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -90,6 +90,16 @@
 | ケープタウン | [絵はがき](illustrations/capetown.png) | [切手](stamps/capetown-stamp.webp) |
 | ホーチミン | [絵はがき](illustrations/hochiminh.png) | [切手](stamps/hochiminh-stamp.webp) |
 | バンクーバー | [絵はがき](illustrations/vancouver.png) | [切手](stamps/vancouver-stamp.webp) |
+| ブダペスト | [絵はがき](illustrations/budapest.png) | [切手](stamps/budapest-stamp.webp) |
+| マドリード | [絵はがき](illustrations/madrid.png) | [切手](stamps/madrid-stamp.webp) |
+| ヴィクトリアの滝 | [絵はがき](illustrations/victoriafalls.png) | [切手](stamps/victoriafalls-stamp.webp) |
+| トロムソ | [絵はがき](illustrations/tromso.png) | [切手](stamps/tromso-stamp.webp) |
+| デリー | [絵はがき](illustrations/delhi.png) | [切手](stamps/delhi-stamp.webp) |
+| マニラ | [絵はがき](illustrations/manila.png) | [切手](stamps/manila-stamp.webp) |
+| サンティアゴ | [絵はがき](illustrations/santiago.png) | [切手](stamps/santiago-stamp.webp) |
+| ドーハ | [絵はがき](illustrations/doha.png) | [切手](stamps/doha-stamp.webp) |
+| グアム | [絵はがき](illustrations/guam.png) | [切手](stamps/guam-stamp.webp) |
+| シカゴ | [絵はがき](illustrations/chicago.png) | [切手](stamps/chicago-stamp.webp) |
 
 ## リスボン
 
@@ -1270,3 +1280,99 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 - [切手](stamps/vancouver-stamp.webp)（112,278 バイト）　原画 1254 × 1254 px。ヤマネのしっぽに桜の花びらが一枚乗ったバンクーバーの切手。
 - 旅先の出典　[バンクーバー観光局「街に咲く桜」](https://www.destinationvancouver.com/inspirations/cherry-blossoms)
 - 制作時の確認　観光局のコンテンツは同局または提供者が権利を持つ。写真・桜祭りのロゴ・作品・実在の住宅を使わず、花と山の季節感で描く。　[春の桜](https://www.destinationvancouver.com/inspirations/cherry-blossoms) ・ [観光局の利用条件](https://www.destinationvancouver.com/terms-of-service)
+
+## ブダペストからシカゴまでの10か所
+
+2026-12-31　既存の10地点に各2点を追加。Antipodeの動物原画と既存切手を参照し、画像生成ツールで制作した。切手は透過WebP（512×512）、絵はがきはPNG（358×165）。現地の案内資料は事実の確認に使用。風景は複数の特徴を組み合わせた創作で、実際の眺望とは異なる。
+
+切手は承認済みの57〜86か所目から同じ動物を選び、輪郭や陰影のドットを等倍で比較した。2026-12-30に各地の案内と利用条件を確認。以下の構図での独自作画に個別許諾を求める記載は確認できず。
+
+**類似確認（2026年12月31日）**　テスト版 `8931ab2` の切手10枚と絵はがき10枚を、各画像につき同じ種類の残り95枚と比較した。切手の共通枠と地名の帯を除き、左右反転した場合も含めて構図を確認した。公開作品は各地2通りのキーワード検索と10か所の画像検索で目視比較した。画像や画像URLを渡す逆画像検索は行っていない。
+
+グアムとホノルルには砂浜とノウサギが共通する。グアムでは片耳を倒してヤドカリと向き合い、ホノルルでは両耳を立ててサーフボードの隣に座る。マニラの小動物とハロハロ、シカゴの跳ね橋と帆船は、同じ題材の公開作品と視点や配置を見比べた。確認した範囲で描き直しを要する類似は見つからなかった。この確認は個別の許諾取得や権利の保証を意味しない。
+
+### ブダペスト
+
+- 場所ID　HU-ブダペスト　ヤンバルクイナ　切手表記 BUDAPEST
+- [絵はがき](illustrations/budapest.png)（172,266 バイト）　原画 1839 × 855 px。朝の市場で、木箱に乗ったヤンバルクイナが軒先の赤いパプリカを見上げる。
+- [切手](stamps/budapest-stamp.webp)（117,094 バイト）　原画 1254 × 1254 px。ヤンバルクイナのくちばしと赤いパプリカの先が向かい合うブダペストの切手。
+- 旅先の出典　[ブダペスト市「中央市場の特産品展示」](https://archiv.budapest.hu/Lapok/Megny%C3%ADlt-a-Hungarikum-utca-a-budapesti-K%C3%B6zponti-V%C3%A1s%C3%A1rcsarnokban.aspx)
+- 制作時の確認　市の記録に中央市場のパプリカの展示がある。市場運営会社はサイトの写真・文章の再利用に事前の書面許可を要求。架空の青果店にし、固有の屋根、陳列、認証マーク、包装を描かない。　[市の市場紹介](https://archiv.budapest.hu/Lapok/Megny%C3%ADlt-a-Hungarikum-utca-a-budapesti-K%C3%B6zponti-V%C3%A1s%C3%A1rcsarnokban.aspx) ・ [市場運営会社の利用条件](https://piaconline.hu/impresszum/)
+
+### マドリード
+
+- 場所ID　ES-マドリード　ノウサギ　切手表記 MADRID
+- [絵はがき](illustrations/madrid.png)（171,104 バイト）　原画 1844 × 853 px。朝日が差す広場で、ノウサギがチュロスとチョコレートの並ぶ丸机の隣に座る。
+- [切手](stamps/madrid-stamp.webp)（117,008 バイト）　原画 1254 × 1254 px。チュロス二本を前に、テーブルの縁に前足をかけて笑うノウサギのマドリード切手。
+- 旅先の出典　[スペイン政府観光局「マドリードの朝ごはん」](https://www.spain.info/en/discover-spain/weekend-in-madrid-city-break/)
+- 制作時の確認　観光局が紹介する朝食の組み合わせを使う。掲載物の転載には書面許可に関する規定あり。実在店の内装、看板、食器の柄やロゴは使わない。　[スペイン政府観光局の朝食案内](https://www.spain.info/en/discover-spain/weekend-in-madrid-city-break/) ・ [掲載素材の扱い](https://www.spain.info/en/legal-notice/)
+- 修正内容　ノウサギの前足だけがテーブルの縁に見えるようにした。
+
+### ヴィクトリアの滝
+
+- 場所ID　ZW-ヴィクトリアの滝　モモンガ　切手表記 VICTORIA FALLS
+- [絵はがき](illustrations/victoriafalls.png)（170,592 バイト）　原画 1846 × 852 px。森の向こうに白い水煙が立ち、赤いケープのモモンガがぬれた岩の上で笑う。
+- [切手](stamps/victoriafalls-stamp.webp)（115,462 バイト）　原画 1254 × 1254 px。葉と赤いケープにしずくが光り、モモンガが目を細めるヴィクトリアの滝の切手。
+- 旅先の出典　[ユネスコ世界遺産センター「ヴィクトリアの滝の水煙」](https://whc.unesco.org/en/list/509)
+- 制作時の確認　ジンバブエ側。UNESCOの案内で遠方から見える水煙を確認。公園の撮影許可と世界遺産標章の規定は別。公園内で撮影せず、特定の園内視点や設備、標章を描かない。公園公式の個別ページは本文を取得できず。公園景観を具体的に再現する案は保留。　[UNESCOの自然解説](https://whc.unesco.org/en/list/509) ・ [ジンバブエの撮影規定 7.5](https://faolex.fao.org/docs/pdf/zim185881.pdf#page=18) ・ [標章の扱い](https://whc.unesco.org/en/faq/16) ・ [再確認先 ZimParks](https://www.zimparks.org.zw/victoria-falls-national-park/)
+- 修正内容　原画の丸い体形に合わせ、フードを外し、切手は頭のしずくを除いた。
+
+### トロムソ
+
+- 場所ID　NO-トロムソ　タヌキ　切手表記 TROMSØ
+- [絵はがき](illustrations/tromso.png)（168,004 バイト）　原画 1847 × 851 px。開いた窓の先に金色のフィヨルドが広がり、タヌキが青い掛け布団で眠る。
+- [切手](stamps/tromso-stamp.webp)（116,686 バイト）　原画 1254 × 1254 px。真夜中の太陽と赤い目覚まし時計のそばでタヌキが眠るトロムソの切手。
+- 旅先の出典　[トロムソ観光局「白夜の季節」](https://www.visittromso.no/midnight-sun)
+- 制作時の確認　白夜の自然現象を架空の部屋から見る。観光局の撮影案内は人物のプライバシーなどに関するもの。提携先向け画像条件を第三者への許可とは扱わず、実在の宿の窓や家具を写さない。　[白夜の時期](https://www.visittromso.no/midnight-sun) ・ [現地撮影の注意](https://www.visittromso.no/photography-guide) ・ [画像の権利確認](https://www.visittromso.no/corporate/products/text-and-image-guidelines)
+
+### デリー
+
+- 場所ID　IN-デリー　シマエナガ　切手表記 DELHI
+- [絵はがき](illustrations/delhi.png)（171,676 バイト）　原画 1837 × 856 px。青い日よけが連なる朝の花市で、シマエナガが橙色の花のかごに座る。
+- [切手](stamps/delhi-stamp.webp)（110,296 バイト）　原画 1254 × 1254 px。黄と橙のマリーゴールドに囲まれてシマエナガが目を細めて笑うデリーの切手。
+- 旅先の出典　[デリー農産物市場委員会「ガジプールの花市場」](https://damb.delhi.gov.in/damb/about-us)
+- 制作時の確認　デリーの市場当局がガジプールの花市場を掲載。マリーゴールドは現地報道も参照。公式サイトには権利留保表示。実在の露店、人物、儀礼、宗教標章、写真構図を再現しない。　[デリーの市場一覧](https://damb.delhi.gov.in/damb/about-us) ・ [市場で扱う花の取材](https://timesofindia.indiatimes.com/city/delhi/in-election-season-rosy-days-for-delhis-flower-market/articleshow/69113998.cms)
+- 修正内容　切手のシマエナガを笑顔にした。
+
+### マニラ
+
+- 場所ID　PH-マニラ　ヤマネ　切手表記 MANILA
+- [絵はがき](illustrations/manila.png)（172,239 バイト）　原画 1847 × 851 px。窓の開いた店で、ヤマネが色とりどりのハロハロを見上げる。
+- [切手](stamps/manila-stamp.webp)（117,302 バイト）　原画 1254 × 1254 px。紫のウベが白い氷にとけ出し、ヤマネが見上げるマニラの切手。
+- 旅先の出典　[在名古屋フィリピン共和国総領事館「ハロハロの材料」](https://nagoyapcg.dfa.gov.ph/index.php/news/news-releases/357-consulate-holds-halo-halo-making-activity-for-japanese-students)
+- 制作時の確認　フィリピンの氷菓として紹介し、マニラ発祥とは断定しない。政府著作物の営利利用に関する規定もあるため、領事館写真や文章、既存店の特製容器や商品名は使わない。　[フィリピン総領事館の材料解説](https://nagoyapcg.dfa.gov.ph/index.php/news/news-releases/357-consulate-holds-halo-halo-making-activity-for-japanese-students) ・ [知的財産法176条](https://lawphil.net/statutes/repacts/ra1997/ra_8293_1997.html)
+- 修正内容　遠景は無名の街並みとヤシにした。
+
+### サンティアゴ
+
+- 場所ID　CL-サンティアゴ　イリオモテヤマネコ　切手表記 SANTIAGO
+- [絵はがき](illustrations/santiago.png)（166,871 バイト）　原画 1838 × 856 px。窓辺のイリオモテヤマネコが、朝日に染まる街と雪のアンデスを眺める。
+- [切手](stamps/santiago-stamp.webp)（117,806 バイト）　原画 1254 × 1254 px。曇った窓をイリオモテヤマネコが丸くぬぐい、雪山がのぞくサンティアゴの切手。
+- 旅先の出典　[チリ観光局「サンティアゴから見るアンデス」](https://chile.travel/en/blog/vozinha-arrives-in-chile-the-landscapes-awaiting-the-world-cup-star-goalkeeper/)
+- 制作時の確認　街の先にアンデスが見える景観が手掛かり。観光局の素材バンクには用途や流通の条件がある。山並みと架空の街路に限定し、高層ビルや彫像、撮影地点の構図を再現しない。　[チリ観光案内の街と山の解説](https://chile.travel/en/blog/vozinha-arrives-in-chile-the-landscapes-awaiting-the-world-cup-star-goalkeeper/) ・ [SERNATURの素材条件](https://bancoaudiovisual.sernatur.cl/permisos-y-terminos-de-uso-del-material/)
+- 修正内容　絵はがきは左右の窓に結露を描き、切手には曇りを残した。
+
+### ドーハ
+
+- 場所ID　QA-ドーハ　モモンガ　切手表記 DOHA
+- [絵はがき](illustrations/doha.png)（178,570 バイト）　原画 1836 × 856 px。灯りをともしたダウ船が浮かぶ夕暮れの港で、モモンガが藍色の布に置かれた真珠のそばに座る。
+- [切手](stamps/doha-stamp.webp)（115,170 バイト）　原画 1254 × 1254 px。モモンガが光る真珠をのぞき込むドーハの切手。
+- 旅先の出典　[カタール観光局「カタールの真珠採り」](https://visitqatar.com/intl-en/about-qatar/traditions/pearls)
+- 制作時の確認　真珠採りの歴史と現在の港の風景を組み合わせる。観光局の掲載素材の複製・派生利用に制限あり。実在の巨大な貝と真珠の彫刻、特定船の装飾、ロゴは使わない。　[真珠採りの歴史](https://visitqatar.com/intl-en/about-qatar/traditions/pearls) ・ [ドーハのダウ船](https://visitqatar.com/intl-en/things-to-do/romantic-getaway/places/the-corniche) ・ [Visit Qatar 利用規約](https://visitqatar.com/intl-en/legal/terms-and-conditions)
+- 修正内容　絵はがきではモモンガの耳を左向きの横顔に合わせ、奥の耳は少しだけ見せた。
+
+### グアム
+
+- 場所ID　GU-グアム　ノウサギ　切手表記 GUAM
+- [絵はがき](illustrations/guam.png)（157,302 バイト）　原画 1999 × 786 px。白い花が落ちた砂浜で、片耳を立てたノウサギが砂に跡を残すヤドカリと向かい合う。
+- [切手](stamps/guam-stamp.webp)（115,226 バイト）　原画 1254 × 1254 px。巻き貝から顔を出したヤドカリにノウサギが片耳を立てるグアムの切手。
+- 旅先の出典　[グアム政府観光局「浜辺のヤドカリ」](https://www.visitguam.com/blog/post/20-things-to-try-in-2020/)
+- 制作時の確認　観光局の案内に浜のヤドカリが登場。写真の利用条件は提供者から観光局への権利設定。第三者向けの転載許可とは扱わない。触る、捕まえる、競わせる描写は避け、特定の保護区やリゾートを描かない。　[グアム政府観光局の浜辺の案内・項目8](https://www.visitguam.com/blog/post/20-things-to-try-in-2020/) ・ [投稿写真の条件](https://www.visitguam.com/photo-terms-conditions/)
+
+### シカゴ
+
+- 場所ID　US-シカゴ　シマエナガ　切手表記 CHICAGO
+- [絵はがき](illustrations/chicago.png)（170,517 バイト）　原画 1846 × 852 px。シマエナガが川沿いの手すりから、開いた赤い橋の間を進む帆船を見ている。
+- [切手](stamps/chicago-stamp.webp)（118,556 バイト）　原画 1254 × 1254 px。開いた跳ね橋の手前で、シマエナガが両翼を広げて笑うシカゴの切手。
+- 旅先の出典　[マコーミック橋楼・シカゴ川博物館「橋が開くとき」](https://www.bridgehousemuseum.org/bridge-lifts)
+- 制作時の確認　シカゴ川の可動橋の仕組みを題材にする。特定の橋の意匠、レリーフ、橋名、ビル、船会社は再現しない。観光局の配布素材には商用利用の制限があるため使わない。　[橋の博物館による解説](https://www.bridgehousemuseum.org/bridge-lifts) ・ [Choose Chicagoの素材条件](https://www.choosechicago.com/press-media/image-and-video-library/)

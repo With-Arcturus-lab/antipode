@@ -951,5 +951,115 @@
     "links": {
       "blossoms": "Vancouver cherry blossoms"
     }
+  },
+  "HU-ブダペスト": {
+    "teaser": "As red as my beak.",
+    "postcard": "Strings of red peppers hung over a market stall in Budapest. I hopped onto a crate and held my beak beside the lowest one. A puff of wind, and it gave me a tap.",
+    "discovery": "Budapest’s Central Market Hall has displayed paprika from both Kalocsa and Szeged.",
+    "illustrationAlt": "An Okinawa rail on a crate looks up at strings of red peppers in the morning market.",
+    "stampAlt": "Budapest stamp with a red pepper almost touching an Okinawa rail’s beak.",
+    "credit": "City of Budapest",
+    "links": {
+      "paprika": "Local specialities at the Central Market Hall"
+    }
+  },
+  "ES-マドリード": {
+    "teaser": "Another pair of ears?",
+    "postcard": "I climbed onto a café chair in Madrid this morning. Two long churros lay on my plate like a pair of ears. I dipped the tip of just one in the hot chocolate.",
+    "discovery": "Churros with hot chocolate are a breakfast option in Madrid.",
+    "illustrationAlt": "A hare sits beside a café table with churros and chocolate in a sunlit square.",
+    "stampAlt": "Madrid stamp with a smiling hare resting its paws on the table behind two churros.",
+    "credit": "Spain Tourism",
+    "links": {
+      "breakfast": "Breakfast in Madrid"
+    }
+  },
+  "ZW-ヴィクトリアの滝": {
+    "teaser": "Rain in the sunshine!",
+    "postcard": "Victoria Falls is somewhere beyond the trees. A great white plume of spray is climbing into the blue. Just as I looked up, a drop fell from a leaf onto my red cape.",
+    "discovery": "The spray from Victoria Falls can be seen from 50 km away on the road from Bulawayo in Zimbabwe.",
+    "illustrationAlt": "A flying squirrel in a red cape smiles on a wet rock as spray rises beyond the trees.",
+    "stampAlt": "Victoria Falls stamp with droplets on leaves and the red cape of a smiling flying squirrel.",
+    "credit": "UNESCO World Heritage Centre",
+    "links": {
+      "spray": "The spray of Victoria Falls"
+    }
+  },
+  "NO-トロムソ": {
+    "teaser": "The sun is staying up late.",
+    "postcard": "Both hands of the clock have met at the top. It’s midnight in Tromsø and the sun is still painting a golden path across the water. I think I’ll say goodnight first.",
+    "discovery": "In Tromsø the sun stays above the horizon at midnight from around 20 May to 22 July.",
+    "illustrationAlt": "A tanuki sleeps under a blue quilt by an open window overlooking a golden fjord.",
+    "stampAlt": "Tromsø stamp with a sleeping tanuki, a red alarm clock and the midnight sun.",
+    "credit": "Visit Tromsø",
+    "links": {
+      "sun": "Midnight sun in Tromsø"
+    }
+  },
+  "IN-デリー": {
+    "teaser": "One white flower just moved.",
+    "postcard": "At the flower market in Delhi, piles of round marigolds sat under blue awnings. I nestled into a gap in one basket. Can you spot the extra white flower?",
+    "discovery": "Gazipur in Delhi has a market dedicated to flowers.",
+    "illustrationAlt": "A white long-tailed tit sits in a basket of orange flowers under blue market awnings at dawn.",
+    "stampAlt": "Delhi stamp with a smiling long-tailed tit nestled among yellow and orange marigolds.",
+    "credit": "Delhi Agricultural Marketing Board",
+    "links": {
+      "flowers": "Flower market in Gazipur"
+    }
+  },
+  "PH-マニラ": {
+    "teaser": "The purple mountain is melting.",
+    "postcard": "A tall glass of halo-halo arrived at my window seat in Manila. A streak of purple is trickling down the white ice. I wonder which colour it will meet first.",
+    "discovery": "Ube, an ingredient in the Filipino iced dessert halo-halo, is a purple yam.",
+    "illustrationAlt": "A dormouse gazes up at colourful halo-halo beside an open café window.",
+    "stampAlt": "Manila stamp with a dormouse watching purple ube melt down the shaved ice.",
+    "credit": "Philippine Consulate General in Nagoya",
+    "links": {
+      "halohalo": "Ingredients in halo-halo"
+    }
+  },
+  "CL-サンティアゴ": {
+    "teaser": "A glimpse of a peak.",
+    "postcard": "On a winter morning in Santiago, I rubbed a little circle in the misty window with my paw. A white peak appeared. One more turn and I might see its neighbour too.",
+    "discovery": "In winter you can see the snowy Andes at the end of streets in Santiago.",
+    "illustrationAlt": "An Iriomote cat on a windowsill looks out at the city and the snowy Andes in the morning light.",
+    "stampAlt": "Santiago stamp with an Iriomote cat wiping a circle in the misty window to reveal a snowy peak.",
+    "credit": "Chile Travel",
+    "links": {
+      "andes": "The Andes from Santiago"
+    }
+  },
+  "QA-ドーハ": {
+    "teaser": "Two little spheres.",
+    "postcard": "One by one the lights came on aboard the boats in Doha. A pearl gleamed on a fold of indigo cloth. I edged closer and found a tiny light inside it too.",
+    "discovery": "Qatar’s pearl divers once spent months at sea.",
+    "illustrationAlt": "A flying squirrel sits beside a pearl on indigo cloth as illuminated dhows cross the harbour at dusk.",
+    "stampAlt": "Doha stamp with a flying squirrel peering at a gleaming pearl.",
+    "credit": "Visit Qatar",
+    "links": {
+      "pearls": "The history of pearl diving in Qatar"
+    }
+  },
+  "GU-グアム": {
+    "teaser": "The shell went for a walk!",
+    "postcard": "I followed a thin trail across the sand in Guam. At the end sat a stripy shell. I pricked up one ear and a set of little red legs appeared underneath.",
+    "discovery": "In Guam, the hermit crabs you see on the beach are called dukduk.",
+    "illustrationAlt": "A hare with one ear raised faces a hermit crab on a beach scattered with white flowers.",
+    "stampAlt": "Guam stamp with a hare raising one ear as a hermit crab peeps out of its shell.",
+    "credit": "Guam Visitors Bureau",
+    "links": {
+      "crab": "Hermit crabs on the beach"
+    }
+  },
+  "US-シカゴ": {
+    "teaser": "The bridge spread its wings too.",
+    "postcard": "A tall mast came gliding along the river in Chicago. Slowly the red bridge rose from both banks. I was so delighted I spread my wings along with it.",
+    "discovery": "Chicago’s bridges lift to let sailing boats and other tall vessels pass between the Chicago River and Lake Michigan.",
+    "illustrationAlt": "A long-tailed tit watches from a riverside railing as a sailing boat passes through a raised red bridge.",
+    "stampAlt": "Chicago stamp with a smiling long-tailed tit spreading both wings in front of a raised bridge.",
+    "credit": "McCormick Bridgehouse & Chicago River Museum",
+    "links": {
+      "bridges": "Bridge lifts"
+    }
   }
 }

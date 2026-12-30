@@ -779,5 +779,95 @@
     "sources": {
       "blossoms": "https://www.destinationvancouver.com/inspirations/cherry-blossoms"
     }
+  },
+  {
+    "id": "HU-ブダペスト",
+    "ready": true,
+    "illustration": "illustrations/budapest.png",
+    "stamp": "stamps/budapest-stamp.webp",
+    "sources": {
+      "paprika": "https://archiv.budapest.hu/Lapok/Megny%C3%ADlt-a-Hungarikum-utca-a-budapesti-K%C3%B6zponti-V%C3%A1s%C3%A1rcsarnokban.aspx"
+    }
+  },
+  {
+    "id": "ES-マドリード",
+    "ready": true,
+    "illustration": "illustrations/madrid.png",
+    "stamp": "stamps/madrid-stamp.webp",
+    "sources": {
+      "breakfast": "https://www.spain.info/en/discover-spain/weekend-in-madrid-city-break/"
+    }
+  },
+  {
+    "id": "ZW-ヴィクトリアの滝",
+    "ready": true,
+    "illustration": "illustrations/victoriafalls.png",
+    "stamp": "stamps/victoriafalls-stamp.webp",
+    "sources": {
+      "spray": "https://whc.unesco.org/en/list/509"
+    }
+  },
+  {
+    "id": "NO-トロムソ",
+    "ready": true,
+    "illustration": "illustrations/tromso.png",
+    "stamp": "stamps/tromso-stamp.webp",
+    "sources": {
+      "sun": "https://www.visittromso.no/midnight-sun"
+    }
+  },
+  {
+    "id": "IN-デリー",
+    "ready": true,
+    "illustration": "illustrations/delhi.png",
+    "stamp": "stamps/delhi-stamp.webp",
+    "sources": {
+      "flowers": "https://damb.delhi.gov.in/damb/about-us"
+    }
+  },
+  {
+    "id": "PH-マニラ",
+    "ready": true,
+    "illustration": "illustrations/manila.png",
+    "stamp": "stamps/manila-stamp.webp",
+    "sources": {
+      "halohalo": "https://nagoyapcg.dfa.gov.ph/index.php/news/news-releases/357-consulate-holds-halo-halo-making-activity-for-japanese-students"
+    }
+  },
+  {
+    "id": "CL-サンティアゴ",
+    "ready": true,
+    "illustration": "illustrations/santiago.png",
+    "stamp": "stamps/santiago-stamp.webp",
+    "sources": {
+      "andes": "https://chile.travel/en/blog/vozinha-arrives-in-chile-the-landscapes-awaiting-the-world-cup-star-goalkeeper/"
+    }
+  },
+  {
+    "id": "QA-ドーハ",
+    "ready": true,
+    "illustration": "illustrations/doha.png",
+    "stamp": "stamps/doha-stamp.webp",
+    "sources": {
+      "pearls": "https://visitqatar.com/intl-en/about-qatar/traditions/pearls"
+    }
+  },
+  {
+    "id": "GU-グアム",
+    "ready": true,
+    "illustration": "illustrations/guam.png",
+    "stamp": "stamps/guam-stamp.webp",
+    "sources": {
+      "crab": "https://www.visitguam.com/blog/post/20-things-to-try-in-2020/"
+    }
+  },
+  {
+    "id": "US-シカゴ",
+    "ready": true,
+    "illustration": "illustrations/chicago.png",
+    "stamp": "stamps/chicago-stamp.webp",
+    "sources": {
+      "bridges": "https://www.bridgehousemuseum.org/bridge-lifts"
+    }
   }
 ]
