@@ -621,5 +621,115 @@
     "links": {
       "rainforest": "Waterfalls near Cairns"
     }
+  },
+  "NZ-オークランド": {
+    "teaser": "My sail caught the wind, too.",
+    "postcard": "On a jetty in Auckland, I waited for a white sail to fill. One puff of wind and the yacht slipped away. My red scarf stretched straight out behind me.",
+    "discovery": "Auckland is known as the City of Sails. Look out for yachts under sail on Waitematā Harbour.",
+    "illustrationAlt": "A dormouse in a red scarf watches white sails from an Auckland jetty beneath red blossoms.",
+    "stampAlt": "Auckland stamp with a white sail and a dormouse’s red scarf catching the breeze, with a tower and bridge across the harbour.",
+    "credit": "Auckland NZ",
+    "links": {
+      "sails": "The City of Sails and Waitematā Harbour"
+    }
+  },
+  "VN-ハノイ": {
+    "teaser": "One round white bloom among the flowers.",
+    "postcard": "I stopped to rest on a bicycle laden with flowers in autumn in Hanoi. When I popped my head up between the yellow blooms, someone at the window opposite started counting the white ones all over again.",
+    "discovery": "In autumn in Hanoi, flower sellers pedal through the streets with bunches of white and yellow daisies.",
+    "illustrationAlt": "A long-tailed tit perches on a flower-laden bicycle by a yellow wall with green shutters in Hanoi.",
+    "stampAlt": "Hanoi stamp with a long-tailed tit peeping out from white and yellow flowers on a bicycle.",
+    "credit": "Vietnam Tourism",
+    "links": {
+      "flowers": "Autumn flower sellers in Hanoi"
+    }
+  },
+  "UZ-タシケント": {
+    "teaser": "Hide-and-seek behind a loaf.",
+    "postcard": "At the market in Tashkent I found a loaf just as round as me. I slipped behind it to hide, but however low I crouched, two ears kept sticking out.",
+    "discovery": "At Chorsu Bazaar in Tashkent, you can have freshly baked flatbread with a meal from the food stalls.",
+    "illustrationAlt": "An Iriomote cat peers over baskets of round loaves in a market in Tashkent.",
+    "stampAlt": "Tashkent stamp with an Iriomote cat resting its paws on a round loaf under a turquoise awning.",
+    "credit": "Uzbekistan Travel",
+    "links": {
+      "chorsu": "Food at Chorsu Bazaar"
+    }
+  },
+  "MX-メキシコシティ": {
+    "teaser": "One last squeeze before supper.",
+    "postcard": "Lights came on one by one across the hills of Mexico City. At a stall I squeezed a lime over my tacos. The droplets that leapt into the air sparkled like the lights on the hillside.",
+    "discovery": "One spot in Mexico City is a garage by day and a taco shop by night, with meat turning on a spit.",
+    "illustrationAlt": "An Okinawa rail gazes at tacos by a street stall as lights come on in the hills of Mexico City.",
+    "stampAlt": "Mexico City stamp with an Okinawa rail beside tacos and a wedge of lime at a night stall.",
+    "credit": "Mexico City Tourism",
+    "links": {
+      "pastor": "Tacos in Benito Juárez"
+    }
+  },
+  "US-ボストン": {
+    "teaser": "This leaf is bigger than me.",
+    "postcard": "I picked up a huge red leaf by the river in Boston. I held it to my face and the whole world turned red. One little shift and I could see the blue river through a notch in the leaf.",
+    "discovery": "A riverside park called the Esplanade runs for about five kilometres along the Boston side of the Charles River.",
+    "illustrationAlt": "A flying squirrel holds a red leaf beside the river in Boston, facing autumn trees and buildings on the far bank.",
+    "stampAlt": "Boston stamp with a flying squirrel peeking round a red leaf, with the river and autumn skyline behind.",
+    "credit": "Meet Boston",
+    "links": {
+      "esplanade": "Autumn by the Charles River"
+    }
+  },
+  "TZ-ザンジバル": {
+    "teaser": "What does a curl smell like?",
+    "postcard": "By the sea in Zanzibar I put my nose to the curl of a cinnamon stick. I was just about to take another breath of that sweet scent when the sea breeze got there first.",
+    "discovery": "Zanzibar is known as the Spice Island. Cloves and black pepper grow there alongside cinnamon.",
+    "illustrationAlt": "A tanuki sniffs cinnamon beside a basket on a counter, with palms and the blue sea behind it in Zanzibar.",
+    "stampAlt": "Zanzibar stamp with a tanuki squeezing its eyes shut as it sniffs the curled end of a cinnamon stick by the sea.",
+    "credit": "Embassy of Tanzania in Malaysia",
+    "links": {
+      "spices": "The spices of Zanzibar"
+    }
+  },
+  "UY-モンテビデオ": {
+    "teaser": "A sip of sunset.",
+    "postcard": "I’m watching the sunset by the water in Montevideo, with my mate close at hand. Each time I take a sip, the orange path across the water stretches a little closer to my feet.",
+    "discovery": "Montevideo’s waterfront promenade, the Rambla, runs for nearly 30 kilometres along the Río de la Plata.",
+    "illustrationAlt": "A hare sits beside a cup of mate on the Rambla in Montevideo, watching the setting sun reflected on the water.",
+    "stampAlt": "Montevideo stamp with a hare sitting beside a cup of mate on the waterfront at sunset.",
+    "credit": "Descubrí Montevideo",
+    "links": {
+      "rambla": "Beaches and the Rambla"
+    }
+  },
+  "IE-ダブリン": {
+    "teaser": "Another house in the puddle.",
+    "postcard": "The rain has stopped in Dublin. I peered into a puddle outside a green door and found another green door underneath. I reached out a paw to knock and the whole house wobbled.",
+    "discovery": "Look for colourful front doors and windows that get smaller on the upper floors of Dublin’s Georgian houses.",
+    "illustrationAlt": "A tanuki peers into a puddle after rain in front of brick houses with colourful doors in Dublin.",
+    "stampAlt": "Dublin stamp with a tanuki looking at its reflection in a puddle by a green front door.",
+    "credit": "Visit Dublin",
+    "links": {
+      "doors": "Georgian architecture in Dublin"
+    }
+  },
+  "IS-レイキャビク": {
+    "teaser": "One more red roof.",
+    "postcard": "From a snowy perch in Reykjavík I started counting red roofs, working my way up from the harbour. Can I count one more? There’s a little red woolly roof on my head.",
+    "discovery": "From above Reykjavík you can see the sea and mountains beyond the city’s colourful rooftops.",
+    "illustrationAlt": "An Okinawa rail in a red hat looks out from a snowy hillside over Reykjavík’s colourful roofs towards the mountains across the bay.",
+    "stampAlt": "Reykjavík stamp with an Okinawa rail in a red woolly hat standing in the snow against a snowy town and mountains.",
+    "credit": "Visit Reykjavík",
+    "links": {
+      "roofs": "Views of Reykjavík"
+    }
+  },
+  "AT-ウィーン": {
+    "teaser": "A snowflake on my nose.",
+    "postcard": "In a Viennese coffee house I breathed in the scent of baked apples. Snow was falling outside the window. A flake had landed on my nose, too. One lick and I knew it was icing sugar.",
+    "discovery": "In a Viennese coffee house you can read the paper or chat over a slice of Apfelstrudel, a pastry filled with apples.",
+    "illustrationAlt": "A dormouse sits by a lamp with an apple strudel in a coffee house overlooking a snowy street in Vienna.",
+    "stampAlt": "Vienna stamp with a dusting of icing sugar on a dormouse’s nose beside a slice of apple strudel.",
+    "credit": "Vienna Tourist Board",
+    "links": {
+      "coffeehouses": "Coffee houses in the old city"
+    }
   }
 }

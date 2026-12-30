@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には56か所の絵はがきと切手、計112点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)は末尾にあります。
+この台帳には66か所の絵はがきと切手、計132点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)、[オークランドからウィーンまでの10か所](#オークランドからウィーンまでの10か所)は末尾にあります。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -60,6 +60,16 @@
 | ダカール | [絵はがき](illustrations/dakar.png) | [切手](stamps/dakar-stamp.webp) |
 | ウシュアイア | [絵はがき](illustrations/ushuaia.png) | [切手](stamps/ushuaia-stamp.webp) |
 | ケアンズ | [絵はがき](illustrations/cairns.png) | [切手](stamps/cairns-stamp.webp) |
+| オークランド | [絵はがき](illustrations/auckland.png) | [切手](stamps/auckland-stamp.webp) |
+| ハノイ | [絵はがき](illustrations/hanoi.png) | [切手](stamps/hanoi-stamp.webp) |
+| タシケント | [絵はがき](illustrations/tashkent.png) | [切手](stamps/tashkent-stamp.webp) |
+| メキシコシティ | [絵はがき](illustrations/mexicocity.png) | [切手](stamps/mexicocity-stamp.webp) |
+| ボストン | [絵はがき](illustrations/boston.png) | [切手](stamps/boston-stamp.webp) |
+| ザンジバル | [絵はがき](illustrations/zanzibar.png) | [切手](stamps/zanzibar-stamp.webp) |
+| モンテビデオ | [絵はがき](illustrations/montevideo.png) | [切手](stamps/montevideo-stamp.webp) |
+| ダブリン | [絵はがき](illustrations/dublin.png) | [切手](stamps/dublin-stamp.webp) |
+| レイキャビク | [絵はがき](illustrations/reykjavik.png) | [切手](stamps/reykjavik-stamp.webp) |
+| ウィーン | [絵はがき](illustrations/vienna.png) | [切手](stamps/vienna-stamp.webp) |
 
 ## リスボン
 
@@ -961,3 +971,100 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 | グアナファト | [切手](stamps/guanajuato-stamp.webp) | 118,430 |
 | バンコク | [切手](stamps/bangkok-stamp.webp) | 119,404 |
 | イスタンブール | [切手](stamps/istanbul-stamp.webp) | 118,452 |
+
+## オークランドからウィーンまでの10か所
+
+2026-12-30　既存の10地点に各2点を追加。Antipodeの動物原画と既存切手を参照し、画像生成ツールで制作した。切手は透過WebP（512×512）、絵はがきはPNG（358×165）。現地の案内資料は事実の確認に使用。風景は複数の特徴を組み合わせた創作で、実際の眺望とは異なる。
+
+制作時に地名と題材で検索した画像のサムネイルと目視で比較した。原画や画像URLを使う逆画像検索は実施していない。以下の確認は個別の許諾取得や権利の保証を意味しない。
+
+### オークランド
+
+- 場所ID　NZ-オークランド　ヤマネ　切手表記 AUCKLAND
+- [絵はがき](illustrations/auckland.png)（157,092 バイト）　原画 1842 × 854 px。赤い花が咲くオークランドの桟橋で、赤いスカーフを巻いたヤマネが白い帆のヨットを眺めている。
+- [切手](stamps/auckland-stamp.webp)（117,940 バイト）　原画 1254 × 1254 px。塔と橋を望む青い港で、白い帆と一緒に赤いスカーフを風になびかせるヤマネの切手。
+- 旅先の出典　[Auckland NZ「帆の街とワイテマタ港」](https://www.aucklandnz.com/explore/sail-sunkiss)
+- 修正　絵はがきと切手のヤマネを原画の丸みと毛色に近づけた。切手は赤いスカーフと笑顔を残した第2稿を採用。
+- 利用条件　[ニュージーランド著作権法73条](https://www.legislation.govt.nz/act/public/1994/143/en/latest/sections/DLM346215/)の建築物の描写に関する規定を参照。[塔](https://skycityauckland.co.nz/sky-tower/)と[橋](https://nzta.govt.nz/assets/resources/state-highway-control-manual/docs/2025/sm012-part-5-consolidated-emergencies-events-closures-section-v3.1.pdf#page=10)は切手の遠景に描いた。橋上の撮影やイベントは行わず、施設の写真・ロゴ・船名・レース標章は使用していない。
+- 目視比較　検索例にも港と塔を描いた作品がある。採用版は左手前に赤いスカーフのヤマネ、右に白い帆、左上に赤い花の枝を配した。
+
+### ハノイ
+
+- 場所ID　VN-ハノイ　シマエナガ　切手表記 HANOI
+- [絵はがき](illustrations/hanoi.png)（169,412 バイト）　原画 1844 × 853 px。ハノイの黄色い壁と緑の窓の前で、花を積んだ自転車にシマエナガがとまっている。
+- [切手](stamps/hanoi-stamp.webp)（114,346 バイト）　原画 1254 × 1254 px。白と黄色の花の間からシマエナガが顔を出す、自転車を描いたハノイ切手。
+- 旅先の出典　[ベトナム政府観光局「ハノイの秋と花売り」](https://vietnam.travel/things-to-do/experience-poetry-autumn-hanoi/)
+- 制作時の確認　[秋のハノイ](https://vietnam.travel/things-to-do/experience-poetry-autumn-hanoi/)・[観光素材の利用条件](https://vietnam.travel/things-to-do/vietnam-resources-travel-industry/)　公式観光素材は非商用に限定。写真・文章・動画を使わない。実在の売り手や店舗を描かず、花の色と行商の習慣だけを参考にする。
+- 目視比較　花を積む自転車は一般的な構図。前かごや花畑を描く例に対し、後ろの花束にシマエナガを置き、黄壁と緑の窓を合わせた。
+
+### タシケント
+
+- 場所ID　UZ-タシケント　イリオモテヤマネコ　切手表記 TASHKENT
+- [絵はがき](illustrations/tashkent.png)（171,126 バイト）　原画 1846 × 852 px。タシケントの市場で、籠に並ぶ丸いパンの向こうからイリオモテヤマネコが顔を出している。
+- [切手](stamps/tashkent-stamp.webp)（119,002 バイト）　原画 1254 × 1254 px。青緑の日よけの下で、大きな丸パンに前足をかけるイリオモテヤマネコのタシケント切手。
+- 旅先の出典　[ウズベキスタン公式観光サイト「チョルスー市場の食べ物」](https://app.uzbekistan.travel/en/o/gastro-symbols-of-chorsu-bazaar/)
+- 制作時の確認　[タシケントの市場](https://app.uzbekistan.travel/en/o/gastro-symbols-of-chorsu-bazaar/)・[ウズベキスタン政府のパン紹介](https://gov.uz/en/uzbektourism/news/view/94025)　市場のドームや特定店舗を再現しない。公式サイトには著作権表示あり。製パン職人の固有の焼き印を写さず、中央のくぼみと簡単な点で表現する。
+- 目視比較　市場写真やパンを持つ人物が中心。丸パンに前足をかけるヤマネコと青緑の日よけの組み合わせで区別。
+
+### メキシコシティ
+
+- 場所ID　MX-メキシコシティ　ヤンバルクイナ　切手表記 MEXICO CITY
+- [絵はがき](illustrations/mexicocity.png)（156,742 バイト）　原画 1843 × 853 px。丘に家々の明かりがともるメキシコシティで、ヤンバルクイナが屋台のそばのタコスを見つめている。
+- [切手](stamps/mexicocity-stamp.webp)（100,234 バイト）　原画 1254 × 1254 px。夜の屋台でライムを添えたタコスを前にするヤンバルクイナのメキシコシティ切手。
+- 旅先の出典　[メキシコシティ観光局「ベニート・フアレスのタコス」](https://mexicocity.cdmx.gob.mx/e/delicias-chilangas/benito-juarez-consentida-del-taco-de-pastor-los-mariscos-y-un-deleite-yucateco/?lang=en)
+- 制作時の確認　[市の屋台料理ガイド](https://www.turismo.cdmx.gob.mx/storage/app/media/inf_2024/GUIA%20COMIDA%20CALLEJERA.pdf)・[市の撮影法](https://cfilma.cultura.cdmx.gob.mx/storage/app/media/Documentos%202024/LEY_DE_FILMACIONES_DE_LA_CDMX.pdf)　市のガイドには無断複製の禁止が明記されている。アル・パストールの食材だけを参考にする。看板、包装、店名、壁画を描かない。現地撮影の手続きは別。
+- 目視比較　検索例は屋台全体、接客、タコスの皿。手前のヤンバルクイナの視線とパイナップル、夜景の位置に違いがある。
+
+### ボストン
+
+- 場所ID　US-ボストン　モモンガ　切手表記 BOSTON
+- [絵はがき](illustrations/boston.png)（164,282 バイト）　原画 1846 × 852 px。ボストンの秋の川辺で、モモンガが赤い葉を抱え、対岸の紅葉と街並みを望んでいる。
+- [切手](stamps/boston-stamp.webp)（105,346 バイト）　原画 1254 × 1254 px。川と秋の街を背に、大きな赤い葉からモモンガが片目をのぞかせるボストン切手。
+- 旅先の出典　[Meet Boston「チャールズ川沿いの紅葉」](https://www.meetboston.com/blog/post/fall-foliage-in-boston/)
+- 制作時の確認　[ボストンの紅葉](https://www.meetboston.com/blog/post/fall-foliage-in-boston/)・[州の撮影許可](https://www.mass.gov/how-to/apply-for-a-state-parks-photography-or-a-filmvideo-production-permit)　州管理施設の業務撮影には許可手続きがある。川と紅葉を中心にし、公園の壁画、大学の校章、大会名とロゴを外す。
+- 目視比較　リスと秋の葉の組み合わせは多い。川の対岸の紅葉を背景に、大きな一枚の葉の陰にモモンガを隠した。
+
+### ザンジバル
+
+- 場所ID　TZ-ザンジバル　タヌキ　切手表記 ZANZIBAR
+- [絵はがき](illustrations/zanzibar.png)（167,498 バイト）　原画 2008 × 783 px。青い海とヤシの木を背に、ザンジバルのタヌキが木の台に並ぶシナモンの香りを嗅いでいる。
+- [切手](stamps/zanzibar-stamp.webp)（111,534 バイト）　原画 1254 × 1254 px。海辺でシナモンの巻き口に鼻を寄せ、目をぎゅっと閉じるタヌキのザンジバル切手。
+- 旅先の出典　[在マレーシア・タンザニア大使館「ザンジバルの香辛料」](https://www.my.tzembassy.go.tz/resources/view/the-spicy-island-of-zanzibar)
+- 制作時の確認　[タンザニア政府の香辛料紹介](https://www.my.tzembassy.go.tz/resources/view/the-spicy-island-of-zanzibar)・[現地取材・撮影の許可](https://www.ch.tzembassy.go.tz/services/media-permit)　現地の業務撮影等は別途許可を要する場合がある。農園、歴史地区、伝統的な彫刻扉を特定せず、植物と無地の籠で描く。
+- 目視比較　シナモンを紹介する実在の切手や香辛料の写真がある。巻き口に鼻を近づけて目をつぶるタヌキと海辺の取り合わせで区別。
+
+### モンテビデオ
+
+- 場所ID　UY-モンテビデオ　ノウサギ　切手表記 MONTEVIDEO
+- [絵はがき](illustrations/montevideo.png)（154,118 バイト）　原画 1842 × 854 px。モンテビデオの遊歩道で、マテ茶をそばに置いたノウサギが水面に映る夕日を眺めている。
+- [切手](stamps/montevideo-stamp.webp)（106,524 バイト）　原画 1254 × 1254 px。夕暮れの遊歩道で、マテ茶の隣に座るノウサギを描いたモンテビデオ切手。
+- 旅先の出典　[モンテビデオ市観光局「水辺の遊歩道ランブラ」](https://www.descubrimontevideo.uy/playas-y-rambla)
+- 制作時の確認　[市の観光案内](https://municipiog.montevideo.gub.uy/sites/municipiog/files/discover_montevideo_official_tourist_guide-_english.pdf)・[市の映像撮影窓口](https://montevideo.gub.uy/institucional/dependencias/mvd-audiovisual-locaciones)　市の写真にある人物や構図は使わず、飲む習慣だけを参考にする。名物の文字看板、記念碑、ブランド入り魔法瓶を外す。
+- 目視比較　夕暮れの遊歩道を左、海岸線を右に置く構図はほかにもある。マテ茶の隣に座るノウサギを、切手では顔が見える角度から、絵はがきでは後ろから描いた。
+
+### ダブリン
+
+- 場所ID　IE-ダブリン　タヌキ　切手表記 DUBLIN
+- [絵はがき](illustrations/dublin.png)（173,340 バイト）　原画 1844 × 853 px。雨上がりのダブリンで、色とりどりの扉が並ぶれんがの家の前にタヌキが座り、水たまりをのぞいている。
+- [切手](stamps/dublin-stamp.webp)（119,002 バイト）　原画 1254 × 1254 px。緑の玄関の前でタヌキが水たまりに映った自分を見るダブリン切手。
+- 旅先の出典　[Visit Dublin「ダブリンのジョージアン建築」](https://www.visitdublin.com/guides/georgian-architecture-dublin)
+- 制作時の確認　[ダブリンの街並み](https://www.visitdublin.com/guides/georgian-architecture-dublin)・[アイルランド著作権法93条](https://www.irishstatutebook.ie/eli/2000/act/28/enacted/en/pdf#page=63)　アイルランド著作権法93条は建物の絵画・描画やその複製物の公衆提供について規定。特定の玄関、表札、実在の扉を並べたポスターは再現しない。
+- 目視比較　正面から緑の玄関を描いた絵や扉の陰の動物写真がある。路面と水たまりの反射を主題にした。
+
+### レイキャビク
+
+- 場所ID　IS-レイキャビク　ヤンバルクイナ　切手表記 REYKJAVIK
+- [絵はがき](illustrations/reykjavik.png)（153,350 バイト）　原画 1840 × 854 px。雪の積もった高台で、赤い帽子のヤンバルクイナがレイキャビクの色屋根と湾の向こうの山を眺めている。
+- [切手](stamps/reykjavik-stamp.webp)（104,370 バイト）　原画 1254 × 1254 px。雪の街と山を背に、赤い毛糸の帽子をかぶったヤンバルクイナが雪の上に立つレイキャビク切手。
+- 旅先の出典　[Visit Reykjavík「街を見渡せる場所」](https://visitreykjavik.is/best-views-in-reykjavik)
+- 制作時の確認　[市の観光案内](https://visitreykjavik.is/best-views-in-reykjavik)・[アイスランド著作権法16条](https://www.althingi.is/lagasafn/pdf/157a/1972073.pdf#page=4)・[市有地の使用](https://reykjavik.is/en/usage-permit)　保護対象の建築・美術作品を販売用画像の主題にすると報酬請求権が生じ得る。教会、ハルパ、海辺の彫刻は外す。屋根は架空の組み合わせ。
+- 目視比較　色屋根と山を重ねる構図はほかにもある。赤い帽子のヤンバルクイナと朝の湾。教会とオーロラは描かない。
+
+### ウィーン
+
+- 場所ID　AT-ウィーン　ヤマネ　切手表記 VIENNA
+- [絵はがき](illustrations/vienna.png)（163,350 バイト）　原画 1846 × 852 px。雪の降るウィーンの街を望む喫茶店で、ヤマネがランプのそばでりんごの焼き菓子を前にしている。
+- [切手](stamps/vienna-stamp.webp)（96,616 バイト）　原画 1254 × 1254 px。粉砂糖を鼻先につけたヤマネと、りんごが詰まったシュトゥルーデルを描いたウィーン切手。
+- 旅先の出典　[ウィーン市観光局「旧市街の喫茶店」](https://www.wien.info/en/dine-drink/coffeehouses/in-the-old-city-348958)
+- 制作時の確認　[ウィーンの喫茶文化](https://www.wien.info/en/dine-drink/coffeehouses/in-the-old-city-348958)・[ウィーン撮影窓口](https://www.viennafilmcommission.at/en/filming-permit-requests/information/information)　特定の老舗の内装、食器の紋章、商品ロゴを使わない。架空の窓辺で郷土菓子を描く。店舗内の実写撮影は今回の対象外。
+- 目視比較　検索例は菓子と皿の単体が多い。鼻先の粉砂糖、雪の窓、ランプとヤマネを配した。

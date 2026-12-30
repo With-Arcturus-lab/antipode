@@ -509,5 +509,95 @@
     "sources": {
       "rainforest": "https://tropicalnorthqueensland.org.au/things-to-do/rainforest/freshwater-swimming/swimmable-waterfalls/"
     }
+  },
+  {
+    "id": "NZ-オークランド",
+    "ready": true,
+    "illustration": "illustrations/auckland.png",
+    "stamp": "stamps/auckland-stamp.webp",
+    "sources": {
+      "sails": "https://www.aucklandnz.com/explore/sail-sunkiss"
+    }
+  },
+  {
+    "id": "VN-ハノイ",
+    "ready": true,
+    "illustration": "illustrations/hanoi.png",
+    "stamp": "stamps/hanoi-stamp.webp",
+    "sources": {
+      "flowers": "https://vietnam.travel/things-to-do/experience-poetry-autumn-hanoi/"
+    }
+  },
+  {
+    "id": "UZ-タシケント",
+    "ready": true,
+    "illustration": "illustrations/tashkent.png",
+    "stamp": "stamps/tashkent-stamp.webp",
+    "sources": {
+      "chorsu": "https://app.uzbekistan.travel/en/o/gastro-symbols-of-chorsu-bazaar/"
+    }
+  },
+  {
+    "id": "MX-メキシコシティ",
+    "ready": true,
+    "illustration": "illustrations/mexicocity.png",
+    "stamp": "stamps/mexicocity-stamp.webp",
+    "sources": {
+      "pastor": "https://mexicocity.cdmx.gob.mx/e/delicias-chilangas/benito-juarez-consentida-del-taco-de-pastor-los-mariscos-y-un-deleite-yucateco/?lang=en"
+    }
+  },
+  {
+    "id": "US-ボストン",
+    "ready": true,
+    "illustration": "illustrations/boston.png",
+    "stamp": "stamps/boston-stamp.webp",
+    "sources": {
+      "esplanade": "https://www.meetboston.com/blog/post/fall-foliage-in-boston/"
+    }
+  },
+  {
+    "id": "TZ-ザンジバル",
+    "ready": true,
+    "illustration": "illustrations/zanzibar.png",
+    "stamp": "stamps/zanzibar-stamp.webp",
+    "sources": {
+      "spices": "https://www.my.tzembassy.go.tz/resources/view/the-spicy-island-of-zanzibar"
+    }
+  },
+  {
+    "id": "UY-モンテビデオ",
+    "ready": true,
+    "illustration": "illustrations/montevideo.png",
+    "stamp": "stamps/montevideo-stamp.webp",
+    "sources": {
+      "rambla": "https://www.descubrimontevideo.uy/playas-y-rambla"
+    }
+  },
+  {
+    "id": "IE-ダブリン",
+    "ready": true,
+    "illustration": "illustrations/dublin.png",
+    "stamp": "stamps/dublin-stamp.webp",
+    "sources": {
+      "doors": "https://www.visitdublin.com/guides/georgian-architecture-dublin"
+    }
+  },
+  {
+    "id": "IS-レイキャビク",
+    "ready": true,
+    "illustration": "illustrations/reykjavik.png",
+    "stamp": "stamps/reykjavik-stamp.webp",
+    "sources": {
+      "roofs": "https://visitreykjavik.is/best-views-in-reykjavik"
+    }
+  },
+  {
+    "id": "AT-ウィーン",
+    "ready": true,
+    "illustration": "illustrations/vienna.png",
+    "stamp": "stamps/vienna-stamp.webp",
+    "sources": {
+      "coffeehouses": "https://www.wien.info/en/dine-drink/coffeehouses/in-the-old-city-348958"
+    }
   }
 ]
