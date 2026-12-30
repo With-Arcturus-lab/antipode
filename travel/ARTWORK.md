@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には96か所の絵はがきと切手、計192点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)、[オークランドからウィーンまでの10か所](#オークランドからウィーンまでの10か所)、[東京からブリュッセルまでの10か所](#東京からブリュッセルまでの10か所)、[ミュンヘンからバンクーバーまでの10か所](#ミュンヘンからバンクーバーまでの10か所)、[ブダペストからシカゴまでの10か所](#ブダペストからシカゴまでの10か所)は末尾にあります。
+この台帳には106か所の絵はがきと切手、計212点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)、[オークランドからウィーンまでの10か所](#オークランドからウィーンまでの10か所)、[東京からブリュッセルまでの10か所](#東京からブリュッセルまでの10か所)、[ミュンヘンからバンクーバーまでの10か所](#ミュンヘンからバンクーバーまでの10か所)、[ブダペストからシカゴまでの10か所](#ブダペストからシカゴまでの10か所)、[サンパウロからクラクフまでの10か所](#サンパウロからクラクフまでの10か所)は末尾にあります。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -100,6 +100,16 @@
 | ドーハ | [絵はがき](illustrations/doha.png) | [切手](stamps/doha-stamp.webp) |
 | グアム | [絵はがき](illustrations/guam.png) | [切手](stamps/guam-stamp.webp) |
 | シカゴ | [絵はがき](illustrations/chicago.png) | [切手](stamps/chicago-stamp.webp) |
+| サンパウロ | [絵はがき](illustrations/saopaulo.png) | [切手](stamps/saopaulo-stamp.webp) |
+| シドニー | [絵はがき](illustrations/sydney.png) | [切手](stamps/sydney-stamp.webp) |
+| 北京 | [絵はがき](illustrations/beijing.png) | [切手](stamps/beijing-stamp.webp) |
+| ワシントンD.C. | [絵はがき](illustrations/washingtondc.png) | [切手](stamps/washingtondc-stamp.webp) |
+| バルセロナ | [絵はがき](illustrations/barcelona.png) | [切手](stamps/barcelona-stamp.webp) |
+| チューリッヒ | [絵はがき](illustrations/zurich.png) | [切手](stamps/zurich-stamp.webp) |
+| クアラルンプール | [絵はがき](illustrations/kualalumpur.png) | [切手](stamps/kualalumpur-stamp.webp) |
+| トロント | [絵はがき](illustrations/toronto.png) | [切手](stamps/toronto-stamp.webp) |
+| 上海 | [絵はがき](illustrations/shanghai.png) | [切手](stamps/shanghai-stamp.webp) |
+| クラクフ | [絵はがき](illustrations/krakow.png) | [切手](stamps/krakow-stamp.webp) |
 
 ## リスボン
 
@@ -1376,3 +1386,96 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 - [切手](stamps/chicago-stamp.webp)（118,556 バイト）　原画 1254 × 1254 px。開いた跳ね橋の手前で、シマエナガが両翼を広げて笑うシカゴの切手。
 - 旅先の出典　[マコーミック橋楼・シカゴ川博物館「橋が開くとき」](https://www.bridgehousemuseum.org/bridge-lifts)
 - 制作時の確認　シカゴ川の可動橋の仕組みを題材にする。特定の橋の意匠、レリーフ、橋名、ビル、船会社は再現しない。観光局の配布素材には商用利用の制限があるため使わない。　[橋の博物館による解説](https://www.bridgehousemuseum.org/bridge-lifts) ・ [Choose Chicagoの素材条件](https://www.choosechicago.com/press-media/image-and-video-library/)
+
+## サンパウロからクラクフまでの10か所
+
+2026-12-31　既存の10地点に各2点を追加。Antipodeの動物原画と既存切手を参照し、画像生成ツールで制作した。切手は透過WebP（512×512）、絵はがきはPNG（358×165）。現地の案内資料は事実の確認に使用。風景は複数の特徴を組み合わせた創作で、実際の眺望とは異なる。
+
+切手は承認済みの57〜96か所目から同じ動物を選び、輪郭や陰影のドットを等倍で比較した。2026-12-31に各地の案内と利用条件を確認。以下の構図での独自作画に個別許諾を求める記載は確認できず。
+
+**類似確認（2026年12月31日）**　テスト版 b402e05 の切手と絵はがき各10枚を、同じ種類の残り105枚と左右反転も含めて比較した。切手は共通の枠と地名を除いた。公開作品はキーワード検索と目視で確認し、画像や画像URLを使った逆画像検索は行っていない。
+
+ワシントンD.C.とブエノスアイレスはシマエナガの頭に花を載せるしぐさが共通するが、水辺の桜とベンチのジャカランダで区別できる。上海とアムステルダムでは自転車の前かごに乗る動物と風景が異なる。サンパウロの紹介文はダブリンとの重なりを避け「鼻と鼻のあいだに、ぽつん。」に変更した。確認した範囲では描き直しを要する類似は見つからなかった。個別の許諾取得や権利の保証を意味しない。
+
+### サンパウロ
+
+- 場所ID　BR-サンパウロ　タヌキ　切手表記 SÃO PAULO
+- [絵はがき](illustrations/saopaulo.png)（171,904 バイト）　原画 1846 × 852 px。霧雨の夕暮れ、高層住宅の明かりが連なる坂道で黄色い雨がっぱのタヌキが水たまりをのぞく。
+- [切手](stamps/saopaulo-stamp.webp)（111,558 バイト）　原画 1254 × 1254 px。黄色いフードのタヌキと足元に広がる雨の波紋を描いたサンパウロの切手。
+- 旅先の出典　[サンパウロ市環境局「サンパウロの気候」](https://prefeitura.sp.gov.br/web/meio_ambiente/w/noticias/312249)
+- 制作時の確認　市の資料には「霧雨の街」という愛称が登場。いつも霧雨とは言い切らない。市の公共空間での撮影は申請手続きがある。現地撮影や写真の加工はせず、壁画、看板、特定の通りを避ける。　[市環境局の気候解説](https://prefeitura.sp.gov.br/web/meio_ambiente/w/noticias/312249) ・ [市の撮影手続き](https://spcine.com.br/spfilmcommission/) ・ [ブラジル著作権法79条](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm)
+
+### シドニー
+
+- 場所ID　AU-シドニー　ヤンバルクイナ　切手表記 SYDNEY
+- [絵はがき](illustrations/sydney.png)（171,104 バイト）　原画 1846 × 852 px。朝日の差す海辺で、岩の上のヤンバルクイナが海水プールの縁を越える波を見る。
+- [切手](stamps/sydney-stamp.webp)（119,602 バイト）　原画 1254 × 1254 px。青いゴーグルを頭に載せたヤンバルクイナが水しぶきに目を細めるシドニーの切手。
+- 旅先の出典　[ランドウィック市「マホン・プールの歴史」](https://www.randwick.nsw.gov.au/facilities-and-recreation/beaches-and-coast/ocean-pools/mahon-pool)
+- 制作時の確認　ランドウィック市のマホン・プールは岩場の海水プールの一例。市のサイト素材は私的・内部・非商用とそれ以外で条件が異なる。特定の施設形状、クラブ名、ロゴ、オペラハウスを描かない。　[市の海水プール案内](https://www.randwick.nsw.gov.au/facilities-and-recreation/beaches-and-coast/ocean-pools/mahon-pool) ・ [市の著作権表示](https://www.randwick.nsw.gov.au/about-us/administration/copyright)
+- 修正内容　切手では岩の上に立って見えたはしごを外した。
+
+### 北京
+
+- 場所ID　CN-北京　ヤマネ　切手表記 BEIJING
+- [絵はがき](illustrations/beijing.png)（173,119 バイト）　原画 1846 × 852 px。雪の積もった瓦屋根と赤い提灯が続く路地で、ヤマネが屋台の糖葫蘆を見上げる。
+- [切手](stamps/beijing-stamp.webp)（118,670 バイト）　原画 1254 × 1254 px。ヤマネが自分より背の高い糖葫蘆に前足を伸ばす北京の切手。
+- 旅先の出典　[北京市「糖葫蘆の作り方」](https://english.beijing.gov.cn/travellinginbeijing/dining/202006/t20200623_1930779.html)
+- 制作時の確認　北京市の紹介にサンザシと飴の説明があり、写真は第三者提供。写真や記事の文言を流用しない。架空の路地と屋台を描き、宮殿や店名は使わない。　[北京市の糖葫蘆の紹介](https://english.beijing.gov.cn/travellinginbeijing/dining/202006/t20200623_1930779.html) ・ [市ポータルの転載条件](https://www.beijing.gov.cn/shouye/zdxx/202512/t20251226_4365275.html)
+- 修正内容　マニラの切手と区別し、横向きで串に前足を伸ばす姿に修正した。
+
+### ワシントンD.C.
+
+- 場所ID　US-ワシントンD.C.　シマエナガ　切手表記 WASHINGTON D.C.
+- [絵はがき](illustrations/washingtondc.png)（158,485 バイト）　原画 1844 × 853 px。朝日を映す水辺で、桜の枝のシマエナガが花びらの周りに広がる波紋を見つめる。
+- [切手](stamps/washingtondc-stamp.webp)（113,020 バイト）　原画 1254 × 1254 px。頭に桜の花びらを一枚載せたシマエナガが目を細めるワシントンD.C.の切手。
+- 旅先の出典　[米国国立公園局「ワシントンの桜の歴史」](https://www.nps.gov/articles/000/cherry-trees-on-the-national-mall.htm)
+- 制作時の確認　1912年に東京から再び桜が贈られた来歴を節目に重ねる。国立公園局の標章や第三者の写真、桜祭りの図案、特定の記念建築は使用しない。　[米国国立公園局の桜の歴史](https://www.nps.gov/articles/000/cherry-trees-on-the-national-mall.htm) ・ [国立公園局の権利表示](https://www.nps.gov/aboutus/disclaimer.htm)
+
+### バルセロナ
+
+- 場所ID　ES-バルセロナ　イリオモテヤマネコ　切手表記 BARCELONA
+- [絵はがき](illustrations/barcelona.png)（173,320 バイト）　原画 1846 × 852 px。木漏れ日の並木道に本とバラの露店が並び、イリオモテヤマネコが開いた本の上のバラを見る。
+- [切手](stamps/barcelona-stamp.webp)（117,314 バイト）　原画 1254 × 1254 px。開いた本に前足を添えたイリオモテヤマネコと赤いバラを描いたバルセロナの切手。
+- 旅先の出典　[バルセロナ市「サン・ジョルディの伝統」](https://www.barcelona.cat/santjordi/en/tradition)
+- 制作時の確認　4月23日の本とバラの贈り物が題材。市のサイト素材の複製や改変には条件がある。実在の本の表紙、文字、イベントポスター、ガウディ作品は使わない。　[市のサン・ジョルディ解説](https://www.barcelona.cat/santjordi/en/tradition) ・ [市のウェブ掲載物の利用条件](https://ajuntament.barcelona.cat/informaciourbanistica/cerca/avislegal/en)
+
+### チューリッヒ
+
+- 場所ID　CH-チューリッヒ　タヌキ　切手表記 ZÜRICH
+- [絵はがき](illustrations/zurich.png)（167,186 バイト）　原画 1846 × 852 px。緑の丘と赤い屋根の家を背に、タヌキの黄色い足こぎボートが湖に白い航跡を残す。
+- [切手](stamps/zurich-stamp.webp)（119,468 バイト）　原画 1254 × 1254 px。オレンジ色の救命胴衣を着たタヌキが黄色い足こぎボートに乗るチューリッヒの切手。
+- 旅先の出典　[チューリッヒ観光局「エンゲの貸しボート」](https://www.zuerich.com/en/visit/sport/boat-rentals-from-bootsvermietung-enge)
+- 制作時の確認　湖では足こぎボートを借りられる。観光局の配布画像は観光振興に関する編集用途に限定。素材は使わず、特定業者の船体、配色、桟橋を写さない。　[観光局の湖上ボート案内](https://www.zuerich.com/en/visit/sport/boat-rentals-from-bootsvermietung-enge) ・ [観光局のメディア利用条件](https://www.zuerich.com/en/business/media/image-and-video-material/terms-of-use-media-portal)
+
+### クアラルンプール
+
+- 場所ID　MY-クアラルンプール　ノウサギ　切手表記 KUALA LUMPUR
+- [絵はがき](illustrations/kualalumpur.png)（170,392 バイト）　原画 1846 × 852 px。夕暮れの街を望む食堂で、ノウサギが泡立つミルクティーの横に座る。
+- [切手](stamps/kualalumpur-stamp.webp)（115,518 バイト）　原画 1254 × 1254 px。テ・タリの泡が白いひげのようについたノウサギが目を細めるクアラルンプールの切手。
+- 旅先の出典　[マレーシア政府観光局「テ・タリの実演と作り方」](https://www.tourism.gov.my/media/view/malaysia-at-the-pata-travel-mart-2011-new-delhi-india)
+- 制作時の確認　クアラルンプールで実演競技も行われたマレーシアの飲み物。二つの器で泡立てる。観光局の画像・ロゴ等は転用しない。無地の耐熱グラスにし、実在のチェーン店やタワーは描かない。　[観光局の市内イベント記録](https://www.tourism.gov.my/media/view/citrarasa-malaysia) ・ [テ・タリの作り方](https://www.tourism.gov.my/media/view/malaysia-at-the-pata-travel-mart-2011-new-delhi-india) ・ [観光局の著作権表示](https://www.tourism.gov.my/index.php/terms-of-use)
+
+### トロント
+
+- 場所ID　CA-トロント　ヤンバルクイナ　切手表記 TORONTO
+- [絵はがき](illustrations/toronto.png)（169,056 バイト）　原画 1844 × 853 px。雪をかぶった木々の間を曲がる氷の道に街灯が映り、青い帽子のヤンバルクイナが柵にとまる。
+- [切手](stamps/toronto-stamp.webp)（118,452 バイト）　原画 1254 × 1254 px。青いニット帽のヤンバルクイナが首をかしげて氷の上の白い曲線を見るトロントの切手。
+- 旅先の出典　[トロント市「屋外リンクとスケートトレイル」](https://www.toronto.ca/news/city-of-toronto-begins-opening-outdoor-ice-rinks-for-the-skating-season/)
+- 制作時の確認　市内に屋外リンクやスケート道がある。市の画像やロゴの利用には条件がある。特定のリンク、市庁舎、街の立体文字、チームのマークを避ける。鳥にスケート靴を履かせない。　[市の屋外スケート案内](https://www.toronto.ca/news/city-of-toronto-begins-opening-outdoor-ice-rinks-for-the-skating-season/) ・ [市の著作権表示](https://www.toronto.ca/home/copyright-information/)
+
+### 上海
+
+- 場所ID　CN-上海　モモンガ　切手表記 SHANGHAI
+- [絵はがき](illustrations/shanghai.png)（172,524 バイト）　原画 1846 × 852 px。秋の木漏れ日が落ちるレンガ塀の並木道で、モモンガが自転車の前かごから顔を出す。
+- [切手](stamps/shanghai-stamp.webp)（115,742 バイト）　原画 1254 × 1254 px。編みかごからのぞくモモンガの隣に金色のプラタナスの葉が一枚入った上海の切手。
+- 旅先の出典　[上海市「秋の並木道を巡る自転車コース」](https://english.shanghai.gov.cn/en-Fitness/20250926/845eb0f371ec440c98f7268674f34133.html)
+- 制作時の確認　上海市の案内に秋のプラタナス並木と自転車のコースが登場。市の資料の転載・引用には指定の出典表示などの条件がある。写真や文章を使わず、実在の洋館やシェア自転車の意匠も避ける。　[上海市の秋の自転車散歩](https://english.shanghai.gov.cn/en-Fitness/20250926/845eb0f371ec440c98f7268674f34133.html) ・ [市の転載条件](https://english.shanghai.gov.cn/en/20231231/16a6fe52826b4da592dc66cbdc09b87d.html)
+- 修正内容　自転車のフレームを切手と絵はがきで青緑にそろえた。
+
+### クラクフ
+
+- 場所ID　PL-クラクフ　イリオモテヤマネコ　切手表記 KRAKÓW
+- [絵はがき](illustrations/krakow.png)（171,029 バイト）　原画 1846 × 852 px。朝日が差す石畳の広場で、イリオモテヤマネコが青い移動屋台に並ぶ輪形パンを見上げる。
+- [切手](stamps/krakow-stamp.webp)（115,194 バイト）　原画 1254 × 1254 px。ごまのついた輪形パンの隣で、イリオモテヤマネコがしま模様のしっぽを丸めるクラクフの切手。
+- 旅先の出典　[クラクフ市「クラクフの輪形パン」](https://culinary.krakow.pl/culinary_heritage/224845%2C2072%2Ckomunikat%2Cobwarzanek_-_the_round_symbol_of_krakow.html)
+- 制作時の確認　市の解説では手でねじり、湯に通してから焼くパン。地理的表示の保護対象なので、紹介にとどめ、商品名や認証マークを切手の意匠にしない。市章、店のロゴ、実在の屋台の図柄を避ける。　[市のパンの解説と地理的表示](https://culinary.krakow.pl/culinary_heritage/224845%2C2072%2Ckomunikat%2Cobwarzanek_-_the_round_symbol_of_krakow.html) ・ [市の写真・ロゴの扱い](https://www.krakow.pl/getHtml?dok_id=3307)
