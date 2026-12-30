@@ -30,7 +30,7 @@ window.JAPANESE_ONLY = true;
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=19"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=20"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -316,7 +316,20 @@ window.JAPANESE_ONLY = true;
     background: radial-gradient(circle at 40% 40%, #f4f7ff 0%, #a9c1f2 55%, rgba(169,193,242,0) 75%); opacity: 0; transform: translateX(16px); transition: opacity .4s, transform .4s; }
   #hugBtn.invited::after { opacity: 1; transform: translateX(0); animation: peek 1.2s ease-in-out infinite; }
   @keyframes peek { 0%,100% { transform: translateX(0) scale(1); } 50% { transform: translateX(-6px) scale(1.15); } }
-  #sim { width: 70vw; max-width: 300px; }
+  /* 練習では通常の手動操作用のバーが出ない。横スワイプをブラウザに奪われないようにする。 */
+  #scene-find.manual #pano, body[data-scene="tutor"] #pano, #sim { touch-action: pan-y pinch-zoom; }
+  #scene-find.manual #pano, #sim { cursor: grab; }
+  #simBox { max-width: 100%; }
+  #scene-find.manual #pano:active, #sim:active { cursor: grabbing; }
+  #sim { display: flex; align-items: center; gap: 12px; max-width: 92vw; min-height: 44px;
+    padding: 7px 14px; border-radius: 24px; border: 1px solid rgba(255,220,150,.32);
+    background: rgba(10,14,32,.85); color: #fff1d6; font-size: 13px; text-align: center; }
+  @media (max-width: 379px) {
+    #sim { font-size: 12px; gap: 6px; padding: 6px 10px; }
+  }
+  #sim:focus-visible { outline: 3px solid #ffda91; outline-offset: 3px; }
+  #simDegrees { flex: none; width: 6ch; font-variant-numeric: tabular-nums; color: #ffda91;
+    border-left: 1px solid rgba(255,220,150,.35); padding-left: 10px; text-align: right; }
 
   /* ===== ハグ（仮：あとで動物に置き換える） ===== */
   /* ハグの絵（hugs.webp：7匹 × 右向きの4コマ。相手は左右反転して使う） */
@@ -944,7 +957,15 @@ window.JAPANESE_ONLY = true;
   .tiNums { display: flex; gap: 14px; font-size: 12px; opacity: .9; flex-wrap: wrap; justify-content: center; } .tiNums b { font-weight: 600; }
   .tiHint { font-size: 12px; opacity: .75; min-height: 1em; }
   body[data-scene="travel"] #hugBtn { display: none; }
-  body[data-scene="travel"] #findUi { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 150px); }
+  body[data-scene="travel"] #findUi { top: max(18px, env(safe-area-inset-top)); bottom: auto; left: 76px; right: 12px; }
+  @media (min-width: 520px) {
+    body[data-scene="travel"] #findUi { right: 76px; }
+  }
+  @media (max-height: 510px) and (orientation: landscape) {
+    body:has(#scene-find.manual) #travelInfo { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 12px; }
+    body:has(#scene-find.manual) #tiChange { grid-column: 2; grid-row: 1 / 4; }
+    body:has(#scene-find.manual) .tiNums { gap: 4px 10px; }
+  }
   #partnerLight.gold #pl-core { background: radial-gradient(circle, #fffaf0 0%, #ffd27a 35%, rgba(255,190,90,0) 70%); }
   /* 見つめ合い続けている間、あたたかい色の輪が満ちていく */
   #partnerLight.hugring #progress circle { stroke: rgba(255,180,160,.95); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(255,170,150,.8)); }
@@ -1048,9 +1069,12 @@ window.JAPANESE_ONLY = true;
   <button class="icon corner tl" id="findBack" title="部屋に戻る"><img class="pixIcon" src="img_home.png?v=1" alt=""></button>
   <button class="icon corner tl2 bgmIcon" id="findBgmBtn" title="音楽">🎵</button>
   <div id="findUi">
-    <div id="simBox" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:4px">
-      <span class="sub">コンパスがないので、スライダーで向きを動かせます</span>
-      <input id="sim" type="range" min="0" max="359" value="0">
+    <div id="simBox" class="hidden">
+      <div id="sim" role="slider" tabindex="0" aria-label="向いている方角" aria-describedby="simHint"
+           aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0°">
+        <span id="simHint">景色をドラッグ / ← → キー</span>
+        <b id="simDegrees" aria-hidden="true">0°</b>
+      </div>
     </div>
     <button id="hugBtn" disabled>ハグ</button>
   </div>
@@ -1995,7 +2019,12 @@ window.JAPANESE_ONLY = true;
     document.body.dataset.scene = name;
     const view = (name === 'outside' || name === 'travel' || name === 'tutor') ? 'find' : name;   // 外で待つ・相手を探す・世界を向く、は同じ360度の丘
     if (gifs[view]) { gifs[view].i = 0; drawGifFrame(gifs[view]); }
-    document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === 'scene-' + view));
+    document.querySelectorAll('.scene').forEach(s => {
+      const active = s.id === 'scene-' + view;
+      s.classList.toggle('active', active);
+      s.inert = !active;   // Tabで、重なっている別の場面のボタンに移らないようにする
+    });
+    syncTurnControl();
     if (name !== 'outside') $('inviteOpen').classList.add('hidden');
     if (name !== 'outside') note('outsideNote', '');
     $('partnerLight').classList.toggle('hidden', name !== 'find' && name !== 'travel' && name !== 'tutor');
@@ -2259,7 +2288,7 @@ window.JAPANESE_ONLY = true;
     if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
     else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) h = (360 - e.alpha) % 360;
     if (h == null) return;
-    gotEvent = true;
+    if (!gotEvent) { gotEvent = true; syncTurnControl(); }
     const r = rad((h + screenAngle() + DECLINATION + 720) % 360);
     if (heading === null) { sx = Math.cos(r); sy = Math.sin(r); }
     else { sx += (Math.cos(r) - sx) * SMOOTH; sy += (Math.sin(r) - sy) * SMOOTH; }
@@ -2452,8 +2481,7 @@ window.JAPANESE_ONLY = true;
 
   // ===== 鳴き声を届ける（方角を探す画面をタップ） =====
   let lastChirp = 0;
-  $('scene-find').addEventListener('pointerdown', e => {
-    if (e.target.closest('button, input')) return;
+  function chirpAt(e) {
     if (scene === 'tutor' && (!tut || tut.stage === 'intro' || tut.stage === 'seek' || tut.stage === 'picon')) return;   // 練習：トンの合図が出るまでは、声を出さない
     const now = performance.now();
     if (now - lastChirp < 500) return;
@@ -2464,7 +2492,7 @@ window.JAPANESE_ONLY = true;
     animalVoice(myAnimal);
     if (joined && channel) channel.send({ type: 'broadcast', event: 'chirp', payload: { id: myKey, pitch: MY_PITCH, animal: myAnimal } });
     if (scene === 'tutor') tutTapped(e);
-  });
+  }
   // 相手の鳴き声：向き合うほどはっきり、相手のいる方向から聞こえる
   function hearPartner(animal) {
     let vol = 0.35, pan = 0;
@@ -2647,7 +2675,7 @@ window.JAPANESE_ONLY = true;
     if (!tut) return;
     const wasVirtual = tut.virtual, first = tut.first;
     tut = null;
-    if (wasVirtual && !gotEvent) heading = +$('sim').value || 0;   // コンパスのない端末は、テスト用のスライダーの向きに戻す
+    if (wasVirtual && !gotEvent) heading = manualHeading;
     try { localStorage.setItem('antipode-tutor-done', '1'); localStorage.setItem('antipode-door-intro', '1'); } catch (_) {}
     starOff();
     $('tapHint').classList.remove('on'); $('swipeHint').classList.remove('on'); tutSay('');
@@ -2660,15 +2688,79 @@ window.JAPANESE_ONLY = true;
   $('tutDoneRoom').addEventListener('click', () => $('tutDone').classList.add('hidden'));
   $('tutorSkip').addEventListener('click', e => { e.stopPropagation(); tutEnd(); });
   $('tutorSkip').addEventListener('pointerdown', e => e.stopPropagation());
-  // コンパスのない端末：左右になぞって向きを変える
-  let swipeX = null;
-  $('scene-find').addEventListener('pointerdown', e => { if ((tut && tut.virtual) || (echoState && echoState.virtual)) swipeX = e.clientX; });
-  addEventListener('pointermove', e => {
-    if (!((tut && tut.virtual) || (echoState && echoState.virtual)) || swipeX === null) return;
-    heading = ((heading - (e.clientX - swipeX) * 0.35) % 360 + 360) % 360; swipeX = e.clientX;
-    $('swipeHint').classList.remove('on');
+  // コンパスのない端末：景色と左右キーで同じ方角を操作する。
+  const hill = $('scene-find'), sim = $('sim');
+  let manualReady = false, manualHeading = 0, drag = null;
+  function syncTurnControl() {
+    drag = null;
+    const show = manualReady && !gotEvent && !compassDenied &&
+      (scene === 'outside' || scene === 'find' || (scene === 'travel' && !travel?.antipode));
+    $('simBox').classList.toggle('hidden', !show);
+    hill.classList.toggle('manual', show);
+  }
+  function setManualHeading(degrees) {
+    // 描画・判定には小数のまま渡し、表示だけ整数にする。
+    heading = manualHeading = ((degrees % 360) + 360) % 360;
+    const n = Math.round(heading) % 360;
+    if (sim.getAttribute('aria-valuenow') === String(n)) return;
+    sim.setAttribute('aria-valuenow', n);
+    sim.setAttribute('aria-valuetext', n + '°');
+    $('simDegrees').textContent = n + '°';
+  }
+  function turnBlocked() {
+    // 星の子の練習だけは、コンパスを断った後も指で向きを変えられる。
+    const virtualTutor = scene === 'tutor' && tut?.virtual;
+    return gotEvent || (compassDenied && !virtualTutor) || guide?.isOpen() ||
+      document.querySelector('#inviteModal:not(.hidden), #helpSheet:not(.hidden), #travelModal:not(.hidden), #bgmPanel:not(.hidden)');
+  }
+  sim.addEventListener('keydown', e => {
+    if (!hill.classList.contains('manual') || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (!step && e.key !== 'Home' && e.key !== 'End') return;
+    if (turnBlocked()) return;
+    e.preventDefault();
+    drag = null;
+    setManualHeading(step ? manualHeading + step : e.key === 'Home' ? 0 : 359);
   });
-  addEventListener('pointerup', () => { swipeX = null; });
+  hill.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || e.target.closest('button, input')) return;
+    const manual = hill.classList.contains('manual');
+    if (!manual && !tut?.virtual && !echoState?.virtual) { chirpAt(e); return; }
+    if (turnBlocked()) return;
+    const control = sim.contains(e.target);
+    if (manual) {
+      e.preventDefault();
+      sim.focus({ preventScroll: true });
+    }
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: heading ?? 0, moved: false, manual, control };
+    hill.setPointerCapture(e.pointerId);
+  });
+  function moveHill(e) {
+    if (drag?.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.hypot(dx, e.clientY - drag.y) < 6) return;
+    if (turnBlocked()) { drag = null; return; }
+    drag.moved = true;
+    if (drag.manual) {
+      // 景色をつかんだ位置が指についてくるよう、背景1周分の幅を360度に換算する。
+      setManualHeading(drag.start - dx * 360 / panoMetrics().w);
+    } else {
+      heading = ((drag.start - dx * 0.35) % 360 + 360) % 360;
+      $('swipeHint').classList.remove('on');
+    }
+  }
+  hill.addEventListener('pointermove', moveHill);
+  hill.addEventListener('pointerup', e => {
+    moveHill(e);
+    if (drag?.id !== e.pointerId) return;
+    const tap = !drag.moved && !drag.control && !turnBlocked();
+    drag = null;
+    if (tap) chirpAt(e);   // ドラッグを鳴き声として相手に送らない
+  });
+  function cancelTurn(e) { if (drag?.id === e.pointerId) drag = null; }
+  hill.addEventListener('pointercancel', cancelTurn);
+  hill.addEventListener('lostpointercapture', cancelTurn);
+  addEventListener('blur', () => { drag = null; });
 
   // ===== 今日のカウンター（自分のスマホの中にだけ記録する） =====
   // 国はタイムゾーンから決める（位置情報を外に送らずに済む）。タイムゾーン→国の対応表は IANA tz データベース由来
@@ -3352,7 +3444,7 @@ window.JAPANESE_ONLY = true;
   function echoStop() {   // 待っているこだまも、鳴っているこだまも、すべて止める（あとから鳴らない）
     echoTok++;
     echoFade();
-    if (echoState && echoState.virtual && !gotEvent && !tut) heading = null;   // なぞって向けた向きは、こだまが終わったら元に戻す
+    if (echoState && echoState.virtual && !gotEvent && !tut) heading = manualReady ? manualHeading : null;
     echoState = null;   // 案内の文字は、いつもの「探しています…」に戻る
     try { $('echoStar').getAnimations().forEach(a => a.cancel()); } catch (_) {}
     echoLightOff();
@@ -5648,7 +5740,7 @@ window.JAPANESE_ONLY = true;
     if (!g.textContent.trim() || getComputedStyle(g).display === 'none') { n.style.bottom = ''; return; }
     n.style.bottom = Math.round(innerHeight - g.getBoundingClientRect().top + 8) + 'px';
   }
-  // 案内の帯は、文字が変わったり、スライダーが出て上に動いたりする。外にいるあいだは、こまめに置き直す
+  // 向きの操作や案内の帯が出たときに、お知らせが重ならないようにする
   setInterval(() => { if ($('outsideNote').textContent.trim()) placeOutsideNote(); }, 400);
   addEventListener('resize', placeOutsideNote);
   $('locAskNo').addEventListener('click', () => { if (firstOutGo) askCompass(); closeLocAsk(false); note('roomNote', '位置情報を使わなくても、談話室やとっておきの部屋で過ごせます'); });
@@ -5678,20 +5770,19 @@ window.JAPANESE_ONLY = true;
       let denied;
       try { denied = (await DeviceOrientationEvent.requestPermission()) !== 'granted'; }
       catch (_) { denied = true; }
-      // スマホで断られたときだけ鍵をかける（パソコンはスライダーで試せるようにする）
+      // スマホで断られたときだけ鍵をかける（パソコンは手動で試せるようにする）
       compassDenied = denied && matchMedia('(pointer: coarse)').matches;
     }
     if (!compassDenied) window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
     if (compassDenied) helpNote('roomNote', 'compass');
-    // コンパスがない（パソコンなど）ときは、方角を探す画面でスライダーを使えるようにする
+    // コンパスがないときは、指・マウス・キーボードで向きを変えられるようにする
     setTimeout(() => {
       if (gotEvent || compassDenied) return;
       // Androidなど：許可の画面は出ないが、ブラウザの設定でモーションセンサーが止められていると、向きが届かない
       if (devKind() === 'android') helpNote(scene === 'outside' ? 'outsideNote' : 'roomNote', 'compass');
-      $('simBox').classList.remove('hidden');
-      const sim = $('sim');
-      const setSim = () => { heading = Number(sim.value); };
-      sim.addEventListener('input', setSim); setSim();
+      manualReady = true;
+      if (heading === null) heading = manualHeading;
+      syncTurnControl();
     }, 2500);
   }
   function afterStart() {
