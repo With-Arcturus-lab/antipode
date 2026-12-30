@@ -137,7 +137,7 @@ Antipode は、**地球のどこかにいる誰かと、言葉を使わずに「
 
 | カテゴリ | 技術 |
 |---|---|
-| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面と動きは `index.html`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
+| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面と動きは `index.html`、方角と距離の計算は `geo.js`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
 | ホスティング | GitHub Pages |
 | リアルタイム通信 | Supabase Realtime（Presence・Broadcast、非公開チャンネル） |
 | 認証 | Supabase Auth（匿名ログイン） |
@@ -174,7 +174,8 @@ Realtime のチャンネルは非公開にして、ログインしている人�
 ```mermaid
 flowchart LR
   subgraph phone["スマホ / PC のブラウザ"]
-    app["index.html<br/>（画面・音・方角の計算）"]
+    app["index.html<br/>（画面・音）"]
+    geo["geo.js<br/>（方角・距離の計算）"]
     ls[("localStorage<br/>記録の写し・あいことば")]
   end
   gh["GitHub Pages<br/>HTML・設定・画像・音声の配信"]
@@ -184,6 +185,7 @@ flowchart LR
     db[("PostgreSQL<br/>RLS ＋ 関数")]
   end
   gh -- 配信 --> app
+  app --> geo
   app <-- "その場での向き・ハグ・鳴き声の合図" --> rt
   app -- ログイン --> auth
   app <-- "記録の読み書き・こだまの受け渡し" --> db
