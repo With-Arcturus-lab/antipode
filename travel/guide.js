@@ -1,7 +1,7 @@
 // 紹介カードの表示と画面遷移。位置情報・コンパス・記録はアプリ本体が扱う。
 window.createTravelGuide = function ({
   lang, places, localTime, loadStamps, openTravel, openStamps,
-  permissionError, alreadyAllowed, prepare, enter, returnHome, help
+  permissionError, alreadyAllowed, prepare, cancelPrepare, enter, returnHome, help
 }) {
   const catalog = window.TravelCatalog;
   if (!catalog || !['ja', 'en'].includes(lang) || !window.HTMLDialogElement) return null;
@@ -94,6 +94,7 @@ window.createTravelGuide = function ({
     updateClock();
   }
   function removeTop() {
+    top().cancel?.();
     const {el} = screens.pop();
     if (el === list || el === album) el.classList.add('hidden');
     else el.remove();
@@ -351,9 +352,11 @@ window.createTravelGuide = function ({
     pending.append(button(t('やめる','Cancel'), back, 'tg-quiet'));
     panel(todayLabel, pending);
     const request = top();
+    request.cancel = cancelPrepare;
     let err;
     try { err = await prepare(); } catch (_) { err = 'unavailable'; }
     if (top() !== request) return;
+    request.cancel = null;
     removeTop();
     if (err) return failed(place, err);
     while (screens.length) removeTop();
