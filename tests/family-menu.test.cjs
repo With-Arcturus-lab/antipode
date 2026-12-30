@@ -208,3 +208,60 @@ test('作成上限と、退出成功後の再取得失敗を区別する', async
   await leave;
   assert.deepEqual(a.events, [['error', 'too_many'], 'refresh error']);
 });
+
+// 再発行中に戻っても、同じ一覧から開くQR・コピー・共有には新しい招待を使う。
+function inviteScreen() {
+  const a = setup();
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const source = html.match(/^  function famViewInvite\(v, r\) \{[\s\S]*?^  \}/m)[0];
+  const room = { id: 'A', code: 'old' };
+  const buttons = {};
+  const links = {};
+  const view = {
+    set innerHTML(value) {
+      for (const key of ['reset', 'copy', 'share']) {
+        if (value.includes('data-a="' + key + '"')) buttons[key] = {};
+        else delete buttons[key];
+      }
+    },
+    querySelector: selector => buttons[selector.match(/data-a=(\w+)/)?.[1]],
+  };
+  const context = {
+    famRooms: [room], famInviteResets: new Map(), famMenu: a.menu, rpc: a.rpc,
+    famUrl: code => 'invite/' + code, tr: text => text, esc: text => text,
+    drawQr: (_, url) => { links.qr = url; },
+    navigator: { share: ({ url }) => { links.share = url; }, clipboard: { writeText: url => { links.copy = url; } } },
+    $: () => ({}), confirm: () => true, toast() {},
+    famShow: () => { a.events.push('invite'); open(); },
+  };
+  const render = vm.runInNewContext(source + '\nfamViewInvite', context);
+  function open() { a.menu.leaveView(); return render(view, room); }
+  open();
+  return { ...a, buttons, links, open };
+}
+
+for (const early of [false, true]) {
+  test('再発行中に戻り、完了' + (early ? '前' : '後') + 'に招待を開き直しても旧URLを配らない', async () => {
+    const a = inviteScreen();
+    const reset = a.buttons.reset.onclick();
+    assert.equal(a.calls[0].name, 'reset_family_code');
+    a.menu.leaveView();
+    if (early) {
+      a.open();
+      assert.equal(a.buttons.copy, undefined);
+      assert.equal(a.buttons.share, undefined);
+      assert.equal(a.buttons.reset, undefined);
+    }
+    a.calls[0].resolve('new');
+    await reset;
+    await nextTurn();
+    if (!early) {
+      assert.deepEqual(a.events, []);
+      a.open();
+    }
+    await a.buttons.copy.onclick();
+    await a.buttons.share.onclick();
+    assert.deepEqual(a.links, { qr: 'invite/new', share: 'invite/new', copy: 'invite/new' });
+    assert.equal(a.calls.length, 1);
+  });
+}

@@ -4409,8 +4409,19 @@ window.JAPANESE_ONLY = true;
     };
   }
   // ③ 招待：いちばん大きいのは「送る」。URLの文字は見せない。作り直しは「こまったとき」の中
+  const famInviteResets = new Map();
   function famViewInvite(v, r) {
     $('famTitle').textContent = tr('大切な人を招待する');
+    const pending = famInviteResets.get(r.id);
+    if (pending) {
+      // 戻って開き直した場合も、再発行が終わるまで旧URLやQRを表示しない。
+      v.innerHTML = '<p class="sub" role="status">招待URLを作り直しています…</p>';
+      return famMenu.run({
+        request: () => pending,
+        success: () => { toast('新しい招待URLにしました'); famShow('invite', r, false); },
+        failure: () => { v.innerHTML = '<p class="aErr" role="alert">招待URLを確認できませんでした。部屋の一覧を開き直してね。</p>'; },
+      });
+    }
     const url = famUrl(r.code);
     v.innerHTML = `<p class="sub">${esc(tr('この招待を受け取った人は、この部屋に入れます（期限なし・6人まで）。招待したい人にだけ送ってね。'))}</p>
       <div class="famQr"></div>
@@ -4426,12 +4437,16 @@ window.JAPANESE_ONLY = true;
     const reset = v.querySelector('[data-a=reset]');
     reset.onclick = () => {
       if (!confirm(tr('招待URLを作り直しますか？前の招待は使えなくなります。'))) return;
-      reset.disabled = true;
-      return famMenu.run({
-        request: () => rpc('reset_family_code', { room: r.id }),
-        success: code => { r.code = code; toast('新しい招待URLにしました'); famShow('invite', r, false); },
-        failure: () => { reset.disabled = false; toast('作り直せませんでした'); },
-      });
+      // 画面を離れても、サーバーで無効になった招待コードは手元の一覧でも差し替える。
+      const previous = r.code;
+      const request = rpc('reset_family_code', { room: r.id }).then(code => {
+        if (!code) return null;
+        const cached = famRooms.find(room => room.id === r.id);
+        if (cached && cached.code === previous) cached.code = code;
+        return code;
+      }).finally(() => famInviteResets.delete(r.id));
+      famInviteResets.set(r.id, request);
+      return famViewInvite(v, r);
     };
   }
   // 呼び名を変える
