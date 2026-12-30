@@ -30,7 +30,7 @@ window.JAPANESE_ONLY = true;
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=20"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=21"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -39,7 +39,7 @@ window.JAPANESE_ONLY = true;
 <link rel="icon" type="image/png" href="icon_tanuki.png" id="favIcon">
 <link rel="apple-touch-icon" href="icon_tanuki.png" id="touchIcon">
 <link rel="stylesheet" href="app.css?v=4">
-<link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=5">
+<link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=8">
 </head>
 <body>
 
@@ -102,7 +102,7 @@ window.JAPANESE_ONLY = true;
   </div>
   <button class="icon corner tr" id="inviteBtn" title="外で待ち合わせ" data-hint="invite" data-cap="外で待ち合わせ"><img class="pixIcon" src="img_invite.png?v=1" alt=""></button>
   <button class="icon corner tr3 bgmIcon" id="roomBgmBtn" title="音楽">🎵</button>
-  <button class="icon corner hidden" id="roomStamps" type="button" title="スタンプ帳" aria-label="スタンプ帳">📖</button>
+  <button class="icon corner hidden" id="roomStamps" type="button" title="スタンプ帳" aria-label="スタンプ帳"><span class="tg-pixel tg-album" aria-hidden="true"></span></button>
   <button class="icon corner tr2" id="famBtn" title="とっておきの部屋" data-hint="family" data-cap="とっておきの部屋" data-desc="大切な人を招いて"><img class="pixIcon" src="img_family.png?v=1" alt=""></button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <button class="icon" id="acctBtn" title="メニュー" data-hint="acct" data-cap="メニュー" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));"><img class="pixIcon" src="img_menu.png?v=1" alt=""><span class="dot hidden" id="acctDot"></span></button>
@@ -527,7 +527,7 @@ window.JAPANESE_ONLY = true;
     <input id="travelSearch" type="search" placeholder="都市や国の名前でさがす" autocomplete="off">
     <div class="row">
       <button class="quiet" id="pickAntipode">🌏 地球の裏側</button>
-      <button class="quiet" id="openStamps">📒 スタンプ帳 <span id="stampCount"></span></button>
+      <button class="quiet" id="openStamps"><span class="tg-pixel tg-album" aria-hidden="true"></span> スタンプ帳 <span id="stampCount"></span></button>
     </div>
     <div id="travelList"></div>
   </div>
@@ -574,9 +574,9 @@ window.JAPANESE_ONLY = true;
 <script src="sensors.js?v=1"></script>
 <script src="scenes.js?v=1"></script>
 <script src="realtime.js?v=1"></script>
-<script src="travel/album.js?v=1"></script>
+<script src="travel/album.js?v=2"></script>
 <script src="travel/catalog.js?v=2"></script>
-<script src="travel/guide.js?v=9"></script>
+<script src="travel/guide.js?v=15"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* gifuct-js 2.1.2 — GIFを1コマずつ取り出すための小さな部品
@@ -1694,10 +1694,10 @@ window.JAPANESE_ONLY = true;
     CITIES.filter(c => !q || c.n.includes(q) || c.c.includes(q)).forEach(c => {
       if (c.g !== last) { html.push(`<div class="tgroup">${REGIONS[c.g]}</div>`); last = c.g; }
       const km = mine ? `${Math.round(distance(mine, c)).toLocaleString(LOCALE)}km` : '';
-      html.push(`<button class="trow" data-id="${c.id}"><span class="f">${flag(c.cc)}</span><span class="nm">${c.n}<small>${c.c}</small></span><span class="km">${km}</span><span class="st">${stamps[c.id] ? '📮' : ''}</span></button>`);
+      html.push(`<button class="trow" data-id="${c.id}"><span class="f">${flag(c.cc)}</span><span class="nm">${c.n}<small>${c.c}</small></span><span class="km">${km}</span><span class="st">${!guide && stamps[c.id] ? '📮' : ''}</span></button>`);
     });
     $('travelList').innerHTML = html.join('') || '<p class="sub" style="text-align:center">見つかりませんでした</p>';
-    guide?.decorateList();
+    guide?.decorateList(stamps);
     $('travelList').querySelectorAll('.trow').forEach(b => b.addEventListener('click', () => {
       const place = CITIES.find(c => c.id === b.dataset.id);
       if (guide) guide.describe(place);
@@ -1777,6 +1777,7 @@ window.JAPANESE_ONLY = true;
     const id = travel.antipode ? 'antipode' : travel.id;
     const first = addStamp(id);
     if (guide?.hasCard(travel)) guide.celebrate(travel, first);
+    else if (first && guide?.isPending(travel)) toast(tr('{0}を向いた記録が残ったよ。切手ができたら届きます', travel.n), 5000);
     else if (first) toast(tr('{0} のスタンプをもらったよ', travel.antipode ? '🌏 ' + tr('地球の裏側') : flag(travel.cc) + ' ' + travel.n), 3500);
     $('tiHint').textContent = travel.antipode ? '今、地球をつきぬけて、反対側を向いています' : tr('今、{0}のほうを向いています', travel.n);
   }

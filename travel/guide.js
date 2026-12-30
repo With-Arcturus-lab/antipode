@@ -34,14 +34,13 @@ window.createTravelGuide = function ({
   const backLabel = t('戻る', 'Back');
   const todayLabel = t('世界を向く', 'Face the world');
   const albumLabel = t('スタンプ帳', 'Stamp book');
+  const shareLabel = t('Xでシェア', 'Share on X');
   const introLabel = t('場所を知る', 'Explore this place');
   const pendingLabel = t('お便り準備中', 'Postcard in preparation');
-  const readyLabel = t('絵はがきあり', 'Postcard available');
-  const letter = '<svg class="tg-letter" aria-hidden="true" viewBox="0 0 24 18" shape-rendering="crispEdges">'+
-    '<path fill="#171e38" d="M1 0h22v1h1v16h-1v1H1v-1H0V1h1z"/>'+
-    '<path fill="#ebbc77" d="M1 1h22v15H1z"/><path fill="#ffe5af" d="M1 4l10 6-10 5zm22 0-10 6 10 5z"/>'+
-    '<path fill="#d39554" d="M1 3h22L12 12z"/><path fill="#fff1cb" d="M1 1h22v1L12 10 1 2zM2 15l10-6 10 6z"/>'+
-    '<path fill="#b93f39" d="M10 8h4v1h1v4h-1v1h-4v-1H9V9h1z"/><path fill="#ff9160" d="M10 9h3v1h-2v1h-1z"/></svg>';
+  const readyLabel = t('切手と絵はがきあり', 'Stamp and postcard available');
+  const pixel = name => '<span class="tg-pixel tg-' + name + '" aria-hidden="true"></span>';
+  const book = pixel('album'), stamp = pixel('scenic'), letter = pixel('envelope'), postbox = pixel('postbox');
+  const collectedLabel = t('取得済み', 'Collected');
   function pendingPost(date) {
     const box = node('tg-pending', '<div class="tg-night" aria-hidden="true">'+letter+'</div>');
     box.append(paragraph('tg-mail-title', pendingLabel));
@@ -51,10 +50,10 @@ window.createTravelGuide = function ({
     return box;
   }
   const icons = {
+    share: '<path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/>',
     back: '<path d="m15 5-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
     next: '<path d="m9 5 7 7-7 7"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
-    book: '<path d="M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
     compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/>',
     pin: '<path d="M12 22S4 14 4 10a8 8 0 0 1 16 0q0 4-8 12Z"/><circle cx="12" cy="10" r="2.5"/>'
   };
@@ -106,7 +105,8 @@ window.createTravelGuide = function ({
   }
   function removeTop() {
     top().cancel?.();
-    const {el} = screens.pop();
+    const {el, downloadUrl} = screens.pop();
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     if (el === list || el === album) el.classList.add('hidden');
     else el.remove();
   }
@@ -139,24 +139,31 @@ window.createTravelGuide = function ({
     sheet.querySelector('.sheet').prepend(button(icon('back'), back, 'tg-back', backLabel));
     sheet.querySelector('.xClose').setAttribute('aria-label', closeLabel);
   }
-  // 検索で行が入れ替わるたびに、公開中の場所だけに封筒を付ける。
-  const listKey = node('tg-mail-key', letter + readyLabel);
+  // 絵はがきの公開状況と、向いた記録は別々に表示する。
+  const listKey = node('tg-mail-key tg-legend',
+    '<span>'+stamp+readyLabel+'</span><span>'+letter+t('準備中','In preparation')+'</span><span>'+postbox+collectedLabel+'</span>');
   byId('travelList').before(listKey);
-  const albumKey = node('tg-mail-key', '<span class="tg-waiting">'+letter+'</span>'+pendingLabel);
+  const albumKey = node('tg-mail-key tg-legend',
+    '<span>'+stamp+t('未取得','Not collected')+'</span><span>'+letter+pendingLabel+'</span>');
   byId('stampGrid').before(albumKey);
-  function decorateList() {
-    listKey.hidden = !cards.size;
+  const complete = node('tg-complete', pixel('trophy')+t('全旅先コンプリート！','All destinations collected!'));
+  byId('stampSummary').before(complete);
+  function decorateList(stamps) {
+    listKey.hidden = !cards.size && !pendingMail.size;
     list.querySelectorAll('.trow').forEach(row => {
-      if (!cards.has(row.dataset.id)) return;
-      const mark = node('tg-ready', letter);
+      const id = row.dataset.id;
+      const mark = row.querySelector('.st');
+      const status = cards.has(id) ? readyLabel : pendingMail.has(id) ? pendingLabel : '';
+      const got = !!stamps[id];
+      if (!status && !got) return;
+      mark.innerHTML = (got ? postbox : '') + (cards.has(id) ? stamp : status ? letter : '');
       mark.setAttribute('role', 'img');
-      mark.setAttribute('aria-label', readyLabel);
-      row.querySelector('.nm').after(mark);
+      mark.setAttribute('aria-label', [status, got && collectedLabel].filter(Boolean).join(t('、', ', ')));
     });
   }
   // スタンプ帳だけは取得済みなら切手から開く。未取得の絵柄は読み込まない。
-  function decorateAlbum() {
-    albumKey.hidden = !pendingMail.size;
+  function decorateAlbum(gotCount) {
+    complete.hidden = !places.length || gotCount !== places.length;
     album.querySelectorAll('.stamp[data-place-id]').forEach(cell => {
       const place = placesById.get(cell.dataset.placeId);
       if (!place) return;
@@ -185,13 +192,16 @@ window.createTravelGuide = function ({
         flag.append(badge);
       } else if (!got && (card || waiting)) {
         flag.hidden = true;
-        b.prepend(waiting ? node('tg-waiting', letter) : node('tg-stamp-outline'));
+        b.prepend(waiting ? node('tg-waiting', letter) : node('tg-stamp-outline', stamp));
       }
       const status = waiting ? pendingLabel : card ? readyLabel : '';
-      const action = got ? t('取得済み', 'Collected') : t('未取得', 'Not collected');
+      const action = got ? collectedLabel : t('未取得', 'Not collected');
       b.setAttribute('aria-label', [place.n, status, action].filter(Boolean).join(t('、', ', ')));
       cell.replaceWith(b);
     });
+    albumKey.firstElementChild.hidden = !album.querySelector('.tg-stamp-outline');
+    albumKey.lastElementChild.hidden = !pendingMail.size;
+    albumKey.hidden = albumKey.firstElementChild.hidden && albumKey.lastElementChild.hidden;
   }
   async function showAlbum(focusId) {
     if (!root.open) roomOpener = byId('roomStamps');
@@ -228,7 +238,110 @@ window.createTravelGuide = function ({
     image.src = card.stamp;
     return image;
   }
-  // 消印は詳細画面だけに重ね、切手の原画と保存済みの記録は変更しない。
+  function shareButton(image, name) {
+    const action = button(icon('share') + shareLabel, () => previewShare(image, name), 'tg-share');
+    action.disabled = true;
+    image.addEventListener('load', () => { action.disabled = false; });
+    image.addEventListener('error', () => action.remove());
+    return action;
+  }
+  // 保存と端末共有はプレビューと同じPNG。切手の外にタイトル画面と同じ書体で署名する。
+  function drawShareCard(canvas, image) {
+    canvas.width = canvas.height = 608;
+    const ctx = canvas.getContext('2d');
+    const night = ctx.createLinearGradient(0, 0, 0, 608);
+    night.addColorStop(0, '#253e61');
+    night.addColorStop(1, '#0b1429');
+    ctx.fillStyle = night;
+    ctx.fillRect(0, 0, 608, 608);
+    ctx.drawImage(image, 48, 22, 512, 512);
+    ctx.fillStyle = '#f6e7c8';
+    ctx.font = 'bold 42px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Antipode', 304, 580, 228);
+    ctx.fillStyle = '#f4c775';
+    for (const x of [168, 440]) {
+      ctx.fillRect(x-2, 554, 4, 20);
+      ctx.fillRect(x-10, 562, 20, 4);
+      ctx.fillRect(x-5, 559, 10, 10);
+    }
+    ctx.fillRect(64, 563, 82, 2);
+    ctx.fillRect(462, 563, 82, 2);
+  }
+  function previewShare(image, name) {
+    // 切手の絵と公開の旅先名だけを使う。取得日や現在のURL（招待情報など）は渡さない。
+    const text = t(
+      '今日は'+name+'の方角を向いて、小さな旅をしてきました。🌏\n\n旅の切手を1枚コレクション。\n\n#Antipode #世界を向く',
+      'Today, I faced the direction of '+name+' and took a little journey. 🌏\n\nOne more stamp for my collection.\n\n#Antipode #FaceTheWorld'
+    ) + '\n\nhttps://with-arcturus-lab.github.io/antipode/';
+    const body = node('tg-panel tg-check tg-preview');
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', image.alt + ' · Antipode');
+    const status = paragraph('tg-hint', t('切手を準備しています…', 'Preparing your stamp…'));
+    status.setAttribute('role', 'status');
+    body.append(canvas, paragraph('tg-message', text), status);
+    panel(shareLabel, body);
+    const screen = top();
+    const failed = () => {
+      status.textContent = t('切手を準備できませんでした。戻ってもう一度お試しください。', 'Could not prepare the stamp. Go back and try again.');
+    };
+    try {
+      drawShareCard(canvas, image);
+      canvas.toBlob(blob => {
+        if (top() !== screen) return;
+        if (!blob) return failed();
+        addShareActions(body, screen, status, blob, name, text);
+      }, 'image/png');
+    } catch { failed(); }
+  }
+  function addShareActions(body, screen, status, blob, name, text) {
+    const filename = 'Antipode-'+name+'.png';
+    const save = document.createElement('a');
+    screen.downloadUrl = URL.createObjectURL(blob);
+    save.href = screen.downloadUrl;
+    save.download = filename;
+    save.textContent = t('切手を保存', 'Save stamp');
+    const compose = document.createElement('a');
+    compose.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
+    compose.target = '_blank';
+    compose.rel = 'noopener noreferrer';
+    compose.textContent = t('Xへ（文のみ）', 'X (text only)');
+    const links = node('tg-share-links tg-save-first');
+    links.append(save, compose);
+    status.textContent = t('切手を保存してから、Xの投稿画面で画像を添付してね。', 'Save the stamp, then attach it to your post on X.');
+    body.append(links);
+    // PNGの準備中に別の操作へ移った人のフォーカスは動かさない。
+    function focusAction(action) {
+      if (document.activeElement !== screen.el) return;
+      action.focus({preventScroll:true});
+      action.scrollIntoView({block:'nearest'});
+    }
+    // 画像と文を一緒に共有できない場合は、まず切手を保存できるようにする。
+    let data;
+    try {
+      if (!navigator.share || !navigator.canShare || !window.File) return focusAction(save);
+      const files = [new File([blob], filename, {type:'image/png'})];
+      data = {files, text};
+      if (!navigator.canShare({files}) || !navigator.canShare(data)) return focusAction(save);
+    } catch { return focusAction(save); }
+    const hint = t('共有先でXを選んでね。投稿画面に切手がないときは、画像を保存して添付してね。', 'Choose X. If the image is missing from your post, save the stamp and attach it on X.');
+    const native = button(icon('share') + t('画像と文を共有', 'Share image and text'), async () => {
+      native.disabled = true;
+      status.textContent = hint;
+      try { await navigator.share(data); }
+      catch (error) {
+        if (error.name !== 'AbortError') {
+          status.textContent = t('共有できませんでした。切手を保存してXで添付してね。', 'Could not share. Save the stamp and attach it on X.');
+        }
+      } finally { native.disabled = false; }
+    }, 'tg-primary');
+    links.classList.remove('tg-save-first');
+    status.before(native);
+    status.textContent = hint;
+    focusAction(native);
+  }
+  // 消印は詳細画面だけに重ねる。シェア用の画像・文には取得日を渡さない。
   function postmark(date) {
     const mark = node('tg-postmark', `
       <svg viewBox="0 0 220 124" aria-hidden="true" focusable="false" fill="none" stroke="currentColor">
@@ -261,6 +374,12 @@ window.createTravelGuide = function ({
       frame.classList.remove('tg-stamped');
       frame.replaceChildren(fallback);
     };
+    const name = document.createElement('h3');
+    name.textContent = place.n;
+    const country = document.createElement('small');
+    country.textContent = place.c;
+    name.append(country);
+    body.append(frame, name, paragraph('tg-collected', t('初めて向いた日　','First visit · ') + date));
     if (card) {
       const image = stampImage(card);
       image.addEventListener('error', showFlag);
@@ -269,15 +388,11 @@ window.createTravelGuide = function ({
         frame.classList.add('tg-stamped');
         frame.append(postmark(date));
       }
-    } else showFlag();
-    const name = document.createElement('h3');
-    name.textContent = place.n;
-    const country = document.createElement('small');
-    country.textContent = place.c;
-    name.append(country);
-    body.append(frame, name, paragraph('tg-collected', t('初めて向いた日　','First visit · ') + date));
-    if (card) body.append(fact(card));
-    else if (pendingMail.has(place.id)) body.append(node('tg-mail-key tg-mail-status', letter + pendingLabel));
+      body.append(fact(card), shareButton(image, place.n));
+    } else {
+      showFlag();
+      if (pendingMail.has(place.id)) body.append(node('tg-mail-key tg-mail-status', letter + pendingLabel));
+    }
     body.append(button(t('この場所を知る','Explore this place')+icon('next'), () => describe(place), 'tg-primary'));
     panel(t('旅の切手','Travel stamp'), body);
   }
@@ -336,7 +451,7 @@ window.createTravelGuide = function ({
     const body = node('tg-panel', '<h3 class="tg-kicker">✦　'+t('今日のおすすめ先','Today’s pick')+'　✦</h3>');
     body.append(postcard(place, false), button(introLabel+icon('next'), () => describe(place), 'tg-primary'));
     const footer = node('tg-footer'), menu = node('tg-menu');
-    menu.append(button(icon('search')+t('場所を探す','Find a place'), showList), button(icon('book')+albumLabel, () => showAlbum()));
+    menu.append(button(icon('search')+t('場所を探す','Find a place'), showList), button(book+albumLabel, () => showAlbum()));
     footer.append(menu, button(t('地球の裏側を向く','Face the other side of Earth')+icon('next'), () => confirm(otherSide), 'tg-quiet'));
     panel(todayLabel, body, place, footer);
   }
@@ -428,12 +543,14 @@ window.createTravelGuide = function ({
     if (first && lang === 'ja') result.append(place.n+'のスタンプを', document.createElement('br'), 'もらったよ');
     else result.textContent = first ? 'You got the '+place.n+' stamp!' :
       t('また、'+place.n+'を向けたね', 'You faced '+place.n+' again!');
-    body.append(stampImage(card), result, fact(card),
-      button(albumLabel+icon('next'), () => showAlbum(place.id), 'tg-primary'), button(closeLabel, close, 'tg-quiet'));
+    const image = stampImage(card);
+    body.append(image, result, fact(card), shareButton(image, place.n),
+      button(book+albumLabel+icon('next'), () => showAlbum(place.id), 'tg-primary'), button(closeLabel, close, 'tg-quiet'));
     panel(todayLabel, body);
   }
   setInterval(updateClock, 15000);
   return { today, describe, showList, showAlbum, decorateList, decorateAlbum, close, celebrate,
     other: () => confirm(otherSide), hasCard: place => cards.has(place.id),
+    isPending: place => !place.antipode && pendingMail.has(place.id),
     isOpen: () => root.open };
 };

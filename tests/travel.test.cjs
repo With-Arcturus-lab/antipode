@@ -121,3 +121,65 @@ test('ホバートとマナウスは旧地点と別の記録として扱い、�
   assert.equal(total({[additions[0][0]]:'2026-02-01'}),1);
   for (const id of retired) assert.equal(saved[id],'2026-01-02');
 });
+
+test('シェア対象となる公開切手には制作記録の画像リンクがある', () => {
+  const artwork = read('travel/ARTWORK.md');
+  for (const row of rows.filter(row => row.ready)) {
+    assert.ok(artwork.includes('](' + row.stamp + ')'), row.id + ' ' + row.stamp);
+  }
+});
+
+test('公開切手の旅先名を英語の投稿文にも使える', () => {
+  const window = {};
+  vm.runInNewContext(read('lang_en.js'), {window});
+  for (const row of rows.filter(row => row.ready)) {
+    const place = places.find(p => p.id === row.id);
+    assert.ok(window.I18N[place.n]?.trim(), row.id + ' の英語名がありません');
+  }
+});
+
+test('旅行のアイコンは各サイズで5種類が横一列に並ぶ', () => {
+  for (const size of [16, 24, 32]) {
+    const png = fs.readFileSync(path.join(root, 'travel', 'travel-icons-' + size + '.png'));
+    assert.equal(png.readUInt32BE(16), 5 * size);
+    assert.equal(png.readUInt32BE(20), size);
+  }
+});
+
+test('準備中の初回だけ案内し、再訪時の取得日と従来のお知らせを維持する', () => {
+  const html = read('index.html');
+  const saved = {}, notices = [], celebrations = [], writes = [];
+  const ctx = {
+    travel: {id:'DE-ベルリン', n:'ベルリン', cc:'DE'},
+    guide: {
+      hasCard: p => p.id === 'FR-パリ',
+      isPending: p => p.id === 'DE-ベルリン',
+      celebrate: (p, first) => celebrations.push([p.id, first])
+    },
+    loadStamps: () => saved, newStamps: new Map(), dayKey: () => '2026-01-01',
+    localStorage: {setItem() {}}, remote: (name, args) => writes.push([name, args.place]),
+    signalAlignment() {}, $: () => ({}), toast: text => notices.push(text),
+    tr: (text, value) => text.replace('{0}', value), flag: cc => cc
+  };
+  for (const name of ['addStamp', 'travelFire']) {
+    const fn = html.match(new RegExp('^  function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?^  \\}', 'm'));
+    vm.runInNewContext(fn[0], ctx);
+  }
+  ctx.travelFire();
+  ctx.dayKey = () => '2026-01-02';
+  ctx.travelFire();
+  assert.deepEqual(notices, ['ベルリンを向いた記録が残ったよ。切手ができたら届きます']);
+  assert.equal(saved['DE-ベルリン'], '2026-01-01');
+  assert.deepEqual(writes, [['add_stamp', 'DE-ベルリン']]);
+  ctx.travel = {id:'FR-パリ', n:'パリ', cc:'FR'};
+  ctx.travelFire();
+  assert.deepEqual(celebrations, [['FR-パリ', true]]);
+  assert.equal(notices.length, 1);
+  ctx.travel = {antipode:true};
+  ctx.travelFire();
+  assert.equal(notices.at(-1), '🌏 地球の裏側 のスタンプをもらったよ');
+  ctx.guide = null;
+  ctx.travel = {id:'JP-札幌', n:'札幌', cc:'JP'};
+  ctx.travelFire();
+  assert.equal(notices.at(-1), 'JP 札幌 のスタンプをもらったよ');
+});

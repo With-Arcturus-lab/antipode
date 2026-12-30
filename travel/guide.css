@@ -50,6 +50,29 @@
 .tg-sources a {color:inherit;text-underline-offset:4px;padding:9px 0}
 .tg-detail .tg-sources + button {margin-top:6px}
 .tg-check {text-align:center}
+.tg-screen .tg-share,.tg-share-links a {
+  display:flex;align-items:center;justify-content:center;min-height:44px;
+  border:1px solid #ffe4af66;border-radius:12px;color:#ffe4af;font-size:.94rem;font-weight:600;
+}
+.tg-screen .tg-share {width:100%;margin-top:14px}
+.tg-screen .tg-share + .tg-primary {margin-top:10px}
+.tg-preview canvas {display:block;width:min(65%,210px,32vh);height:auto;margin:0 auto 15px}
+.tg-message {
+  padding:12px;border-radius:11px;background:#293952;text-align:left;white-space:pre-line;
+  font-size:.94rem;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;
+}
+@media(max-height:620px) {
+  .tg-preview canvas {width:min(58%,26vh);margin-bottom:10px}
+  .tg-preview .tg-message {font-size:.85rem;line-height:1.5;padding:10px}
+  .tg-collection .tg-frame {padding:2px 0 7px}
+  .tg-collection .tg-frame img {width:min(65%,26vh)}
+  .tg-screen .tg-share {margin-top:9px}
+  .tg-screen .tg-share + .tg-primary {margin-top:7px}
+}
+.tg-preview :is(.tg-primary, a[download]) {scroll-margin-bottom:18px}
+.tg-share-links {display:flex;gap:9px;margin-top:14px}
+.tg-share-links a {flex:1;padding:6px;text-decoration:none}
+.tg-share-links.tg-save-first a:first-child {background:#ffe1a6;color:#392411}
 .tg-check h3,.tg-result {font-size:1.27rem;font-weight:700;line-height:1.55;margin:8px 0 16px}
 .tg-check details {text-align:left;font-size:.94rem}
 .tg-check summary {padding:10px 0;color:#ffda99;cursor:pointer}
@@ -85,8 +108,6 @@
 @media(max-height:620px){
   .tg-frame {padding:7px 0 12px}
   .tg-frame > :is(img,.tg-flag-stamp) {width:min(72%,max(154px,31vh))}
-  .tg-collection .tg-frame.tg-stamped {padding-bottom:7px}
-  .tg-collection .tg-stamped img {width:min(65%,26vh)}
   .tg-frame.tg-stamped {--seal:104px;max-width:calc(26vh + 94px)}
   .tg-collection .tg-fact {margin-top:9px;padding:8px 11px}
 }
@@ -109,18 +130,33 @@
   .tg-teaser {margin-top:7px}
 }
 
-/* 旅先の準備状況。封筒の色と切手の形で、未取得の場所も見分けられるようにする。 */
-#travelGuide .tg-letter {width:24px;height:18px;display:block;flex:none}
-.tg-mail-key:not([hidden]), .tg-ready {display:flex;align-items:center;justify-content:center;gap:6px}
+/* 旅の道具。原寸のシートを表示サイズに合わせて切り替える。 */
+.tg-pixel {
+  display:inline-block; flex:none; width:24px; height:24px; vertical-align:middle;
+  background:url(travel-icons-24.png) no-repeat 0 0 / 500% 100%;
+  image-rendering:pixelated;
+}
+#roomStamps .tg-pixel,.stamp > .tg-stamp-outline > .tg-pixel,.stamp > .tg-waiting > .tg-pixel,.tg-trophy,.tg-night .tg-pixel {
+  width:32px; height:32px; background-image:url(travel-icons-32.png);
+}
+#roomStamps {display:grid;place-items:center}
+#openStamps {display:flex;align-items:center;justify-content:center;gap:4px}
+.tg-scenic {background-position-x:25%}
+.tg-envelope {background-position-x:50%}
+.tg-postbox {background-position-x:75%}
+.tg-trophy {background-position-x:100%}
+#stampSummary {align-self:center;text-wrap:balance}
+.tg-complete:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:8px;color:#ffdb91;font-weight:bold}
+.tg-mail-key:not([hidden]),.tg-legend > span:not([hidden]),.trow .st {display:flex;align-items:center;justify-content:center;gap:4px}
 .tg-mail-key {font-size:.78rem;color:#e1e8f2;line-height:1.5}
-#travelGuide .tg-mail-key .tg-letter,#travelGuide .tg-ready .tg-letter {width:20px;height:15px}
+.tg-legend:not([hidden]) {flex-wrap:wrap;column-gap:12px}
 .tg-pending {
   display:grid;justify-items:center;text-align:center;padding:15px 12px 17px;border-radius:5px;
   background:radial-gradient(ellipse at 50% 15%,#36567d,transparent 72%),linear-gradient(#162945,#243857);
   color:#fff4db;
 }
 .tg-night {position:relative;padding:10px 38px 12px;filter:drop-shadow(0 3px 0 #121b343d)}
-#travelGuide .tg-night .tg-letter {width:60px;height:45px;transform:rotate(-7deg)}
+.tg-night .tg-pixel {width:64px;height:64px;display:block}
 .tg-night::before,.tg-night::after {
   content:"";position:absolute;top:17px;left:15px;width:4px;height:4px;background:#fff6cf;
   box-shadow:0 -4px #ffcf75,0 4px #ffcf75,4px 0 #ffcf75,-4px 0 #ffcf75,
@@ -131,21 +167,21 @@
 .tg-mail-note {max-width:21em;font-size:.85rem;line-height:1.7;margin-top:4px;line-break:strict;white-space:pre-line;text-wrap:pretty}
 .tg-mail-status {color:#ffdb91;margin-top:14px;font-size:.94rem}
 #travelGuide .stamp:not(.special) {justify-content:flex-start;line-height:1.45}
-#travelGuide .stamp:not(.got) span:last-child {opacity:.8}
+#travelGuide .stamp:not(.got) > span:last-child {opacity:.8}
 #travelGuide .stamp .tg-stamp-outline,#travelGuide .stamp > .tg-waiting,
 #travelGuide .stamp:not(.special) .f:not([hidden]) {display:grid;place-items:center;height:44px;width:44px;position:relative}
-.tg-waiting .tg-letter {filter:grayscale(1);opacity:.67}
-#travelGuide .stamp > .tg-waiting .tg-letter {width:28px;height:21px}
-#travelGuide .stamp.got .tg-waiting {position:absolute;bottom:2px;right:-1px}
-#travelGuide .stamp.got .tg-waiting .tg-letter {width:16px;height:12px;opacity:1}
-.tg-stamp-outline::before {
-  content:"";width:32px;height:32px;background:#a1b4cb;border:3px dashed #a1b4cb;
-  background-clip:padding-box;box-shadow:inset 0 0 0 2px #a1b4cb,inset 0 0 0 3px #354b68;
-  transform:rotate(-5deg);opacity:.6;
+#travelGuide .stamp.got .tg-waiting {position:absolute;bottom:0;right:-1px;display:flex}
+.stamp.got .tg-waiting .tg-pixel {width:16px;height:16px;background-image:url(travel-icons-16.png)}
+#travelGuide .stamp .tg-pixel {opacity:1}
+#travelGuide .stamp .tg-stamp-outline {opacity:.8}
+@media(max-width:365px) {
+  #stampSummary {font-size:12px}
+  #travelGuide .tsheet .row button {padding-inline:6px;font-size:12px}
+  #travelGuide .tg-legend {font-size:11px;column-gap:6px}
 }
 @media(max-width:365px),(max-height:650px) {
   .tg-pending {padding:9px 9px 12px}
   .tg-night {padding-block:7px}
-  #travelGuide .tg-night .tg-letter {width:48px;height:36px}
+  .tg-night .tg-pixel {width:48px;height:48px;background-image:url(travel-icons-24.png)}
   .tg-mail-note {font-size:.8rem}
 }
