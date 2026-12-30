@@ -574,6 +574,7 @@ window.JAPANESE_ONLY = true;
 <script src="geo.js?v=1"></script>
 <script src="audio.js?v=1"></script>
 <script src="animals.js?v=1"></script>
+<script src="calendar.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -587,10 +588,14 @@ window.JAPANESE_ONLY = true;
 (() => {
   // 通信失敗時にも link.sheet が残るブラウザがあるため、.hidden の適用を確認する。
   const styleReady = getComputedStyle(document.getElementById('story')).display === 'none';
-  if (!styleReady || !window.AntipodeGeo || !window.createAntipodeAudio || !window.createAnimalAnimations) {
+  const part = !styleReady ? '画面の表示'
+    : !window.AntipodeGeo ? '方角と距離の計算'
+    : !window.createAntipodeAudio ? '音の再生'
+    : !window.createAnimalAnimations ? '動物の表示'
+    : !window.AntipodeCalendar ? '季節と月の表示' : null;
+  if (part) {
     // 共通CSSがないと非表示の画面も並んでしまうため、案内だけを残す。
     const target = styleReady ? document.getElementById('startBtns') : document.body;
-    const part = !styleReady ? '画面の表示' : !window.AntipodeGeo ? '方角と距離の計算' : !window.createAntipodeAudio ? '音の再生' : '動物の表示';
     const message = part + 'に必要なファイルを読み込めませんでした。';
     target.innerHTML = `<p class="sub" role="alert">${message}</p><button type="button">もう一度読み込む</button>`;
     target.querySelector('button').onclick = () => location.reload();
@@ -800,44 +805,17 @@ window.JAPANESE_ONLY = true;
   const gifs = {};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SEASON_GIFS = { room: 'room_', coffee: 'lounge_' };   // 季節で絵が変わる背景（room_winter.gif、lounge_winter.gif など）
-  // ===== 談話室のイベントの飾り（端末の日付で決める。通信も記録も使わない） =====
-  // 旧正月とイードは、ブラウザに入っている暦（中国暦・イスラム暦）で毎年の日付を出す。表を足す作業は要らない
-  // （暦の計算や、国ごとの月の見え方で1日ずれることがあるので、少し長めに出す）
-  function calDay(cal, t) {   // その日が、その暦で何月何日か。暦が使えないブラウザでは null
-    try {
-      const f = new Intl.DateTimeFormat('en-u-ca-' + cal, { timeZone: 'UTC', month: 'numeric', day: 'numeric' });
-      if (f.resolvedOptions().calendar !== cal) return null;
-      const o = {}; for (const p of f.formatToParts(new Date(t))) o[p.type] = p.value;
-      return [Number(o.month), Number(o.day)];
-    } catch (_) { return null; }
-  }
-  function loungeEvent() {
-    let q = null; try { q = new URLSearchParams(location.search); } catch (_) {}
-    if (q && q.get('debug') === '1' && q.get('event') !== null) {   // 試すとき：?debug=1&event=new_year（none で飾りなし）
-      const e = q.get('event'); return /^(new_year|shogatsu|lunar_new_year|valentine|eid_al_fitr|halloween|holiday)$/.test(e) ? e : null;
-    }
-    const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
-    const today = Date.UTC(y, m - 1, d, 12), DAY = 86400000;
-    const near = (cal, mm, dd, before, after) => {   // 今日が、その暦の mm月dd日の before日前〜after日後に入るか
-      for (let k = -before; k <= after; k++) { const c = calDay(cal, today - k * DAY); if (c && c[0] === mm && c[1] === dd) return true; }
-      return false;
-    };
-    if (near('islamic-umalqura', 10, 1, 0, 3)) return 'eid_al_fitr';   // イード：シャウワール月1日から4日間
-    if (near('chinese', 1, 1, 1, 3)) return 'lunar_new_year';           // 旧正月：1月1日の前日から5日間
-    if (m === 1 && d <= 3 && !(typeof moonSouth !== 'undefined' && moonSouth)) return 'shogatsu';   // 1/1〜1/3：お正月（鏡もち・しめ飾り。雪の絵なので北半球だけ）
-    if ((m === 12 && d === 31) || (m === 1 && d <= 3)) return 'new_year';   // 12/31：年越し（南半球は1/3まで）
-    if (m === 2 && d >= 10 && d <= 14) return 'valentine';      // 2/10〜2/14
-    if (m === 10 && d >= 25) return 'halloween';                // 10/25〜10/31
-    if (m === 12 && d >= 18 && d <= 25) return 'holiday';       // 12/18〜12/25
-    return null;
-  }
+  // 1回の更新で、背景と過ごし方には同じ日時を使う。
+  const calendar = window.AntipodeCalendar;
+  const calendarOptions = calendar.options(location.search);
+  let sky = calendar.at(new Date(), calendarOptions);
   function bgBase(name) {   // 背景のファイル名（拡張子の前まで）
     if (name === 'coffee') {
-      const e = loungeEvent();
+      const e = sky.decoration;
       if (e === 'shogatsu') return 'lounge_shogatsu';
-      if (e) return 'lounge_' + e + '_' + (e === 'eid_al_fitr' ? famSeason() : (typeof moonSouth !== 'undefined' && moonSouth ? 'south' : 'north'));
+      if (e) return 'lounge_' + e + '_' + (e === 'eid_al_fitr' ? sky.season : (sky.south ? 'south' : 'north'));
     }
-    return SEASON_GIFS[name] ? SEASON_GIFS[name] + famSeason() : name;
+    return SEASON_GIFS[name] ? SEASON_GIFS[name] + sky.season : name;
   }
   function gifFile(name) { return SEASON_GIFS[name] ? bgBase(name) + '.gif?v=1' : name + '.gif'; }
   function stillFile(name) { return bgBase(name) + '.webp?v=1'; }   // GIFの最初の1コマの静止画
@@ -849,16 +827,22 @@ window.JAPANESE_ONLY = true;
     }
   }
   let gifsStarted = false;
+  const pendingGifs = new Map();
   async function loadGif(cv) {
     const name = cv.dataset.gif, file = gifFile(name);
+    if (pendingGifs.get(name) === file || gifs[name]?.file === file) return;
+    pendingGifs.set(name, file);
     try {
       const buf = await (await fetch(file)).arrayBuffer();
+      // 読み込み中に日付が変わった場合、前の背景を描かない。
+      if (file !== gifFile(name)) return;
       const gif = gifuct.parseGIF(buf);
       const tmp = document.createElement('canvas');
       gifs[name] = { name, file, gif, frames: gif.frames.filter(f => f.image), cv, ctx: cv.getContext('2d', { willReadFrequently: true }), tmp, tctx: tmp.getContext('2d'), i: 0, next: 0 };
       if (name === scene) drawGifFrame(gifs[name]);
     } catch (_) {   // 失敗したら、今の絵を残す。入れ替えのときは、次の1分チェックでもう一度取りに行く
-      if (gifs[name]) gifs[name].loading = false;
+    } finally {
+      if (pendingGifs.get(name) === file) pendingGifs.delete(name);
     }
   }
   async function loadGifs() {
@@ -868,17 +852,15 @@ window.JAPANESE_ONLY = true;
   }
   // 開いたまま日付が変わったら（0時のイベントや、月の変わり目の季節）、背景をその場で入れ替える
   function bgRefresh() {
-    if (typeof evRefresh === 'function') evRefresh();
+    sky = calendar.at(new Date(), calendarOptions);
+    evRefresh();
     bgImgs();
-    if (gifsStarted) for (const cv of document.querySelectorAll('canvas[data-gif]')) {
-      const g = gifs[cv.dataset.gif];
-      if (g && !g.loading && g.file !== gifFile(cv.dataset.gif)) { g.loading = true; loadGif(cv); }
-    }
+    if (gifsStarted) for (const cv of document.querySelectorAll('canvas[data-gif]')) loadGif(cv);
     if (panoShown !== panoFile() && panoWant !== panoFile()) moonPano();   // 読み込み中なら待つ。失敗していたら、もう一度
     if (hall === 'family') famBgSet();
   }
   setInterval(bgRefresh, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) bgRefresh(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { bgRefresh(); moonRefresh(); } });
   function drawGifFrame(g) {
     const f = gifuct.decompressFrame(g.frames[g.i], g.gif.gct, true);
     const { width, height, top, left } = f.dims;
@@ -908,32 +890,14 @@ window.JAPANESE_ONLY = true;
     hug:    { box: [433, 131, 31, 36], d: 33, block: 3 },
     pano:   { box: [1514, 138, 37, 33], d: 33, block: 1 },
   };
-  const MOON_DEBUG = (() => {   // ?debug=1（ちょうど1）があって、moon= の値の全体が0〜1の数のときだけ、その形にする。それ以外は null
-    let q; try { q = new URLSearchParams(location.search); } catch (_) { return null; }
-    if (q.get('debug') !== '1') return null;
-    const raw = q.get('moon'); if (raw === null || !/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)) return null;
-    const v = Number(raw); return Number.isFinite(v) && v >= 0 && v <= 1 ? v : null;
-  })();
-  function moonPhase() {   // 0＝新月 → 0.5＝満月 → 1＝次の新月
-    if (MOON_DEBUG !== null) return MOON_DEBUG % 1;
-    const days = Date.now() / 86400000 + 2440587.5 - 2451550.259;   // 2000年1月6日の新月からの日数
-    return ((days / 29.530588853) % 1 + 1) % 1;
-  }
-  const moonSouth = (() => {   // 南半球の地域設定なら、満ち欠けの向きを逆に
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      return /^(Australia|Antarctica)\/|^Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Efate|Tahiti|Rarotonga|Port_Moresby)|^America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Punta_Arenas|Montevideo|Asuncion|Lima|La_Paz|Campo_Grande|Cuiaba|Porto_Velho|Recife|Bahia|Fortaleza|Belem|Maceio|Araguaina|Rio_Branco|Noronha|Manaus)|^Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Blantyre|Lubumbashi|Luanda|Dar_es_Salaam|Kigali|Bujumbura)|^Indian\/(Mauritius|Reunion|Antananarivo|Mayotte|Comoro)/.test(tz);
-    } catch (_) { return false; }
-  })();
   const moonCache = {};
   let moonKey = '';
   function moonSprite(d, block) {
-    let phase = moonPhase(); if (moonSouth) phase = 1 - phase;
+    const { direction: phase, cosine: k, lit } = sky.moon;
     const key = d + ':' + block + ':' + phase.toFixed(3);
     if (moonCache[key]) return moonCache[key];
     const pad = 9, S = d + pad * 2, cv = document.createElement('canvas'); cv.width = cv.height = S;
-    const g = cv.getContext('2d'), R = d / 2, c = S / 2, k = Math.cos(2 * Math.PI * phase), minw = 0.18;
-    const lit = (1 - k) / 2;   // 光っている割合（0＝新月、1＝満月）
+    const g = cv.getContext('2d'), R = d / 2, c = S / 2, minw = 0.18;
     if (lit > 0.03) {   // まわりのやわらかい光（満月ほど強く）
       const gl = g.createRadialGradient(c, c, R * 0.6, c, c, R + pad);
       gl.addColorStop(0, `rgba(255,214,150,${0.12 + 0.3 * lit})`); gl.addColorStop(1, 'rgba(255,214,150,0)');
@@ -972,19 +936,22 @@ window.JAPANESE_ONLY = true;
     try { if (fresh || !sp.patch) moonErase(ctx, sp); moonDraw(ctx, sp); } catch (_) {}
   }
   // 外の景色（1枚の横長の絵）は、月を描き替えた絵を作って、背景にする。絵は季節で変わる（pano_winter.webp など）
-  function panoFile() { return 'pano_' + famSeason() + '.webp?v=1'; }
+  function panoFile() { return 'pano_' + sky.season + '.webp?v=1'; }
   let panoUrl = '', panoShown = '', panoWant = '';   // 表示できた外の絵／いま読み込んでいる外の絵
+  let panoRequest = 0;   // 同じ季節でも、古い月の描画結果を後から反映しない。
   function moonPano() {
+    const request = ++panoRequest;
     const img = new Image(), file = panoFile();
     panoWant = file;
-    const fail = () => { if (panoWant === file) panoWant = ''; };   // 失敗したら、今の絵を残して、次の1分チェックでもう一度
+    const fail = () => { if (request === panoRequest) panoWant = ''; };   // 失敗したら、今の絵を残して、次の1分チェックでもう一度
     img.onload = () => {
+      if (request !== panoRequest || file !== panoFile()) return fail();
       try {
         const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
         const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
         moonErase(ctx, MOON_SPOTS.pano); moonDraw(ctx, MOON_SPOTS.pano);
         cv.toBlob(b => {
-          if (!b) return fail();
+          if (!b || request !== panoRequest || file !== panoFile()) return fail();
           const u = URL.createObjectURL(b); $('pano').style.backgroundImage = `url(${u})`; if (panoUrl) URL.revokeObjectURL(panoUrl); panoUrl = u;
           panoShown = file; if (panoWant === file) panoWant = '';   // 表示できてから「切り替え済み」にする
         }, 'image/png');
@@ -994,7 +961,7 @@ window.JAPANESE_ONLY = true;
     img.src = file;
   }
   function moonRefresh() {   // 1時間ごとに、月の形が変わっていたら描き直す
-    let p = moonPhase(); const key = (moonSouth ? 's' : 'n') + Math.round(p * 120);
+    const key = Math.round(sky.moon.phase * 120);
     if (key === moonKey) return; moonKey = key;
     moonPano();
     for (const n in gifs) { const g = gifs[n]; if (g.cv.classList.contains('ready')) try { moonDraw(g.ctx, MOON_SPOTS[n]); } catch (_) {} }
@@ -2448,12 +2415,11 @@ window.JAPANESE_ONLY = true;
   // イベントごとに、絵のシート（7匹 × コマ）と過ごし方を書く。期間中だけ、下のボタンに出る。
   // replaces：その期間だけ、ふだんの過ごし方のボタンと入れ替える（ボタンを増やしすぎないため）
   // as：記録（円グラフ）で数えるふだんの過ごし方。前の版の人の画面では、待機の姿で見える
-  // 次のイベントを足すときは、ここに1つ書いて、シートを1枚置くだけ
+  // 期間は calendar.js の activity、しぐさと画像シートはここで定義する。
   const EVENT_MODES = {
     shogatsu: {   // お正月（1/1〜1/3、南半球も）
       // 1コマ160×160、16列×8行（7匹＋星の子）。餅つき0-5（右向き、5コマ目で杵がつく）、おもちを食べる6-15（12-15はもぐもぐ）
       sheet: { url: 'ev_shogatsu.webp', cw: 160, ch: 160, sw: 2560, sh: 1280 },
-      when: (m, d) => m === 1 && d <= 3,
       replaces: { meal: 'mochi', gaze: 'mochitsuki' },   // ごはん → おもち、ぼーっと → 餅つき
       modes: [
         { k: 'mochitsuki', i: '🎍', n: '餅つき', as: 'work', base: 0, loop: [0, 1, 2, 3, 4, 5], ms: 210 },
@@ -2465,30 +2431,34 @@ window.JAPANESE_ONLY = true;
     for (const [e, E] of Object.entries(EVENT_MODES)) { const m = E.modes.find(x => x.k === k); if (m) return { ...m, n: tr(m.n), sheet: 'ev_' + e, event: e }; }
     return null;
   }
-  function evNow() {   // 今の期間のイベント（なければ null）。試すとき：?debug=1&event=shogatsu（none でなし）
-    let q = null; try { q = new URLSearchParams(location.search); } catch (_) {}
-    if (q && q.get('debug') === '1' && q.get('event') !== null) return EVENT_MODES[q.get('event')] ? q.get('event') : null;
-    const now = new Date(), m = now.getMonth() + 1, d = now.getDate();
-    return Object.keys(EVENT_MODES).find(e => EVENT_MODES[e].when(m, d)) || null;
-  }
   let evActive = null;
   const evModes = () => evActive ? EVENT_MODES[evActive].modes.map(m => evMode(m.k)) : [];
   // 今いる場所と期間に合わせて、選んでいる過ごし方をそろえる（ボタン・頭上のアイコン・動きを同じにする）
   //  談話室の期間中：ごはん → おもち、ぼーっと → 餅つき
   //  期間外や家族の部屋：おもち → ごはん、餅つき → ぼーっと（開き直したときも）
+  function ordinaryMode(k) {
+    for (const event of Object.values(EVENT_MODES)) {
+      for (const [normal, special] of Object.entries(event.replaces || {})) {
+        if (special === k) return normal;
+      }
+    }
+    return 'break';
+  }
+  // 相手の端末ではまだ期間中でも、こちらでは期間外なら通常の姿とアイコンを使う。
+  function visibleMode(k) {
+    const m = evMode(k);
+    return m && (hall !== 'coffee' || m.event !== evActive) ? ordinaryMode(k) : k;
+  }
   function evFix() {
     const rp = hall === 'coffee' && evActive ? EVENT_MODES[evActive].replaces || {} : {};
     let want = myMode;
     if (evMode(myMode)) {
-      if (!Object.values(rp).includes(myMode)) {
-        const back = Object.values(EVENT_MODES).map(E => Object.entries(E.replaces || {}).find(([, v]) => v === myMode)).find(Boolean);
-        want = back ? back[0] : 'break';
-      }
+      if (!Object.values(rp).includes(myMode)) want = ordinaryMode(myMode);
     } else if (rp[myMode]) want = rp[myMode];
     if (want !== myMode) setMyMode(want);
   }
   function evRefresh() {   // 開いたとき・1分ごと・画面に戻ったとき。期間が変わったら、ボタンと絵を入れ替える
-    const e = evNow();
+    const e = sky.activity;
     if (e === evActive) { evFix(); return; }
     evActive = e;
     // イベントの絵が読めるまでは通常のしぐさ。読み込み後もそのしぐさの子だけ切り替える。
@@ -2499,16 +2469,20 @@ window.JAPANESE_ONLY = true;
       });
     });
     evFix();
-    if (scene === 'coffee') renderModeBar();
+    actors.forEach(a => {
+      if (!a.mine && evMode(a.mode)) setActorMode(a, a.mode, false);
+    });
+    if (scene === 'coffee' || (scene === 'hug' && actors.size)) renderModeBar();
   }
   function actorIdle(a) { a.flip.classList.remove('left'); actorFrames(a, IDLE_LOOP, 300, true); }
   // 止まっているときの姿は、モードで変わる
   function actorRest(a) {
     a.walking = false;
-    if (a.mode === 'nap') { a.flip.classList.remove('left'); actorFrames(a, [MV.sleep[2], MV.sleep[3]], 900, true); }
-    else if (CM[a.mode]) { const m = CM[a.mode]; a.flip.classList.remove('left'); actorFrames(a, coffeeCols(m), m.ms, true, null, 'cm'); }
-    else if (evMode(a.mode)) {   // イベントの過ごし方：その絵があれば使う。なければ（期間外の端末など）、ふだんの近い過ごし方で
-      const m = evMode(a.mode); a.flip.classList.remove('left');
+    const mode = visibleMode(a.mode);
+    if (mode === 'nap') { a.flip.classList.remove('left'); actorFrames(a, [MV.sleep[2], MV.sleep[3]], 900, true); }
+    else if (CM[mode]) { const m = CM[mode]; a.flip.classList.remove('left'); actorFrames(a, coffeeCols(m), m.ms, true, null, 'cm'); }
+    else if (evMode(mode)) {   // イベントの過ごし方：その絵があれば使う。なければ（期間外の端末など）、ふだんの近い過ごし方で
+      const m = evMode(mode); a.flip.classList.remove('left');
       if (animations.hasSheet(m.sheet)) actorFrames(a, coffeeCols(m), m.ms, true, null, m.sheet);
       else {
         const b = CM[m.as];
@@ -2520,7 +2494,7 @@ window.JAPANESE_ONLY = true;
   }
   function setActorMode(a, k, pop) {
     a.mode = k;
-    const b = a.el.querySelector('.cMode'); b.textContent = modeOf(k).i;
+    const b = a.el.querySelector('.cMode'); b.textContent = modeOf(visibleMode(k)).i;
     if (pop) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
     if (pop || !a.iconShown) { a.iconShown = true; b.classList.add('show'); clearTimeout(a.iconT); a.iconT = setTimeout(() => b.classList.remove('show'), 3000); }
     if (!a.walking) actorRest(a);
@@ -2795,19 +2769,8 @@ window.JAPANESE_ONLY = true;
     const rows = people.map(p => `${p.id === myKey ? '★' : ' '}${String(p.id).slice(0, 4)} n=${(ch.presenceState()[p.id] || []).length} x=${p.x} y=${p.y} v=${p.v || '古い版'} tw=${p.tw === myTw ? 'SAME' : p.tw ? 'diff' : 'none'} dev=${p.dev === deviceId ? 'SAME' : 'diff'}`);
     el.textContent = `${BUILD} ${t} ${name} sync#${ch.syncs}\n${rows.join('\n')}\n見えている子: ${[...actors.keys()].map(k => k === myKey ? '★' + k.slice(0, 4) : k.slice(0, 4)).join(' ')}`;
   }
-  // 家族の部屋の季節：端末の日付で決める（3〜5月：春、6〜8月：夏、9〜11月：秋、12〜2月：冬。南半球は半年ずらす）
-  // 試すとき：?debug=1&season=spring（summer／autumn／winter）
-  function famSeason() {
-    try {
-      const q = new URLSearchParams(location.search), d = q.get('season');
-      if (q.get('debug') === '1' && /^(spring|summer|autumn|winter)$/.test(d || '')) return d;
-    } catch (_) {}
-    let m = new Date().getMonth();   // 0＝1月
-    if (typeof moonSouth !== 'undefined' && moonSouth) m = (m + 6) % 12;
-    return m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter';
-  }
   function famBgSet() {
-    const src = 'fam_' + famSeason() + (reduceMotion ? '.webp' : '.gif') + '?v=1', el = $('famBg');   // 動きを減らす設定の人には、動かない絵
+    const src = 'fam_' + sky.season + (reduceMotion ? '.webp' : '.gif') + '?v=1', el = $('famBg');   // 動きを減らす設定の人には、動かない絵
     if (el.getAttribute('src') !== src) el.setAttribute('src', src);
   }
   function coffeeName() { return hall === 'family' ? 'family:' + famRoom.key : 'coffee:' + coffeeNo; }
@@ -4561,8 +4524,8 @@ window.JAPANESE_ONLY = true;
   }
   function afterStart() {
     joinWorld();
+    bgRefresh();   // タイトル画面で日付が変わった場合も、最新の背景と過ごし方を使う
     loadGifs();
-    evRefresh();   // 決まった時期だけの過ごし方
     if (TEST_MODE) $('testToggle').classList.remove('hidden');
     if (invitedRoom) $('roomDoor').classList.add('letter');
     if (!tutorDone() && myAnimal) starCallSoon();   // 練習しないまま、また開いた人にも、窓の星はまたたく
