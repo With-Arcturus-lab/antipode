@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には66か所の絵はがきと切手、計132点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)、[オークランドからウィーンまでの10か所](#オークランドからウィーンまでの10か所)は末尾にあります。
+この台帳には76か所の絵はがきと切手、計152点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)、[オークランドからウィーンまでの10か所](#オークランドからウィーンまでの10か所)、[東京からブリュッセルまでの10か所](#東京からブリュッセルまでの10か所)は末尾にあります。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -70,6 +70,16 @@
 | ダブリン | [絵はがき](illustrations/dublin.png) | [切手](stamps/dublin-stamp.webp) |
 | レイキャビク | [絵はがき](illustrations/reykjavik.png) | [切手](stamps/reykjavik-stamp.webp) |
 | ウィーン | [絵はがき](illustrations/vienna.png) | [切手](stamps/vienna-stamp.webp) |
+| 東京 | [絵はがき](illustrations/tokyo.png) | [切手](stamps/tokyo-stamp.webp) |
+| ボゴタ | [絵はがき](illustrations/bogota.png) | [切手](stamps/bogota-stamp.webp) |
+| ホノルル | [絵はがき](illustrations/honolulu.png) | [切手](stamps/honolulu-stamp.webp) |
+| ラゴス | [絵はがき](illustrations/lagos.png) | [切手](stamps/lagos-stamp.webp) |
+| オスロ | [絵はがき](illustrations/oslo.png) | [切手](stamps/oslo-stamp.webp) |
+| ムンバイ | [絵はがき](illustrations/mumbai.png) | [切手](stamps/mumbai-stamp.webp) |
+| チェンマイ | [絵はがき](illustrations/chiangmai.png) | [切手](stamps/chiangmai-stamp.webp) |
+| コペンハーゲン | [絵はがき](illustrations/copenhagen.png) | [切手](stamps/copenhagen-stamp.webp) |
+| アンカレッジ | [絵はがき](illustrations/anchorage.png) | [切手](stamps/anchorage-stamp.webp) |
+| ブリュッセル | [絵はがき](illustrations/brussels.png) | [切手](stamps/brussels-stamp.webp) |
 
 ## リスボン
 
@@ -1068,3 +1078,90 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 - 旅先の出典　[ウィーン市観光局「旧市街の喫茶店」](https://www.wien.info/en/dine-drink/coffeehouses/in-the-old-city-348958)
 - 制作時の確認　[ウィーンの喫茶文化](https://www.wien.info/en/dine-drink/coffeehouses/in-the-old-city-348958)・[ウィーン撮影窓口](https://www.viennafilmcommission.at/en/filming-permit-requests/information/information)　特定の老舗の内装、食器の紋章、商品ロゴを使わない。架空の窓辺で郷土菓子を描く。店舗内の実写撮影は今回の対象外。
 - 目視比較　検索例は菓子と皿の単体が多い。鼻先の粉砂糖、雪の窓、ランプとヤマネを配した。
+
+## 東京からブリュッセルまでの10か所
+
+2026-12-30　既存の10地点に各2点を追加。Antipodeの動物原画と既存切手を参照し、画像生成ツールで制作した。切手は透過WebP（512×512）、絵はがきはPNG（358×165）。現地の案内資料は事実の確認に使用。風景は複数の特徴を組み合わせた創作で、実際の眺望とは異なる。
+
+切手は前回の10枚を参考に、動物や小物の輪郭と陰影のドットを調整。東京の絵はがきは開店前の浅草の商店街を描いた。既存の切手・絵はがきと比較し、地名や題材のキーワード検索で見つかった公開作品とも目視で照合した。ブリュッセルの切手はシマエナガとワッフルの並びが似た作例があったが、鳥の表情、ワッフルの形、屋台の背景が異なる。逆画像検索は行っていない。以下の確認は個別の許諾取得や権利の保証を意味しない。
+
+### 東京
+
+- 場所ID　JP-東京　イリオモテヤマネコ　切手表記 TOKYO
+- [絵はがき](illustrations/tokyo.png)（172,552 バイト）　原画 1834 × 858 px。朝の浅草の商店街で、イリオモテヤマネコが朝顔のしずくを見上げる。屋根の間から五重塔がのぞく。
+- [切手](stamps/tokyo-stamp.webp)（107,000 バイト）　原画 1254 × 1254 px。青い朝顔の葉先に光るしずくを、イリオモテヤマネコが見つめる東京切手。
+- 旅先の出典　[浅草寺「五重塔」](https://www.senso-ji.jp/guide/guide06.html)
+- 制作時の確認　GO TOKYOの写真は素材自体に商品性がある販売用絵葉書などへの使用に制限。写真、祭りのロゴ、実在の札や露店を描き写さない。　[入谷の朝顔市](https://www.gotokyo.org/jp/spot/ev054/index.html) ・ [東京の写真素材利用規約](https://www.gotokyo.org/photo/ja/cart/agree) ・ [五重塔](https://www.senso-ji.jp/guide/guide06.html) ・ [境内図](https://www.senso-ji.jp/manager/wp-content/uploads/2018/12/map201901.pdf) ・ [写真の利用案内](https://www.senso-ji.jp/photo/)
+- 浅草寺の公式写真は使わず、架空の商店街の屋根越しに五重塔の上部を描いた。
+
+### ボゴタ
+
+- 場所ID　CO-ボゴタ　モモンガ　切手表記 BOGOTA
+- [絵はがき](illustrations/bogota.png)（172,867 バイト）　原画 1847 × 851 px。赤い屋根と山を望むボゴタの窓辺で、モモンガがホットチョコレートとチーズのそばに座る。
+- [切手](stamps/bogota-stamp.webp)（110,450 バイト）　原画 1254 × 1254 px。青緑のカップと白いチーズの間でモモンガが首をかしげるボゴタ切手。
+- 旅先の出典　[ボゴタ市「ボゴタの郷土料理」](https://bogota.gov.co/mi-ciudad/desarrollo-economico/ajiaco-puchero-y-chocolate-santafereno-los-platos-tipicos-bogotanos)
+- 制作時の確認　市の掲載物の再利用には用途とリンクの条件がある。チョコレートにチーズを添える食習慣だけを参考に、独自の絵と文章を作り出典をリンク。店舗・商品包装は特定しない。　[市の郷土料理紹介](https://bogota.gov.co/mi-ciudad/desarrollo-economico/ajiaco-puchero-y-chocolate-santafereno-los-platos-tipicos-bogotanos) ・ [市ポータルの掲載物の扱い](https://bogota.gov.co/historico-alcaldia/politica-de-confidencialidad-y-terminos-de-uso)
+
+### ホノルル
+
+- 場所ID　US-ホノルル　ノウサギ　切手表記 HONOLULU
+- [絵はがき](illustrations/honolulu.png)（167,396 バイト）　原画 1846 × 852 px。ホノルルの浜辺で、ノウサギとピンクのサーフボードの長い影が砂の上に伸びている。
+- [切手](stamps/honolulu-stamp.webp)（102,550 バイト）　原画 1254 × 1254 px。青い波を背に、ピンクのサーフボードの横でノウサギが耳を立てるホノルル切手。
+- 旅先の出典　[ハワイ州観光局「ワイキキビーチ」](https://www.gohawaii.com/islands/oahu/things-to-do/beaches/waikiki-beach)
+- 制作時の確認　Go Hawaiiの素材は個人・非商用向け。写真は使わない。海岸での実写撮影には場所別の規定がある。像、ホテル、ブランド、伝統文様は描かない。　[ワイキキの波](https://www.gohawaii.com/islands/oahu/things-to-do/beaches/waikiki-beach) ・ [Go Hawaii利用条件](https://www.gohawaii.com/terms-and-conditions) ・ [州の撮影条件](https://filmoffice.hawaii.gov/locations/openaccessible-sites/open-and-accessible-sites-oahu/)
+
+### ラゴス
+
+- 場所ID　NG-ラゴス　シマエナガ　切手表記 LAGOS
+- [絵はがき](illustrations/lagos.png)（167,426 バイト）　原画 1846 × 852 px。ラゴスの水辺へ続く市場の坂道で、黄色いバスの窓からシマエナガがのぞいている。
+- [切手](stamps/lagos-stamp.webp)（112,102 バイト）　原画 1254 × 1254 px。果物の並ぶ市場で、黄色いバスの窓からシマエナガが顔を出すラゴス切手。
+- 旅先の出典　[ラゴス都市圏交通局「ダンフォとバス交通」](https://www.lamata-ng.com/2026/08/19/nurtw-rtean-sign-historic-agreement-to-drive-lagos-bus-industry-transition-programme-2/)
+- 制作時の確認　交通当局が紹介する黄色のミニバスという一般的な特徴に絞る。実車の固有塗装・標語・ナンバー・メーカーの形状・マーク・車体アートは再現しない。国の著作権法3条は発想や事実の扱いを確認する資料で、個別の意匠の許諾を示すものではない。　[ラゴス交通当局の解説](https://www.lamata-ng.com/2026/08/19/nurtw-rtean-sign-historic-agreement-to-drive-lagos-bus-industry-transition-programme-2/) ・ [ナイジェリア著作権法3条](https://copyright.gov.ng/CopyrightAct/CopyrightAct2023FinalPublication1.pdf#page=8)
+
+### オスロ
+
+- 場所ID　NO-オスロ　ノウサギ　切手表記 OSLO
+- [絵はがき](illustrations/oslo.png)（167,415 バイト）　原画 1843 × 853 px。オスロの雪の森でノウサギがスキーの跡のそばに座り、木々の向こうに街の灯りが見える。
+- [切手](stamps/oslo-stamp.webp)（112,250 バイト）　原画 1254 × 1254 px。街灯がともる雪道で、ノウサギが二本のスキー跡の横にある足あとを見つめるオスロ切手。
+- 旅先の出典　[VisitOSLO「森のクロスカントリースキー」](https://www.visitoslo.com/your-oslo/winter/cross-country-skiing)
+- 制作時の確認　VisitOSLOの写真素材はオスロの観光促進用途に限定。写真・大会標章・競技施設・コース地図は使わず、照明のある森を創作。　[森のスキーコースと照明](https://www.visitoslo.com/your-oslo/winter/cross-country-skiing) ・ [VisitOSLO画像利用条件](https://www.visitoslo.com/travel-media-cruise/content-bank)
+
+### ムンバイ
+
+- 場所ID　IN-ムンバイ　ヤマネ　切手表記 MUMBAI
+- [絵はがき](illustrations/mumbai.png)（150,203 バイト）　原画 1846 × 852 px。ムンバイの窓辺からヤマネが弧を描く海岸通りと夜の海に映る街灯を眺めている。
+- [切手](stamps/mumbai-stamp.webp)（112,634 バイト）　原画 1254 × 1254 px。三日月の下、海辺の灯りを窓から眺めるヤマネを描いたムンバイ切手。
+- 旅先の出典　[インド観光省「マリン・ドライブ」](https://www.incredibleindia.gov.in/en/maharashtra/mumbai/marine-drive)
+- 制作時の確認　観光省のサイト素材には再利用条件がある。湾曲した海岸道路と夜の灯りを事実として参照。特定のホテル、歴史的建築の正面、看板や既存写真の視点は写さない。　[インド観光省の海岸通り案内](https://www.incredibleindia.gov.in/en/maharashtra/mumbai/marine-drive) ・ [観光省サイト利用規約](https://www.incredibleindia.gov.in/en/terms-of-use)
+
+### チェンマイ
+
+- 場所ID　TH-チェンマイ　モモンガ　切手表記 CHIANG MAI
+- [絵はがき](illustrations/chiangmai.png)（173,387 バイト）　原画 1846 × 852 px。チェンマイの花咲く中庭で、色とりどりの紙傘の間からモモンガが顔を出す。
+- [切手](stamps/chiangmai-stamp.webp)（107,778 バイト）　原画 1254 × 1254 px。色鮮やかな傘が並ぶ中、赤い紙傘の縁に前足を添えて笑うモモンガのチェンマイ切手。
+- 旅先の出典　[タイ国政府観光庁「ボーサーンの傘作り」](https://www.tatnews.org/2014/09/the-umbrella-people-a-visit-to-the-craftsmen-of-bor-sang-in-chiang-mai/)
+- 制作時の確認　タイ政府はボーサーン傘を地理的表示（GI）産品として紹介。特定作家の絵付け、工房の看板、認証マークを使わず、無地の傘と光で表現。商品認証をうたわない。　[タイ国政府観光庁の傘作り紹介](https://www.tatnews.org/2014/09/the-umbrella-people-a-visit-to-the-craftsmen-of-bor-sang-in-chiang-mai/) ・ [タイ政府のGI産品紹介](https://thailand.go.th/public/issue-focus-detail/006_064)
+
+### コペンハーゲン
+
+- 場所ID　DK-コペンハーゲン　イリオモテヤマネコ　切手表記 COPENHAGEN
+- [絵はがき](illustrations/copenhagen.png)（193,199 バイト）　原画 1846 × 852 px。コペンハーゲンの運河に色とりどりの家と船が映り、桟橋でイリオモテヤマネコが目を閉じている。
+- [切手](stamps/copenhagen-stamp.webp)（116,110 バイト）　原画 1254 × 1254 px。巻いたロープの隣でしま模様のしっぽを体に沿わせたイリオモテヤマネコのコペンハーゲン切手。
+- 旅先の出典　[VisitCopenhagen「ニューハウン」](https://www.visitcopenhagen.com/copenhagen/planning/nyhavn-gdk474735)
+- 制作時の確認　デンマーク著作権法24条3項の建物規定を確認。観光局の写真素材は絵はがきやゲームなどの販売商品への利用に制限。写真、人魚姫像、彫刻、店名や船名を使わず、家並みの色・順序を独自に構成。　[ニューハウンの色壁](https://www.visitcopenhagen.com/copenhagen/planning/nyhavn-gdk474735) ・ [写真利用規約](https://www.wonderfulcopenhagen.com/conditions-copenhagen-media-center) ・ [デンマーク著作権法24条](https://www.retsinformation.dk/eli/lta/2023/1093/pdf#page=7)
+
+### アンカレッジ
+
+- 場所ID　US-アンカレッジ　ヤンバルクイナ　切手表記 ANCHORAGE
+- [絵はがき](illustrations/anchorage.png)（170,868 バイト）　原画 1844 × 853 px。アンカレッジの山を望む夏の川辺で、ヤンバルクイナが岩の上から水中の魚を見ている。
+- [切手](stamps/anchorage-stamp.webp)（111,404 バイト）　原画 1254 × 1254 px。苔むした岩からヤンバルクイナが光るサケをのぞきこむアンカレッジ切手。
+- 旅先の出典　[Visit Anchorage「サケの遡上」](https://www.anchorage.net/outdoors/wildlife-viewing/salmon/)
+- 制作時の確認　観光局写真は報道・広報・観光促進など用途限定。施設や展望台、釣り大会の標章、釣具のブランドを入れず、遡上するサケと水辺の創作に絞る。　[アンカレッジのサケ遡上](https://www.anchorage.net/outdoors/wildlife-viewing/salmon/) ・ [観光局写真ライセンス](https://www.anchorage.net/media/media-kit/photos-and-videos/)
+
+### ブリュッセル
+
+- 場所ID　BE-ブリュッセル　シマエナガ　切手表記 BRUSSELS
+- [絵はがき](illustrations/brussels.png)（172,447 バイト）　原画 1847 × 851 px。ブリュッセルの石畳の通りに面した屋台で、シマエナガがいちごとクリームののったワッフルの横にいる。
+- [切手](stamps/brussels-stamp.webp)（112,052 バイト）　原画 1254 × 1254 px。いちごと白いクリームをのせた大きなワッフルに、丸いシマエナガが寄り添うブリュッセル切手。
+- 旅先の出典　[visit.brussels「ブリュッセルのワッフル」](https://www.visit.brussels/en/visitors/where-to-eat/waffles.html)
+- 制作時の確認　観光局の文章・画像の複製や加工などには事前の書面同意が必要。長方形で格子のある食べ物の特徴に絞り、包装や実店舗、アトミウム、漫画壁画、像を使わない。　[ブリュッセルのワッフル](https://www.visit.brussels/en/visitors/where-to-eat/waffles.html) ・ [観光局サイト利用条件](https://www.visit.brussels/en/visitors/about-us/general-terms-and-conditions-of-use-of-the-website)

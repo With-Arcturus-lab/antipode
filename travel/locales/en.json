@@ -731,5 +731,115 @@
     "links": {
       "coffeehouses": "Coffee houses in the old city"
     }
+  },
+  "JP-東京": {
+    "teaser": "A drop on my nose.",
+    "postcard": "Before the shops opened in Asakusa, I spotted a pagoda above the rooftops. One roof, two roofs… Just as I was about to count the next one, a drop fell from a morning glory leaf onto my nose.",
+    "discovery": "The five-storey pagoda at Sensō-ji in Tokyo looks as if it rises from the ground, but it stands on top of another building.",
+    "illustrationAlt": "An Iriomote cat looks up at a dewdrop in a quiet shopping street in Asakusa. A pagoda peeks over the rooftops.",
+    "stampAlt": "Tokyo stamp with an Iriomote cat watching a drop glisten on the leaf of a blue morning glory.",
+    "credit": "Sensō-ji",
+    "links": {
+      "pagoda": "The five-storey pagoda"
+    }
+  },
+  "CO-ボゴタ": {
+    "teaser": "Cheese with chocolate?",
+    "postcard": "By a window in Bogotá I spotted a little white cube through the steam. I took a bite, thinking it was sugar. Salty cheese, sweet chocolate. One more nibble, one more sip.",
+    "discovery": "On chilly or rainy days in Bogotá, people enjoy hot chocolate served with cheese and bread.",
+    "illustrationAlt": "A flying squirrel sits by hot chocolate and cheese at a window overlooking red roofs and mountains in Bogotá.",
+    "stampAlt": "Bogotá stamp with a flying squirrel tilting its head between a turquoise mug and a cube of white cheese.",
+    "credit": "City of Bogotá",
+    "links": {
+      "chocolate": "Traditional dishes of Bogotá"
+    }
+  },
+  "US-ホノルル": {
+    "teaser": "Count my ears too!",
+    "postcard": "On the sand at Waikīkī I stood beside a surfboard to see who was taller. Even with both ears straight up, I was a little short. So I dug a hole and asked the board to sit a bit deeper.",
+    "discovery": "At Waikīkī Beach in Honolulu, small waves that break for a long way make it a good place to learn to surf.",
+    "illustrationAlt": "A hare and a pink surfboard cast long shadows across the sand on a beach in Honolulu.",
+    "stampAlt": "Honolulu stamp with a hare stretching its ears beside a pink surfboard against blue waves.",
+    "credit": "Go Hawaiʻi",
+    "links": {
+      "waves": "Waikīkī Beach"
+    }
+  },
+  "NG-ラゴス": {
+    "teaser": "A seat by the window.",
+    "postcard": "I caught a yellow bus in Lagos. Over the windowsill I could see one orange, two oranges, a whole mountain of oranges. I wonder if anyone out there could see one little white head.",
+    "discovery": "The yellow buses that carry passengers around Lagos are known as danfo.",
+    "illustrationAlt": "A long-tailed tit peeps out of a yellow bus on a sloping market street leading towards the water in Lagos.",
+    "stampAlt": "Lagos stamp with a long-tailed tit peeking out of a yellow bus beside fruit stalls.",
+    "credit": "Lagos Metropolitan Area Transport Authority",
+    "links": {
+      "danfo": "Danfo and bus transport"
+    }
+  },
+  "NO-オスロ": {
+    "teaser": "Two lines in the snow.",
+    "postcard": "I followed two lines through the snowy woods in Oslo. When I looked back, there were dots beside them. My own little footprints went all the way back to the lamp.",
+    "discovery": "Some cross-country ski trails in the forests of Oslo are lit so that people can ski after dark.",
+    "illustrationAlt": "A hare sits beside ski tracks in the snowy woods of Oslo, with lights shining across the water.",
+    "stampAlt": "Oslo stamp with a hare looking down at little footprints beside ski tracks on a lamplit path.",
+    "credit": "VisitOSLO",
+    "links": {
+      "skiing": "Cross-country skiing in Oslo"
+    }
+  },
+  "IN-ムンバイ": {
+    "teaser": "A necklace for the sea.",
+    "postcard": "From my window in Mumbai I’ve been counting the lights along the shore. Each ripple adds another light in the water, then another. Now I’ve lost count again.",
+    "discovery": "Mumbai’s Marine Drive is called the Queen’s Necklace because its lights look like a string of pearls when seen from above at night.",
+    "illustrationAlt": "A Japanese dormouse looks out at the curving seafront and the lights reflected in the sea at night in Mumbai.",
+    "stampAlt": "Mumbai stamp with a Japanese dormouse watching lights along the bay beneath a crescent moon.",
+    "credit": "Ministry of Tourism, India",
+    "links": {
+      "marine": "Marine Drive"
+    }
+  },
+  "TH-チェンマイ": {
+    "teaser": "Changing colours under a parasol.",
+    "postcard": "I slipped under a red paper parasol in a courtyard in Chiang Mai. My white tummy turned a lovely pale pink. Under the yellow one next door, it was the colour of an omelette.",
+    "discovery": "In Bor Sang near Chiang Mai, craftspeople split bamboo into thin strips to make the ribs of a parasol, then cover the frame with paper.",
+    "illustrationAlt": "A flying squirrel peeks out among colourful paper parasols in a flower-filled courtyard in Chiang Mai.",
+    "stampAlt": "Chiang Mai stamp with a smiling flying squirrel resting its front paws on the edge of a red paper parasol.",
+    "credit": "Tourism Authority of Thailand",
+    "links": {
+      "umbrellas": "Umbrella making in Bor Sang"
+    }
+  },
+  "DK-コペンハーゲン": {
+    "teaser": "One more coil of rope.",
+    "postcard": "On a Copenhagen quay I settled down next to a coil of rope. There was another one by my feet, all stripy. I gave the tip a little twitch and found it was my tail.",
+    "discovery": "Colourful houses dating back to the 17th century line the canal at Nyhavn in Copenhagen.",
+    "illustrationAlt": "Boats and colourful houses are reflected in a Copenhagen canal as an Iriomote cat rests with its eyes closed on the quay.",
+    "stampAlt": "Copenhagen stamp with an Iriomote cat curling its striped tail beside a coil of rope.",
+    "credit": "VisitCopenhagen",
+    "links": {
+      "nyhavn": "Nyhavn"
+    }
+  },
+  "US-アンカレッジ": {
+    "teaser": "A silver flash upstream.",
+    "postcard": "I was watching flecks of light drift down a stream in Anchorage. One of them was going the other way. I leant over the rock for a closer look and saw the glint of a salmon’s back.",
+    "discovery": "In summer you can watch king and silver salmon swimming upstream in Ship Creek in the heart of Anchorage.",
+    "illustrationAlt": "An Okinawa rail looks down from a rock at a fish in a summer stream with mountains beyond in Anchorage.",
+    "stampAlt": "Anchorage stamp with an Okinawa rail peering at a glinting salmon from a mossy rock.",
+    "credit": "Visit Anchorage",
+    "links": {
+      "salmon": "Salmon in Anchorage"
+    }
+  },
+  "BE-ブリュッセル": {
+    "teaser": "An extra dollop of cream?",
+    "postcard": "I sat down beside a freshly baked waffle at a stall in Brussels. Two little white mounds, side by side. The one with the strawberry is cream. The one with the beak is me.",
+    "discovery": "The rectangular Brussels waffle has a crisp outside and a light, airy centre.",
+    "illustrationAlt": "A long-tailed tit sits beside a waffle topped with cream and a strawberry at a stall on a cobbled street in Brussels.",
+    "stampAlt": "Brussels stamp with a round long-tailed tit nestling beside a large waffle topped with cream and a strawberry.",
+    "credit": "visit.brussels",
+    "links": {
+      "waffles": "Waffles in Brussels"
+    }
   }
 }
