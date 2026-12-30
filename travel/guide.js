@@ -14,6 +14,17 @@ window.createTravelGuide = function ({
   const root = document.createElement('dialog');
   root.id = 'travelGuide';
   document.body.append(root);
+  // 閉じる操作に合わせて、地球儀に戻すフォーカスの枠だけを制御する。
+  const globe = byId('globe');
+  let pointerInput = false;
+  for (const target of [globe, root]) {
+    target.addEventListener('pointerdown', () => { pointerInput = true; }, true);
+    target.addEventListener('keydown', () => {
+      pointerInput = false;
+      globe.classList.remove('tg-pointer-return');
+    }, true);
+  }
+  globe.addEventListener('blur', () => globe.classList.remove('tg-pointer-return'));
   const screens = [];
   const top = () => screens[screens.length - 1];
   const list = byId('travelModal'), album = byId('stampModal');
@@ -103,7 +114,10 @@ window.createTravelGuide = function ({
     while (screens.length) removeTop();
     root.close();
     returnHome();
-    (roomOpener || byId('globe')).focus({preventScroll:true});
+    const opener = roomOpener || globe;
+    opener.focus({preventScroll:true});
+    globe.classList.toggle('tg-pointer-return', opener === globe && pointerInput);
+    pointerInput = false;
     roomOpener = null;
   }
   function back() {
