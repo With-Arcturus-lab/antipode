@@ -2,7 +2,7 @@
 
 # Antipode
 
-### 世界の端っこで、誰かとギュっ
+### あなたの<br>「会えない、行けない、話せない」<br>を、ここで。
 
 **[▶ アプリを開く](https://with-arcturus-lab.github.io/antipode/)**　｜　[リリースノートとこれからの予定](https://with-arcturus-lab.github.io/antipode/releases/)　｜　[開発ガイド（機能別のファイルとテスト）](DEVELOPMENT.md)
 
