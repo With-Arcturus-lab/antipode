@@ -38,7 +38,7 @@ window.JAPANESE_ONLY = true;
 <title>Antipode</title>
 <link rel="icon" type="image/png" href="icon_tanuki.png" id="favIcon">
 <link rel="apple-touch-icon" href="icon_tanuki.png" id="touchIcon">
-<link rel="stylesheet" id="appStyle" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=1">
 <link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=3">
 </head>
 <body>
@@ -583,10 +583,14 @@ window.JAPANESE_ONLY = true;
 </script>
 <script>
 (() => {
-  if (!window.AntipodeGeo) {
-    const start = document.getElementById('startBtns');
-    start.innerHTML = '<p class="sub" role="alert">方角と距離の計算に必要なファイルを読み込めませんでした。</p><button type="button">もう一度読み込む</button>';
-    start.querySelector('button').onclick = () => location.reload();
+  // 通信失敗時にも link.sheet が残るブラウザがあるため、.hidden の適用を確認する。
+  const styleReady = getComputedStyle(document.getElementById('story')).display === 'none';
+  if (!styleReady || !window.AntipodeGeo) {
+    // 共通CSSがないと非表示の画面も並んでしまうため、案内だけを残す。
+    const target = styleReady ? document.getElementById('startBtns') : document.body;
+    const message = styleReady ? '方角と距離の計算に必要なファイルを読み込めませんでした。' : '画面の表示に必要なファイルを読み込めませんでした。';
+    target.innerHTML = `<p class="sub" role="alert">${message}</p><button type="button">もう一度読み込む</button>`;
+    target.querySelector('button').onclick = () => location.reload();
     return;
   }
   const { rad, deg, bearing, distance, partnerBearing, NEAR_KM } = window.AntipodeGeo;
