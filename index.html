@@ -4673,6 +4673,7 @@ window.JAPANESE_ONLY = true;
     if (creating) return;   // 連打しても、作るのは1回だけ
     creating = true; $('newAskGo').disabled = true; $('newAskBack').disabled = true; $('newAskHave').disabled = true;
     $('newAskErr').textContent = '…';
+    sound.start();   // 通信前のタップで音声を有効にしておく
     const ok = await createAccount();
     creating = false; $('newAskGo').disabled = false; $('newAskBack').disabled = false; $('newAskHave').disabled = false;
     if (!ok) {   // 作れなかった：成功したように見せず、この画面に残って、もう一度押せるように

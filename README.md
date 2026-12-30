@@ -137,7 +137,7 @@ Antipode は、**地球のどこかにいる誰かと、言葉を使わずに「
 
 | カテゴリ | 技術 |
 |---|---|
-| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面と動きは `index.html`、共通のスタイルは `app.css`、旅先の紹介は `travel/guide.css`、方角と距離の計算は `geo.js`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
+| フロントエンド | HTML / CSS / JavaScript（フレームワークなし）。画面と動きは `index.html`、共通のスタイルは `app.css`、旅先の紹介は `travel/guide.css`、音声は `audio.js`、方角と距離の計算は `geo.js`、接続先の設定は `config.js`。旧版の翻訳辞書は `lang_*.js` に保管 |
 | ホスティング | GitHub Pages |
 | リアルタイム通信 | Supabase Realtime（Presence・Broadcast、非公開チャンネル） |
 | 認証 | Supabase Auth（匿名ログイン） |
@@ -174,7 +174,8 @@ Realtime のチャンネルは非公開にして、ログインしている人�
 ```mermaid
 flowchart LR
   subgraph phone["スマホ / PC のブラウザ"]
-    app["index.html<br/>（画面・音）"]
+    app["index.html<br/>（画面）"]
+    sound["audio.js<br/>（BGM・効果音・鳴き声）"]
     css["app.css → travel/guide.css<br/>（スタイルの読み込み順）"]
     geo["geo.js<br/>（方角・距離の計算）"]
     ls[("localStorage<br/>記録の写し・あいことば")]
@@ -187,6 +188,7 @@ flowchart LR
   end
   gh -- 配信 --> app
   app --> css
+  app --> sound
   app --> geo
   app <-- "その場での向き・ハグ・鳴き声の合図" --> rt
   app -- ログイン --> auth

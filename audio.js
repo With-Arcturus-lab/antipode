@@ -1,18 +1,22 @@
 // 画面側からは場面と鳴らす音を指定する。ユーザーごとの声は既存の識別方法を共有する。
 window.createAntipodeAudio = function ({ hash, myWho }) {
   let audio = null;
+  // 通常の開始と、部屋へ直行した後の初回操作で同じコンテキストを使う。
   function start() {
-    try {
-      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
-      unlockAudio();
-      wakeAudio();
-      return bgmSync();
-    } catch (_) {}
+    if (!audio) {
+      try {
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audio.createBufferSource();
+        src.buffer = audio.createBuffer(1, 1, 22050);
+        src.connect(audio.destination);
+        src.start(0);
+      } catch (_) { /* Web Audio が使えなくても画面は操作できる */ }
+    }
+    return resume();
   }
-  function wakeAudio() { if (audio && audio.state !== 'running') audio.resume().catch(() => {}); }
-  function unlockAudio() { const b = audio.createBuffer(1, 1, 22050), src = audio.createBufferSource(); src.buffer = b; src.connect(audio.destination); src.start(0); }
-  ['touchend', 'click'].forEach(ev => document.addEventListener(ev, wakeAudio, { passive: true }));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
+  function wakeAudio() {
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  }
 
   // ===== BGM（自分の部屋・談話室・家族の部屋・ドアの外） =====
   // 自分の部屋：「時計の夢」マニーラ／談話室：「あたたかな灯火の傍で」蒲鉾さちこ／ドアの外：「夜明けを待つ星」のる／家族の部屋：「秋雨と共に」蒲鉾さちこ（どれも OpenTracks）。小さめの音で、ループ
@@ -24,20 +28,20 @@ window.createAntipodeAudio = function ({ hash, myWho }) {
     outside:{ file: 'outside_bgm.bin', vol: 0.043, title: '「夜明けを待つ星」のる' },   // 元の音が大きめなので、小さくしぼる
   };
   let bgmOn = (() => { try { return localStorage.getItem('antipode-bgm') !== 'off'; } catch (_) { return true; } })();
-  let bgmNow = null;   // いま流したい曲（room / coffee / family / outside / null）
-  let track = null;
+  let current = null;   // 読み込み中も含む、現在の再生要求
+  let sceneTrack = null;   // 消音中や非表示中も覚えておく場面の曲
   function setScene(scene, hall) {
     // ハグ中は直前の曲を継続する。旅先の方角を探す間は従来どおり無音。
     if (scene !== 'hug') {
-      if (scene === 'room') track = 'room';
-      else if (scene === 'coffee') track = hall === 'family' ? 'family' : 'coffee';
-      else if (['outside', 'find', 'tutor'].includes(scene)) track = 'outside';
-      else track = null;
+      if (scene === 'room') sceneTrack = 'room';
+      else if (scene === 'coffee') sceneTrack = hall === 'family' ? 'family' : 'coffee';
+      else if (['outside', 'find', 'tutor'].includes(scene)) sceneTrack = 'outside';
+      else sceneTrack = null;
     }
     return bgmSync();
   }
-  function bgmLoad(k) {
-    const T = BGM[k];
+
+  function bgmLoad(T) {
     if (T.loading) return T.loading;
     T.loading = fetch(T.file).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(buf => {
       const d = new Uint8Array(buf), key = new TextEncoder().encode('antipode-lounge-');
@@ -52,33 +56,86 @@ window.createAntipodeAudio = function ({ hash, myWho }) {
     }).catch(() => { T.loading = null; });
     return T.loading;
   }
-  function bgmFade(T, to, sec) {
-    if (!T.gain) return;
-    const g = T.gain.gain, t = audio.currentTime;
-    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec);
+  function bgmFade(track, to, seconds) {
+    const gain = track.gain.gain, now = audio.currentTime, from = gain.value;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(from, now);
+    gain.linearRampToValueAtTime(to, now + seconds);
   }
-  function bgmHush(k) {   // その曲を静かに止める
-    const T = BGM[k];
-    if (!T.el || T.el.paused) return;
-    bgmFade(T, 0, 0.8);
-    setTimeout(() => { if (bgmNow !== k && T.el) T.el.pause(); }, 850);
+
+  function stop(track) {
+    clearTimeout(track.stopTimer);
+    if (!track.el) return;
+    track.el.pause();
+    const gain = track.gain.gain;
+    gain.cancelScheduledValues(audio.currentTime);
+    gain.setValueAtTime(0, audio.currentTime);
   }
-  // 場面に合わせて、流す曲を決める（場面が変わったら呼ぶ）
+
+  // 直前の曲だけは従来のフェードを残す。再生開始を待っている曲はすぐ止める。
+  function leaveTrack(next, fade) {
+    for (const track of Object.values(BGM)) {
+      clearTimeout(track.stopTimer);
+      if (track === next || !track.el) continue;
+      if (fade && current?.track === track && current.playing && !track.el.paused) {
+        bgmFade(track, 0, 0.8);
+        track.stopTimer = setTimeout(() => stop(track), 850);
+      } else {
+        stop(track);
+      }
+    }
+  }
+
   async function bgmSync() {
-    const want = bgmOn && audio && !document.hidden ? track : null;
-    if (want === bgmNow) return;
-    const prev = bgmNow; bgmNow = want;
-    if (prev) bgmHush(prev);
-    if (!want) return;
-    wakeAudio();
-    await bgmLoad(want);
-    const T = BGM[want];
-    if (!T.el || bgmNow !== want) return;
-    try { await T.el.play(); } catch (_) { if (bgmNow === want) bgmNow = null; return; }
-    bgmFade(T, T.vol * bgmMul(), 2.5);   // ふわっと入る
+    if (!audio) return;
+    const audible = bgmOn && bgmLevel > 0 && !document.hidden;
+    const next = audible && sceneTrack ? BGM[sceneTrack] : null;
+    if (current?.track === next && (!current.playing || !next.el.paused)) return;
+    if (audible && !next && !current) return;
+    // 音楽のない画面へは徐々に、消音・非表示のときにはすぐに止める。
+    leaveTrack(next, audible);
+    if (!next) { current = null; return; }
+
+    // 同じ曲に戻った場合も、以前の読み込み・play の完了とは区別する。
+    const request = { track: next, playing: false };
+    current = request;
+    try {
+      if (!next.el) await bgmLoad(next);
+      if (current !== request) return;
+      if (!next.el) { current = null; return; }
+      if (next.el.paused) await next.el.play();
+      if (current !== request) return;
+      request.playing = true;
+      bgmFade(next, next.vol * bgmMul(), 2.5);
+    } catch (_) {
+      if (current !== request) return;
+      stop(next);
+      current = null;   // 端末が再生を拒否したら次の操作で再試行
+    }
   }
+
+  function resume() {
+    if (!audio || document.hidden) return;
+    wakeAudio();
+    return bgmSync();
+  }
+  for (const event of ['touchend', 'click']) {
+    document.addEventListener(event, resume, { passive: true, capture: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) bgmSync();
+    else resume();
+  });
+
   // 音量（0〜100。60がもとの大きさ）
-  let bgmLevel = (() => { try { const v = +localStorage.getItem('antipode-bgm-vol'); return localStorage.getItem('antipode-bgm-vol') !== null && v >= 0 && v <= 100 ? v : 60; } catch (_) { return 60; } })();
+  function readLevel() {
+    try {
+      const value = localStorage.getItem('antipode-bgm-vol');
+      if (value !== null && +value >= 0 && +value <= 100) return +value;
+    } catch (_) {}
+    return 60;
+  }
+  let bgmLevel = readLevel();
   const bgmMul = () => bgmLevel / 60;
   function save(key, value) {
     try { localStorage.setItem(key, value); } catch (_) {}
@@ -93,15 +150,13 @@ window.createAntipodeAudio = function ({ hash, myWho }) {
     return bgmSync();
   }
   function setLevel(level) {
+    if (!Number.isFinite(level) || level < 0 || level > 100) return;
     bgmLevel = level;
     save('antipode-bgm-vol', level);
     if (!bgmOn && level > 0) return toggle();
-    if (bgmNow && BGM[bgmNow].gain) bgmFade(BGM[bgmNow], BGM[bgmNow].vol * bgmMul(), 0.15);
+    if (!level || !current) return bgmSync();
+    if (current.playing) bgmFade(current.track, current.track.vol * bgmMul(), 0.15);
   }
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { Object.values(BGM).forEach(T => T.el && T.el.pause()); bgmNow = null; }
-    else bgmSync();
-  });
 
   // ===== 効果音 =====
   function tone(freqs, gap, peak, len) {
@@ -246,13 +301,14 @@ window.createAntipodeAudio = function ({ hash, myWho }) {
       blip(ac, out, t + 0.24, { type: 'triangle', f0: N.G5 * 2, f1: N.A5 * 2, f2: N.E5 * 2, glide: 0.12, dur: 0.35, peak: 0.03, attack: 0.03 });
     },
   };
+  const hasVoice = kind => Object.prototype.hasOwnProperty.call(ANIMAL_VOICE, kind);
   // 声ごとの大きさをそろえる
   const VOICE_GAIN = { tanuki: 0.8, shimaenaga: 1.6, momonga: 1.15, yamane: 1.9, usagi: 1.2, yanbaru: 1.1, iriomote: 1.45 };
 
   // 動物の声を鳴らす　vol：大きさ（0〜1）　pan：聞こえる向き（-1 左 〜 1 右）
   function animalVoice(kind, vol = 1, pan = 0, who = myWho(), dest = null) {   // dest：こだまのとき、こだま専用の通り道へ
     if (!audio) return; wakeAudio();
-    if (!Object.hasOwn(ANIMAL_VOICE, kind)) kind = 'tanuki';
+    if (!hasVoice(kind)) kind = 'tanuki';
     const t = audio.currentTime + 0.02;
     const out = audio.createGain(); out.gain.value = VOICE_GAIN[kind] * vol;
     const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000; lp.Q.value = 0.7;
@@ -333,10 +389,9 @@ window.createAntipodeAudio = function ({ hash, myWho }) {
     start, setScene, toggle, setLevel,
     get enabled() { return bgmOn; },
     get level() { return bgmLevel; },
-    get title() { return track ? BGM[track].title : ''; },
+    get title() { return sceneTrack ? BGM[sceneTrack].title : ''; },
     chime, hugSound, starTick, twinkle, starVoice,
     storyChime: () => tone([784, 1047], 0.09, 0.05, 0.25),
-    animalVoice, echoVoice, echoFade,
-    hasVoice: kind => Object.hasOwn(ANIMAL_VOICE, kind),
+    animalVoice, echoVoice, echoFade, hasVoice,
   };
 };
