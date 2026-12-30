@@ -29,7 +29,7 @@ function setup() {
     document: { createElement: () => ({ remove() {} }), head: { appendChild: s => scripts.push(s) } },
     setTimeout: cb => { expire = cb; }, clearTimeout() {},
     rpc: async fn => { calls.push(fn); return []; },
-    famSetRooms() {}, famShow: view => views.push(view),
+    famLoad: () => context.rpc('my_families'), famSetRooms() {}, famShow: view => views.push(view),
   });
   const menu = vm.runInContext('let famStack = [], famMenu = null, famMenuLoading = null;\n' +
     handlers + '\n({open: openFam, close: famClose})', context);

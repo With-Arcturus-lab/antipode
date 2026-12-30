@@ -1,38 +1,42 @@
-// とっておきの部屋の一覧と呼び名の保存。入室中の接続確認とは独立して扱う。
-window.createFamilyMenuRequests = function ({ rpc, setRooms, showList, loadFailed, saved, saveFailed }) {
-  // 同じ部屋・同じ画面に戻っても、移動前に始めた通信の結果は反映しない。
+// 一覧を開く・詳細へ進む・戻る・閉じるたびに、ひとつ前の画面の通信を無効にする。
+// サーバーに送った変更自体は取り消さず、一覧・確認時刻と画面への反映だけを制御する。
+window.createFamilyMenuRequests = function ({ rpc, loadRooms = () => rpc('my_families'), setRooms, showList, loadFailed, saved, saveFailed }) {
   let revision = 0;
   function leaveView() { revision++; }
 
-  async function open() {
-    const current = ++revision;
-    let rooms;
-    try {
-      rooms = await rpc('my_families');
-    } catch (_) {
-      if (current === revision) loadFailed();
-      return;
-    }
-    if (current !== revision) return;
-    setRooms(rooms);
-    showList();
-  }
-
-  async function saveNick(room, nick) {
+  async function run({ request, refresh = false, success, failure, refreshFailed = failure }) {
     const current = revision;
-    let rooms;
-    try {
-      await rpc('set_family_nick', { room, nick });
+    let result;
+    if (request) {
+      try { result = await request(); }
+      catch (_) { if (current === revision) failure(); return; }
       if (current !== revision) return;
-      rooms = await rpc('my_families');
-    } catch (_) {
-      if (current === revision) saveFailed();
-      return;
+      if (result === false || result === null || result?.ok === false) {
+        failure(result?.reason);
+        return;
+      }
     }
-    if (current !== revision) return;
-    setRooms(rooms);
-    saved();
+    if (refresh) {
+      let rooms;
+      try { rooms = await loadRooms(); }
+      catch (_) { if (current === revision) refreshFailed(); return; }
+      if (current !== revision) return;
+      setRooms(rooms);
+    }
+    success(result);
   }
 
-  return { open, saveNick, leaveView };
+  function open() {
+    leaveView();
+    return run({ refresh: true, success: showList, failure: loadFailed });
+  }
+
+  function saveNick(room, nick) {
+    return run({
+      request: () => rpc('set_family_nick', { room, nick }),
+      refresh: true, success: saved, failure: saveFailed,
+    });
+  }
+
+  return { open, saveNick, leaveView, run };
 };
