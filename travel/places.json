@@ -689,5 +689,95 @@
     "sources": {
       "waffles": "https://www.visit.brussels/en/visitors/where-to-eat/waffles.html"
     }
+  },
+  {
+    "id": "DE-ミュンヘン",
+    "ready": true,
+    "illustration": "illustrations/munich.png",
+    "stamp": "stamps/munich-stamp.webp",
+    "sources": {
+      "garden": "https://www.munich.travel/en/topics/eat-drink/bavarian-food"
+    }
+  },
+  {
+    "id": "KR-釜山",
+    "ready": true,
+    "illustration": "illustrations/busan.png",
+    "stamp": "stamps/busan-stamp.webp",
+    "sources": {
+      "eomuk": "https://visitbusan.net/index.do?lang_cd=en&menuCd=DOM_000000302008001000&uc_seq=447"
+    }
+  },
+  {
+    "id": "EC-キト",
+    "ready": true,
+    "illustration": "illustrations/quito.png",
+    "stamp": "stamps/quito-stamp.webp",
+    "sources": {
+      "birds": "https://visitquito.ec/es/quito-es-un-paraiso-para-observar-aves-mas-de-100-especies-viven-en-la-ciudad/"
+    }
+  },
+  {
+    "id": "LK-コロンボ",
+    "ready": true,
+    "illustration": "illustrations/colombo.png",
+    "stamp": "stamps/colombo-stamp.webp",
+    "sources": {
+      "kites": "https://www.srilanka.travel/attractions/galle-face-green"
+    }
+  },
+  {
+    "id": "US-サンフランシスコ",
+    "ready": true,
+    "illustration": "illustrations/sanfrancisco.png",
+    "stamp": "stamps/sanfrancisco-stamp.webp",
+    "sources": {
+      "houses": "https://www.sftravel.com/things-to-do/attractions/iconic-sf/painted-ladies"
+    }
+  },
+  {
+    "id": "AU-メルボルン",
+    "ready": true,
+    "illustration": "illustrations/melbourne.png",
+    "stamp": "stamps/melbourne-stamp.webp",
+    "sources": {
+      "balloons": "https://www.visitmelbourne.com/regions/Melbourne/see-and-do/Outdoor-and-adventure/Ballooning-and-scenic-flights/"
+    }
+  },
+  {
+    "id": "SE-ストックホルム",
+    "ready": true,
+    "illustration": "illustrations/stockholm.png",
+    "stamp": "stamps/stockholm-stamp.webp",
+    "sources": {
+      "islands": "https://www.visitstockholm.com/see-do/excursions/where-to-stay-in-the-stockholm-archipelago/"
+    }
+  },
+  {
+    "id": "ZA-ケープタウン",
+    "ready": true,
+    "illustration": "illustrations/capetown.png",
+    "stamp": "stamps/capetown-stamp.webp",
+    "sources": {
+      "penguins": "https://www.sanparks.org/parks/table-mountain/what-to-do/attractions/boulders-penguin-colony"
+    }
+  },
+  {
+    "id": "VN-ホーチミン",
+    "ready": true,
+    "illustration": "illustrations/hochiminh.png",
+    "stamp": "stamps/hochiminh-stamp.webp",
+    "sources": {
+      "coffee": "https://vietnam.travel/things-to-do/taste-vietnam-story-behind-its-beloved-coffee-culture/"
+    }
+  },
+  {
+    "id": "CA-バンクーバー",
+    "ready": true,
+    "illustration": "illustrations/vancouver.png",
+    "stamp": "stamps/vancouver-stamp.webp",
+    "sources": {
+      "blossoms": "https://www.destinationvancouver.com/inspirations/cherry-blossoms"
+    }
   }
 ]

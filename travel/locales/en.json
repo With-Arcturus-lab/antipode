@@ -841,5 +841,115 @@
     "links": {
       "waffles": "Waffles in Brussels"
     }
+  },
+  "DE-ミュンヘン": {
+    "teaser": "A window made of pretzel.",
+    "postcard": "In the shade of a tree in Munich, I picked the biggest pretzel in the basket. I held it up to my eyes and watched the leaves shimmer through the holes.",
+    "discovery": "Some traditional Munich beer gardens let you bring your own food.",
+    "illustrationAlt": "A tanuki sits beside a basket of pretzels on a long table in dappled shade.",
+    "stampAlt": "Munich stamp with a tanuki peeping through the loops of a pretzel.",
+    "credit": "Munich Tourism",
+    "links": {
+      "garden": "Bavarian food in Munich"
+    }
+  },
+  "KR-釜山": {
+    "teaser": "Hiding in the steam.",
+    "postcard": "As the lights came on around Busan harbour, a white cloud rose from a pot at a stall. I slipped inside. When the steam cleared, one little ball of white was left.",
+    "discovery": "Some factories in Busan let visitors make eomuk, the local fish cakes.",
+    "illustrationAlt": "A long-tailed tit sits in the steam from a pot of fish cakes by the harbour lights.",
+    "stampAlt": "Busan stamp with a white long-tailed tit, skewers of fish cakes and a brightly lit bridge.",
+    "credit": "Visit Busan",
+    "links": {
+      "eomuk": "Making eomuk in Busan"
+    }
+  },
+  "EC-キト": {
+    "teaser": "Still as a hummingbird.",
+    "postcard": "A green flash darted past the garden wall in Quito this morning. A tiny hummingbird hovered by a red flower. I held still too, right down to the tip of my tail.",
+    "discovery": "You can spot hummingbirds even in city parks in Quito.",
+    "illustrationAlt": "An Iriomote cat watches a hummingbird in a garden above the mountain city.",
+    "stampAlt": "Quito stamp with an Iriomote cat looking up at a green hummingbird beneath red flowers.",
+    "credit": "Visit Quito",
+    "links": {
+      "birds": "Birds in the city"
+    }
+  },
+  "LK-コロンボ": {
+    "teaser": "Even my ears caught the breeze.",
+    "postcard": "I spotted a red kite against the evening sky on the coast of Colombo. Its tail fluttered in the breeze. So did the grass. Then I realised both my ears were joining in.",
+    "discovery": "People fly kites on Galle Face Green, a stretch of grass by the sea in Colombo.",
+    "illustrationAlt": "At sunset a smiling hare’s ears, the grasses and the kite tails all blow the same way by the sea.",
+    "stampAlt": "Colombo stamp with a hare and a red kite catching the breeze at sunset.",
+    "credit": "Sri Lanka Tourism",
+    "links": {
+      "kites": "Galle Face Green"
+    }
+  },
+  "US-サンフランシスコ": {
+    "teaser": "A cloud came down the hill.",
+    "postcard": "I was counting the colours of the windows on a hill in San Francisco. White fog rolled down the street. In a moment, all I could see was the house next door.",
+    "discovery": "A row of colourful houses known as the Painted Ladies stands on the east side of Alamo Square Park in San Francisco.",
+    "illustrationAlt": "Mist settles over a hillside lined with colourful houses, with a tanuki on the street below.",
+    "stampAlt": "San Francisco stamp with a tanuki peeping out of the fog on a steep street.",
+    "credit": "San Francisco Travel",
+    "links": {
+      "houses": "The Painted Ladies"
+    }
+  },
+  "AU-メルボルン": {
+    "teaser": "A balloon in the river.",
+    "postcard": "A balloon drifted past my toes by the river in Melbourne. I looked up and saw the very same stripes in the sky. Each little ripple seemed to tickle the one in the water.",
+    "discovery": "In Melbourne you can watch the sunrise from a hot-air balloon floating over the city.",
+    "illustrationAlt": "A flying squirrel sits by the river as hot-air balloons and their reflections drift past at dawn.",
+    "stampAlt": "Melbourne stamp with a flying squirrel gazing at the upside-down reflection of a striped balloon.",
+    "credit": "Visit Victoria",
+    "links": {
+      "balloons": "Ballooning over Melbourne"
+    }
+  },
+  "SE-ストックホルム": {
+    "teaser": "Two little spots of red.",
+    "postcard": "By the water in Stockholm I spotted a little red house on the far shore. I held up a red berry beside it. From here they looked exactly the same size.",
+    "discovery": "The Stockholm archipelago has more than 30,000 islands and islets.",
+    "illustrationAlt": "A dormouse holds a berry by the water at dusk, with red houses on the far shore.",
+    "stampAlt": "Stockholm stamp with a dormouse cradling a red berry in front of a red wooden house.",
+    "credit": "Visit Stockholm",
+    "links": {
+      "islands": "The Stockholm archipelago"
+    }
+  },
+  "ZA-ケープタウン": {
+    "teaser": "Another beak across the water.",
+    "postcard": "I stopped on a boardwalk in Cape Town. There was a little black and white shape on a rock. When I turned my beak that way, it was looking back at me. We stayed like that, listening to the waves.",
+    "discovery": "At Boulders near Cape Town, boardwalks let visitors watch the penguins while protecting their habitat.",
+    "illustrationAlt": "An Okinawa rail looks across a blue bay from a boardwalk towards penguins on the beach.",
+    "stampAlt": "Cape Town stamp with an Okinawa rail and an African penguin looking at each other across the water.",
+    "credit": "South African National Parks",
+    "links": {
+      "penguins": "Boulders Penguin Colony"
+    }
+  },
+  "VN-ホーチミン": {
+    "teaser": "Which drop will fall first?",
+    "postcard": "The rain stopped in Ho Chi Minh City. A drop fell from the awning. Another fell from the silver filter on the table. I hardly dare blink in case I miss which one comes next.",
+    "discovery": "A phin is a small metal filter that sits on a glass and brews Vietnamese coffee one drop at a time.",
+    "illustrationAlt": "An Iriomote cat waits for a drop of coffee at a table overlooking a lane after rain.",
+    "stampAlt": "Ho Chi Minh City stamp with an Iriomote cat watching a drop fall from a silver phin into a glass.",
+    "credit": "Vietnam Tourism",
+    "links": {
+      "coffee": "Vietnamese coffee culture"
+    }
+  },
+  "CA-バンクーバー": {
+    "teaser": "Spring on the tip of my tail.",
+    "postcard": "I was watching the snowy mountains across the water in Vancouver when something tickled. I turned round. A single cherry blossom petal had landed right on the tip of my tail.",
+    "discovery": "There are more than 43,000 cherry trees in Vancouver.",
+    "illustrationAlt": "Under cherry blossoms by the sea, a dormouse turns towards a petal on its tail, with snowy mountains beyond.",
+    "stampAlt": "Vancouver stamp with a cherry blossom petal on the tip of a dormouse’s tail.",
+    "credit": "Destination Vancouver",
+    "links": {
+      "blossoms": "Vancouver cherry blossoms"
+    }
   }
 }
