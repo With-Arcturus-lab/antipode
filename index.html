@@ -1076,6 +1076,10 @@ window.JAPANESE_ONLY = true;
 
   // ===== 相手の方角を探す：毎フレームの判定と見た目 =====
   const pl = $('partnerLight'), plCore = $('pl-core'), progressArc = $('progress').querySelector('circle');
+  function renderProgress(prog) {
+    $('progress').style.opacity = prog > 0 ? 1 : 0;
+    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+  }
   function tick() {
     const now = performance.now();
     if (scene === 'find' || scene === 'outside' || scene === 'travel' || scene === 'tutor') turnPano();
@@ -1159,8 +1163,7 @@ window.JAPANESE_ONLY = true;
     }
     pl.classList.toggle('hugring', hugProg > 0);
     pl.classList.toggle('hugready', hugProg >= 1);   // 自分は満ちた：相手を待っている
-    $('progress').style.opacity = prog > 0 ? 1 : 0;
-    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+    renderProgress(prog);
 
     updateHug(now, fresh && p.want);
     setWorldState();
@@ -1186,16 +1189,18 @@ window.JAPANESE_ONLY = true;
     else tSince = null;
     pl.classList.toggle('connected', tFired);
     const prog = !tFired && tSince !== null ? Math.min(1, (now - tSince) / HOLD_MS) : 0;
-    $('progress').style.opacity = prog > 0 ? 1 : 0;
-    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+    renderProgress(prog);
   }
 
-  function fire() {
-    fired = true;
-    addStat('face');
+  function signalAlignment() {
     const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     chime();
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
+  }
+  function fire() {
+    fired = true;
+    addStat('face');
+    signalAlignment();
   }
 
   // ===== ハグ =====
@@ -1245,14 +1250,17 @@ window.JAPANESE_ONLY = true;
 
   // ===== 鳴き声を届ける（方角を探す画面をタップ） =====
   let lastChirp = 0;
+  function showTapGlow(e) {
+    const g = document.createElement('div'); g.className = 'tapGlow';
+    g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
+    document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
+  }
   function chirpAt(e) {
     if (scene === 'tutor' && (!tut || tut.stage === 'intro' || tut.stage === 'seek' || tut.stage === 'picon')) return;   // 練習：トンの合図が出るまでは、声を出さない
     const now = performance.now();
     if (now - lastChirp < 500) return;
     lastChirp = now;
-    const g = document.createElement('div'); g.className = 'tapGlow';
-    g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
-    document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
+    showTapGlow(e);
     animalVoice(myAnimal);
     if (channel?.joined) channel.send({ type: 'broadcast', event: 'chirp', payload: { id: myKey, pitch: MY_PITCH, animal: myAnimal } });
     if (scene === 'tutor') tutTapped(e);
@@ -1365,17 +1373,14 @@ window.JAPANESE_ONLY = true;
       pl.classList.toggle('hugring', prog > 0);
     }
     pl.classList.toggle('connected', tut.stage !== 'seek');
-    $('progress').style.opacity = prog > 0 ? 1 : 0;
-    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+    renderProgress(prog);
   }
   function kidPuff() { const k = $('starKid'); k.classList.remove('puff'); void k.offsetWidth; k.classList.add('puff'); scenes.after(() => k.classList.remove('puff'), 620); }
   // ピコン：星の子がこっちを見て、まばたき
   function tutPicon() {
     tut.stage = 'picon';
     $('swipeHint').classList.remove('on');
-    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
-    chime();
-    if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
+    signalAlignment();
     skFrame(1); scenes.after(() => skFrame(0), 200); scenes.after(() => skFrame(1), 420); scenes.after(() => skFrame(0), 560);
     tutSay('');
     scenes.after(() => { if (tut && tut.stage === 'picon') { tut.stage = 'tap'; $('tapHint').classList.add('on'); tutSay('星の子をタップ'); } }, 1300);
@@ -1764,9 +1769,7 @@ window.JAPANESE_ONLY = true;
   }
   function travelFire() {
     tFired = true;
-    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
-    chime();
-    if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
+    signalAlignment();
     const id = travel.antipode ? 'antipode' : travel.id;
     const first = addStamp(id);
     if (guide?.hasCard(travel)) guide.celebrate(travel, first);
@@ -2234,8 +2237,7 @@ window.JAPANESE_ONLY = true;
       st.text = tr('どこからか、誰かが残したこだまが聞こえる') + '\n' + (st.virtual ? tr('左右になぞって、光をまんなかへ') : tr(ad > 45 ? side : '光が正面に来るように、もう少し…'));
       if (prog > 0) st.text = tr('どこからか、誰かが残したこだまが聞こえる') + '\n' + tr('そのまま…');
     } else if (st.stage === 'met') st.text = tr('どこからか、誰かが残したこだまが聞こえる');
-    $('progress').style.opacity = prog > 0 ? 1 : 0;
-    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+    renderProgress(prog);
   }
   // 帰るとき：誰とも会えなかった外出なら、声を置いていくか聞く（20時間に1回まで。聞いたら、断っても次は20時間あと）
   function echoShouldAsk() {
@@ -3000,9 +3002,7 @@ window.JAPANESE_ONLY = true;
     const now = Date.now();
     if (now - lastCoffeeChirp < 600) return;
     lastCoffeeChirp = now;
-    const g = document.createElement('div'); g.className = 'tapGlow';
-    g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
-    document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
+    showTapGlow(e);
     const a = actors.get(myKey); if (!a) return;
     actorChirp(a);
     coffeeSend('chirp', { id: myKey });
@@ -3672,12 +3672,14 @@ window.JAPANESE_ONLY = true;
   });
   // はじめての外：位置情報とコンパスを聞いてから、外の説明 → 流れ星 → 星の子。
   // 練習のあいだは、本物の人と組む一覧（waiting）には載らない。位置情報やコンパスを断っても、指で練習できる
+  function locationExplained() {
+    try { return !!localStorage.getItem('antipode-loc-seen'); } catch (_) { return false; }
+  }
   let firstOutGo = false;
   function firstOut() {
     if (firstOutGo) return;
     firstOutGo = true; starOff();
-    let seen = false; try { seen = !!localStorage.getItem('antipode-loc-seen'); } catch (_) {}
-    if (seen) askCompass();   // 説明のシートが出ないとき：押した操作の中でコンパスを聞く（iPhoneの決まり）
+    if (locationExplained()) askCompass();   // 説明のシートが出ないとき：押した操作の中でコンパスを聞く（iPhoneの決まり）
     // 位置情報の許可にも答えてから、外の説明を始める（許可の画面の裏で、説明が流れてしまわないように。答えが遅いときも8秒で始める）
     needWorld().then(ok => (ok ? Promise.race([sensors.pendingLocation, new Promise(r => setTimeout(r, 8000))]) : null))
       .then(() => { firstOutGo = false; markSeen('door'); startTutor(true); });
@@ -4386,8 +4388,7 @@ window.JAPANESE_ONLY = true;
     return askCompass();   // iPhone ではボタンを押した処理の中で呼ぶ
   }
   function needWorld() {   // 外に出てよければ true
-    let seen = false; try { seen = !!localStorage.getItem('antipode-loc-seen'); } catch (_) {}
-    if (seen) {
+    if (locationExplained()) {
       if (locBlocked()) { helpNote('roomNote', 'loc'); return Promise.resolve(false); }   // 拒否されている：許可を求めず、外にも出ない
       return askPermsNow().then(() => !locBlocked());
     }
