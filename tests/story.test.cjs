@@ -23,7 +23,7 @@ test('絵本の本文・絵・点が6つで、旅は談話室ととっておき�
 test('絵本には掲載中の絵はがきと切手だけを使う', () => {
   const ready = JSON.parse(read('travel/places.json')).filter(row => row.ready);
   const allowed = new Set(ready.flatMap(row => [row.illustration, row.stamp]));
-  const files = [...html.matchAll(/url\(travel\/((?:illustrations|stamps)\/[^)]+)\)/g)].map(m => m[1]);
+  const files = [...read('app.css').matchAll(/url\(travel\/((?:illustrations|stamps)\/[^)]+)\)/g)].map(m => m[1]);
   assert.ok(files.some(f => f.startsWith('illustrations/')));
   assert.ok(files.some(f => f.startsWith('stamps/')));
   for (const f of files) assert.ok(allowed.has(f), f);
