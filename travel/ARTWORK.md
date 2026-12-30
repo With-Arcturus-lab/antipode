@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には76か所の絵はがきと切手、計152点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)、[オークランドからウィーンまでの10か所](#オークランドからウィーンまでの10か所)、[東京からブリュッセルまでの10か所](#東京からブリュッセルまでの10か所)は末尾にあります。
+この台帳には86か所の絵はがきと切手、計172点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の18か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)、[ウランバートルからパースまでの6か所](#ウランバートルからパースまでの6か所)、[ソウルからイスタンブールまでの10か所](#ソウルからイスタンブールまでの10か所)、[大阪からケアンズまでの10か所](#大阪からケアンズまでの10か所)、[イリオモテヤマネコの切手7枚の改訂](#イリオモテヤマネコの切手7枚の改訂)、[オークランドからウィーンまでの10か所](#オークランドからウィーンまでの10か所)、[東京からブリュッセルまでの10か所](#東京からブリュッセルまでの10か所)、[ミュンヘンからバンクーバーまでの10か所](#ミュンヘンからバンクーバーまでの10か所)は末尾にあります。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -80,6 +80,16 @@
 | コペンハーゲン | [絵はがき](illustrations/copenhagen.png) | [切手](stamps/copenhagen-stamp.webp) |
 | アンカレッジ | [絵はがき](illustrations/anchorage.png) | [切手](stamps/anchorage-stamp.webp) |
 | ブリュッセル | [絵はがき](illustrations/brussels.png) | [切手](stamps/brussels-stamp.webp) |
+| ミュンヘン | [絵はがき](illustrations/munich.png) | [切手](stamps/munich-stamp.webp) |
+| 釜山 | [絵はがき](illustrations/busan.png) | [切手](stamps/busan-stamp.webp) |
+| キト | [絵はがき](illustrations/quito.png) | [切手](stamps/quito-stamp.webp) |
+| コロンボ | [絵はがき](illustrations/colombo.png) | [切手](stamps/colombo-stamp.webp) |
+| サンフランシスコ | [絵はがき](illustrations/sanfrancisco.png) | [切手](stamps/sanfrancisco-stamp.webp) |
+| メルボルン | [絵はがき](illustrations/melbourne.png) | [切手](stamps/melbourne-stamp.webp) |
+| ストックホルム | [絵はがき](illustrations/stockholm.png) | [切手](stamps/stockholm-stamp.webp) |
+| ケープタウン | [絵はがき](illustrations/capetown.png) | [切手](stamps/capetown-stamp.webp) |
+| ホーチミン | [絵はがき](illustrations/hochiminh.png) | [切手](stamps/hochiminh-stamp.webp) |
+| バンクーバー | [絵はがき](illustrations/vancouver.png) | [切手](stamps/vancouver-stamp.webp) |
 
 ## リスボン
 
@@ -1165,3 +1175,98 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 - [切手](stamps/brussels-stamp.webp)（112,052 バイト）　原画 1254 × 1254 px。いちごと白いクリームをのせた大きなワッフルに、丸いシマエナガが寄り添うブリュッセル切手。
 - 旅先の出典　[visit.brussels「ブリュッセルのワッフル」](https://www.visit.brussels/en/visitors/where-to-eat/waffles.html)
 - 制作時の確認　観光局の文章・画像の複製や加工などには事前の書面同意が必要。長方形で格子のある食べ物の特徴に絞り、包装や実店舗、アトミウム、漫画壁画、像を使わない。　[ブリュッセルのワッフル](https://www.visit.brussels/en/visitors/where-to-eat/waffles.html) ・ [観光局サイト利用条件](https://www.visit.brussels/en/visitors/about-us/general-terms-and-conditions-of-use-of-the-website)
+
+## ミュンヘンからバンクーバーまでの10か所
+
+2026-12-30　既存の10地点に各2点を追加。Antipodeの動物原画と既存切手を参照し、画像生成ツールで制作した。切手は透過WebP（512×512）、絵はがきはPNG（358×165）。現地の案内資料は事実の確認に使用。風景は複数の特徴を組み合わせた創作で、実際の眺望とは異なる。
+
+切手は承認済みの57〜76か所目を見本に、同じ動物の輪郭・陰影・小物のドットを等倍で比較し、10枚の粒の大きさを調整した。
+
+**類似確認（2026年12月30日）**　テスト版 `11a6caf` の切手10枚と絵はがき10枚を確認した。各画像を同じ種類の残り85枚と比較し、切手は共通の枠と地名帯を除いて、左右反転した場合も含めて構図を見比べた。公開作品は地名、風景、動物、しぐさを組み合わせて各地2通り、計20通りのキーワードで検索し、結果のサムネイルを目視で照合した。画像や画像URLを検索サービスに送る逆画像検索は行っていない。
+
+コロンボとカトマンズは夕空、赤い凧、ノウサギが共通する。コロンボでは海辺の草地で耳を風になびかせ、カトマンズでは屋上で糸巻きを手に凧を揚げている。サンフランシスコの家並みやバンクーバーの桜と雪山には同じ題材の公開作品があったが、霧から顔を出すタヌキや、しっぽの花びらを振り返るヤマネの配置まで見比べ、確認した範囲で描き直しが必要な類似は見つからなかった。この確認は個別の許諾取得や権利の保証を意味しない。
+
+### ミュンヘン
+
+- 場所ID　DE-ミュンヘン　タヌキ　切手表記 MUNICH
+- [絵はがき](illustrations/munich.png)（172,789 バイト）　原画 1844 × 853 px。木漏れ日の長いテーブルで、タヌキがプレッツェルのかごの隣に座る。
+- [切手](stamps/munich-stamp.webp)（117,468 バイト）　原画 1254 × 1254 px。大きなプレッツェルの穴からタヌキが両目をのぞかせるミュンヘンの切手。
+- 旅先の出典　[ミュンヘン観光局「ミュンヘンの食文化」](https://www.munich.travel/en/topics/eat-drink/bavarian-food)
+- 制作時の確認　ミュンヘン観光局の写真・映像は観光宣伝や報道など用途限定。特定の店やビール銘柄、祭りの標章、公式写真の再現を避ける。　[ビアガーデンとプレッツェル](https://www.munich.travel/en/topics/eat-drink/bavarian-food) ・ [市の写真・映像利用条件](https://www.munich.travel/en/topics/b2b/news/film-and-photo-service)
+- 修正内容　プレッツェルの下側までつなげ、穴を3つ描いた。
+
+### 釜山
+
+- 場所ID　KR-釜山　シマエナガ　切手表記 BUSAN
+- [絵はがき](illustrations/busan.png)（166,671 バイト）　原画 1844 × 853 px。港の灯りを背に、シマエナガが屋台のオムクの鍋のそばで湯気に包まれる。
+- [切手](stamps/busan-stamp.webp)（107,364 バイト）　原画 1254 × 1254 px。串に刺したオムクと白いシマエナガが並び、奥に光る橋が見える釜山の切手。
+- 旅先の出典　[釜山観光公社「オムクの手作り体験」](https://visitbusan.net/index.do?lang_cd=en&menuCd=DOM_000000302008001000&uc_seq=447)
+- 制作時の確認　釜山市の公開素材は公共ヌリの種別で商用・改変条件が異なる。市や店舗の画像、店名、包装、キャラクターを使わず、料理の形を描く。　[釜山とオムク](https://visitbusan.net/index.do?lang_cd=en&menuCd=DOM_000000302008001000&uc_seq=447) ・ [釜山市の著作権方針](https://www.busan.go.kr/cright)
+
+### キト
+
+- 場所ID　EC-キト　イリオモテヤマネコ　切手表記 QUITO
+- [絵はがき](illustrations/quito.png)（173,440 バイト）　原画 1847 × 851 px。山あいの街を見渡す庭で、イリオモテヤマネコが花のそばのハチドリを見つめる。
+- [切手](stamps/quito-stamp.webp)（116,284 バイト）　原画 1254 × 1254 px。赤い花の下で羽ばたく緑のハチドリをイリオモテヤマネコが見上げるキトの切手。
+- 旅先の出典　[キト観光局「街で出会える鳥たち」](https://visitquito.ec/es/quito-es-un-paraiso-para-observar-aves-mas-de-100-especies-viven-en-la-ciudad/)
+- 制作時の確認　市内の野鳥と植生を題材にする。Visit Quitoアプリの図版・ロゴ等は権利保護対象。実在の保護区、給餌場、展望施設、像を再現しない。　[市内のハチドリ](https://visitquito.ec/es/quito-es-un-paraiso-para-observar-aves-mas-de-100-especies-viven-en-la-ciudad/) ・ [Visit Quitoアプリの規約](https://visitquito.ec/terminos-y-condiciones-de-uso-de-la-app-visit-quito/)
+- 修正内容　絵はがきから丘の上の像を除いた。
+
+### コロンボ
+
+- 場所ID　LK-コロンボ　ノウサギ　切手表記 COLOMBO
+- [絵はがき](illustrations/colombo.png)（184,466 バイト）　原画 1846 × 852 px。夕暮れの海辺で、笑顔のノウサギの耳と草の穂が、空を舞う凧の尾と同じ方向になびく。
+- [切手](stamps/colombo-stamp.webp)（115,324 バイト）　原画 1254 × 1254 px。夕日の浜辺で、赤い凧の尾とノウサギの両耳が風になびくコロンボの切手。
+- 旅先の出典　[スリランカ政府観光局「ゴール・フェイス・グリーン」](https://www.srilanka.travel/attractions/galle-face-green)
+- 制作時の確認　ゴール・フェイス・グリーンの現地利用・イベント規定と、観光局の素材の複製・翻案条件を区別。場所固有の建物・催事・他者の凧の意匠を写さず、架空の海辺にする。　[海辺の凧揚げ](https://www.srilanka.travel/attractions/galle-face-green) ・ [観光局の利用条件](https://srilanka.travel/terms-and-conditions) ・ [広場の運営方針](https://www.cabinetoffice.gov.lk/cab/index.php?Itemid=49&dID=12880&id=16&lang=en&option=com_content&view=article)
+- 修正内容　絵はがきは耳と草の穂、凧の尾が同方向になびく笑顔の版を使用。
+
+### サンフランシスコ
+
+- 場所ID　US-サンフランシスコ　タヌキ　切手表記 SAN FRANCISCO
+- [絵はがき](illustrations/sanfrancisco.png)（170,365 バイト）　原画 1842 × 854 px。タヌキのいる坂道に色とりどりの家が並び、坂の上は霧に包まれている。
+- [切手](stamps/sanfrancisco-stamp.webp)（107,584 バイト）　原画 1254 × 1254 px。坂道を覆う白い霧からタヌキの顔がのぞくサンフランシスコの切手。
+- 旅先の出典　[サンフランシスコ観光協会「ペインテッド・レディーズ」](https://www.sftravel.com/things-to-do/attractions/iconic-sf/painted-ladies)
+- 制作時の確認　ペインテッド・レディーズそのものを再現せず、家の数、色、並び、角度を創作する。米国著作権法120条(a)と観光局写真の利用条件を別に確認。壁画や実在の住所、橋のロゴも避ける。　[丘の住宅](https://www.sftravel.com/things-to-do/attractions/iconic-sf/painted-ladies) ・ [写真ライブラリの条件](https://www.sftravel.com/members/info/how-to-work-san-francisco-travels-media-relations-department) ・ [米国法120条](https://uscode.house.gov/us/usc/119-124/t17/s120/) ・ [霧の季節](https://www.sftravel.com/article/best-time-to-visit-san-francisco)
+
+### メルボルン
+
+- 場所ID　AU-メルボルン　モモンガ　切手表記 MELBOURNE
+- [絵はがき](illustrations/melbourne.png)（168,323 バイト）　原画 1846 × 852 px。朝焼けの街を気球が飛び、岸辺のモモンガの前の川にその姿が映る。
+- [切手](stamps/melbourne-stamp.webp)（104,626 バイト）　原画 1254 × 1254 px。モモンガが川面に逆さに映ったしま模様の気球をのぞき込むメルボルンの切手。
+- 旅先の出典　[ビクトリア州政府観光局「メルボルンの気球の旅」](https://www.visitmelbourne.com/regions/Melbourne/see-and-do/Outdoor-and-adventure/Ballooning-and-scenic-flights/)
+- 制作時の確認　州観光局の画像、ブランド、運航会社の機体意匠を使わない。実在の高層ビルや競技場を特定できない遠景と独自の配色で描く。　[街の上の朝の気球](https://www.visitmelbourne.com/regions/Melbourne/see-and-do/Outdoor-and-adventure/Ballooning-and-scenic-flights/) ・ [州観光局の利用条件](https://www.visitvictoria.com/legal-notices)
+- 修正内容　水面の気球の反射を残し、余分な顔の映り込みを除いた。
+
+### ストックホルム
+
+- 場所ID　SE-ストックホルム　ヤマネ　切手表記 STOCKHOLM
+- [絵はがき](illustrations/stockholm.png)（170,573 バイト）　原画 1846 × 852 px。夕暮れの水辺でヤマネが赤い実を手に座り、対岸に赤い家が見える。
+- [切手](stamps/stockholm-stamp.webp)（109,616 バイト）　原画 1254 × 1254 px。赤い木の家を背に、ヤマネが赤い実を両手で包むストックホルムの切手。
+- 旅先の出典　[ストックホルム観光局「ストックホルムの群島」](https://www.visitstockholm.com/see-do/excursions/where-to-stay-in-the-stockholm-archipelago/)
+- 制作時の確認　市のメディアバンクは報道関係者向けの案内。収集用画像への転用を前提にせず、実在の宿、特定の島の形、フェリーの標章を避ける。　[群島の風景](https://www.visitstockholm.com/see-do/excursions/where-to-stay-in-the-stockholm-archipelago/) ・ [ストックホルム市のメディア案内](https://www.stockholmbusinessregion.com/what-we-offer/for-media/)
+
+### ケープタウン
+
+- 場所ID　ZA-ケープタウン　ヤンバルクイナ　切手表記 CAPE TOWN
+- [絵はがき](illustrations/capetown.png)（170,516 バイト）　原画 1844 × 853 px。青い入り江を見渡す木道で、ヤンバルクイナが向こうの浜のペンギンを眺める。
+- [切手](stamps/capetown-stamp.webp)（113,530 バイト）　原画 1254 × 1254 px。木道のヤンバルクイナと岩の上のケープペンギンが見つめ合うケープタウンの切手。
+- 旅先の出典　[南アフリカ国立公園局「ボルダーズのペンギン」](https://www.sanparks.org/parks/table-mountain/what-to-do/attractions/boulders-penguin-colony)
+- 制作時の確認　SANParksは園内の商業撮影を許可制とし、サイトの写真・図版などの再利用にも書面同意を求める。公園内では撮影せず、実際の景観や施設配置・標章は再現しない。海辺の野生動物を独自に描く。　[ペンギンの観察案内](https://www.sanparks.org/parks/table-mountain/what-to-do/attractions/boulders-penguin-colony) ・ [公園の利用条件](https://www.sanparks.org/legal/terms-conditions) ・ [現地撮影の規定](https://www.sanparks.org/parks/table-mountain/filming-photography-events)
+- 修正内容　ヤンバルクイナとケープペンギンの視線が合うように調整した。
+
+### ホーチミン
+
+- 場所ID　VN-ホーチミン　イリオモテヤマネコ　切手表記 HO CHI MINH
+- [絵はがき](illustrations/hochiminh.png)（175,131 バイト）　原画 1846 × 852 px。雨上がりの路地に面したテーブルで、イリオモテヤマネコがコーヒーのしずくを待つ。
+- [切手](stamps/hochiminh-stamp.webp)（119,182 バイト）　原画 1254 × 1254 px。銀色のフィンからグラスに落ちる一滴をイリオモテヤマネコが見つめるホーチミンの切手。
+- 旅先の出典　[ベトナム政府観光局「ベトナムのコーヒー文化」](https://vietnam.travel/things-to-do/taste-vietnam-story-behind-its-beloved-coffee-culture/)
+- 制作時の確認　ベトナム政府観光サイトの写真や文章の改変・商用転用には制限があるため、抽出の仕組みだけ参考にする。実店舗、ブランドのグラスや看板は描かない。　[フィンで淹れるコーヒー](https://vietnam.travel/things-to-do/taste-vietnam-story-behind-its-beloved-coffee-culture/) ・ [観光サイト利用条件](https://vietnam.travel/term-conditions/) ・ [街の喫茶文化](https://vietnam.travel/things-to-do/11-cool-cafes-try-hcmc/)
+
+### バンクーバー
+
+- 場所ID　CA-バンクーバー　ヤマネ　切手表記 VANCOUVER
+- [絵はがき](illustrations/vancouver.png)（167,363 バイト）　原画 1846 × 852 px。雪の残る山と海を望む桜の木の下で、ヤマネがしっぽの先の花びらを振り返る。
+- [切手](stamps/vancouver-stamp.webp)（112,278 バイト）　原画 1254 × 1254 px。ヤマネのしっぽに桜の花びらが一枚乗ったバンクーバーの切手。
+- 旅先の出典　[バンクーバー観光局「街に咲く桜」](https://www.destinationvancouver.com/inspirations/cherry-blossoms)
+- 制作時の確認　観光局のコンテンツは同局または提供者が権利を持つ。写真・桜祭りのロゴ・作品・実在の住宅を使わず、花と山の季節感で描く。　[春の桜](https://www.destinationvancouver.com/inspirations/cherry-blossoms) ・ [観光局の利用条件](https://www.destinationvancouver.com/terms-of-service)
