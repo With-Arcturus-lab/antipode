@@ -4327,7 +4327,7 @@ window.JAPANESE_ONLY = true;
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function famSetRooms(rooms) { famRooms = rooms; famLoadedAt = Date.now(); }
   // 取得だけではメニューの一覧・確認時刻を変えない。直行、参加、入室中の確認にも使う。
-  function famLoad() { return rpc('my_families'); }
+  function famLoad(signal) { return rpc('my_families', {}, signal); }
   // ----- 家族の部屋のメニュー：一覧 → 部屋 → 招待／呼び名、と1画面ずつ -----
   // 部屋には名前がないので、自分以外の人の呼び名で見分ける（自分だけの部屋は「まだあなただけ」）
   let famStack = [];   // 開いている画面の順番（もどる用）
@@ -4336,7 +4336,7 @@ window.JAPANESE_ONLY = true;
   function loadFamMenu() {
     if (famMenuLoading) return famMenuLoading;
     const script = document.createElement('script');
-    script.src = 'family/menu-requests.js?v=2';
+    script.src = 'family/menu-requests.js?v=4';
     famMenuLoading = new Promise((resolve, reject) => {
       const timeout = setTimeout(reject, 10000);
       script.onload = () => { clearTimeout(timeout); resolve(); };
@@ -4346,6 +4346,7 @@ window.JAPANESE_ONLY = true;
       famMenu = window.createFamilyMenuRequests({
         rpc,
         loadRooms: famLoad, setRooms: famSetRooms,
+        getRoom: id => famRooms.find(room => room.id === id),
         showList: () => famShow('list'),
         loadFailed: () => { $('famView').innerHTML = '<p class="aErr">読みこめませんでした。電波を確認してね</p>'; },
         saved: () => { toast('呼び名を変えました'); famBackTo(); },
@@ -4502,19 +4503,23 @@ window.JAPANESE_ONLY = true;
     };
   }
   // ③ 招待：いちばん大きいのは「送る」。URLの文字は見せない。作り直しは「こまったとき」の中
-  const famInviteResets = new Map();
   function famViewInvite(v, r) {
     $('famTitle').textContent = tr('大切な人を招待する');
-    const pending = famInviteResets.get(r.id);
+    const unavailable = () => {
+      v.innerHTML = '<p class="aErr" role="alert">招待URLを確認できませんでした。</p><button type="button" data-a="reload">部屋の一覧を読み直す</button>';
+      v.querySelector('[data-a=reload]').onclick = openFam;
+    };
+    const pending = famMenu.pendingInvite(r.id);
     if (pending) {
       // 戻って開き直した場合も、再発行が終わるまで旧URLやQRを表示しない。
-      v.innerHTML = '<p class="sub" role="status">招待URLを作り直しています…</p>';
+      v.innerHTML = '<p class="sub" role="status">招待URLを確認しています…</p>';
       return famMenu.run({
         request: () => pending,
         success: () => { toast('新しい招待URLにしました'); famShow('invite', r, false); },
-        failure: () => { v.innerHTML = '<p class="aErr" role="alert">招待URLを確認できませんでした。部屋の一覧を開き直してね。</p>'; },
+        failure: unavailable,
       });
     }
+    if (!r.code) return unavailable();
     const url = famUrl(r.code);
     v.innerHTML = `<p class="sub">${esc(tr('この招待を受け取った人は、この部屋に入れます（期限なし・6人まで）。招待したい人にだけ送ってね。'))}</p>
       <div class="famQr"></div>
@@ -4530,15 +4535,7 @@ window.JAPANESE_ONLY = true;
     const reset = v.querySelector('[data-a=reset]');
     reset.onclick = () => {
       if (!confirm(tr('招待URLを作り直しますか？前の招待は使えなくなります。'))) return;
-      // 画面を離れても、サーバーで無効になった招待コードは手元の一覧でも差し替える。
-      const previous = r.code;
-      const request = rpc('reset_family_code', { room: r.id }).then(code => {
-        if (!code) return null;
-        const cached = famRooms.find(room => room.id === r.id);
-        if (cached && cached.code === previous) cached.code = code;
-        return code;
-      }).finally(() => famInviteResets.delete(r.id));
-      famInviteResets.set(r.id, request);
+      famMenu.resetInvite(r);
       return famViewInvite(v, r);
     };
   }
@@ -5417,8 +5414,9 @@ window.JAPANESE_ONLY = true;
   if (PASS_WORDS !== WORDS) document.querySelectorAll('.passHint.jaOnly').forEach(e => e.classList.add('hidden'));
   const normId = u => String(u || '').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^(.{4})(.{4})$/, '$1-$2');
 
-  async function rpc(fn, args) {
-    const r = await sb.rpc(fn, args || {});
+  async function rpc(fn, args, signal) {
+    const request = sb.rpc(fn, args || {});
+    const r = await (signal && request.abortSignal ? request.abortSignal(signal) : request);
     if (r.error) throw r.error;
     return r.data;
   }
