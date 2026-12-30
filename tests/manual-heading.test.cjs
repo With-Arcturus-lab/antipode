@@ -35,7 +35,7 @@ function setup(scene, { compassDenied = false, tut = null } = {}) {
     ctx.document.createElement = () => ({ style: {}, animate: () => ({}) });
     ctx.document.body = { appendChild() {} };
     Object.assign(ctx, {
-      performance: { now: () => 1000 }, setTimeout() {}, scenes: { after() {} }, tutSay() {}, joined: false,
+      performance: { now: () => 1000 }, setTimeout() {}, scenes: { after() {} }, tutSay() {}, channel: null,
       myAnimal: 'tanuki', animalVoice: () => taps++, pl: { getBoundingClientRect: () => ({}) },
     });
   }

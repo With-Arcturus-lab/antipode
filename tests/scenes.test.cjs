@@ -127,13 +127,14 @@ test('相手が去った直後に自分で戻ると、退場の予約で移動�
   assert.equal(ctx.scene, 'coffee');
 });
 
-for (const [file, part] of [['scenes.js', '画面の切り替え'], ['travel/album.js', 'スタンプ帳の表示']]) {
+for (const [file, part] of [['scenes.js', '画面の切り替え'], ['realtime.js', '通信'], ['travel/album.js', 'スタンプ帳の表示']]) {
   test(file + ' の読み込み失敗時に再読み込みを案内する', () => {
     const app = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(([, js]) => js.includes('window.AntipodeGeo'));
     assert.ok(html.slice(0, app.index).includes('src="' + file + '?v='));
     const button = {}, start = { querySelector: () => button };
     const window = { AntipodeGeo: {}, createAntipodeAudio() {}, createAnimalAnimations() {}, AntipodeCalendar: {}, createAntipodeSensors() {} };
     if (file !== 'scenes.js') window.createAntipodeScenes = () => {};
+    if (file !== 'travel/album.js') window.createStampAlbum = () => {};
     let reloads = 0;
     vm.runInNewContext(app[1], {
       window, document: { getElementById: () => start }, getComputedStyle: () => ({ display: 'none' }),
