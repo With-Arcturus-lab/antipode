@@ -575,6 +575,7 @@ window.JAPANESE_ONLY = true;
 <script src="audio.js?v=1"></script>
 <script src="animals.js?v=1"></script>
 <script src="calendar.js?v=1"></script>
+<script src="sensors.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -592,7 +593,8 @@ window.JAPANESE_ONLY = true;
     : !window.AntipodeGeo ? '方角と距離の計算'
     : !window.createAntipodeAudio ? '音の再生'
     : !window.createAnimalAnimations ? '動物の表示'
-    : !window.AntipodeCalendar ? '季節と月の表示' : null;
+    : !window.AntipodeCalendar ? '季節と月の表示'
+    : !window.createAntipodeSensors ? 'コンパスと位置情報の取得' : null;
   if (part) {
     // 共通CSSがないと非表示の画面も並んでしまうため、案内だけを残す。
     const target = styleReady ? document.getElementById('startBtns') : document.body;
@@ -654,8 +656,6 @@ window.JAPANESE_ONLY = true;
   const RANGE_OUT = 40;      // 一度向いたら、ここまでずれるまでは「向いている」のまま
   const GRACE_MS = 1500;     // 向き合ったあと、一瞬それても向き合ったままにする時間
   const HOLD_MS = 1000;      // 二人がこの時間向き合い続けたらピコン
-  const SMOOTH = 0.12;       // 方角のなめらかさ
-  const DECLINATION = -8;    // 磁北と真北のずれ（日本付近）
   const SEND_MS = 250;       // 自分の向きを送るかどうかを確かめる間隔（変化があれば、最大でこの間隔で送る）
   const POSE_KEEP_MS = 1000; // 変化がなくても、この間隔では送る（相手は STALE_MS 届かないと「向いていない」とみなす）
   const POSE_TURN = 3;       // 向きがこれだけ（度）変わったら送る
@@ -705,7 +705,7 @@ window.JAPANESE_ONLY = true;
   // この端末ではじめて開いたか（動物をまだ選んでいなくて、「はじめて？」にも答えていない）
   const FRESH_DEVICE = (() => { try { return !localStorage.getItem('antipode-animal') && !localStorage.getItem('antipode-first-done'); } catch (_) { return false; } })();
   let realHere = null, realHereAt = 0, placeKey = 'here';   // realHereAt：その位置を受けとった時刻（古い位置を使わないため）
-  let heading = null, sx = 0, sy = 0, gotEvent = false, compassDenied = false;
+  let heading = null, gotEvent = false, compassDenied = false;
   let meFacing = false, partner = null;
   let mutualSince = null, fired = false, lostSince = null, connected = false;
   let myWant = false, wantUntil = 0, hugUntil = 0;
@@ -1020,22 +1020,13 @@ window.JAPANESE_ONLY = true;
   }
 
   // ===== コンパス =====
-  function screenAngle() {
-    if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
-    return typeof window.orientation === 'number' ? window.orientation : 0;
-  }
-  function onOrient(e) {
-    if (e.beta != null) { tiltB = e.beta; tiltG = e.gamma; }
-    let h = null;
-    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
-    else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) h = (360 - e.alpha) % 360;
-    if (h == null) return;
-    if (!gotEvent) { gotEvent = true; syncTurnControl(); }
-    const r = rad((h + screenAngle() + DECLINATION + 720) % 360);
-    if (heading === null) { sx = Math.cos(r); sy = Math.sin(r); }
-    else { sx += (Math.cos(r) - sx) * SMOOTH; sy += (Math.sin(r) - sy) * SMOOTH; }
-    heading = (deg(Math.atan2(sy, sx)) + 360) % 360;
-  }
+  const sensors = window.createAntipodeSensors({
+    onTilt(beta, gamma) { tiltB = beta; tiltG = gamma; },
+    onHeading(value) {
+      heading = value;
+      if (!gotEvent) { gotEvent = true; syncTurnControl(); }
+    }
+  });
 
   // ===== 相手の方角を探す：毎フレームの判定と見た目 =====
   const pl = $('partnerLight'), plCore = $('pl-core'), progressArc = $('progress').querySelector('circle');
@@ -3898,10 +3889,10 @@ window.JAPANESE_ONLY = true;
   //  ・断られた（コード1）ときだけは覚えておいて、もう許可を求めない
   function getLocation() {
     if (locReq && locReq.outing === outingId) return locReq.p;
-    if (locDenied || !('geolocation' in navigator)) return Promise.resolve(false);
+    if (locDenied || !sensors.canLocate()) return Promise.resolve(false);
     const req = { outing: outingId };
     req.p = new Promise(done => {
-      navigator.geolocation.getCurrentPosition(pos => {
+      sensors.getPosition(pos => {
         if (locReq === req) locReq = null;
         if (locBlocked()) { done(false); return; }   // 待っているあいだに拒否へ変わった：届いた位置も使わない
         const at = Math.min(Date.now(), Number(pos.timestamp) || Date.now());   // 測位した時刻
@@ -3922,7 +3913,7 @@ window.JAPANESE_ONLY = true;
           else note('outsideNote', '位置がわかりませんでした。電波のよいところで、もう一度ドアから出てね');
         }
         done(false);
-      }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 2 * 60 * 1000 });   // キャッシュは2分まで
+      });
     });
     locReq = req;
     return req.p;
@@ -4431,7 +4422,7 @@ window.JAPANESE_ONLY = true;
   // ・ブラウザが位置情報を許可しているか　　　→ geoState（ブラウザに聞く。開いたときに調べておく）
   // この2つは別のもの。アカウントがあるかどうかとも関係ない
   let geoState = 'unknown';
-  try { if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(st => { applyGeo(st.state); st.onchange = () => applyGeo(st.state); }).catch(() => {}); } catch (_) {}
+  sensors.observePermission(applyGeo);
   // ブラウザの許可が変わったとき（再読み込みなしでも）：
   //   拒否になった → もう求めない・前の位置も使わない（通信からも消す）
   //   許可・確認待ちに戻った → また取りに行ける
@@ -4497,20 +4488,10 @@ window.JAPANESE_ONLY = true;
   }
   // コンパスと位置情報：画面にふれたときにしか許可を聞けないので、必要になったときに聞く
   // コンパスの許可（iPhoneだけ必要）。押した操作の中で呼ぶこと。何度呼んでも、聞くのは1回だけ
-  let compassAsked = false, compassP = null;
-  // コンパスに許可の確認が出る端末（iPhone・iPad）か。確認が出ない端末では、聞かずに使い始めてよい
-  const compassNeedsAsk = () => typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+  let compassP = null;
   function askCompass() { if (!compassP) compassP = askCompassOnce(); return compassP; }
   async function askCompassOnce() {
-    compassAsked = true;
-    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      let denied;
-      try { denied = (await DeviceOrientationEvent.requestPermission()) !== 'granted'; }
-      catch (_) { denied = true; }
-      // スマホで断られたときだけ鍵をかける（パソコンは手動で試せるようにする）
-      compassDenied = denied && matchMedia('(pointer: coarse)').matches;
-    }
-    if (!compassDenied) window.addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient);
+    compassDenied = await sensors.askCompass();
     if (compassDenied) helpNote('roomNote', 'compass');
     // コンパスがないときは、指・マウス・キーボードで向きを変えられるようにする
     setTimeout(() => {
