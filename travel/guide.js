@@ -214,6 +214,28 @@ window.createTravelGuide = function ({
     image.src = card.stamp;
     return image;
   }
+  // 消印は詳細画面だけに重ね、切手の原画と保存済みの記録は変更しない。
+  function postmark(date) {
+    const mark = node('tg-postmark', `
+      <svg viewBox="0 0 220 124" aria-hidden="true" focusable="false" fill="none" stroke="currentColor">
+        <g stroke-width="1.6" stroke-linecap="round">
+          <path d="M3 37c30-10 60 17 99 0M2 51c30-10 58 17 96 0M3 65c30-10 59 17 94 0"/>
+          <circle cx="158" cy="62" r="60" stroke-width="2.2" stroke-linecap="butt" stroke-dasharray="39 1 6 1.5 17 .7 31 1"/>
+          <circle cx="158" cy="62" r="56.5" stroke-width="1"/>
+          <path d="M108 45h100M108 78h100"/>
+          <path stroke-linejoin="round" d="M145 92l27-6-12 19-4-9zM156 96l16-10"/>
+        </g>
+        <path id="tg-postmark-arc" stroke="none" d="M117 62a41 41 0 0 1 82 0"/>
+        <g text-anchor="middle" fill="currentColor" stroke="none">
+          <text font-family="Georgia,serif" font-weight="bold" font-size="13" letter-spacing="2.4"><textPath href="#tg-postmark-arc" startOffset="50%">ANTIPODE</textPath></text>
+          <text class="tg-postmark-date" x="158" y="68" font-size="18" font-weight="bold" font-family="monospace" textLength="101" lengthAdjust="spacingAndGlyphs"></text>
+          <path d="M129 85l1.5 5 4.5 1.5-4.5 1.5-1.5 5-1.5-5-4.5-1.5 4.5-1.5zM187 85l1.5 5 4.5 1.5-4.5 1.5-1.5 5-1.5-5-4.5-1.5 4.5-1.5z"/>
+        </g>
+      </svg>`);
+    // 端末のタイムゾーンにかかわらず、記録された暦日をそのまま使う。
+    mark.querySelector('.tg-postmark-date').textContent = date.replace(/-/g, '.');
+    return mark;
+  }
   function viewStamp(place, date, flag) {
     const card = cards.get(place.id);
     const body = node('tg-panel tg-collection');
@@ -222,12 +244,17 @@ window.createTravelGuide = function ({
     const showFlag = () => {
       const fallback = paragraph('tg-flag-stamp', flag);
       fallback.setAttribute('aria-hidden', 'true');
+      frame.classList.remove('tg-stamped');
       frame.replaceChildren(fallback);
     };
     if (card) {
       const image = stampImage(card);
       image.addEventListener('error', showFlag);
       frame.append(image);
+      if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        frame.classList.add('tg-stamped');
+        frame.append(postmark(date));
+      }
     } else showFlag();
     const name = document.createElement('h3');
     name.textContent = place.n;
