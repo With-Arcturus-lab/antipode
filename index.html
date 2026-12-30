@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<script src="config.js?v=1"></script>   <!-- 接続先などの設定。本番とテストでこのファイルだけが違う -->
+<script src="config.js?v=1"></script>   <!-- 接続先など、環境ごとの設定 -->
 <script>
 // false に戻すと、以前の言語設定・辞書・選択メニューを再び利用できる。
 window.JAPANESE_ONLY = true;
@@ -416,15 +416,7 @@ window.JAPANESE_ONLY = true;
 </div>
 <div id="tutAsk" class="hidden">
   <div class="sheet asheet">
-    <div id="tutAskPick">
-      <p class="sheetTitle" id="tutAskTitle">星の子が待っています</p>
-      <p class="sub" id="tutAskLead">外では、遠くに見える光を目印に、相手の方を向きます。星の子と、ハグまで練習してみる？</p>
-      <button id="tutAskMeet" class="hidden">外で待ち合わせへ</button>
-      <button id="tutAskGo">星の子と練習する</button>
-      <button class="quiet hidden" id="tutAskOut">練習せずに外へ</button>
-      <button class="textLink" id="tutAskBack">部屋にもどる</button>
-    </div>
-    <div id="tutAskUse" class="hidden">
+    <div id="tutAskUse">
       <p class="sheetTitle">スマホを向けて、星の子の光を探します</p>
       <p class="sub">向きを知るために、スマホのコンパスを使います。位置情報は使いません。</p>
       <p class="sub">コンパスがない端末では、指で左右になぞって探します。</p>
@@ -644,7 +636,7 @@ window.JAPANESE_ONLY = true;
     })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
   }
 
-  // ===== Supabase：接続先は config.js にだけ書く（本番とテストで config.js だけが違う） =====
+  // ===== Supabase：接続先は環境ごとの config.js にだけ書く =====
   // 置き場所と config.js が合っていなければ、つながずに止まる（取り違えて本番にテストの設定が入るのを防ぐ）
   const ENV = window.ANTIPODE_ENV;
   (function checkEnv() {
@@ -708,8 +700,6 @@ window.JAPANESE_ONLY = true;
     catch (_) { return randomId(12); }
   })();
   let scene = 'start';
-  // この端末ではじめて開いたか（動物をまだ選んでいなくて、「はじめて？」にも答えていない）
-  const FRESH_DEVICE = (() => { try { return !localStorage.getItem('antipode-animal') && !localStorage.getItem('antipode-first-done'); } catch (_) { return false; } })();
   let placeKey = 'here';
   let heading = null, gotEvent = false, compassDenied = false;
   let meFacing = false, partner = null;
@@ -975,8 +965,6 @@ window.JAPANESE_ONLY = true;
   bgImgs();   // 背景の絵は、開いてすぐ読み始める（季節と、動きを減らす設定で選ぶ）
   if (!panoUrl) $('pano').style.backgroundImage = `url(${panoFile()})`;   // 外の景色：月を描き込んだ絵ができるまでの間
 
-  function stageRect(name) { return $('scene-' + name).querySelector('.stage').getBoundingClientRect(); }
-
   // ===== 場面の切り替え =====
   function go(name) { scenes.show(scene, name); }
   const scenes = window.createAntipodeScenes({
@@ -1088,6 +1076,10 @@ window.JAPANESE_ONLY = true;
 
   // ===== 相手の方角を探す：毎フレームの判定と見た目 =====
   const pl = $('partnerLight'), plCore = $('pl-core'), progressArc = $('progress').querySelector('circle');
+  function renderProgress(prog) {
+    $('progress').style.opacity = prog > 0 ? 1 : 0;
+    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+  }
   function tick() {
     const now = performance.now();
     if (scene === 'find' || scene === 'outside' || scene === 'travel' || scene === 'tutor') turnPano();
@@ -1123,7 +1115,6 @@ window.JAPANESE_ONLY = true;
     const ad = Math.abs(diff);
     if (ad <= RANGE) meFacing = true; else if (ad > RANGE_OUT) meFacing = false;
 
-    // 相手の光を、地平線の上の「相手のいる方向」に置く
     // 相手の光は、景色の中の「相手のいる方角」に置く（画面の外なら、端でうっすら知らせる）
     const pm = panoMetrics();
     const x = Math.max(-20, Math.min(innerWidth + 20, innerWidth / 2 + diff / 360 * pm.w));
@@ -1172,8 +1163,7 @@ window.JAPANESE_ONLY = true;
     }
     pl.classList.toggle('hugring', hugProg > 0);
     pl.classList.toggle('hugready', hugProg >= 1);   // 自分は満ちた：相手を待っている
-    $('progress').style.opacity = prog > 0 ? 1 : 0;
-    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+    renderProgress(prog);
 
     updateHug(now, fresh && p.want);
     setWorldState();
@@ -1199,16 +1189,18 @@ window.JAPANESE_ONLY = true;
     else tSince = null;
     pl.classList.toggle('connected', tFired);
     const prog = !tFired && tSince !== null ? Math.min(1, (now - tSince) / HOLD_MS) : 0;
-    $('progress').style.opacity = prog > 0 ? 1 : 0;
-    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+    renderProgress(prog);
   }
 
-  function fire() {
-    fired = true;
-    addStat('face');
+  function signalAlignment() {
     const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     chime();
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
+  }
+  function fire() {
+    fired = true;
+    addStat('face');
+    signalAlignment();
   }
 
   // ===== ハグ =====
@@ -1258,14 +1250,17 @@ window.JAPANESE_ONLY = true;
 
   // ===== 鳴き声を届ける（方角を探す画面をタップ） =====
   let lastChirp = 0;
+  function showTapGlow(e) {
+    const g = document.createElement('div'); g.className = 'tapGlow';
+    g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
+    document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
+  }
   function chirpAt(e) {
     if (scene === 'tutor' && (!tut || tut.stage === 'intro' || tut.stage === 'seek' || tut.stage === 'picon')) return;   // 練習：トンの合図が出るまでは、声を出さない
     const now = performance.now();
     if (now - lastChirp < 500) return;
     lastChirp = now;
-    const g = document.createElement('div'); g.className = 'tapGlow';
-    g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
-    document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
+    showTapGlow(e);
     animalVoice(myAnimal);
     if (channel?.joined) channel.send({ type: 'broadcast', event: 'chirp', payload: { id: myKey, pitch: MY_PITCH, animal: myAnimal } });
     if (scene === 'tutor') tutTapped(e);
@@ -1310,7 +1305,6 @@ window.JAPANESE_ONLY = true;
   const seekSay = () => tut && tut.first
     ? (tut.virtual ? '誰かいるようです。\n左右になぞって、探してみよう' : '誰かいるようです。\nスマホを回して、探してみよう')
     : (tut && tut.virtual ? '左右になぞって、\n星の子の光をまんなかへ' : 'スマホを向けて、\n星の子の光をまんなかへ');   // 操作と目印を1行ずつ
-  // 流れ星：向いている方から右か左へ100°ずれたところに落ちる
   function tutFall() {
     if (!tut) return;
     // 本物のコンパスで練習するとき：星の子は北極星の方角（真北）で待っている。指でなぞるときは、今の向きから100°ずれたところ
@@ -1379,17 +1373,14 @@ window.JAPANESE_ONLY = true;
       pl.classList.toggle('hugring', prog > 0);
     }
     pl.classList.toggle('connected', tut.stage !== 'seek');
-    $('progress').style.opacity = prog > 0 ? 1 : 0;
-    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+    renderProgress(prog);
   }
   function kidPuff() { const k = $('starKid'); k.classList.remove('puff'); void k.offsetWidth; k.classList.add('puff'); scenes.after(() => k.classList.remove('puff'), 620); }
   // ピコン：星の子がこっちを見て、まばたき
   function tutPicon() {
     tut.stage = 'picon';
     $('swipeHint').classList.remove('on');
-    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
-    chime();
-    if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
+    signalAlignment();
     skFrame(1); scenes.after(() => skFrame(0), 200); scenes.after(() => skFrame(1), 420); scenes.after(() => skFrame(0), 560);
     tutSay('');
     scenes.after(() => { if (tut && tut.stage === 'picon') { tut.stage = 'tap'; $('tapHint').classList.add('on'); tutSay('星の子をタップ'); } }, 1300);
@@ -1778,9 +1769,7 @@ window.JAPANESE_ONLY = true;
   }
   function travelFire() {
     tFired = true;
-    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
-    chime();
-    if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
+    signalAlignment();
     const id = travel.antipode ? 'antipode' : travel.id;
     const first = addStamp(id);
     if (guide?.hasCard(travel)) guide.celebrate(travel, first);
@@ -2248,8 +2237,7 @@ window.JAPANESE_ONLY = true;
       st.text = tr('どこからか、誰かが残したこだまが聞こえる') + '\n' + (st.virtual ? tr('左右になぞって、光をまんなかへ') : tr(ad > 45 ? side : '光が正面に来るように、もう少し…'));
       if (prog > 0) st.text = tr('どこからか、誰かが残したこだまが聞こえる') + '\n' + tr('そのまま…');
     } else if (st.stage === 'met') st.text = tr('どこからか、誰かが残したこだまが聞こえる');
-    $('progress').style.opacity = prog > 0 ? 1 : 0;
-    progressArc.style.strokeDashoffset = (289 * (1 - prog)).toFixed(1);
+    renderProgress(prog);
   }
   // 帰るとき：誰とも会えなかった外出なら、声を置いていくか聞く（20時間に1回まで。聞いたら、断っても次は20時間あと）
   function echoShouldAsk() {
@@ -3014,9 +3002,7 @@ window.JAPANESE_ONLY = true;
     const now = Date.now();
     if (now - lastCoffeeChirp < 600) return;
     lastCoffeeChirp = now;
-    const g = document.createElement('div'); g.className = 'tapGlow';
-    g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
-    document.body.appendChild(g); setTimeout(() => g.remove(), 1000);
+    showTapGlow(e);
     const a = actors.get(myKey); if (!a) return;
     actorChirp(a);
     coffeeSend('chirp', { id: myKey });
@@ -3407,11 +3393,6 @@ window.JAPANESE_ONLY = true;
   }
 
   // ===== 自分の部屋 =====
-  function tapChara(el) {
-    el.classList.remove('chirp'); void el.offsetWidth; el.classList.add('chirp');
-    setTimeout(() => el.classList.remove('chirp'), 520);
-    animalVoice(myAnimal);
-  }
   const ROOM_ACTIONS = ['stretch', 'snack', 'roll', 'guitar', 'groom', 'doodle', 'dance', 'cushion'];
   const rmCols = name => animations.roomCols(name, myAnimal);
 
@@ -3691,23 +3672,22 @@ window.JAPANESE_ONLY = true;
   });
   // はじめての外：位置情報とコンパスを聞いてから、外の説明 → 流れ星 → 星の子。
   // 練習のあいだは、本物の人と組む一覧（waiting）には載らない。位置情報やコンパスを断っても、指で練習できる
+  function locationExplained() {
+    try { return !!localStorage.getItem('antipode-loc-seen'); } catch (_) { return false; }
+  }
   let firstOutGo = false;
   function firstOut() {
     if (firstOutGo) return;
     firstOutGo = true; starOff();
-    let seen = false; try { seen = !!localStorage.getItem('antipode-loc-seen'); } catch (_) {}
-    if (seen) askCompass();   // 説明のシートが出ないとき：押した操作の中でコンパスを聞く（iPhoneの決まり）
+    if (locationExplained()) askCompass();   // 説明のシートが出ないとき：押した操作の中でコンパスを聞く（iPhoneの決まり）
     // 位置情報の許可にも答えてから、外の説明を始める（許可の画面の裏で、説明が流れてしまわないように。答えが遅いときも8秒で始める）
     needWorld().then(ok => (ok ? Promise.race([sensors.pendingLocation, new Promise(r => setTimeout(r, 8000))]) : null))
       .then(() => { firstOutGo = false; markSeen('door'); startTutor(true); });
   }
 
   // ===== 星の子の練習へのさそい =====
-  // 練習した人（または「練習せずに外へ」を選んだ人）には、もう出さない。すでに使っている人は練習済みの印があるので出ない
+  // 練習を終えるか「とばす」を押すと、次からドアで直接外に出られる。
   const tutorDone = () => { try { return !!localStorage.getItem('antipode-tutor-done'); } catch (_) { return true; } };
-  const doorIntroDone = () => { try { return !!localStorage.getItem('antipode-door-intro'); } catch (_) { return true; } };
-  function needDoorIntro() { return !tutorDone() && !doorIntroDone(); }
-  function setFlag(k) { try { localStorage.setItem(k, '1'); } catch (_) {} }
   // 窓の星：はじめて部屋に着いたら、ほかの案内が閉じるのを待って、またたき始める（家族の部屋の招待で来た人には出さない）
   let starTimer = null;
   function starCallSoon() {
@@ -3716,7 +3696,7 @@ window.JAPANESE_ONLY = true;
       if (tutorDone()) { starOff(); return; }
       const busy = scene !== 'room' || !$('acctModal').classList.contains('hidden') || !$('famJoin').classList.contains('hidden') || pendingFamily
         || ['newAsk', 'tutAsk', 'tutDone', 'passRemind', 'nickAsk', 'firstLink', 'locAsk', 'famModal'].some(id => $(id) && !$(id).classList.contains('hidden')) || (typeof storyOpen === 'function' && storyOpen())
-        || (acctReady && !localStorage.getItem('antipode-secret-shown'))   // 「アカウントができました」が先
+        || (acctReady && !localStorage.getItem('antipode-secret-shown'))   // 初回の案内の準備が済むまで待つ
         || (acctReady && !myNick && !localStorage.getItem('antipode-nick-asked'));   // ニックネームの案内が先
       if (busy) { starTimer = setTimeout(tryStar, 1500); return; }
       document.body.classList.add('starCall');
@@ -3726,34 +3706,17 @@ window.JAPANESE_ONLY = true;
   function starOff() { clearTimeout(starTimer); document.body.classList.remove('starCall', 'starSay', 'doorCall'); }
   $('roomStar').addEventListener('click', e => { e.stopPropagation(); firstOut(); });
   $('doorCall').addEventListener('click', e => { e.stopPropagation(); firstOut(); });
-  // 案内のシート：kind = star（窓の星から）／door（はじめてのドア）／invite（外への招待で来た人のドア）／menu（メニューから）
-  let tutAskKind = null;
-  function openTutAsk(kind) {
-    tutAskKind = kind;
-    const invite = kind === 'invite';
-    $('tutAskTitle').textContent = invite ? '招待が届いています' : '星の子が待っています';
-    $('tutAskLead').textContent = invite ? '待ち合わせの相手が、外であなたを待っています。' : '外では、遠くに見える光を目印に、相手の方を向きます。星の子と、ハグまで練習してみる？';
-    $('tutAskMeet').classList.toggle('hidden', !invite);
-    $('tutAskGo').classList.toggle('quiet', invite);
-    $('tutAskOut').classList.toggle('hidden', kind !== 'door');
-    $('tutAskPick').classList.toggle('hidden', kind === 'menu');
-    $('tutAskUse').classList.toggle('hidden', kind !== 'menu');
-    $('tutAsk').classList.remove('hidden');
-  }
+  // メニューからの練習だけ、開始前にコンパスの説明を表示する。
   function closeTutAsk() { $('tutAsk').classList.add('hidden'); }
-  $('tutAskGo').addEventListener('click', () => { $('tutAskPick').classList.add('hidden'); $('tutAskUse').classList.remove('hidden'); });
-  $('tutAskUseBack').addEventListener('click', () => { if (tutAskKind === 'menu') { closeTutAsk(); return; } $('tutAskUse').classList.add('hidden'); $('tutAskPick').classList.remove('hidden'); });
+  $('tutAskUseBack').addEventListener('click', closeTutAsk);
   // はじめる：コンパスだけを使う（iPhone は、この押した操作の中で許可を聞く）。位置情報は、外で相手を探すときに聞く
   $('tutAskStart').addEventListener('click', () => { closeTutAsk(); starOff(); askCompass(); startTutor(); });
-  $('tutAskOut').addEventListener('click', () => { setFlag('antipode-door-intro'); closeTutAsk(); doorOut(); });
-  $('tutAskMeet').addEventListener('click', () => { setFlag('antipode-door-intro'); closeTutAsk(); doorOut(); });
-  $('tutAskBack').addEventListener('click', closeTutAsk);   // もどる：次にドアを押したときも、練習を選べる
 
   // ===== 押せる場所の目印 =====
   // はじめは矢印、一度押したら小さなきらめきだけにする
   function loadSeen() { try { return JSON.parse(localStorage.getItem('antipode-seen')) || {}; } catch (_) { return {}; } }
   function applySeen() { const seen = loadSeen(); document.querySelectorAll('[data-hint]').forEach(el => el.classList.toggle('seen', !!seen[el.dataset.hint])); }
-  // 札は、その入口を一度使うまで出す（ドアは、実際に外へ出たときに「使った」とする）
+  // ドアの目印は、初回の練習を始めたときか、外出の確認を通ったときに消す。
   function markSeen(h) {
     const seen = loadSeen();
     if (seen[h]) return;
@@ -4414,8 +4377,8 @@ window.JAPANESE_ONLY = true;
   let noAcct = !loadCred();
   let accountP = noAcct ? Promise.resolve(false) : initAccount();
   if (noAcct && pendingLink) askLinkWhenReady();   // QRコードから：入るかどうかを聞くだけ（アカウントは作らない）
-  // ===== 外に出る前に：はじめての1回だけ、位置情報のわけを説明する =====
-  // 前の版から使っている端末は、はじめるときに許可をもう聞いているので、説明は出さない
+  // ===== 外に出る前に：「位置情報を使う」を選ぶまで、使い道を説明する =====
+  // 「今は使わない」を選んでも初回の練習はできる。次の外出時にもう一度聞く。
   // ・アプリの説明を読んで「使う」を選んだか　→ localStorage の antipode-loc-seen（アプリが覚える）
   // ・ブラウザが位置情報を許可しているかは sensors.js が確認する
   const locBlocked = () => sensors.blocked;
@@ -4425,8 +4388,7 @@ window.JAPANESE_ONLY = true;
     return askCompass();   // iPhone ではボタンを押した処理の中で呼ぶ
   }
   function needWorld() {   // 外に出てよければ true
-    let seen = false; try { seen = !!localStorage.getItem('antipode-loc-seen'); } catch (_) {}
-    if (seen) {
+    if (locationExplained()) {
       if (locBlocked()) { helpNote('roomNote', 'loc'); return Promise.resolve(false); }   // 拒否されている：許可を求めず、外にも出ない
       return askPermsNow().then(() => !locBlocked());
     }
@@ -4502,7 +4464,7 @@ window.JAPANESE_ONLY = true;
     afterStart();
     go(myAnimal ? 'room' : 'select');
     if (!SPLIT_START) return;
-    if (kind === 'new') { firstDone(); tutPending = true; }   // 動物をえらぶ → 星の子と練習 → 部屋（アカウントができました）
+    if (kind === 'new') { firstDone(); tutPending = true; }   // 動物を選んで部屋に着いたら、窓の星から練習に誘う
     else {   // おかえり：ユーザーIDとあいことばを入れる画面へ
       $('firstErr').textContent = (acctReady || noAcct) ? '' : 'いまはサーバーにつながっていません。電波を確認してね';
       $('firstLink').classList.remove('hidden');
@@ -4641,7 +4603,7 @@ window.JAPANESE_ONLY = true;
   // まだニックネームがない人に、部屋で1回だけ聞く（ほかの案内が全部終わってから）
   setInterval(() => {
     if (myNick || !acctReady || scene !== 'room' || localStorage.getItem('antipode-nick-asked')) return;
-    if (!localStorage.getItem('antipode-secret-shown')) return;   // 「アカウントができました」が先
+    if (!localStorage.getItem('antipode-secret-shown')) return;   // 初回の案内の準備が済むまで待つ
     if (document.querySelector('#acctModal:not(.hidden), #famJoin:not(.hidden), #famModal:not(.hidden), #story:not(.hidden), #firstAsk:not(.hidden), #firstLink:not(.hidden), #linkAsk:not(.hidden), #inviteModal:not(.hidden), #recModal:not(.hidden)')) return;
     try { localStorage.setItem('antipode-nick-asked', '1'); } catch (_) {}
     $('nickAskInput').value = ''; $('nickAskErr').textContent = '';
@@ -4659,7 +4621,7 @@ window.JAPANESE_ONLY = true;
   $('nickAskLater').addEventListener('click', () => $('nickAsk').classList.add('hidden'));
   $('tutorAgain').addEventListener('click', () => {
     $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked');
-    openTutAsk('menu');   // 用途を短く伝えて、コンパスだけを使って練習する
+    $('tutAsk').classList.remove('hidden');
   });
   $('storyAgain').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); openStory(); });
   $('firstOld').addEventListener('click', () => {
