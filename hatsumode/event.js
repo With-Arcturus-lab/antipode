@@ -283,7 +283,7 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
       const save = el('a','hm-save','画像を保存');
       save.href = downloadUrl; save.download = filename;
       const actions = el('div','hm-actions');
-      actions.append(save,button('Xでシェア',()=>share(actions,entry,blob,filename),'hm-main'));
+      actions.append(save,button('Xでシェア',()=>share(actions,entry,blob,filename,status),'hm-main'));
       b.append(actions);
       if (!fromRecords) b.append(button('これまでの絵馬を見る',album,'hm-link'));
     } catch {
@@ -292,38 +292,42 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
       b.append(button('もう一度試す',()=>showEma(entry,previous,note),'hm-link'));
     }
   }
-  // #51 と同じく、直接共有と画像保存＋Xの投稿画面の両方を用意する。
-  function share(actions,entry,blob,filename) {
+  // Xには投稿文と固定ページのリンクを渡す。端末で作った絵馬は保存用に残す。
+  function share(actions,entry,blob,filename,status) {
+    const cards = window.AntipodeCards;
     const text = h.post(entry);
     const container = actions.parentNode;
     actions.lastElementChild.remove();
     const save = actions.firstElementChild;
-    const compose = el('a','hm-save','Xへ（文のみ）');
-    compose.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
-    compose.target = '_blank'; compose.rel = 'noopener noreferrer';
-    actions.append(compose);
-    const note = hint('画像を保存してから、Xの投稿画面で添付してね。');
-    container.insertBefore(el('p','hm-message',text),actions);
-    container.insertBefore(note,actions);
-    let primary = save;
-    try {
-      const files = [new File([blob],filename,{type:'image/png'})];
-      const data = { files,text };
-      if (navigator.share && navigator.canShare?.({files}) && navigator.canShare(data)) {
-        const native = button('画像と文を共有', async () => {
-          native.disabled = true;
-          try { await navigator.share(data); }
-          catch (e) { if (e.name !== 'AbortError') note.textContent = '画像を保存して、Xで添付してね。'; }
-          finally { native.disabled = false; }
-        },'hm-main');
-        container.insertBefore(native,note);
-        note.textContent = '共有先でXを選んでね。画像が付かないときは、保存してから添付できます。';
-        primary = native;
-      }
-    } catch { /* 画像共有を判定できない端末でも保存と手動添付は使える。 */ }
-    if (primary === save) save.className = 'hm-main';
-    primary.focus({preventScroll:true});
-    primary.scrollIntoView({block:'nearest'});
+    const key = cards?.ema(entry);
+    if (!key) {
+      container.insertBefore(hint('画像を保存してXで添付してね。'),actions);
+      save.focus();
+      return;
+    }
+    status.textContent = 'Xでシェアする内容';
+    const preview = cards.preview(key,'星空の初詣のリンクカード');
+    const compose = el('a','hm-main','Xの投稿画面を開く');
+    compose.href = cards.intent(text,key);
+    compose.target = '_blank';
+    compose.rel = 'noopener noreferrer';
+    const note = hint('社寺名を含まないリンクが付きます。カードの表示はXによって異なります。');
+    note.setAttribute('role','status');
+    actions.before(preview, el('p','hm-message',text), compose, note);
+    save.textContent = '絵馬を保存';
+    const native = cards.deviceShare(blob,filename,text);
+    actions.before(hint((native ? '保存・端末共有の' : '保存する') + '絵馬には社寺名と参拝日が入ります。'));
+    if (native) {
+      const send = button('絵馬を端末で共有',async () => {
+        send.disabled = true;
+        try { await native(); }
+        catch (e) { if (e.name !== 'AbortError') note.textContent = '画像を保存して、Xで添付してね。'; }
+        finally { send.disabled = false; }
+      },'hm-save');
+      actions.append(send);
+    }
+    compose.focus({preventScroll:true});
+    compose.scrollIntoView({block:'nearest'});
   }
   room.onclick = () => { fromRecords = false; listScroll = 0; home(); };
   records.hidden = false;

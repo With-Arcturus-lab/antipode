@@ -1483,3 +1483,16 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 - [切手](stamps/krakow-stamp.webp)（115,194 バイト）　原画 1254 × 1254 px。ごまのついた輪形パンの隣で、イリオモテヤマネコがしま模様のしっぽを丸めるクラクフの切手。
 - 旅先の出典　[クラクフ市「クラクフの輪形パン」](https://culinary.krakow.pl/culinary_heritage/224845%2C2072%2Ckomunikat%2Cobwarzanek_-_the_round_symbol_of_krakow.html)
 - 制作時の確認　市の解説では手でねじり、湯に通してから焼くパン。地理的表示の保護対象なので、紹介にとどめ、商品名や認証マークを切手の意匠にしない。市章、店のロゴ、実在の屋台の図柄を避ける。　[市のパンの解説と地理的表示](https://culinary.krakow.pl/culinary_heritage/224845%2C2072%2Ckomunikat%2Cobwarzanek_-_the_round_symbol_of_krakow.html) ・ [市の写真・ロゴの扱い](https://www.krakow.pl/getHtml?dok_id=3307)
+
+## ロンドン・カイロ・グアナファト・ドーハの切手改訂（2026-12-31）
+
+Xでの画像共有に向け、実在の車両や建物の特徴が目立つ4枚を改訂。絵はがきと取得記録に使う場所IDは維持した。
+
+| 場所ID | 改訂した切手 | 図案と確認先 |
+| --- | --- | --- |
+| GB-ロンドン | [LONDON](stamps/london-shimaenaga-stamp.webp)（116,286 バイト） | [ロンドン交通局の車両に関する案内](https://content.tfl.gov.uk/tfl-ip-guidance.pdf#page=19)を踏まえ、二階建てバスを外した。夜の時計塔を背に赤いスマホで自撮りするシマエナガに変更。日英の切手の代替テキストも更新。 |
+| EG-カイロ | [CAIRO](stamps/cairo-stamp.webp)（117,360 バイト） | [カイロタワー](https://www.cairo.gov.eg/en/culture/cairo-history/modern-landmarks/cairo-tower/)を思わせる格子塔を外し、ナイルの対岸をヤシと低い街並みに変更。 |
+| MX-グアナファト | [GUANAJUATO](stamps/guanajuato-stamp.webp)（119,046 バイト） | [歴史的な聖堂](https://lugares.inah.gob.mx/es/pagina-de-elemento/2897)に似た黄色い教会を外し、色とりどりの家の間を上る階段に変更。 |
+| QA-ドーハ | [DOHA](stamps/doha-stamp.webp)（117,528 バイト） | [トルネードタワー](https://besixwatpac.com/projects/commercial-and-retail/tornado-tower-qipco)を思わせるくびれた格子のビルを、四角い窓の架空のビル群に変更。 |
+
+既存の切手と動物の原画を参照し、画像生成AIとsharpで制作。原画は1254×1254 px、配信用は512×512 pxの透過WebP。ラゴス、ホノルル、コペンハーゲン、ボゴタの承認済み切手と等倍で比較し、44pxと200pxでも確認した。外部の写真は作画に使用していない。確認先は図案を選ぶための資料で、個別の許諾取得や逆画像検索は行っていない。

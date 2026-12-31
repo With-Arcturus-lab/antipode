@@ -46,9 +46,9 @@
 .hm-row > small {margin-left:auto;flex:none}
 .hm-gift canvas {width:min(100%,49dvh);max-width:380px;height:auto;display:block;margin:4px auto 14px;filter:drop-shadow(0 4px 5px #02071988)}
 .hm-gift .hm-main {scroll-margin-bottom:18px}
-@media(max-height:620px) {
-  .hm-gift .hm-body:has(.hm-message) canvas {width:min(100%,38dvh);margin-bottom:6px}
-}
+#hatsumode .card-zoom {display:block;padding:0;cursor:zoom-in}
+.hm-gift .share-card {display:block;width:100%;height:auto;aspect-ratio:2;object-fit:contain;border-radius:10px;margin:12px auto 0}
+.hm-gift .hm-body:has(.hm-message) canvas {display:none}
 .hm-actions {display:flex;gap:9px}
 #hatsumode .hm-actions > * {flex:1;font-size:14px;padding:8px 4px}
 .hm-message {text-align:left;white-space:pre-line;overflow-wrap:anywhere;font-size:13px;line-height:1.55;padding:12px;border-radius:9px;background:#0c1526;user-select:text}

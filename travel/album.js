@@ -42,7 +42,7 @@ window.createStampAlbum = function ({ $, guide, places, loadStamps, stampTotal, 
     const html = [`<div class="stamp special${st.antipode ? ' got' : ''}"><span class="f">🌏</span><span>${tr('地球の裏側')}${st.antipode ? `（${st.antipode.slice(5).replace('-', '/')}）` : ''}</span></div>`];
     places.forEach(c => html.push(`<div data-place-id="${c.id}" class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
     grid.innerHTML = html.join('');
-    guide?.decorateAlbum();
+    guide?.decorateAlbum(got);
   }
   if (guide) {
     $('roomStamps').classList.remove('hidden');

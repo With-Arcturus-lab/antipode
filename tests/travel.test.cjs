@@ -121,3 +121,19 @@ test('ホバートとマナウスは旧地点と別の記録として扱い、�
   assert.equal(total({[additions[0][0]]:'2026-02-01'}),1);
   for (const id of retired) assert.equal(saved[id],'2026-01-02');
 });
+
+test('シェア対象となる公開切手には制作記録の画像リンクがある', () => {
+  const artwork = read('travel/ARTWORK.md');
+  for (const row of rows.filter(row => row.ready)) {
+    assert.ok(artwork.includes('](' + row.stamp + ')'), row.id + ' ' + row.stamp);
+  }
+});
+
+test('公開切手の旅先名を英語の投稿文にも使える', () => {
+  const window = {};
+  vm.runInNewContext(read('lang_en.js'), {window});
+  for (const row of rows.filter(row => row.ready)) {
+    const place = places.find(p => p.id === row.id);
+    assert.ok(window.I18N[place.n]?.trim(), row.id + ' の英語名がありません');
+  }
+});
