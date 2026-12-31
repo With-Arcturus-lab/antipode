@@ -39,6 +39,7 @@ window.JAPANESE_ONLY = true;
 <link rel="icon" type="image/png" href="icon_tanuki.png" id="favIcon">
 <link rel="apple-touch-icon" href="icon_tanuki.png" id="touchIcon">
 <link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="hatsumode/event.css?v=2">
 <link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=5">
 </head>
 <body>
@@ -82,6 +83,7 @@ window.JAPANESE_ONLY = true;
   <div class="stage">
     <img class="bg" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
+    <button id="roomEma" type="button" class="spot tap" hidden aria-label="星空の初詣" title="星空の初詣"><span aria-hidden="true">✦</span></button>
     <div id="roomStar" class="spot tap" title="星の子" style="left:30%; top:25.5%; width:10%; height:6.5%;"><span class="kidStar">✦</span><span class="sign below starSay">星の声が聞こえる。
 待ってるみたい…</span></div>
     <div id="globe" role="button" tabindex="0" aria-label="世界を向く" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below"><b>世界を向く</b><small>街の方角を向いて、スタンプを集める</small></span></div>
@@ -306,7 +308,7 @@ window.JAPANESE_ONLY = true;
   <div class="sheet asheet">
     <p class="sheetTitle" id="delTitle">アカウントを消しますか？</p>
     <ul class="delList" id="delList">
-      <li>ユーザーID・記録・スタンプ帳が、すべて消えます</li>
+      <li>ユーザーID・記録・スタンプ帳・絵馬が、すべて消えます</li>
       <li>同じユーザーIDで入っている、ほかの端末からも消えます</li>
       <li>消したあとは、元に戻せません</li>
     </ul>
@@ -503,6 +505,7 @@ window.JAPANESE_ONLY = true;
       <div><span class="ci">◍</span><b id="totCountries">0</b><small>か国とつながった</small></div>
       <div class="wide"><span class="ci">☕</span><b id="totCoffee">0分</b><small>談話室で過ごした</small><div class="pie" id="totPie"></div></div>
     </div>
+    <button id="pastEma" type="button" class="quiet" hidden>これまでの絵馬を見る</button>
     <div class="calHead"><button class="quiet" id="calPrev">‹</button><span id="calTitle"></span><button class="quiet" id="calNext">›</button></div>
     <div class="calWeek"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
     <div id="calGrid"></div>
@@ -574,6 +577,11 @@ window.JAPANESE_ONLY = true;
 <script src="sensors.js?v=1"></script>
 <script src="scenes.js?v=1"></script>
 <script src="realtime.js?v=1"></script>
+<script src="hatsumode/catalog.js?v=3"></script>
+<script src="hatsumode/art.js?v=1"></script>
+<script src="hatsumode/visit.js?v=1"></script>
+<script src="hatsumode/sync.js?v=2"></script>
+<script src="hatsumode/event.js?v=7"></script>
 <script src="travel/album.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=9"></script>
@@ -850,7 +858,9 @@ window.JAPANESE_ONLY = true;
     for (const cv of document.querySelectorAll('canvas[data-gif]')) await loadGif(cv);
   }
   // 開いたまま日付が変わったら（0時のイベントや、月の変わり目の季節）、背景をその場で入れ替える
+  let hatsumode;
   function bgRefresh() {
+    hatsumode?.refresh();
     sky = calendar.at(new Date(), calendarOptions);
     evRefresh();
     bgImgs();
@@ -4084,6 +4094,7 @@ window.JAPANESE_ONLY = true;
   // ユーザーIDが決まったら、みんなから見た「わたし」をそれにする
   function useAccountId(uid) {
     if (!uid || uid === myId) return;
+    hatsumode?.disconnect();
     myId = uid;   // 通信に使う番号（myKey）は別なので、つなぎ直さなくてよい
     try { localStorage.setItem('antipode-id', uid); } catch (_) {}
     if (channel?.joined) channel.track(presencePayload());
@@ -4099,6 +4110,7 @@ window.JAPANESE_ONLY = true;
 
   // 記録・アカウントの手がかりを、この端末から消す（動物やモードの好みは残す）
   function clearLocalAccount() {
+    hatsumode?.reset();
     newStamps.clear();
     ['antipode-account', 'antipode-history', 'antipode-stamps', 'antipode-imported', 'antipode-secret-shown', 'antipode-id', 'antipode-stats', 'antipode-nick', 'antipode-nick-asked']
       .forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
@@ -4109,10 +4121,12 @@ window.JAPANESE_ONLY = true;
     try { localStorage.removeItem('antipode-first-done'); sessionStorage.setItem('antipode-gone', '1'); } catch (_) {}
     location.replace(location.pathname + location.search);
   }
-  async function initAccount() {
+  async function initAccount(retryId) {
     try {
       const { data } = await sb.auth.getSession();
       if (!data || !data.session) {
+        // 復旧時に新しい匿名ユーザーを作り、未送信の絵馬の持ち主を変えない。
+        if (retryId) throw Error('session unavailable');
         const r = await sb.auth.signInAnonymously();
         if (r.error) throw r.error;
       }
@@ -4124,6 +4138,7 @@ window.JAPANESE_ONLY = true;
         throw e;
       }
       const prev = loadCred();
+      if (retryId && (prev?.userId !== retryId || info.user_id !== retryId)) throw Error('account changed');
       // 前のアカウントがなくなっていて、サーバーが新しく作ってしまったとき：たずねずに作ったものなので、すぐ消してやり直す
       if (info.created && prev && prev.userId && prev.userId !== info.user_id) {
         await rpc('delete_my_account').catch(() => {});
@@ -4147,6 +4162,7 @@ window.JAPANESE_ONLY = true;
       if (myAnimal) { if (info.animal !== myAnimal) remote('set_animal', { a: myAnimal }); } else adoptAnimal(info.animal);
       keepNick(info.nickname || '');
       useAccountId(info.user_id);
+      hatsumode?.connected();
       flushQueue();
       await pullRecords();
       renderAcct();
@@ -4304,8 +4320,8 @@ window.JAPANESE_ONLY = true;
     $('delTitle').textContent = acctReady ? 'アカウントを消しますか？' : 'この端末の記録を消しますか？';
     $('acctDelete').textContent = acctReady ? 'アカウントを消す' : 'この端末の記録を消す';
     $('delList').innerHTML = acctReady
-      ? '<li>ユーザーID・記録・スタンプ帳が、すべて消えます</li><li>同じユーザーIDで入っている、ほかの端末からも消えます</li><li>消したあとは、元に戻せません</li>'
-      : '<li>この端末に残っている記録・スタンプ帳が、すべて消えます</li><li>消したあとは、元に戻せません</li>';
+      ? '<li>ユーザーID・記録・スタンプ帳・絵馬が、すべて消えます</li><li>同じユーザーIDで入っている、ほかの端末からも消えます</li><li>消したあとは、元に戻せません</li>'
+      : '<li>この端末に残っている記録・スタンプ帳・絵馬が、すべて消えます</li><li>消したあとは、元に戻せません</li>';
     $('delErr').textContent = '';
     $('delGo').disabled = false; $('delGo').parentElement.classList.remove('hidden');
     $('delAsk').classList.remove('hidden');
@@ -4336,6 +4352,8 @@ window.JAPANESE_ONLY = true;
     if (!acctReady && !wasNo) return 'いまはサーバーにつながっていません';
     try {
       if (wasNo) await ensureSession();
+      // 所属が変わる前に、この端末だけに残っている絵馬を先に送る。
+      if (!wasNo && hatsumode && !await hatsumode.flush()) return '絵馬の同期ができませんでした。通信を確認してから、もう一度お試しください。';
       const r = await rpc('link_device', { u: uid, p: pass });
       if (!r.ok) return r.reason === 'locked' ? 'まちがいが続いたので、10分ほどおいてからためしてね' : 'ユーザーIDか、あいことばがちがうようです';
       saveCred({ userId: r.user_id, pass });
@@ -4345,6 +4363,7 @@ window.JAPANESE_ONLY = true;
       keepNick(r.nickname || '');
       if (scene === 'select' && myAnimal) { setSprite($('roomMe'), myAnimal, 'front'); go('room'); }   // 新しい端末：アカウントの動物で、そのまま部屋へ
       useAccountId(r.user_id);
+      if (!wasNo) hatsumode?.connected();
       await pullRecords();
       if (wasNo) { noAcct = false; accountP = initAccount(); await accountP; }   // この端末の準備（家族の部屋の招待なども、ここで）
       renderAcct();
@@ -4390,6 +4409,17 @@ window.JAPANESE_ONLY = true;
   // この端末にアカウントがまだないときは、勝手に作らない。「つくる」を押すか、ユーザーIDで入るまで待つ
   let noAcct = !loadCred();
   let accountP = noAcct ? Promise.resolve(false) : initAccount();
+  // 起動時の接続失敗だけを再試行する。復帰通知と履歴の操作が重なっても同じ処理を待つ。
+  async function reconnectAccount() {
+    // 最初の接続中に復帰通知が届いたときは、その成否を待ってから判断する。
+    if (!acctOffline) await accountP;
+    const id = loadCred()?.userId;
+    if (noAcct || !id || acctReady) return acctReady;
+    if (!acctOffline) return accountP;
+    acctOffline = false;
+    accountP = initAccount(id);
+    return accountP;
+  }
   if (noAcct && pendingLink) askLinkWhenReady();   // QRコードから：入るかどうかを聞くだけ（アカウントは作らない）
   // ===== 外に出る前に：「位置情報を使う」を選ぶまで、使い道を説明する =====
   // 「今は使わない」を選んでも初回の練習はできる。次の外出時にもう一度聞く。
@@ -4673,6 +4703,12 @@ window.JAPANESE_ONLY = true;
     enterCoffee('family', room);
   })();
 
+  hatsumode = window.mountHatsumode?.({
+    animal: () => myAnimal, owner: () => tag(myId, 'ema'), bell: starTick,
+    rpc, reconnectAccount, testMode: ENV.name === 'test',
+    account: () => acctReady && loadCred()?.userId === myId ? myId : null,
+    preview: ENV.name === 'test' && params.get('hatsumode') === '2027'
+  });
   if (!window.isSecureContext) $('startNote').textContent = '※ コンパスはHTTPS（鍵マークのURL）でしか使えません。GitHub Pagesで公開してから試してください。';
 })();
 </script>
