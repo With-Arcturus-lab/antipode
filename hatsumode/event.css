@@ -1,12 +1,16 @@
 /* 窓の桟の内側。右の窓、星、ドアには寄せない。 */
 #roomEma {
-  left: 24.8%; bottom: 42.3%; width: 12%; aspect-ratio:1; z-index: 4;
-  background:transparent url(entrance.webp) center / contain no-repeat; border-radius:0;
-  padding:0; box-shadow:none; filter:drop-shadow(1px 2px 1px #190e0d99); transform:rotate(-6deg);
+  left: 24.8%; bottom: 42.3%; width: 12%; aspect-ratio:1;
+  background:none; border-radius:0; padding:0; box-shadow:none; transform:none;
+}
+/* 絵と光は動物より奥。動物の透明な余白が重なっても押せるよう、タップ範囲だけを手前に置く。 */
+#roomEma::after { content:""; position:absolute; inset:0; z-index:4 }
+#roomEma .emaArt {
+  position:absolute; inset:0; background:url(entrance.webp?v=2) center / 120% no-repeat;
+  filter:drop-shadow(1px 2px 1px #190e0d99); transform:rotate(-6deg);
 }
 #roomEma::before { content:""; position:absolute; inset:-8px }
-#roomEma::after { position:absolute; inset:45% 10% 12%; background:linear-gradient(150deg,#132342,#506b89); border-radius:35%; color:#ffe4a6; font-size:clamp(9px,1.6vh,18px); display:grid; place-content:center; content:"✦" }
-#roomEma span { position:absolute; right:-9%; top:5%; color:#ffe6a2; text-shadow:0 0 6px #f9bc43; animation:hm-glint 4s ease infinite }
+#roomEma .emaArt span { position:absolute; right:-9%; top:5%; color:#ffe6a2; text-shadow:0 0 6px #f9bc43; animation:hm-glint 4s ease infinite }
 @keyframes hm-glint {0%,55%,95%,100%{opacity:.1}75%{opacity:1;transform:scale(1.18)}}
 #pastEma {flex:none;color:#ffda99}
 #hatsumode {
@@ -90,5 +94,5 @@
   .hm-approach .hm-preview {position:absolute;left:50%;top:40px;transform:translateX(-50%)}
 }
 @media(prefers-reduced-motion:reduce) {
-  #roomEma span,.hm-stage * {animation:none!important;transition:none!important}
+  #roomEma .emaArt span,.hm-stage * {animation:none!important;transition:none!important}
 }
