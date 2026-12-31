@@ -10,7 +10,7 @@ window.HatsumodeArt = (() => {
         img.onerror = () => { images.delete(name); reject(new Error(name)); };
       });
       images.set(name, pending);
-      img.src = 'hatsumode/' + name + '.webp';
+      img.src = 'hatsumode/' + name + '.webp' + (name === 'places' ? '?v=2' : '');
     }
     return images.get(name);
   }
@@ -41,9 +41,9 @@ window.HatsumodeArt = (() => {
   }
   async function ema(entry, {card = false} = {}) {
     const h = window.Hatsumode, sign = h.zodiac(entry.year);
-    // Xのカードは全参拝先共通。絵馬の記録と保存PNGだけに社寺名と日付を入れる。
+    // 絵馬は参拝先ごとの風景と日付を残し、Xのカードは共通の参道と年だけにする。
     const place = card ? null : h.byId.get(entry.id);
-    const title = card ? '謹賀新年' : place.name;
+    const title = '謹賀新年';
     const date = card ? entry.year + '年 初詣' : h.label(entry);
     const [wood, scenes, pets, zodiac] = await Promise.all([
       load('wood'), load(card ? 'approach' : 'places'), load('prayer'), sign === 7 ? null : load('zodiac')

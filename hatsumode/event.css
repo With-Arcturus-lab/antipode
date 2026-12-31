@@ -36,7 +36,9 @@
 .hm-lead {font-size:16px;letter-spacing:.06em;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
 .hm-note {font-size:13px;color:#e1dccf;margin:7px 0 10px}
 .hm-error {color:#ffc6a4;line-height:1.6;font-size:14px}
-.hm-about {text-align:left;font-size:15px;line-height:1.85;max-width:22em;margin:10px auto 16px}
+.hm-about {text-align:left;font-size:15px;line-height:1.85;max-width:22em;margin:10px auto 0}
+#hatsumode .hm-guide {width:fit-content;max-width:100%;margin:0 auto;gap:6px;color:var(--gold);font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.hm-guide::after {content:"";flex:none;width:12px;height:12px;background:currentColor;clip-path:polygon(20% 0,100% 0,100% 80%,88% 80%,88% 21%,9% 100%,0 91%,79% 12%,20% 12%)}
 .hm-view {display:block;width:100%;height:auto;border-radius:12px;image-rendering:pixelated}
 #hatsumode .hm-row {width:100%;margin:0;gap:12px; text-align:left;justify-content:start;padding:11px 1px;border-radius:0;border-bottom:1px solid #ffffff1c;font-weight:600}
 #hatsumode .hm-row:hover {background:#ffffff08}

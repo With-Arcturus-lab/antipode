@@ -101,7 +101,7 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
     const b = screen('星空の初詣',null,'hm-home');
     b.append(el('div','hm-night'),el('p','hm-period','一月一日 〜 十五日'),
       el('p','hm-lead','遠くのあの場所に向かって、\nそっと、今年の願いを。'));
-    b.append(hint('星空の初詣は、遠くから手を合わせる\n気持ちを楽しむ、アプリの中のお参りです。\n絵馬はその記念にお届けします。'));
+    b.append(hint('このお参りはAntipodeの世界で楽しむ創作体験です。\n実在の寺社との提携・公認によるものではありません。'));
     if (h.available(day())) b.append(button('お参りにいく',list,'hm-main'));
     else b.append(hint('今年のお参りはおしまいです。また来年。'));
     b.append(button('これまでの絵馬を見る',album,'hm-link'));
@@ -144,8 +144,14 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
   }
   function detail(p, error) {
     const b = screen(p.name,list);
+    const guide = el('a','hm-guide',p.guide.label);
+    guide.href = p.guide.url;
+    guide.target = '_blank';
+    guide.rel = 'noopener noreferrer';
+    guide.setAttribute('aria-label',p.guide.label + '（新しいタブで開く）');
     b.append(thumbnail(p),el('p','hm-period',p.area + (p.id === 'ise' ? '　内宮' : '')),
-      el('p','hm-about',p.about),hint('この先で位置情報とコンパスを使います。\n今いる場所は絵馬に残りません。'));
+      el('p','hm-about',p.about),guide,
+      hint('お参りには位置情報とコンパスを使います。\n今いる場所は絵馬に残りません。'));
     if (error) {
       const note = el('p','hm-error',error);
       note.setAttribute('role','alert');
@@ -245,7 +251,6 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
     }
   }
   async function showEma(entry, previous, note = '', pending) {
-    const place = h.byId.get(entry.id);
     const b = screen('参拝記念の絵馬',previous,'hm-gift');
     const stamp = generation;
     const status = hint('絵馬を準備しています…');
@@ -274,11 +279,11 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
       const canvas = await art.ema(entry);
       if (stamp !== generation) return;
       b.prepend(canvas);
-      status.textContent = note || h.label(entry) + '　' + place.name;
+      status.textContent = note || h.label(entry) + 'のお参り';
       const blob = await new Promise(done=>canvas.toBlob(done,'image/png'));
       if (stamp !== generation) return;
       if (!blob) throw new Error();
-      const filename = 'Antipode-'+entry.year+'-'+place.name+'.png';
+      const filename = 'Antipode-'+entry.year+'-ema.png';
       downloadUrl = URL.createObjectURL(blob);
       const save = el('a','hm-save','画像を保存');
       save.href = downloadUrl; save.download = filename;
@@ -316,7 +321,7 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
     actions.before(preview, el('p','hm-message',text), compose, note);
     save.textContent = '絵馬を保存';
     const native = cards.deviceShare(blob,filename,text);
-    actions.before(hint((native ? '保存・端末共有の' : '保存する') + '絵馬には社寺名と参拝日が入ります。'));
+    actions.before(hint((native ? '保存・端末共有の' : '保存する') + '絵馬には参拝先の風景と参拝日が入ります。社寺名は入りません。'));
     if (native) {
       const send = button('絵馬を端末で共有',async () => {
         send.disabled = true;
