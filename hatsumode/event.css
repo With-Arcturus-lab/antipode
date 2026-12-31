@@ -1,0 +1,92 @@
+/* 窓の桟の内側。右の窓、星、ドアには寄せない。 */
+#roomEma {
+  left: 24.8%; bottom: 42.3%; width: 12%; aspect-ratio:1; z-index: 4;
+  background:transparent url(entrance.webp) center / contain no-repeat; border-radius:0;
+  padding:0; box-shadow:none; filter:drop-shadow(1px 2px 1px #190e0d99); transform:rotate(-6deg);
+}
+#roomEma::before { content:""; position:absolute; inset:-8px }
+#roomEma::after { position:absolute; inset:45% 10% 12%; background:linear-gradient(150deg,#132342,#506b89); border-radius:35%; color:#ffe4a6; font-size:clamp(9px,1.6vh,18px); display:grid; place-content:center; content:"✦" }
+#roomEma span { position:absolute; right:-9%; top:5%; color:#ffe6a2; text-shadow:0 0 6px #f9bc43; animation:hm-glint 4s ease infinite }
+@keyframes hm-glint {0%,55%,95%,100%{opacity:.1}75%{opacity:1;transform:scale(1.18)}}
+#pastEma {flex:none;color:#ffda99}
+#hatsumode {
+  position:fixed; inset:0; margin:auto; width:min(94vw,432px); height:fit-content;
+  max-width:100vw; max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  color:#fff1d5; background:#121e34; border:1px solid #a58a61; border-radius:19px;
+  padding:0; overflow:hidden; text-align:center; box-shadow:0 12px 52px #04081699;
+  --gold:#ffda91;
+}
+#hatsumode[open] {display:flex; flex-direction:column}
+#hatsumode [hidden] {display:none!important}
+#hatsumode::backdrop {background:#040919b8}
+#hatsumode header {flex:none; display:grid; grid-template-columns:65px 1fr 65px; align-items:center; padding:4px 5px; position:relative; z-index:1}
+#hatsumode h2 {font-size:17px;line-height:1.4;letter-spacing:.08em;outline:none}
+#hatsumode button, #hatsumode a {background:none; color:inherit; font:inherit; font-size:15px; box-shadow:none; padding:9px 10px; min-height:44px; cursor:pointer; text-decoration:none; display:flex; justify-content:center; align-items:center}
+#hatsumode :is(button,a,[role=slider]):focus-visible {outline:2px solid var(--gold);outline-offset:-3px}
+#hatsumode header button {font-size:13px;padding:0;color:var(--gold)}
+#hatsumode header button:last-of-type {font:25px/1 sans-serif;width:44px;justify-self:end}
+.hm-body {min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 18px 14px; scrollbar-width:thin}
+.hm-preview {grid-column:1/-1; font-size:11px; color:#ffd392; letter-spacing:.09em}
+#hatsumode .hm-main, #hatsumode .hm-save {background:linear-gradient(#ffe4ac,#f7bb71);color:#382317;font-weight:650;border-radius:99px;width:100%;margin:12px 0 5px;min-height:48px}
+#hatsumode .hm-save {background:#233651;border:1px solid #687996;color:#ffdc99}
+#hatsumode .hm-link {margin:auto;color:var(--gold);font-size:14px}
+.hm-night {background:url(approach.webp) center 65% / cover; height:clamp(136px,32dvh,276px); border-radius:12px}
+.hm-period {color:var(--gold);font-size:13px;letter-spacing:.23em;margin:15px auto 7px}
+.hm-lead,.hm-note,.hm-direction {white-space:pre-line;line-height:1.8}
+.hm-lead {font-size:16px;letter-spacing:.06em;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.hm-note {font-size:13px;color:#e1dccf;margin:7px 0 10px}
+.hm-error {color:#ffc6a4;line-height:1.6;font-size:14px}
+.hm-about {text-align:left;font-size:15px;line-height:1.85;max-width:22em;margin:10px auto 16px}
+.hm-view {display:block;width:100%;height:auto;border-radius:12px;image-rendering:pixelated}
+#hatsumode .hm-row {width:100%;margin:0;gap:12px; text-align:left;justify-content:start;padding:11px 1px;border-radius:0;border-bottom:1px solid #ffffff1c;font-weight:600}
+#hatsumode .hm-row:hover {background:#ffffff08}
+.hm-row .hm-view {width:30%;border-radius:6px}
+.hm-row small {font-size:12px;display:block;color:var(--gold);font-weight:400}
+.hm-row span small {color:#bfcbdd;margin-bottom:5px}
+.hm-row > small {margin-left:auto;flex:none}
+.hm-gift canvas {width:min(100%,49dvh);max-width:380px;height:auto;display:block;margin:4px auto 14px;filter:drop-shadow(0 4px 5px #02071988)}
+.hm-gift .hm-main {scroll-margin-bottom:18px}
+@media(max-height:620px) {
+  .hm-gift .hm-body:has(.hm-message) canvas {width:min(100%,38dvh);margin-bottom:6px}
+}
+.hm-actions {display:flex;gap:9px}
+#hatsumode .hm-actions > * {flex:1;font-size:14px;padding:8px 4px}
+.hm-message {text-align:left;white-space:pre-line;overflow-wrap:anywhere;font-size:13px;line-height:1.55;padding:12px;border-radius:9px;background:#0c1526;user-select:text}
+#hatsumode.hm-approach {
+  height:100dvh;max-height:100dvh;width:min(100vw,calc(100dvh * .68));border:none;border-radius:0;background:#0d2341;
+}
+.hm-approach header {background:linear-gradient(#09172eaa,transparent);padding-top:max(4px,env(safe-area-inset-top))!important}
+.hm-approach .hm-body {position:absolute;inset:0;padding:0;overflow:hidden}
+.hm-stage {position:absolute;inset:0;touch-action:none;background:#102440 url(approach.webp) center 61% / cover;image-rendering:pixelated}
+.hm-direction {position:absolute;top:23%;width:100%;font-size:clamp(14px,2.2dvh,18px);text-shadow:0 2px 8px #07112f;letter-spacing:.04em}
+.hm-compass {position:absolute;width:74%;left:13%;top:38%;height:2px;background:linear-gradient(90deg,transparent,#f3e5cda6,transparent)}
+.hm-compass::after,.hm-bead {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+.hm-compass::after {content:'';width:34px;height:34px;border:1px solid #ffdb94}
+.hm-bead {width:14px;height:14px;background:#fff1b8;box-shadow:0 0 9px 4px #ffcb6a,0 0 36px 8px #ffb23988}
+.hm-aligned .hm-bead {left:50%!important;box-shadow:0 0 17px 9px #ffcb6a,0 0 52px 20px #ffb23999}
+.hm-locked .hm-compass {opacity:0;transition:opacity .8s}
+.hm-pet {position:absolute;left:50%;width:31%;bottom:13%;transform:translateX(-50%);filter:drop-shadow(0 4px 3px #17274488)}
+.hm-praying .hm-pet {animation:hm-bow 1.5s ease-in-out}
+@keyframes hm-bow {50%{transform:translateX(-50%) translateY(6%) scaleY(.96)}}
+.hm-turn {position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:3%;width:94%;padding:10px 0;min-height:40px;background:#08152dd9;border-radius:35px;color:#ffe5ab;font-size:13px}
+.hm-snow,.hm-sparks {position:absolute;inset:0;pointer-events:none}
+.hm-snow {background:radial-gradient(2px 2px at 20% 32%,#fff,transparent) 0 0 / 98px 127px, radial-gradient(1px 1px at 47% 78%,#fff,transparent) 0 0 / 63px 80px;animation:hm-snow 11s linear infinite}
+@keyframes hm-snow {to{background-position:-98px 254px,63px 240px}}
+.hm-sparks i {position:absolute;top:75%;font-style:normal;color:#ffdf8b;opacity:0;text-shadow:0 0 8px #ffaf30}
+.hm-wish .hm-sparks i {animation-name:hm-float;animation-duration:2.8s;animation-fill-mode:both}
+@keyframes hm-float {0%{opacity:0}20%,60%{opacity:1}100%{transform:translate(15px,-55dvh);opacity:0}}
+@media(max-height:530px) {
+  #hatsumode.hm-approach {width:100%;background:#0a2041}
+  .hm-approach .hm-stage {background-size:auto 100%;background-repeat:no-repeat;background-color:#0b203d}
+  .hm-approach .hm-body {top:0}
+  .hm-pet {width:16dvh;bottom:14%}
+  .hm-compass {width:min(75%,380px);left:50%;transform:translateX(-50%)}
+  .hm-direction {top:22%;font-size:13px;line-height:1.55}
+  .hm-compass {top:40%}
+  .hm-turn {bottom:2px;min-height:32px;padding:7px;width:min(94%,340px);left:50%;transform:translateX(-50%)}
+  #hatsumode.hm-approach header {background:#0c1b35c9; padding-block:0!important}
+  .hm-approach .hm-preview {position:absolute;left:50%;top:40px;transform:translateX(-50%)}
+}
+@media(prefers-reduced-motion:reduce) {
+  #roomEma span,.hm-stage * {animation:none!important;transition:none!important}
+}
