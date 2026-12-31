@@ -71,8 +71,7 @@ window.Hatsumode = (() => {
     return { entry, repeat: false };
   }
   function post(entry) {
-    return '🎍 ' + entry.year + '年、星空の初詣。\n今年は' + byId.get(entry.id).name +
-      'の方を向いて、新しい一年の幸せを祈りました。\n\n#Antipode #星空の初詣\nhttps://with-arcturus-lab.github.io/antipode/';
+    return '🎍 ' + entry.year + '年、星空の初詣。\nAntipodeの中で、新しい一年の幸せをそっと祈りました。\n\n#Antipode #星空の初詣';
   }
   const offset = (target, heading) => (target - heading + 540) % 360 - 180;
   return { places, byId, animals, zodiac, available, today, tokyoDate, label, valid, read, receive, post, offset };

@@ -39,22 +39,27 @@ window.HatsumodeArt = (() => {
     }
     ctx.clip();
   }
-  async function ema(entry) {
-    const h = window.Hatsumode, place = h.byId.get(entry.id), sign = h.zodiac(entry.year);
+  async function ema(entry, {card = false} = {}) {
+    const h = window.Hatsumode, sign = h.zodiac(entry.year);
+    // Xのカードは全参拝先共通。絵馬の記録と保存PNGだけに社寺名と日付を入れる。
+    const place = card ? null : h.byId.get(entry.id);
+    const title = card ? '謹賀新年' : place.name;
+    const date = card ? entry.year + '年 初詣' : h.label(entry);
     const [wood, scenes, pets, zodiac] = await Promise.all([
-      load('wood'), load('places'), load('prayer'), sign === 7 ? null : load('zodiac')
+      load('wood'), load(card ? 'approach' : 'places'), load('prayer'), sign === 7 ? null : load('zodiac')
     ]);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 960;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', place.name + 'の絵馬　' + h.label(entry) + '　Antipode');
+    canvas.setAttribute('aria-label', title + 'の絵馬　' + date + '　Antipode');
     // 保存と再表示で透明な縁の描画が揺れないよう、読み出し用に合成する。
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(wood, 0, 0, 960, 960);
     ctx.imageSmoothingEnabled = false;
     ctx.save();
     vignette(ctx);
-    view(ctx, scenes, place.tile, 32, 391, 896, 452);
+    if (card) ctx.drawImage(scenes, 0, 735, 941, 475, 32, 391, 896, 452);
+    else view(ctx, scenes, place.tile, 32, 391, 896, 452);
     ctx.restore();
     // 全身が見えるよう、雪面から手前の木地に少しはみ出す。
     ctx.fillStyle = 'rgba(44,31,55,.30)';
@@ -66,14 +71,14 @@ window.HatsumodeArt = (() => {
     ctx.fillStyle = '#502312';
     ctx.textAlign = 'center';
     ctx.font = 'bold 70px "Hiragino Mincho ProN","Yu Mincho",serif';
-    ctx.fillText(place.name, 480, 369, 480);
+    ctx.fillText(title, 480, 369, 480);
     ctx.fillStyle = '#995017';
     ctx.font = '35px serif';
-    for (const side of [-1,1]) ctx.fillText('✧', 480 + side * (place.name.length*35+44), 355);
+    for (const side of [-1,1]) ctx.fillText('✧', 480 + side * (title.length*35+44), 355);
     ctx.fillStyle = '#502312';
     ctx.font = 'bold 36px "Hiragino Mincho ProN",serif';
     ctx.textAlign = 'left';
-    ctx.fillText(h.label(entry), 64, 905);
+    ctx.fillText(date, 64, 905);
     ctx.textAlign = 'right';
     ctx.font = 'bold 46px Georgia,serif';
     ctx.fillText('Antipode ✦', 897, 905);

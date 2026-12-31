@@ -50,13 +50,13 @@ test('同じ年・同じ参拝先では最初の動物と日付を保ち、翌�
   assert.equal(h.read(s,'a').length,3);assert.equal(h.read(s,'b').length,0);
   assert.equal(h.read(s,'antipode-stamps').length,0);
 });
-test('記録が壊れていても勝手に上書きせず、共有文は年と参拝先だけから作る',()=>{
+test('記録が壊れていても勝手に上書きせず、共有文には年だけを使い社寺名を含めない',()=>{
   const s=storage();
   s.setItem('a','invalid');
   assert.throws(()=>h.receive(s,'a',jst(2027,0,1),'izumo','tanuki'));
   assert.equal(s.getItem('a'),'invalid');
   const message=h.post({id:'izumo',year:2027,nick:'秘密',account:'private',lat:35.88,share:'招待'});
-  assert.match(message,/2027年.*星空の初詣/);assert.match(message,/出雲大社/);
+  assert.match(message,/2027年.*星空の初詣/);assert.doesNotMatch(message,/出雲大社|izumo/);
   assert.doesNotMatch(message,/秘密|private|35\.88|招待/);
 });
 test('北の境界を左右から横切れる',()=>{
